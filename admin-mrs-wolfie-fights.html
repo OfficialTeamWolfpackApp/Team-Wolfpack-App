@@ -1762,6 +1762,8 @@ async function sendFightNotification(
       );
 
 
+    const notificationId = crypto.randomUUID();
+
     const response =
       await fetch(
         FIGHT_NOTIFICATION_URL,
@@ -1779,6 +1781,7 @@ async function sendFightNotification(
           body:
             JSON.stringify({
               fightId: fightId,
+              notificationId: notificationId,
               notificationType:
                 notificationType
             })
@@ -1832,8 +1835,12 @@ async function sendFightNotification(
     );
 
 
+    // A network error or 5xx response does not prove that no devices
+    // received the notification. The backend may have sent some batches.
     let message =
-      "THE FIGHT NOTIFICATION COULD NOT BE SENT.";
+      "NOTIFICATION DELIVERY COULD NOT BE CONFIRMED.\\n\\n" +
+      "Some supporters may already have received this notification. " +
+      "DO NOT SEND IT AGAIN until delivery has been checked.";
 
     if (error.message === "NOTIFICATION_ALREADY_RESERVED") {
       message = "THIS NOTIFICATION IS ALREADY RESERVED FOR THIS FIGHT REVISION. CHECK DISPATCH HISTORY; DO NOT RESEND.";
@@ -1848,6 +1855,13 @@ async function sendFightNotification(
       message = "DELIVERY OUTCOME IS UNKNOWN. CHECK THE DISPATCH RECORD BEFORE RETRYING.";
     }
 
+
+    if (
+      error.message === "NOTIFICATION_ALREADY_REQUESTED" ||
+      error.message === "NOTIFICATION_ID_CONFLICT"
+    ) {
+      message = "THIS NOTIFICATION REQUEST HAS ALREADY BEEN RECORDED. DO NOT RESEND IT.";
+    }
 
     if (
       error.message ===
@@ -1896,7 +1910,7 @@ async function sendFightNotification(
 
     alert(
       message +
-      "\n\nNo fight information was changed."
+      "\n\nThe fight record was not changed by this notification request."
     );
 
   } finally {
