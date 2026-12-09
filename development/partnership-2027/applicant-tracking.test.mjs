@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {makeApplicantTrackingService} from "./applicant-tracking-service.mjs";
+const source={schemaVersion:2027,type:"personal",packageId:"2027-pack-member",status:"new",email:"one@example.test",fullName:"Private Name",telephone:"Private Telephone"};
+const applications={one:{...source},two:{...source,email:"two@example.test",status:"approved"}},agreements={},links={};
+const users={admin:{uid:"admin",emailVerified:true},one:{uid:"uid-one",emailVerified:true},two:{uid:"uid-two",emailVerified:true},unverified:{uid:"uid-one",emailVerified:false}};
+const accounts={"uid-one":{uid:"uid-one",emailVerified:true,email:"one@example.test"},"uid-two":{uid:"uid-two",emailVerified:true,email:"two@example.test"}};
+let stamp=100;
+const service=makeApplicantTrackingService({verifyIdentity:async c=>users[c?.token],isAdministrator:u=>u==="admin",lookupAccount:async uid=>accounts[uid],readApplication:async id=>applications[id],readAgreement:async id=>agreements[id],readLink:async id=>links[id],findLinksByOwner:async uid=>Object.keys(links).filter(id=>links[id].ownerUid===uid),transactLink:async(id,fn)=>{const next=fn(structuredClone(links[id]??null));if(next===undefined)return {committed:false};links[id]=next;return {committed:true,value:next}},clock:()=>++stamp});
+const a={token:"admin"},one={token:"one"},two={token:"two"};
+const input={applicationId:"one",ownerUid:"uid-one",identityConfirmed:true,evidenceReference:"SYN-REF",reason:"Confirmed applicant identity"};
+const reject=async(p,code)=>assert.rejects(p,e=>e.code===code);
+await reject(service.link(one,input),"UNAUTHORIZED");await reject(service.link(a,{...input,ownerUid:"uid-two"}),"IDENTITY_MISMATCH");await reject(service.link(a,{...input,identityConfirmed:false}),"IDENTITY_CONFIRMATION_REQUIRED");
+await reject(service.getOwn(one,{applicationId:"one"}),"NOT_FOUND");await service.link(a,input);
+await reject(service.link(a,input),"LINK_ALREADY_EXISTS");await reject(service.getOwn(two,{applicationId:"one"}),"NOT_FOUND");await reject(service.getOwn({token:"unverified"},{applicationId:"one"}),"UNAUTHORIZED");
+const p=await service.getOwn(one,{applicationId:"one"});assert.deepEqual(Object.keys(p).sort(),["applicationReference","packageId","packageName","programme","status"].sort());assert.equal(p.status,"received");assert.deepEqual(await service.listOwn(two),[]);
+applications.one.status="in_progress";assert.equal((await service.getOwn(one,{applicationId:"one"})).status,"under_review");applications.one.status="approved";
+for(const [status,expected] of [["draft","agreement_preparing"],["sent","agreement_sent"],["signed","agreement_signed"],["ended","agreement_ended"],["cancelled","agreement_cancelled"]]){agreements.one={schemaVersion:2027,applicationId:"one",programme:"personal",packageId:"2027-pack-member",status,signatureReference:"private"};assert.equal((await service.getOwn(one,{applicationId:"one"})).status,expected)}
+applications.one.status="declined";assert.equal((await service.getOwn(one,{applicationId:"one"})).status,"declined");
+await reject(service.revoke(one,{applicationId:"one",expectedRevision:1,reason:"test"}),"UNAUTHORIZED");await service.revoke(a,{applicationId:"one",expectedRevision:1,reason:"Consent withdrawn"});await reject(service.getOwn(one,{applicationId:"one"}),"NOT_FOUND");assert.deepEqual(await service.listOwn(one),[]);await reject(service.link(a,input),"LINK_ALREADY_EXISTS");
+assert.equal(links.one.audit.r000002.action,"revoke");
+console.log("PASS: explicit identity association, owner-only minimal status, cross-account rejection, verified identity requirement, revocation and audit history.");
