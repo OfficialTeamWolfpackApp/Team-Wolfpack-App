@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {agreement,transaction,validateLedger,figures,summary,renewalAlert,dateValid,ukToday,PACKAGES} from "./ledger.mjs";
+const a=agreement({id:"WP27-1",name:"Test sponsor",programme:"business",packageId:"2027-bronze",cashPence:7500,inKindPence:0,start:"2027-01-01",end:"2027-12-31",agreementStatus:"signed",renewalStatus:"not_contacted"});
+const make=(id,amountPence,status)=>transaction({id,agreementId:a.id,date:"2027-03-01",reference:"ref-"+id,amountPence,status});
+const t=[make("1",4000,"verified"),make("2",2000,"pending"),make("3",-500,"verified")];
+const f=figures(a,t,"2027-12-10");assert.equal(f.received,3500);assert.equal(f.outstanding,4000);assert.equal(f.paymentStatus,"Part paid");assert.equal(f.renewal,"Due within 30 days");
+assert.equal(renewalAlert(a,"2028-01-01"),"Expired");assert.equal(renewalAlert({...a,renewalStatus:"renewed"},"2028-01-01"),"Not applicable");assert.equal(renewalAlert({...a,agreementStatus:"draft"},"2027-12-10"),"Not applicable");
+assert.equal(figures({...a,cashPence:0},[],"2027-12-10").paymentStatus,"No cash due");assert.equal(figures(a,[make("4",10000,"verified")],"2027-12-10").paymentStatus,"Overpaid");assert.equal(figures(a,[make("5",7500,"verified")],"2027-12-10").paymentStatus,"Paid");assert.equal(figures(a,[],"2027-12-10").paymentStatus,"Unpaid");
+assert.equal(dateValid("2027-02-30"),false);const l=validateLedger({schemaVersion:1,agreements:[a],transactions:t});assert.equal(summary(l,"2027-12-10").pendingPayments,1);assert.equal(summary(l,"2027-12-10").cashReceived,3500);
+for(const raw of [{...l,agreements:[a,a]},{...l,transactions:[t[0],t[0]]},{...l,transactions:[{...t[0],agreementId:"missing"}]},{...l,agreements:[{...a,packageId:"2027-pack-member"}]},{...l,transactions:[{...t[0],amountPence:0}]},{...l,agreements:[{...a,end:"2026-12-31"}]}])assert.throws(()=>validateLedger(raw));
+assert.equal(ukToday(new Date("2027-06-30T23:30:00Z")),"2027-07-01");
+for(const [packageId,p] of Object.entries(PACKAGES))assert.equal(agreement({...a,packageId,programme:p.type}).packageId,packageId);
+console.log("37 ledger checks passed.");
