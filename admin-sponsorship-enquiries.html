@@ -33,7 +33,7 @@ function render(data){
   const tier=safeText(item.sponsorshipInterest)||(/Sponsorship interest:\s*(BRONZE|SILVER|GOLD|PLATINUM|CUSTOM)/i.exec(safeText(item.message))||[])[1]||"Not specified";
   badge.textContent=(tierNames[tier.toLowerCase()]||tier.replaceAll("-"," ").toUpperCase())+({personal:" • SUPPORTER",business:" • SPONSORSHIP",creator:" • CREATOR",brand:" • BRAND PARTNER"}[item.type]||" • ENQUIRY");
   const grid=document.createElement("div");grid.className="preview-grid";
-  const pence=Number(item.proposedAmountPence);const amount=Number.isFinite(pence)?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(pence/100):"—";
+  const pence=item.proposedAmountPence==null?NaN:Number(item.proposedAmountPence);const amount=Number.isFinite(pence)?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(pence/100):"—";
   const dateValue=item.createdAt||item.submittedAt;const date=typeof dateValue==="number"?new Date(dateValue).toLocaleString("en-GB"):"—";
   [["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],[item.type==="brand"?"PROPOSED PARTNERSHIP VALUE":"PROPOSED CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["APPLICATION TYPE",item.type],["PACKAGE",tierNames[tier.toLowerCase()]||tier]].forEach(([k,v])=>grid.append(field(k,v)));
   const message=document.createElement("p");message.className="muted";message.textContent=safeText(item.message)||"No additional message.";
@@ -109,7 +109,7 @@ function render(data){
   const details=document.createElement("section");details.className="application-details";details.hidden=true;
   const detailsTitle=document.createElement("h3");detailsTitle.textContent="FULL APPLICATION DETAILS";
   const detailsGrid=document.createElement("div");detailsGrid.className="preview-grid";
-  const detailFields=[["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],["WEBSITE",item.website],["APPLICATION TYPE",item.type],["SPONSORSHIP PACKAGE",tierNames[tier.toLowerCase()]||tier],[item.type==="brand"?"PROPOSED PARTNERSHIP VALUE":"PROPOSED CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["PACKAGE ID",item.packageId],["BIOGRAPHY",item.bio]];
+  const detailFields=[["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],["WEBSITE",item.website],["APPLICATION TYPE",item.type],["SPONSORSHIP PACKAGE",tierNames[tier.toLowerCase()]||tier],[item.type==="brand"?"PROPOSED PARTNERSHIP VALUE":"PROPOSED CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["PACKAGE ID",item.packageId],["TELEPHONE",item.telephone],["BUSINESS SECTOR",item.businessSector],["DISPLAY NAME",item.displayName],["SOCIAL HANDLE",item.socialHandle],["CREATOR CHANNEL",item.creatorName],["PORTFOLIO",item.portfolio],["CONTRIBUTION TYPE",item.contributionType],["CONTRIBUTION BASIS",item.contributionBasis],["PREFERRED START",item.preferredStart],["CONTACT REQUEST",item.contactConsent===true?"Yes":""],["BIOGRAPHY",item.bio]];
   detailFields.forEach(([k,v])=>detailsGrid.append(field(k,v)));
   const fullMessageTitle=document.createElement("strong");fullMessageTitle.textContent="FULL MESSAGE";
   const fullMessage=document.createElement("p");fullMessage.className="muted";fullMessage.style.whiteSpace="pre-wrap";fullMessage.textContent=safeText(item.message)||"No additional message.";
