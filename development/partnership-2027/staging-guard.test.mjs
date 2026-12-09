@@ -1,0 +1,8 @@
+import assert from "node:assert/strict";
+import {stagingConfiguration} from "./staging-guard.mjs";
+const e={PARTNERSHIP_SUBMISSIONS_ENABLED:"true",PARTNERSHIP_EXPECTED_PROJECT_ID:"demo-wolfpack-2027",GCLOUD_PROJECT:"demo-wolfpack-2027",FUNCTIONS_EMULATOR:"true",FIREBASE_DATABASE_EMULATOR_HOST:"127.0.0.1:9000",PARTNERSHIP_DATABASE_URL:"https://demo-wolfpack-2027-default-rtdb.firebaseio.com",PARTNERSHIP_EXPECTED_APP_ID:"test",PARTNERSHIP_ALLOWED_ORIGINS:"http://localhost:8080"};
+assert.ok(stagingConfiguration(e));
+for(const patch of [{PARTNERSHIP_SUBMISSIONS_ENABLED:"false"},{PARTNERSHIP_EXPECTED_PROJECT_ID:"other"},{GCLOUD_PROJECT:"team-wolfpack-app",PARTNERSHIP_EXPECTED_PROJECT_ID:"team-wolfpack-app"},{PARTNERSHIP_DATABASE_URL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app"},{FIREBASE_DATABASE_EMULATOR_HOST:"remote.example:9000"},{FUNCTIONS_EMULATOR:"false"},{PARTNERSHIP_EXPECTED_APP_ID:""},{PARTNERSHIP_ALLOWED_ORIGINS:"*"},{GOOGLE_CLOUD_PROJECT:"other"}])assert.equal(stagingConfiguration({...e,...patch}),null);
+const cloud={...e,GCLOUD_PROJECT:"wolfpack-staging-2027",PARTNERSHIP_EXPECTED_PROJECT_ID:"wolfpack-staging-2027",FUNCTIONS_EMULATOR:"false",FIREBASE_DATABASE_EMULATOR_HOST:"",PARTNERSHIP_DATABASE_URL:"https://wolfpack-staging-2027-default-rtdb.europe-west1.firebasedatabase.app",PARTNERSHIP_ALLOWED_ORIGINS:"https://staging.example.test"};
+assert.ok(stagingConfiguration(cloud));assert.equal(stagingConfiguration({...cloud,PARTNERSHIP_ALLOWED_ORIGINS:"http://staging.example.test"}),null);assert.equal(stagingConfiguration({...cloud,FIREBASE_DATABASE_EMULATOR_HOST:"127.0.0.1:9000"}),null);
+console.log("13 staging-configuration checks passed; production remains blocked.");
