@@ -1,4 +1,5 @@
 // Staging composition only. No onRequest export, no deployed function.
+import {makeDashboardService} from "./dashboard-service.mjs";
 import {getAuth} from "firebase-admin/auth";
 import {getAppCheck} from "firebase-admin/app-check";
 import {getDatabaseWithUrl} from "firebase-admin/database";
@@ -29,6 +30,13 @@ export function makeFirebasePartnershipApi({env,app,administratorUids}){
 export function composePartnershipApi(args){
  const config=partnershipApiConfig(args.env);
  if(!config||args.app?.options?.projectId!==args.env.PARTNERSHIP_EXPECTED_PROJECT_ID)throw Error("Staging API disabled or project mismatch");
- const services={agreements:makeFirebaseAgreementService(args),tracking:makeFirebaseApplicantTracking(args),finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
+ const db=args.getDatabaseWithUrl(config.databaseURL,args.app),read=async p=>(await db.ref(p).once("value")).val(),base="partnership2027Private/";
+ const admins=new Set(args.administratorUids);
+ const dashboard=makeDashboardService({
+  verifyAdministrator:async ctx=>{if((await args.verifyAppCheck(ctx.appCheckToken))?.appId!==config.expectedAppId)return null;const u=await args.verifyIdToken(ctx.idToken,true);return u?.email_verified===true&&admins.has(u.uid)?u.uid:null},
+  listApplications:async(before,limit)=>{let q=db.ref("sponsorshipApplications").orderByKey();if(before!==null)q=q.endAt(before);const snap=await q.limitToLast(limit+1).once("value"),rows=[];snap.forEach(child=>{if(child.key!==before)rows.push({id:child.key,value:child.val()})});return rows.reverse().slice(0,limit)},
+  readApplication:id=>read("sponsorshipApplications/"+id),readAgreement:id=>read(base+"agreements/"+id),readTracking:id=>read(base+"trackingLinks/"+id),readRecognition:id=>read(base+"recognitions/"+id),readRenewal:id=>read(base+"renewals/"+id)
+ });
+ const services={dashboard,agreements:makeFirebaseAgreementService(args),tracking:makeFirebaseApplicantTracking(args),finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
  return makePartnershipApi({readConfig:()=>{const current=partnershipApiConfig(args.env);return current&&JSON.stringify(current)===JSON.stringify(config)?current:null},services,verifyIdToken:args.verifyIdToken,verifyAppCheck:args.verifyAppCheck,administratorUids:args.administratorUids});
 }
