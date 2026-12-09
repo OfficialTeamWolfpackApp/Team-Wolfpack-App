@@ -1,0 +1,1 @@
+{"hosting":{"site":"team-wolfpack-2027-staging","public":"public","ignore":["firebase.json","**/.*","**/node_modules/**"],"headers":[{"source":"**","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]}}
