@@ -1,0 +1,17 @@
+# 2027 partnership application integration (review only)
+
+The development branch includes the 16 package enquiry previews and downloadable enquiry drafts. No production database or function has been changed. The existing public form gate remains false. Creator and brand submissions are explicitly blocked until a compatible backend is implemented. Existing records are preserved.
+
+## Draft server contract
+`application-validation.mjs` exports a pure validator for the future submission endpoint. Inputs are the fields emitted by the local enquiry draft, including programme, packageId, proposedAmountPence (integer or null for a bespoke agreement), and explicit contact consent. The server derives the package basis and status, rejects mismatched prices/categories, and ignores client privileges and timestamps. A brand's proposed value is not payment. The server must add a server-generated creation timestamp and record ID. Do not replace the existing function with this validator alone.
+
+## Release requirements (not verified)
+1. Obtain the actual deployed Firebase function source and Realtime Database security rules, including the administrator authorization model and staging project.
+2. Review existing application records and compatibility with the legacy business and individual package identifiers. Preserve history.
+3. Integrate the validator into a new staged HTTP endpoint. Require valid App Check, explicit allowed origins, POST JSON, bounded request sizes, rate limits and abuse controls; do not rely on client-side validation. Review privacy notices and retention.
+4. Restrict personal application records to the authorized administrators and trusted service account; reject client-side direct writes and unauthorized reads. Test rules in an emulator or staging project. Do not publish records into supporter profiles.
+5. Verify real submissions with synthetic records, rejection of tampered input, duplicate/replay handling, administrator review and status transitions. Verify no public status or record access by email alone.
+6. Build authenticated applicant tracking and admin audit trail before enabling applicant accounts. Keep approval separate from payment verification and public recognition.
+7. Update the front-end endpoint and payload to the reviewed schema, enable categories deliberately, test mobile and desktop, and obtain deployment approval. Never flip the current gate without these steps.
+
+The current downloadable enquiry is user-controlled: no automatic email, Firebase write or payment occurs. The applicant can manually email the completed text file.
