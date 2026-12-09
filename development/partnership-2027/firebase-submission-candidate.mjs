@@ -6,20 +6,18 @@ import {getAppCheck} from "firebase-admin/app-check";
 import {getDatabaseWithUrl,ServerValue} from "firebase-admin/database";
 import {createHmac} from "node:crypto";
 import {makeSubmissionHandler} from "./submission-handler.mjs";
+import {stagingConfiguration} from "./staging-guard.mjs";
 const rateSecret=defineSecret("PARTNERSHIP_RATE_LIMIT_SECRET");
 const app=getApps()[0]||initializeApp();
 export const submitPartnershipApplication2027=onRequest({region:"europe-west1",timeoutSeconds:30,maxInstances:2,cors:false,secrets:[rateSecret]},async(req,res)=>{
- const enabled=process.env.PARTNERSHIP_SUBMISSIONS_ENABLED==="true";
- const expectedAppId=process.env.PARTNERSHIP_EXPECTED_APP_ID||"";
- const allowedOrigins=(process.env.PARTNERSHIP_ALLOWED_ORIGINS||"").split(",").map(s=>s.trim()).filter(Boolean);
+ const config=stagingConfiguration(process.env);
  const origin=req.get("Origin")||"";
  res.set("Cache-Control","no-store");res.set("Vary","Origin");
+ if(!config){res.status(503).json({success:false,error:"NOT_ENABLED"});return}
+ const {databaseURL,expectedAppId,allowedOrigins}=config;
  if(allowedOrigins.includes(origin)){res.set("Access-Control-Allow-Origin",origin);res.set("Access-Control-Allow-Methods","POST, OPTIONS");res.set("Access-Control-Allow-Headers","Content-Type, X-Firebase-AppCheck");}
- // Explicit database instance required; never silently fall back to production.
- const databaseURL=process.env.PARTNERSHIP_DATABASE_URL;
- if(!enabled||!databaseURL||!expectedAppId||!allowedOrigins.length){res.status(503).json({success:false,error:"NOT_ENABLED"});return}
  const db=getDatabaseWithUrl(databaseURL,app);
- const handler=makeSubmissionHandler({enabled,allowedOrigins,expectedAppId,verifyAppCheck:token=>getAppCheck(app).verifyToken(token),
+ const handler=makeSubmissionHandler({enabled:true,allowedOrigins,expectedAppId,verifyAppCheck:token=>getAppCheck(app).verifyToken(token),
   reserveSubmission:async email=>{
    const secret=rateSecret.value();if(!secret||secret.length<32)throw Error("Rate limit secret unavailable");
    const key=createHmac("sha256",secret).update(email.trim().toLowerCase()).digest("hex");
