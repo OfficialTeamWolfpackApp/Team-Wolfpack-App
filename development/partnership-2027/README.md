@@ -15,3 +15,6 @@ The development branch includes the 16 package enquiry previews and downloadable
 7. Update the front-end endpoint and payload to the reviewed schema, enable categories deliberately, test mobile and desktop, and obtain deployment approval. Never flip the current gate without these steps.
 
 The current downloadable enquiry is user-controlled: no automatic email, Firebase write or payment occurs. The applicant can manually email the completed text file.
+
+## Admin management preparation
+The existing authenticated enquiries page now includes programme counts, status/programme filters, search, and a private agreement-draft workflow for manual enquiries or existing records. Existing authorized status and deletion controls are retained unchanged; no new database write is enabled. The draft captures separate proposed cash and product/service amounts, dates, selected 2027 package, proposed benefits and notes. It downloads a text file, not a contract or signed record. Legacy package references require manual selection rather than automatic conversion. No automatic renewal or award is made. Before live release, review authorization, record access, audit trails, agreement persistence and status transitions in staging.
