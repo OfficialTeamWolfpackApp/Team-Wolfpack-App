@@ -175,7 +175,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v33";
+  "team-wolfpack-v34-partnership2027";
 
 
 /* =========================================================
@@ -196,6 +196,13 @@ const APP_FILES = [
   "./fights.html",
   "./pack.html",
   "./sponsors.html",
+  "./sponsorship-application.html",
+  "./sponsorship-packages.html",
+  "./supporter-packages.html",
+  "./creator-packages.html",
+  "./brand-partner-packages.html",
+  "./sponsorship-apply.html",
+  "./partnership-recognition.html",
   "./gallery.html",
   "./merch.html",
   "./contact.html",
