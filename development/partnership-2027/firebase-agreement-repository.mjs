@@ -1,0 +1,28 @@
+// Staging-only server adapter. No deployed endpoint. Identity checks supplied by trusted SDK calls.
+import {makeAgreementService} from "./agreement-service.mjs";
+import {stagingConfiguration} from "./staging-guard.mjs";
+export function makeFirebaseAgreementService({env,app,getDatabaseWithUrl,verifyIdToken,verifyAppCheck,administratorUids,clock=Date.now}){
+ const config=stagingConfiguration(env);
+ if(!config||app?.options?.projectId!==env.PARTNERSHIP_EXPECTED_PROJECT_ID||typeof getDatabaseWithUrl!=="function")throw Error("Staging configuration required");
+ const db=getDatabaseWithUrl(config.databaseURL,app);
+ if(!Array.isArray(administratorUids)||administratorUids.length<1||administratorUids.some(uid=>typeof uid!=="string"||!uid.trim()||uid.length>128))throw Error("Explicit server administrator allowlist required");
+ if(typeof verifyIdToken!=="function"||typeof verifyAppCheck!=="function")throw Error("Trusted verifiers required");
+ const allow=new Set(administratorUids);
+ return makeAgreementService({clock,
+  verifyAdministrator:async context=>{
+   if(typeof context?.idToken!=="string"||!context.idToken||context.idToken.length>8192||typeof context?.appCheckToken!=="string"||!context.appCheckToken||context.appCheckToken.length>8192)return null;
+   const app=await verifyAppCheck(context.appCheckToken);
+   if(app?.appId!==config.expectedAppId)return null;
+   // Caller must bind actual Admin SDK verifyIdToken(token, true), including revocation checks.
+   const user=await verifyIdToken(context.idToken,true);
+   return user?.uid&&allow.has(user.uid)?user.uid:null;
+  },
+  readApplication:async id=>(await db.ref("sponsorshipApplications/"+id).once("value")).val(),
+  transactAgreement:async(id,mutate)=>{
+   const ref=db.ref("partnership2027Private/agreements/"+id),keepAlive=()=>{};
+   // Keep a subscription while the transaction runs so an existing record is available on the initial callback.
+   ref.on("value",keepAlive);
+   try{await ref.once("value");const result=await ref.transaction(mutate,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keepAlive)}
+  }
+ });
+}
