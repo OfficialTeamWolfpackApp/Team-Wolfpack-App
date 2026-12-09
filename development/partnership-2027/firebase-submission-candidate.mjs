@@ -9,18 +9,27 @@ import {makeSubmissionHandler} from "./submission-handler.mjs";
 import {stagingConfiguration} from "./staging-guard.mjs";
 const rateSecret=defineSecret("PARTNERSHIP_RATE_LIMIT_SECRET");
 const app=getApps()[0]||initializeApp();
-export const submitPartnershipApplication2027=onRequest({region:"europe-west1",timeoutSeconds:30,maxInstances:2,cors:false,secrets:[rateSecret]},async(req,res)=>{
- const config=stagingConfiguration(process.env);
+export const submitPartnershipApplication2027=onRequest({region:"europe-west1",timeoutSeconds:30,maxInstances:2,cors:false,secrets:[rateSecret]},makeHttpSubmissionHandler({
+ readConfig:()=>stagingConfiguration(process.env),
+ getDb:databaseURL=>getDatabaseWithUrl(databaseURL,app),
+ verifyAppCheck:token=>getAppCheck(app).verifyToken(token),
+ readSecret:()=>rateSecret.value()
+}));
+// The real HTTP export always uses the actual verifier. Tests inject dependencies only into a local server.
+export function makeHttpSubmissionHandler({readConfig,getDb,verifyAppCheck,readSecret}){
+ return async(req,res)=>{
+ const config=readConfig();
  const origin=req.get("Origin")||"";
  res.set("Cache-Control","no-store");res.set("Vary","Origin");
  if(!config){res.status(503).json({success:false,error:"NOT_ENABLED"});return}
  const {databaseURL,expectedAppId,allowedOrigins}=config;
  if(allowedOrigins.includes(origin)){res.set("Access-Control-Allow-Origin",origin);res.set("Access-Control-Allow-Methods","POST, OPTIONS");res.set("Access-Control-Allow-Headers","Content-Type, X-Firebase-AppCheck");}
- const db=getDatabaseWithUrl(databaseURL,app);
- const handler=makeFirebaseSubmissionHandler({db,allowedOrigins,expectedAppId,verifyAppCheck:token=>getAppCheck(app).verifyToken(token),readSecret:()=>rateSecret.value()});
+ const db=getDb(databaseURL);
+ const handler=makeFirebaseSubmissionHandler({db,allowedOrigins,expectedAppId,verifyAppCheck,readSecret});
  const out=await handler({origin,method:req.method,contentType:req.get("Content-Type")||"",bodyBytes:req.rawBody?.length??0,appCheck:req.get("X-Firebase-AppCheck")||"",body:req.body});
  if(out.status===204){res.status(204).end();return}res.status(out.status).json(out.body);
-});
+ };
+}
 
 // Dependency injection is server-side only; the HTTP export still verifies real App Check.
 export function makeFirebaseSubmissionHandler({db,allowedOrigins,expectedAppId,verifyAppCheck,readSecret}){
