@@ -39,7 +39,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'The database emulator test did not pass.' }
     & $firebase.Source emulators:exec --config firebase.rules-emulator.json --project $project --only database 'node persistence-emulator.test.mjs'
     if ($LASTEXITCODE -ne 0) { throw 'The database persistence integration test did not pass.' }
-    Write-Host 'PASS: all local, isolated database rules and persistence integration tests completed.' -ForegroundColor Green
+    & $firebase.Source emulators:exec --config firebase.rules-emulator.json --project $project --only database 'node http-emulator.test.mjs'
+    if ($LASTEXITCODE -ne 0) { throw 'The loopback HTTP integration test did not pass.' }
+    Write-Host 'PASS: all local, isolated database rules, persistence and HTTP integration tests completed.' -ForegroundColor Green
     $exitCode = 0
 } catch {
     Write-Host ('STOPPED: ' + $_.Exception.Message) -ForegroundColor Red
