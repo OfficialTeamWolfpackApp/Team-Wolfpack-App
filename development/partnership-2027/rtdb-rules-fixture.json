@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sponsorshipApplications": {
+      ".read": "auth != null && auth.uid === 'fixture-admin-2027'",
+      ".write": false,
+      ".indexOn": [
+        "createdAt",
+        "status"
+      ],
+      "$applicationId": {
+        ".write": "auth != null && auth.uid === 'fixture-admin-2027' && data.exists() && !newData.exists()",
+        "status": {
+          ".write": "auth != null && auth.uid === 'fixture-admin-2027' && data.exists() && newData.exists()",
+          ".validate": "newData.isString() && (newData.val() === 'new' || newData.val() === 'in_progress' || newData.val() === 'approved' || newData.val() === 'declined' || newData.val() === 'completed')"
+        }
+      }
+    },
+    "sponsorshipApplicationLimits": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": [
+        "expiresAt"
+      ]
+    },
+    "partnership2027Private": {
+      ".read": "auth != null && auth.uid === 'fixture-admin-2027'",
+      ".write": false
+    },
+    "partnership2027PublicRecognition": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
