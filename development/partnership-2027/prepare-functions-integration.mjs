@@ -18,7 +18,7 @@ if(original.includes("submitPartnershipApplication2027"))throw Error("2027 expor
 if(output===source||output.startsWith(source+path.sep)||source.startsWith(output+path.sep))throw Error("Use a separate, new output directory outside the source");
 try{await fs.lstat(output);throw Error("Output already exists; choose a fresh directory")}catch(e){if(e.code!=="ENOENT")throw e}
 const dir=path.dirname(fileURLToPath(import.meta.url));
-const modules=["application-validation.mjs","submission-handler.mjs","firebase-submission-candidate.mjs","submission-handler.test.mjs"];
+const modules=["application-validation.mjs","submission-handler.mjs","firebase-submission-candidate.mjs","submission-handler.test.mjs","staging-guard.mjs","staging-guard.test.mjs","adapter.mock.test.mjs"];
 const patch=original+(original.endsWith("\n")?"":"\n")+"\n// 2027 partnership staging candidate — gated off by default.\nexports.submitPartnershipApplication2027 = require('./partnership-2027/firebase-submission-candidate.mjs').submitPartnershipApplication2027;\n";
 await fs.mkdir(path.join(output,"functions","partnership-2027"),{recursive:true});
 await fs.writeFile(path.join(output,"functions","index.js"),patch);
