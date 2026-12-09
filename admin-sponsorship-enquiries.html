@@ -35,10 +35,22 @@ function refreshDraftHint(){
  const rule=draftCatalogue[draftValue("draftPackage")];
  draftEl("draftPackageHint").textContent=!rule?"Choose a 2027 package.":rule.minPence===null?"Bespoke agreement; no fixed price.":(rule.fixedPence!==null?"Guide price: ":"Guide minimum: ")+"£"+(rule.minPence/100).toFixed(2)+" "+rule.basis+". Enter the proposed cash and in-kind amounts separately. Final terms require agreement.";
 }
-function clearAgreement(){draftForm.reset();syncDraftPackage();draftMessage("");}
+let resettingDraft=false,draftResetVersion=0;
+function clearAgreement(){
+ draftResetVersion++;
+ resettingDraft=true;
+ try{draftForm.reset();}finally{resettingDraft=false;}
+ syncDraftPackage();draftMessage("");
+}
 draftEl("draftProgramme").addEventListener("change",()=>syncDraftPackage());
 draftEl("draftPackage").addEventListener("change",refreshDraftHint);
-draftForm.addEventListener("reset",()=>setTimeout(()=>{syncDraftPackage();draftMessage("");},0));
+// Native reset occurs after its event. Only manual resets need deferred synchronisation.
+// A later programmatic reset invalidates any earlier queued manual reset.
+draftForm.addEventListener("reset",()=>{
+ if(resettingDraft)return;
+ const version=++draftResetVersion;
+ setTimeout(()=>{if(version===draftResetVersion){syncDraftPackage();draftMessage("");}},0);
+});
 function prepareFromApplication(id,item,tier){
  if(!isAdmin())return;
  clearAgreement();
