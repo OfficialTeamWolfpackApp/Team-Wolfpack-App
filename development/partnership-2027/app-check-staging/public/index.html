@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Team Wolfpack – Staging App Check</title>
+<style>html{color-scheme:dark}body{margin:0;background:#080e18;color:#e9f4ff;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}main{max-width:600px;margin:24px;padding:30px;border:1px solid #3585cd;border-radius:18px;background:#101e2c}h1{font-size:1.8rem;color:#90d9ff}button{background:#ff8600;color:#121212;border:0;padding:12px 16px;border-radius:8px;font-weight:700;margin:6px 6px 6px 0}button:disabled{opacity:.5}#status{padding:16px;background:#07111e;border-left:3px solid #29a7ff;overflow-wrap:anywhere}small{color:#b6c6d5}</style></head>
+<body><main><small>DEVELOPMENT ONLY · NO LIVE DATA</small><h1>Team Wolfpack 2027<br>App Check test</h1><p>Request a genuine staging security token. No personal details or sponsorship records are collected.</p><button id="request" disabled>Request security token</button><button id="copy" disabled>Copy token privately</button><button id="clear" disabled>Clear token</button><p id="status" role="status" aria-live="polite">Loading staging configuration…</p><small>Never paste a token into chat, GitHub, logs or an email. Use the local verification script only.</small></main>
+<script type="module">
+const expectedProject="team-wolfpack-2027-staging",expectedApp="1:201454842724:web:b88641ecf40f3cba3f4071";
+const allowedHosts=[expectedProject+".web.app",expectedProject+".firebaseapp.com"];
+const request=document.getElementById("request"),copy=document.getElementById("copy"),clear=document.getElementById("clear"),status=document.getElementById("status");
+let token=null,appCheck=null,getToken=null;
+function forget(){token=null;copy.disabled=true;clear.disabled=true}
+function code(e){return typeof e?.code==="string"&&/^[a-z0-9_/-]+$/i.test(e.code)?e.code:"unknown"}
+try{
+ if(location.protocol!=="https:"||!allowedHosts.includes(location.hostname))throw Error("Unapproved domain");
+ const result=await fetch("./staging-config.json",{cache:"no-store"});if(!result.ok)throw Error("Missing local staging config");
+ const {firebaseConfig,siteKey}=await result.json();
+ if(firebaseConfig?.projectId!==expectedProject||firebaseConfig?.appId!==expectedApp||typeof siteKey!=="string"||!siteKey)throw Error("Incorrect staging configuration");
+ const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+ const sdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js");
+ getToken=sdk.getToken;appCheck=sdk.initializeAppCheck(initializeApp(firebaseConfig),{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:false});
+ request.disabled=false;status.textContent="Ready. Click Request security token.";
+}catch(e){status.textContent="Setup failed: "+code(e)+". Confirm the staging domain and configuration."}
+request.addEventListener("click",async()=>{forget();request.disabled=true;status.textContent="Requesting token…";try{const result=await getToken(appCheck,true);if(typeof result.token!=="string"||!result.token)throw Error("No token");token=result.token;copy.disabled=false;clear.disabled=false;status.textContent="Token received. Copy it privately for verification; the token is not displayed."}catch(e){status.textContent="Token request failed: "+code(e)}finally{request.disabled=false}});
+copy.addEventListener("click",async()=>{if(!token)return;try{await navigator.clipboard.writeText(token);status.textContent="Token copied. Paste only into the private PowerShell verifier."}catch{status.textContent="Clipboard permission denied. No token has been displayed."}});
+clear.addEventListener("click",()=>{forget();status.textContent="Token cleared from this page. Clear the clipboard separately."});
+window.addEventListener("pagehide",forget);
+</script></body></html>
