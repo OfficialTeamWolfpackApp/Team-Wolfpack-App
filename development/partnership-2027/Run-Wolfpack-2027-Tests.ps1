@@ -37,7 +37,9 @@ try {
     $env:FIREBASE_DATABASE_EMULATOR_HOST = '127.0.0.1:19012'
     & $firebase.Source emulators:exec --config firebase.rules-emulator.json --project $project --only database 'node rules-emulator.test.mjs'
     if ($LASTEXITCODE -ne 0) { throw 'The database emulator test did not pass.' }
-    Write-Host 'PASS: all local and isolated database rules tests completed.' -ForegroundColor Green
+    & $firebase.Source emulators:exec --config firebase.rules-emulator.json --project $project --only database 'node persistence-emulator.test.mjs'
+    if ($LASTEXITCODE -ne 0) { throw 'The database persistence integration test did not pass.' }
+    Write-Host 'PASS: all local, isolated database rules and persistence integration tests completed.' -ForegroundColor Green
     $exitCode = 0
 } catch {
     Write-Host ('STOPPED: ' + $_.Exception.Message) -ForegroundColor Red
