@@ -13,7 +13,7 @@ let unsubscribe=null,latestData=null;
 const statusFilter=document.getElementById("statusFilter");
 statusFilter.addEventListener("change",()=>{if(latestData!==null)render(latestData);});
 const allowedStatuses=["new","in_progress","approved","declined","completed"];
-const tierNames={free:"Free Supporter",pack:"Pack Supporter",loyal:"Loyal Supporter",champion:"Wolfpack Champion","custom-supporter":"Custom Supporter",bronze:"Bronze Sponsor",silver:"Silver Sponsor",gold:"Gold Sponsor",platinum:"Platinum Sponsor",custom:"Custom Business Sponsor"};
+const tierNames={"2027-bronze":"Bronze Sponsor (2027)","2027-silver":"Silver Sponsor (2027)","2027-fight-kit":"Fight Kit Sponsor (2027)","2027-gold":"Gold Sponsor (2027)","2027-pack-member":"Pack Member (2027)","2027-loyal-supporter":"Loyal Supporter (2027)","2027-super-supporter":"Super Supporter (2027)","2027-wolfpack-legend":"Wolfpack Legend (2027)",free:"Free Supporter",pack:"Pack Supporter",loyal:"Loyal Supporter",champion:"Wolfpack Champion","custom-supporter":"Custom Supporter",bronze:"Bronze Sponsor",silver:"Silver Sponsor",gold:"Gold Sponsor",platinum:"Platinum Sponsor",custom:"Custom Business Sponsor"};
 const counters={total:document.getElementById("countTotal"),new:document.getElementById("countNew"),progress:document.getElementById("countProgress"),completed:document.getElementById("countCompleted")};
 function resetCounters(){Object.values(counters).forEach(el=>el.textContent="—");}
 const field=(name,value)=>{const el=document.createElement("div"),label=document.createElement("strong");label.textContent=name;el.append(label,document.createTextNode(value==null||value===""?"—":String(value)));return el;};
