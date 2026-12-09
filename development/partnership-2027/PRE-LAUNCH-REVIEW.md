@@ -22,3 +22,7 @@ Remaining requirements: compatible deployed 2027 HTTP function with genuine end-
 6. Publish only the approved scope, verify public links, existing sign-in and member/sponsor navigation. Keep full online release separately blocked until its readiness requirements are satisfied.
 
 **Decision today:** isolated testing passed; enquiry-only release candidate can be prepared after scope approval; full online production activation is not approved or ready. No main merge or deployment was performed.
+
+
+## Owner approved Option 1 — candidate assembled
+Release branch: `release/2027-sponsorship-enquiry-only`. Candidate commit: `3ba2a3b030e7966ad2b22b9ff9d03517b2d658d2`, parent `05d7625240687399ae24a2358c5cca71b1997aec`. Constructed a single commit from the exact 26 manifest paths, reusing verified development blob SHAs, with no removals. GitHub compare confirmed 1 ahead, 0 behind main, 26 changed paths; the public gate remains false, endpoint blank and enabled programmes empty. No push workflow runs were reported for the candidate at verification time. Main remains on the baseline. No PR merge, production deployment, backend/rules update or billing change. Next: preview and PWA update smoke test, confirm production deployment mechanism and explicit owner approval before release.
