@@ -13,7 +13,7 @@ let unsubscribe=null,latestData=null;
 const statusFilter=document.getElementById("statusFilter");
 statusFilter.addEventListener("change",()=>{if(latestData!==null)render(latestData);});
 const allowedStatuses=["new","in_progress","approved","declined","completed"];
-const tierNames={"2027-bronze":"Bronze Sponsor (2027)","2027-silver":"Silver Sponsor (2027)","2027-fight-kit":"Fight Kit Sponsor (2027)","2027-gold":"Gold Sponsor (2027)","2027-pack-member":"Pack Member (2027)","2027-loyal-supporter":"Loyal Supporter (2027)","2027-super-supporter":"Super Supporter (2027)","2027-wolfpack-legend":"Wolfpack Legend (2027)",free:"Free Supporter",pack:"Pack Supporter",loyal:"Loyal Supporter",champion:"Wolfpack Champion","custom-supporter":"Custom Supporter",bronze:"Bronze Sponsor",silver:"Silver Sponsor",gold:"Gold Sponsor",platinum:"Platinum Sponsor",custom:"Custom Business Sponsor"};
+const tierNames={"2027-creator-connect":"Creator Connect (2027)","2027-creator-spotlight":"Creator Spotlight (2027)","2027-creator-partner":"Creator Partner (2027)","2027-media-partner":"Media Partner (2027)","2027-product-partner":"Product Partner (2027)","2027-service-partner":"Service Partner (2027)","2027-official-brand-partner":"Official Brand Partner (2027)","2027-elite-brand-partner":"Elite Brand Partner (2027)","2027-bronze":"Bronze Sponsor (2027)","2027-silver":"Silver Sponsor (2027)","2027-fight-kit":"Fight Kit Sponsor (2027)","2027-gold":"Gold Sponsor (2027)","2027-pack-member":"Pack Member (2027)","2027-loyal-supporter":"Loyal Supporter (2027)","2027-super-supporter":"Super Supporter (2027)","2027-wolfpack-legend":"Wolfpack Legend (2027)",free:"Free Supporter",pack:"Pack Supporter",loyal:"Loyal Supporter",champion:"Wolfpack Champion","custom-supporter":"Custom Supporter",bronze:"Bronze Sponsor",silver:"Silver Sponsor",gold:"Gold Sponsor",platinum:"Platinum Sponsor",custom:"Custom Business Sponsor"};
 const counters={total:document.getElementById("countTotal"),new:document.getElementById("countNew"),progress:document.getElementById("countProgress"),completed:document.getElementById("countCompleted")};
 function resetCounters(){Object.values(counters).forEach(el=>el.textContent="—");}
 const field=(name,value)=>{const el=document.createElement("div"),label=document.createElement("strong");label.textContent=name;el.append(label,document.createTextNode(value==null||value===""?"—":String(value)));return el;};
@@ -31,11 +31,11 @@ function render(data){
   const card=document.createElement("article");card.className="preview-card";
   const badge=document.createElement("span");badge.className="preview-badge";
   const tier=safeText(item.sponsorshipInterest)||(/Sponsorship interest:\s*(BRONZE|SILVER|GOLD|PLATINUM|CUSTOM)/i.exec(safeText(item.message))||[])[1]||"Not specified";
-  badge.textContent=(tierNames[tier.toLowerCase()]||tier.replaceAll("-"," ").toUpperCase())+(item.type==="personal"?" • SUPPORTER":" • SPONSORSHIP");
+  badge.textContent=(tierNames[tier.toLowerCase()]||tier.replaceAll("-"," ").toUpperCase())+({personal:" • SUPPORTER",business:" • SPONSORSHIP",creator:" • CREATOR",brand:" • BRAND PARTNER"}[item.type]||" • ENQUIRY");
   const grid=document.createElement("div");grid.className="preview-grid";
   const pence=Number(item.proposedAmountPence);const amount=Number.isFinite(pence)?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(pence/100):"—";
   const dateValue=item.createdAt||item.submittedAt;const date=typeof dateValue==="number"?new Date(dateValue).toLocaleString("en-GB"):"—";
-  [["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],["ANNUAL CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["APPLICATION TYPE",item.type],["PACKAGE",tierNames[tier.toLowerCase()]||tier]].forEach(([k,v])=>grid.append(field(k,v)));
+  [["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],[item.type==="brand"?"PROPOSED PARTNERSHIP VALUE":"PROPOSED CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["APPLICATION TYPE",item.type],["PACKAGE",tierNames[tier.toLowerCase()]||tier]].forEach(([k,v])=>grid.append(field(k,v)));
   const message=document.createElement("p");message.className="muted";message.textContent=safeText(item.message)||"No additional message.";
   const heading=document.createElement("strong");heading.textContent="ADDITIONAL MESSAGE";
   const manage=document.createElement("div");manage.className="manage-row";
@@ -109,7 +109,7 @@ function render(data){
   const details=document.createElement("section");details.className="application-details";details.hidden=true;
   const detailsTitle=document.createElement("h3");detailsTitle.textContent="FULL APPLICATION DETAILS";
   const detailsGrid=document.createElement("div");detailsGrid.className="preview-grid";
-  const detailFields=[["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],["WEBSITE",item.website],["APPLICATION TYPE",item.type],["SPONSORSHIP PACKAGE",tierNames[tier.toLowerCase()]||tier],["ANNUAL CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["PACKAGE ID",item.packageId],["BIOGRAPHY",item.bio]];
+  const detailFields=[["APPLICANT",item.fullName],["BUSINESS",item.businessName],["EMAIL",item.email],["LOCATION",item.location],["WEBSITE",item.website],["APPLICATION TYPE",item.type],["SPONSORSHIP PACKAGE",tierNames[tier.toLowerCase()]||tier],[item.type==="brand"?"PROPOSED PARTNERSHIP VALUE":"PROPOSED CONTRIBUTION",amount],["STATUS",item.status||"new"],["SUBMITTED",date],["PACKAGE ID",item.packageId],["BIOGRAPHY",item.bio]];
   detailFields.forEach(([k,v])=>detailsGrid.append(field(k,v)));
   const fullMessageTitle=document.createElement("strong");fullMessageTitle.textContent="FULL MESSAGE";
   const fullMessage=document.createElement("p");fullMessage.className="muted";fullMessage.style.whiteSpace="pre-wrap";fullMessage.textContent=safeText(item.message)||"No additional message.";
