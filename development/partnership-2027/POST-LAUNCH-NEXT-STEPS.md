@@ -17,3 +17,9 @@ The 2027 package pages collect manual enquiries only. Use the user's downloaded 
 
 ## Release boundaries
 Do not merge the old development branch wholesale into main: main contains the selective published build. Keep development and test files out of future production release candidates. Preserve backup/rollback references; any later selective release must be based on current main, with a new tested manifest and approval. No billing, production Firebase configuration or automatic awards enabled by this document.
+
+
+## Phase 12.1–12.2 development update
+Owner reported 20:00 GMT genuine HTTP integration passed: actual staging App Check for each of 16 package submissions into the isolated demo database, rejection/rate limit and administrator access (exit 0). No deployed endpoint or production data changes.
+
+`agreement-service.mjs` and `firebase-agreement-repository.mjs` implement a server-only staging candidate for one initial agreement per approved 2027 application, separate private RTDB path, explicit administrator allowlist plus trusted ID-token and App Check verifiers, optimistic revision checks, atomic per-record history, controlled status transitions and manually reviewed signature reference (not e-signature or legal verification). Terms are immutable after signing; renewal terms require a separate later design. No client-created record, actual signature, payment, role or public badge. Approval is read-checked at creation and signing, not atomic with the separate legacy application path; production integration needs a reviewed cross-record consistency/audit policy. Unit checks pass. Actual demo RTDB test uses synthetic auth/App Check, tests concurrent revisions, private read/write rules and recovery; Windows execution pending. No endpoint, browser integration, Firebase rules change, staging/production deployment or billing change.
