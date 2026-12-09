@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {makeDashboardService} from "./dashboard-service.mjs";
+const item={schemaVersion:2027,type:"business",packageId:"2027-bronze",status:"new",fullName:"Synthetic",email:"private@example.test"};
+const values=Array.from({length:51},(_,i)=>({id:"id"+String(99-i),value:i===1?{...item,schemaVersion:1}:item}));
+const s=makeDashboardService({verifyAdministrator:async c=>c==="admin"?"admin":null,listApplications:async(before,limit)=>{assert.equal(limit,51);return before?[]:values},readApplication:async id=>id==="id99"?item:null,readAgreement:async()=>({status:"signed",revision:3,terms:{cashPence:100},signatureReference:"secret"}),readTracking:async()=>({state:"linked",ownerUid:"private"}),readRecognition:async()=>null,readRenewal:async()=>null});
+const bad=(p,code)=>assert.rejects(p,e=>e.code===code);
+await bad(s.list("member",{}),"UNAUTHORIZED");await bad(s.detail("member",{applicationId:"id99"}),"UNAUTHORIZED");
+const page=await s.list("admin",{});assert.equal(page.items.length,49);assert.equal(page.nextBefore,"id50");assert.equal(page.items[0].email,undefined);
+assert.equal((await s.list("admin",{before:page.nextBefore})).items.length,0);
+const d=await s.detail("admin",{applicationId:"id99"});assert.equal(d.agreement.status,"signed");assert.equal(d.agreement.signatureReference,undefined);assert.equal(d.tracking.ownerUid,undefined);
+await bad(s.detail("admin",{applicationId:"missing"}),"NOT_FOUND");await bad(s.list("admin",{role:"admin"}),"INVALID_INPUT");
+console.log("PASS: bounded dashboard pages, 2027-only filtering, administrator gate, minimal detail, no writes.");
