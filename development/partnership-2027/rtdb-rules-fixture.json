@@ -26,7 +26,12 @@
     },
     "partnership2027Private": {
       ".read": "auth != null && auth.uid === 'fixture-admin-2027'",
-      ".write": false
+      ".write": false,
+      "trackingLinks": {
+        ".indexOn": [
+          "ownerUid"
+        ]
+      }
     },
     "partnership2027PublicRecognition": {
       ".read": false,
