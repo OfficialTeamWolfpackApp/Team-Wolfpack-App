@@ -72,6 +72,9 @@ try{
  await page.getByRole("button",{name:"PREPARE AGREEMENT DRAFT"}).click();
  assert.equal(await page.locator("#draftProgramme").inputValue(),"brand");assert.equal(await page.locator("#draftPackage").inputValue(),"2027-product-partner");assert.equal(await page.locator("#draftCash").inputValue(),"");
  await page.locator("#draftInKind").fill("50");await page.locator("#draftStart").fill("2027-01-01");await page.locator("#draftEnd").fill("2027-12-31");await page.locator("#draftBenefits").fill("Synthetic benefit");
+ assert.equal(await page.locator("#draftPackage").inputValue(),"2027-product-partner","Prepared package must remain selected after filling the draft");
+ const invalid=await page.locator("#agreementForm").evaluate(form=>[...form.elements].filter(el=>el.willValidate&&!el.validity.valid).map(el=>({id:el.id,message:el.validationMessage})));
+ assert.deepEqual(invalid,[],"Agreement form failed native validation before download");
  const [agreement]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:/DOWNLOAD AGREEMENT DRAFT/}).click()]);
  const agreementText=await fs.readFile(await agreement.path(),"utf8");assert.ok(agreementText.includes("Proposed in-kind value: £50.00"));assert.ok(agreementText.includes("Not signed, not submitted"));
  assert.equal(await page.evaluate(()=>window.__fixture.writes.length),0);
