@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import {makeRenewalService,renewalWindow} from "./renewal-service.mjs";
+const records={},a={schemaVersion:2027,agreementId:"WP27-one",status:"signed",name:"Synthetic",programme:"personal",packageId:"2027-pack-member",terms:{end:"2027-12-31"}};
+const args={verifyAdministrator:async c=>c==="admin"?"admin":null,readAgreement:async id=>["one","two","three"].includes(id)?{...a,agreementId:"WP27-"+id}:null,readRenewal:async id=>structuredClone(records[id]),transactRenewal:async(id,fn)=>{const r=fn(structuredClone(records[id]));if(r===undefined)return {committed:false};records[id]=structuredClone(r);return {committed:true,value:r}},clock:()=>Date.parse("2027-12-10T12:00:00Z")};
+const s=makeRenewalService(args),bad=(p,code)=>assert.rejects(p,e=>e.code===code);
+for(const [today,status] of [["2027-11-30","not_due"],["2027-12-01","within_30_days"],["2027-12-17","within_14_days"],["2027-12-24","within_7_days"],["2027-12-31","within_7_days"],["2028-01-01","expired"]])assert.equal(renewalWindow("2027-12-31",today).status,status);
+const input={applicationId:"one",terms:{packageId:"2027-loyal-supporter",cashPence:2500,inKindPence:0,start:"2028-01-01",end:"2028-12-31",benefits:"Synthetic renewed benefits"},reason:"Draft"};
+await bad(s.create("member",input),"UNAUTHORIZED");
+await bad(s.create("admin",{...input,terms:{...input.terms,packageId:"2027-gold"}}),"INVALID_TERMS");
+await bad(s.create("admin",{...input,terms:{...input.terms,start:"2027-12-31"}}),"OVERLAPPING_OR_PAST_TERM");
+await bad(s.create("admin",{...input,terms:{...input.terms,end:"2028-06-01"}}),"ANNUAL_TERM_REQUIRED");
+assert.equal((await s.preview("admin",{applicationId:"one"})).status,"within_30_days");
+await s.create("admin",input);await bad(s.create("admin",input),"RENEWAL_EXISTS");
+const update=(action,expectedRevision,other={})=>s.update("admin",{applicationId:"one",action,expectedRevision,reason:"Synthetic review",...other});
+await bad(update("approve",1),"INVALID_TRANSITION");
+await update("revise",1,{terms:{...input.terms,packageId:"2027-pack-member",cashPence:1000}});
+await update("offer",2);
+await bad(update("accept",3),"ACCEPTANCE_REQUIRED");
+await bad(update("offer",2),"REVISION_CONFLICT");
+await update("accept",3,{confirmAccepted:true,acceptanceReference:"SYN-CONSENT"});
+await bad(update("revise",4,{terms:input.terms}),"INVALID_TRANSITION");
+a.status="cancelled";await bad(update("approve",4),"AGREEMENT_NOT_ELIGIBLE");a.status="signed";
+const r=await update("approve",4);assert.equal(r.status,"approved_pending_activation");assert.equal(r.acceptanceReference,"SYN-CONSENT");assert.equal(Object.keys(r.history).length,5);
+assert.equal((await makeRenewalService(args).preview("admin",{applicationId:"one"})).renewal.revision,5);
+assert.equal(a.packageId,"2027-pack-member");
+for(const [id,action] of [["two","decline"],["three","cancel"]]){
+ await s.create("admin",{...input,applicationId:id});
+ await s.update("admin",{applicationId:id,expectedRevision:1,action:"offer",reason:"Offer recorded"});
+ const ended=await s.update("admin",{applicationId:id,expectedRevision:2,action,reason:"Offer closed"});
+ assert.equal(ended.status,action==="decline"?"declined":"cancelled");
+ await bad(s.update("admin",{applicationId:id,expectedRevision:3,action:"offer",reason:"Try reopening"}),"INVALID_TRANSITION");
+}
+console.log("PASS: UK renewal windows, annual non-overlap, package validation, duplicate prevention, consent, approval, immutable accepted terms and audit recovery.");
