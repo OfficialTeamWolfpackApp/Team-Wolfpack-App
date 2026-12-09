@@ -1,0 +1,6 @@
+import assert from "node:assert/strict";
+import {RECOGNITION,recognitionDraft} from "./recognition.mjs";
+let count=0;
+for(const r of RECOGNITION){const base={programme:r.programme,packageId:r.packageId,name:"Test applicant",agreementReference:"WP-2027-1",certificateReference:"CERT-1",start:"2027-01-01",end:"2027-12-31",agreementVerified:true,publicConsent:false,displayName:"Test public",email:"private@example.com",cashPence:10000,role:"admin"};const result=recognitionDraft(base);assert.equal(result.draft.status,"draft");assert.equal(result.draft.badgeId,r.badgeId);assert.equal(result.publicProfileProposal,null);assert.ok(!("email" in result.draft)&&!("role" in result.draft)&&!("cashPence" in result.draft));assert.throws(()=>recognitionDraft({...base,agreementVerified:false}));assert.throws(()=>recognitionDraft({...base,programme:"invalid"}));assert.throws(()=>recognitionDraft({...base,end:"2026-12-31"}));assert.throws(()=>recognitionDraft({...base,publicConsent:true,displayName:""}));const pub=recognitionDraft({...base,publicConsent:true}).publicProfileProposal;assert.equal(pub.displayName,"Test public");assert.ok(!("email" in pub)&&!("name" in pub)&&!("agreementReference" in pub));count+=10;}
+assert.equal(new Set(RECOGNITION.map(x=>x.badgeId)).size,16);count++;
+console.log(count+" recognition checks passed.");
