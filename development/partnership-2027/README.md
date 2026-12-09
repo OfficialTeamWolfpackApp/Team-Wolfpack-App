@@ -68,3 +68,7 @@ Owner's 17:18 GMT Windows run passed all three emulator sessions, including actu
 
 ## Approved staging project created
 Owner explicitly approved creation of a separate staging project without paid billing. Firebase console confirmed `team-wolfpack-2027-staging` exists on Spark (no-cost plan). Gemini and Analytics were disabled in the creation wizard. No app registration, App Check provider, database, deployment or billing upgrade has been performed yet. Production stays unchanged. Genuine App Check verification remains pending.
+
+
+## Staging web app registration
+Registered `Team Wolfpack 2027 Staging Web` in the separate Spark staging project; Firebase Hosting checkbox was left unchecked. App Check console shows the staging app unregistered for attestation. Fraud Defense (reCAPTCHA Enterprise) requires a score-based site key from Google Cloud; the browser could not access the staging Cloud Console page (HTTP 403). No attestation, billing, hosting, enforcement, credentials or production configuration was changed. Use a separate domain-restricted staging site key, never the production key. The free plan remains intact. Genuine App Check testing is pending.
