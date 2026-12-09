@@ -17,9 +17,16 @@ export const submitPartnershipApplication2027=onRequest({region:"europe-west1",t
  const {databaseURL,expectedAppId,allowedOrigins}=config;
  if(allowedOrigins.includes(origin)){res.set("Access-Control-Allow-Origin",origin);res.set("Access-Control-Allow-Methods","POST, OPTIONS");res.set("Access-Control-Allow-Headers","Content-Type, X-Firebase-AppCheck");}
  const db=getDatabaseWithUrl(databaseURL,app);
- const handler=makeSubmissionHandler({enabled:true,allowedOrigins,expectedAppId,verifyAppCheck:token=>getAppCheck(app).verifyToken(token),
+ const handler=makeFirebaseSubmissionHandler({db,allowedOrigins,expectedAppId,verifyAppCheck:token=>getAppCheck(app).verifyToken(token),readSecret:()=>rateSecret.value()});
+ const out=await handler({origin,method:req.method,contentType:req.get("Content-Type")||"",bodyBytes:req.rawBody?.length??0,appCheck:req.get("X-Firebase-AppCheck")||"",body:req.body});
+ if(out.status===204){res.status(204).end();return}res.status(out.status).json(out.body);
+});
+
+// Dependency injection is server-side only; the HTTP export still verifies real App Check.
+export function makeFirebaseSubmissionHandler({db,allowedOrigins,expectedAppId,verifyAppCheck,readSecret}){
+ return makeSubmissionHandler({enabled:true,allowedOrigins,expectedAppId,verifyAppCheck,
   reserveSubmission:async email=>{
-   const secret=rateSecret.value();if(!secret||secret.length<32)throw Error("Rate limit secret unavailable");
+   const secret=readSecret();if(!secret||secret.length<32)throw Error("Rate limit secret unavailable");
    const key=createHmac("sha256",secret).update(email.trim().toLowerCase()).digest("hex");
    const hour=Math.floor(Date.now()/3600000);
    // Private, bounded, one-hour bucket: at most 40 project submissions and 3 per email.
@@ -33,6 +40,4 @@ export const submitPartnershipApplication2027=onRequest({region:"europe-west1",t
   },
   saveApplication:async record=>{await db.ref("sponsorshipApplications").push({...record,createdAt:ServerValue.TIMESTAMP})}
  });
- const out=await handler({origin,method:req.method,contentType:req.get("Content-Type")||"",bodyBytes:req.rawBody?.length??0,appCheck:req.get("X-Firebase-AppCheck")||"",body:req.body});
- if(out.status===204){res.status(204).end();return}res.status(out.status).json(out.body);
-});
+}
