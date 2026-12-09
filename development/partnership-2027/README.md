@@ -72,3 +72,7 @@ Owner explicitly approved creation of a separate staging project without paid bi
 
 ## Staging web app registration
 Registered `Team Wolfpack 2027 Staging Web` in the separate Spark staging project; Firebase Hosting checkbox was left unchecked. App Check console shows the staging app unregistered for attestation. Fraud Defense (reCAPTCHA Enterprise) requires a score-based site key from Google Cloud; the browser could not access the staging Cloud Console page (HTTP 403). No attestation, billing, hosting, enforcement, credentials or production configuration was changed. Use a separate domain-restricted staging site key, never the production key. The free plan remains intact. Genuine App Check testing is pending.
+
+
+## Staging App Check registered
+Owner enabled the reCAPTCHA Enterprise API and created a score-based web site key restricted to `team-wolfpack-2027-staging.firebaseapp.com` and `team-wolfpack-2027-staging.web.app`. Firebase Console confirmed Fraud Defense attestation Registered for the staging web app, retaining one-hour token TTL and Spark plan. No enforcement changes, hosting deployment, billing upgrade, production changes or genuine token verification have been made. Next prerequisite is a minimal staging-only web page on an authorised domain and verification of a genuine App Check token with the Admin SDK; never log or commit bearer tokens.
