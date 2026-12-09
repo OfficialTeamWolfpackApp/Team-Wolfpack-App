@@ -132,11 +132,12 @@ const FIREBASE_CONFIG={apiKey:'AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY',authDoma
 // Public reCAPTCHA Enterprise site key from Firebase App Check; verify against console before release.
 const APP_CHECK_SITE_KEY='6LfYlcltAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR';
 // Confirm the deployed function URL before publishing.
-const SUBMISSION_URL='https://europe-west1-team-wolfpack-app.cloudfunctions.net/submitSponsorshipApplication';
+const SUBMISSION_URL=''; // Set only to the verified new 2027 endpoint after staging tests.
 // Release gate: do not accept live submissions until production function, App Check and rules are verified.
 // The 2027 package identifiers and prices require backend validation updates before release.
 // Creator and brand-partner submission schemas are not deployed; these are enquiry previews only.
 const LIVE_SUBMISSIONS_ENABLED=false;
+const ENABLED_PROGRAMMES=[]; // Enable only categories validated on the deployed 2027 endpoint.
 const PACKAGE_OPTIONS={"business":[["2027-bronze","Bronze Sponsor — £75/year",75,75],["2027-silver","Silver Sponsor — £150/year",150,150],["2027-fight-kit","Fight Kit Sponsor — £300/year",300,300],["2027-gold","Gold Sponsor — £500+/year",null,500]],"personal":[["2027-pack-member","Pack Member — £10/year",10,10],["2027-loyal-supporter","Loyal Supporter — £25/year",25,25],["2027-super-supporter","Super Supporter — £50/year",50,50],["2027-wolfpack-legend","Wolfpack Legend — £100/year",100,100]],"creator":[["2027-creator-connect","Creator Connect — £20 / year",20,20,"annual contribution"],["2027-creator-spotlight","Creator Spotlight — £50 / year",50,50,"annual contribution"],["2027-creator-partner","Creator Partner — £100 / year",100,100,"annual contribution"],["2027-media-partner","Media Partner — bespoke agreement",null,null,"bespoke agreement"]],"brand":[["2027-product-partner","Product Partner — £50+ in product value",null,50,"product value"],["2027-service-partner","Service Partner — £100+ in service value",null,100,"service value"],["2027-official-brand-partner","Official Brand Partner — £250+ in annual value",null,250,"annual value"],["2027-elite-brand-partner","Elite Brand Partner — £500+ in annual value",null,500,"annual value"]]};
 const form=document.getElementById('applicationForm'),status=document.getElementById('status'),button=document.getElementById('submitButton');
 const type=document.getElementById('type'),businessWrap=document.getElementById('businessWrap'),businessName=document.getElementById('businessName'),packageChoice=document.getElementById('packageChoice'),amount=document.getElementById('amount');
@@ -168,7 +169,7 @@ function syncType(){const k=type.value;
  document.getElementById('organisationLabel').textContent=k==='brand'?'Brand name *':'Business / organisation name *';
  document.getElementById('bioLabel').textContent=({business:'What would you like to promote? *',personal:'Tell us about yourself and your support *',creator:'Describe your content or collaboration ideas *',brand:'Describe your proposed contribution and goals *'})[k];
  document.getElementById('messageLabel').textContent=({business:'Preferred branding placements / additional details (optional)',personal:'What would you like from your supporter package? (optional)',creator:'Skills and other collaboration ideas (optional)',brand:'Additional partnership details (optional)'})[k];
- button.disabled=!LIVE_SUBMISSIONS_ENABLED||!['business','personal'].includes(type.value);const organisation=type.value==='business'||type.value==='brand';businessWrap.classList.toggle('hidden',!organisation);businessName.required=organisation;businessName.disabled=!organisation;if(!organisation)businessName.value='';packageChoice.replaceChildren(new Option('Choose an option',''));for(const [id,label] of PACKAGE_OPTIONS[type.value])packageChoice.add(new Option(label,id));syncAmount();}
+ button.disabled=!LIVE_SUBMISSIONS_ENABLED||!ENABLED_PROGRAMMES.includes(type.value);const organisation=type.value==='business'||type.value==='brand';businessWrap.classList.toggle('hidden',!organisation);businessName.required=organisation;businessName.disabled=!organisation;if(!organisation)businessName.value='';packageChoice.replaceChildren(new Option('Choose an option',''));for(const [id,label] of PACKAGE_OPTIONS[type.value])packageChoice.add(new Option(label,id));syncAmount();}
 type.addEventListener('change',syncType);packageChoice.addEventListener('change',syncAmount);syncType();
 const requested=new URLSearchParams(location.search).get('package');if(requested){const matchingType=Object.keys(PACKAGE_OPTIONS).find(kind=>PACKAGE_OPTIONS[kind].some(([id])=>id===requested));if(matchingType){type.value=matchingType;syncType();packageChoice.value=requested;syncAmount();}}
 let appCheck=null,getToken=null;
@@ -191,26 +192,19 @@ document.getElementById('downloadEnquiry').addEventListener('click',()=>{
  const objectUrl=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=objectUrl;link.download='team-wolfpack-2027-enquiry.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);setStatus('Enquiry prepared for download. It has not been sent to Team Wolfpack.','success');
 });
 form.addEventListener('reset',()=>setTimeout(()=>{syncType();setStatus('Form cleared. No details were submitted.');},0));
-if(LIVE_SUBMISSIONS_ENABLED){
+if(LIVE_SUBMISSIONS_ENABLED&&SUBMISSION_URL&&ENABLED_PROGRAMMES.length){
  try{
  const {initializeApp}=await import('https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js');
  const check=await import('https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js');
  const app=initializeApp(FIREBASE_CONFIG);
  appCheck=check.initializeAppCheck(app,{provider:new check.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true});getToken=check.getToken;
- button.disabled=!['business','personal'].includes(type.value);
+ button.disabled=!ENABLED_PROGRAMMES.includes(type.value);
  }catch(error){console.error('Sponsorship form setup:',error);setStatus('Secure submissions are unavailable. Download your enquiry instead.','error');}
 }else{setStatus('Online submissions are closed. Download your completed enquiry to send yourself.');}
 form.addEventListener('submit',async event=>{
- event.preventDefault();if(!LIVE_SUBMISSIONS_ENABLED||!['business','personal'].includes(type.value)||!appCheck||!form.reportValidity())return;
- if(value('websiteTrap')){setStatus('Unable to submit.','error');return;}
- const pounds=Number(value('amount'));
- if(!Number.isFinite(pounds)||pounds<0||pounds>100000||Math.abs(Math.round(pounds*100)-pounds*100)>1e-7){setStatus('Enter a valid amount in pounds and pence.','error');return;}
- const interest=packageChoice.value;
- if(!interest){setStatus('Select a sponsorship interest.','error');return;}
- const selected=PACKAGE_OPTIONS[type.value].find(([id])=>id===interest);
- if(!selected||pounds<selected[3]||(selected[2]!==null&&pounds!==selected[2])){setStatus('Enter the correct package contribution.','error');return;}
- const payload={type:type.value,fullName:value('fullName'),businessName:type.value==='business'?value('businessName'):'',location:value('location'),email:value('email'),website:value('website'),bio:value('bio'),packageId:type.value==='business'?'business':interest,sponsorshipInterest:interest,proposedAmountPence:Math.round(pounds*100),message:`Sponsorship interest: ${interest.toUpperCase()}\n${value('message')}`.trim(),websiteTrap:''};
- if(payload.message.length>1500){setStatus('Additional information is too long.','error');return;}
+ event.preventDefault();if(!LIVE_SUBMISSIONS_ENABLED||!SUBMISSION_URL||!ENABLED_PROGRAMMES.includes(type.value)||!appCheck||!form.reportValidity())return;
+ const payload=buildDraft();if(!payload)return;
+ payload.websiteTrap='';
  button.disabled=true;setStatus('Submitting securely…');
  try{
   const {token}=await getToken(appCheck,false);
