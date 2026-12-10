@@ -770,6 +770,8 @@ textarea{
 
 }
   
+.fight-list-filter{margin:16px 0 22px;padding:15px;border:1px solid #67dcff45;border-radius:12px;background:#0c1b27}.fight-list-filter label{display:block;color:#a7e8ff;font-size:12px;font-weight:800;margin:0 0 6px}.fight-list-filter input,.fight-list-filter select{width:100%;min-width:0;min-height:44px;font-size:16px}.fight-filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.fight-list-filter button{min-height:44px}.fight-list-filter p{font-size:12px;color:#bbd8e5;margin:12px 0 0}.fight-list-filter :focus-visible{outline:3px solid #a8edff;outline-offset:2px}.fight-match,.fight-meta{overflow-wrap:anywhere}
+@media(max-width:400px){.fight-filter-options{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -1252,6 +1254,12 @@ CANCEL EDIT
 Upcoming, completed, postponed and cancelled Team Wolfpack fights.
 </p>
 
+<form id="fightListFilter" class="fight-list-filter" role="search">
+ <label for="fightSearch">SEARCH FIGHTS</label><input id="fightSearch" type="search" maxlength="100" placeholder="Fighter, opponent, venue or promotion">
+ <div class="fight-filter-options"><div><label for="fightFilterStatus">STATUS</label><select id="fightFilterStatus"><option value="all">All statuses</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option></select></div><div><label for="fightSort">DATE ORDER</label><select id="fightSort"><option value="earliest">Earliest first</option><option value="latest">Latest first</option></select></div></div>
+ <div class="button-row"><button type="submit" class="button">SEARCH / FILTER</button><button type="button" class="button secondary" id="clearFightFilter">CLEAR</button></div>
+ <p id="fightFilterResults" role="status" aria-live="polite">Loading fights…</p>
+</form>
 <div
   id="fightList"
   class="fight-list"
@@ -1538,6 +1546,7 @@ const fightList =
 let currentUser = null;
 
 let fightsCache = {};
+let fightListReady=false,fightListFailed=false;
 
 const imageUploads = {
   fighter: document.getElementById("fighterImageUpload"),
@@ -2185,42 +2194,20 @@ function resultClass(value){
    RENDER FIGHTS
 ========================================= */
 
+// WOLFPACK FIGHT LIST START
+function selectFightEntries(data,query,status,sort){
+ const terms=String(query||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const stamp=f=>{if(f.dateTba)return null;const n=Number(f.dateTimestamp);return Number.isFinite(n)&&n>0?n:null};
+ return Object.entries(data||{}).filter(([,f])=>f&&typeof f==="object"&&
+  (status==="all"||(f.status||"upcoming")===status)&&terms.every(t=>[f.fighterName,f.opponent,f.promotion,f.eventName,f.venue,f.fightType].map(x=>String(x||"")).join(" ").toLowerCase().includes(t)))
+  .sort((a,b)=>{const x=stamp(a[1]),y=stamp(b[1]);if(x===null)return y===null?0:1;if(y===null)return -1;return sort==="latest"?y-x:x-y});
+}
 function renderFights(){
-
-  const entries =
-    Object.entries(
-      fightsCache
-    );
-
-
-  if(!entries.length){
-
-    fightList.innerHTML =
-      `
-        <div class="empty">
-          NO FIGHTS HAVE BEEN ADDED YET
-        </div>
-      `;
-
-    return;
-  }
-
-
-  entries.sort(
-    function(a,b){
-
-      return (
-        Number(
-          a[1].dateTimestamp || 0
-        ) -
-        Number(
-          b[1].dateTimestamp || 0
-        )
-      );
-
-    }
-  );
-
+ if(!fightListReady||fightListFailed)return;
+ const entries=selectFightEntries(fightsCache,document.getElementById("fightSearch").value,document.getElementById("fightFilterStatus").value,document.getElementById("fightSort").value);
+ const total=Object.values(fightsCache).filter(f=>f&&typeof f==="object").length;
+ document.getElementById("fightFilterResults").textContent=entries.length+" of "+total+" fights shown";
+ if(!entries.length){fightList.innerHTML='<div class="empty">'+(total?"NO FIGHTS MATCH YOUR FILTERS":"NO FIGHTS HAVE BEEN ADDED YET")+'</div>';return;}
 
   fightList.innerHTML =
     entries
@@ -2329,7 +2316,7 @@ function renderFights(){
                 <button
                   class="button edit"
                   type="button"
-                  onclick="editFight('${id}')"
+                  data-fight-action="edit" data-fight-id="${escapeHTML(id)}"
                 >
                   EDIT
                 </button>
@@ -2337,7 +2324,7 @@ function renderFights(){
                 <button
                   class="button danger"
                   type="button"
-                  onclick="deleteFight('${id}')"
+                  data-fight-action="delete" data-fight-id="${escapeHTML(id)}"
                 >
                   DELETE
                 </button>
@@ -2354,6 +2341,13 @@ function renderFights(){
 }
 
 
+document.getElementById("fightListFilter").addEventListener("submit",e=>{e.preventDefault();renderFights()});
+document.getElementById("clearFightFilter").addEventListener("click",()=>{document.getElementById("fightSearch").value="";document.getElementById("fightFilterStatus").value="all";document.getElementById("fightSort").value="earliest";renderFights();document.getElementById("fightSearch").focus()});
+fightList.addEventListener("click",e=>{const btn=e.target.closest("button[data-fight-action]");if(!btn||!fightList.contains(btn)||!isAdmin(currentUser)||!Object.hasOwn(fightsCache,btn.dataset.fightId))return;
+ if(btn.dataset.fightAction==="edit")window.editFight(btn.dataset.fightId);else if(btn.dataset.fightAction==="delete")window.deleteFight(btn.dataset.fightId);
+});
+// WOLFPACK FIGHT LIST END
+
 /* =========================================
    LIVE DATABASE
 ========================================= */
@@ -2365,6 +2359,7 @@ onValue(
   ),
   function(snapshot){
 
+    fightListReady=true;fightListFailed=false;
     fightsCache =
       snapshot.val() || {};
 
@@ -2378,6 +2373,7 @@ onValue(
       error
     );
 
+    fightListFailed=true;document.getElementById("fightFilterResults").textContent="Fight database unavailable.";
     fightList.innerHTML =
       `
         <div class="empty">
