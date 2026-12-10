@@ -9999,6 +9999,18 @@ function mergeWolfpackPostponedFights(realtime, firestore) {
 }
 /* WOLFPACK_HOME_COMBINED_COORDINATOR_V1 */
 
+function isPastHomeFightDate(f) {
+  if(f.dateTba===true)return false;
+  const raw=String(f.date||f.fightDate||"").trim();
+  const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  if(!match)return false;
+  const date=match[1]+"-"+match[2]+"-"+match[3],parsed=new Date(date+"T00:00:00Z");
+  if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return false;
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const today=["year","month","day"].map(type=>parts.find(p=>p.type===type).value).join("-");
+  return date<today;
+}
+
 function updateHomepageFights() {
 
   if (
@@ -10049,6 +10061,7 @@ function updateHomepageFights() {
   const visibleUpcoming =
     combinedUpcoming.filter(function(f) {
 
+      if(isPastHomeFightDate(f))return false;
       const fighterId = getFightFighterId(f);
 
       const fighterStatus =
