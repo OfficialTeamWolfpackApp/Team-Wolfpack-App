@@ -7473,6 +7473,35 @@ span:last-child{
 .wolf-member-actions{display:flex;flex-wrap:wrap;gap:10px}
 .wolf-member-actions a{display:inline-block;flex:1 1 150px;text-align:center;text-decoration:none;color:white;font-size:13px;font-weight:800;padding:12px 10px;border-radius:10px;border:1px solid #43c8ff;background:rgba(0,160,245,.17)}
 .wolf-member-actions a:last-child{border-color:#ff8c43;background:rgba(255,110,0,.13)}
+
+/* 2027 homepage shortcuts — scoped to this section. */
+#homeQuickAccess .quick-access-title{margin:0 0 20px}
+#homeQuickAccess .quick-access-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:12px;
+}
+#homeQuickAccess .quick-access-grid > .quick-access-link{
+  grid-column:auto;grid-row:auto;width:100%;min-width:0;
+  min-height:76px;margin:0;padding:14px 12px;box-sizing:border-box;
+  gap:8px;border-color:#42d9ff;
+  background:linear-gradient(145deg,#102d41,#07111d);
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+}
+#homeQuickAccess .quick-access-link:nth-child(even){
+  border-color:#ff852e;background:linear-gradient(145deg,#382015,#120b09);
+}
+#homeQuickAccess .quick-access-link span:last-child{color:#70e2ff;flex:0 0 28px;width:28px;height:28px;font-size:18px}
+#homeQuickAccess .quick-access-link:nth-child(even) span:last-child{color:#ffb36b}
+#homeQuickAccess .quick-access-link:last-child{
+  border-color:#ff3fae;background:linear-gradient(135deg,#10283b,#111323,#35122e);
+}
+#homeQuickAccess .quick-access-link:last-child span:last-child{color:#ff8fd3}
+#homeQuickAccess .quick-access-link span:first-child{font-size:clamp(12px,1.4vw,15px);white-space:normal;overflow-wrap:anywhere}
+#homeQuickAccess .quick-access-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  #homeQuickAccess .quick-access-link{transition:none;transform:none}
+}
 </style>
 
 <link rel="stylesheet" href="wolfpack-home-countdown.css">
@@ -8007,36 +8036,35 @@ VIEW ALL FIGHTS →
 </section>
 
 <!-- QUICK ACCESS -->
-
-<section class="quick-access-card">
-
-<div class="quick-access-label">
-TEAM WOLFPACK APP
-</div>
-
-<div class="quick-access-title">
-QUICK ACCESS
-</div>
-
-<div class="quick-access-grid">
-
-<a href="https://app.officialteamwolfpack.com/pack.html" class="quick-access-link">
-<span>MEET THE PACK</span>
-<span>→</span>
-</a>
-
-<a href="gallery.html" class="quick-access-link">
-<span>GALLERY</span>
-<span>→</span>
-</a>
-  
-<a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" class="quick-access-link" target="_blank" rel="noopener noreferrer">
-<span>MRS WOLFIE APP</span>
-<span>→</span>
-</a>
-  
-</div>
-
+<section id="homeQuickAccess" class="quick-access-card" aria-labelledby="homeQuickAccessTitle">
+  <div class="quick-access-label">TEAM WOLFPACK APP</div>
+  <h2 id="homeQuickAccessTitle" class="quick-access-title">QUICK ACCESS</h2>
+  <div class="quick-access-grid">
+    <a href="fights.html" class="quick-access-link">
+      <span>FIGHT CENTRE</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="updates.html" class="quick-access-link">
+      <span>LIVE UPDATES</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="pack.html" class="quick-access-link">
+      <span>MEET THE PACK</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="sponsors.html" class="quick-access-link">
+      <span>SPONSORS &amp; SUPPORTERS</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="supporter-account.html" class="quick-access-link">
+      <span>MY PROFILE / SIGN IN</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="gallery.html" class="quick-access-link">
+      <span>GALLERY</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="merch.html" class="quick-access-link">
+      <span>MERCHANDISE</span><span aria-hidden="true">→</span>
+    </a>
+    <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" class="quick-access-link" target="_blank" rel="noopener noreferrer" aria-label="Mrs Wolfie app (opens in a new tab)">
+      <span>MRS WOLFIE APP</span><span aria-hidden="true">↗</span>
+    </a>
+  </div>
 </section>
 
 
