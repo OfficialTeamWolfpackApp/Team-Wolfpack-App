@@ -7490,6 +7490,7 @@ span:last-child{
   class="menu-button"
   type="button"
   aria-label="Open navigation menu"
+  aria-controls="sideMenu"
   aria-expanded="false"
 >
 ☰
@@ -7522,6 +7523,7 @@ TEAM WOLFPACK
 <div
   id="menuBackdrop"
   class="menu-backdrop"
+  aria-hidden="true"
 ></div>
 
 
@@ -7530,6 +7532,10 @@ TEAM WOLFPACK
 <aside
   id="sideMenu"
   class="side-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  inert
   aria-label="Team Wolfpack navigation"
 >
 
@@ -8498,87 +8504,60 @@ QUICK ACCESS
 
 <script>
 
-const menuButton =
-  document.getElementById("menuButton");
-
-const closeMenuButton =
-  document.getElementById("closeMenuButton");
-
-const sideMenu =
-  document.getElementById("sideMenu");
-
-const menuBackdrop =
-  document.getElementById("menuBackdrop");
-
+const menuButton = document.getElementById("menuButton");
+const closeMenuButton = document.getElementById("closeMenuButton");
+const sideMenu = document.getElementById("sideMenu");
+const menuBackdrop = document.getElementById("menuBackdrop");
+const menuBackground = Array.from(document.querySelectorAll("body > header, body > main"));
+let menuIsOpen = false;
+let previousInert = [];
 
 function openMenu(){
-
+  if(menuIsOpen)return;
+  menuIsOpen=true;
+  previousInert=menuBackground.map(el=>[el,el.inert]);
+  sideMenu.inert=false;
+  sideMenu.removeAttribute("aria-hidden");
   sideMenu.classList.add("show");
-
   menuBackdrop.classList.add("show");
-
   document.body.classList.add("menu-open");
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "true"
-  );
-
+  menuButton.setAttribute("aria-expanded","true");
+  closeMenuButton.focus();
+  for(const [el] of previousInert)el.inert=true;
 }
-
 
 function closeMenu(){
-
+  if(!menuIsOpen)return;
+  menuIsOpen=false;
+  for(const [el,wasInert] of previousInert)el.inert=wasInert;
+  previousInert=[];
+  menuButton.setAttribute("aria-expanded","false");
+  menuButton.focus();
   sideMenu.classList.remove("show");
-
   menuBackdrop.classList.remove("show");
-
   document.body.classList.remove("menu-open");
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "false"
-  );
-
+  sideMenu.inert=true;
+  sideMenu.setAttribute("aria-hidden","true");
 }
 
-
-menuButton.addEventListener(
-  "click",
-  openMenu
-);
-
-closeMenuButton.addEventListener(
-  "click",
-  closeMenu
-);
-
-menuBackdrop.addEventListener(
-  "click",
-  closeMenu
-);
-
-document.addEventListener(
-  "keydown",
-  function(event){
-
-    if(event.key === "Escape"){
-      closeMenu();
-    }
-
-  }
-);
-
-document
-  .querySelectorAll(".menu-link")
-  .forEach(function(link){
-
-    link.addEventListener(
-      "click",
-      closeMenu
-    );
-
-  });
+menuButton.addEventListener("click",openMenu);
+closeMenuButton.addEventListener("click",closeMenu);
+menuBackdrop.addEventListener("click",closeMenu);
+document.addEventListener("keydown",function(event){
+  if(!menuIsOpen)return;
+  if(event.key==="Escape"){event.preventDefault();closeMenu();return;}
+  if(event.key!=="Tab")return;
+  const focusable=Array.from(sideMenu.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden"&&!el.closest("[inert]"));
+  if(!focusable.length){event.preventDefault();closeMenuButton.focus();return;}
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(event.shiftKey&&(active===first||!sideMenu.contains(active))){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&(active===last||!sideMenu.contains(active))){event.preventDefault();first.focus();}
+});
+sideMenu.querySelectorAll(".menu-link").forEach(link=>{
+  if(link.getAttribute("href")==="home.html")link.setAttribute("aria-current","page");
+  link.addEventListener("click",closeMenu);
+});
 
 </script>
 
