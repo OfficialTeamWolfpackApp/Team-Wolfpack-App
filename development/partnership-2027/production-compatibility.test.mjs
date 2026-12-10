@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {reviewCompatibility} from "./production-compatibility.mjs";
+const f=JSON.parse(await readFile(new URL("./rtdb-api-only-fixture.json",import.meta.url),"utf8"));
+const src={rules:{".read":false,".write":false,profiles:{"$uid":{".read":"auth.uid === $uid"}},sponsorshipApplications:{".read":"auth != null",".write":false},memberBadges:{".read":false}}};
+const raw=JSON.stringify(src),r=reviewCompatibility({profiles:{fixture:true}},src,f);
+assert.equal(JSON.stringify(src),raw);assert.equal(r.additiveCandidateRoots.length,3);assert.equal(r.unchangedExistingRules,true);assert.equal(r.productionActivationAllowed,false);assert.equal(r.fixtureRootExcluded,true);
+assert.equal(reviewCompatibility({partnership2027Private:{}},src,f).additiveCandidateRoots.length,0);
+assert.equal(reviewCompatibility({}, {rules:{...src.rules,"$wild":{".read":true}}},f).additiveCandidateRoots.length,0);
+assert.equal(reviewCompatibility({}, {rules:{...src.rules,".write":true}},f).rootSafe,false);
+console.log("PASS: offline additive rehearsal, legacy rule preservation, collision and ancestor gate rejection. No database access.");
