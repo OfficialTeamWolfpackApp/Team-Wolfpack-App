@@ -945,6 +945,7 @@ body.menu-open{
 .update-message{white-space:pre-wrap;overflow-wrap:anywhere;color:#d0dde4}.update-meta .meta-item{max-width:100%;overflow-wrap:anywhere}
 .update-card a:focus-visible,.update-card button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 .media-unavailable{display:flex;align-items:center;justify-content:center;min-height:70px;aspect-ratio:auto!important;padding:12px;color:#c6dbe5;font-size:12px;text-align:center}
+.community-button{min-height:44px}.community-comment,.community-comment p,.community-comment-info{overflow-wrap:anywhere;min-width:0}.community-form input,.community-form textarea{min-width:0;max-width:100%;font-size:16px}.community-note[role=status]{overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -1533,13 +1534,14 @@ function clearCommunityListeners(){while(communityUnsubscribers.length){communit
 onAuthStateChanged(auth, user => { currentUser = user; renderUpdates(); });
 function element(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node;}
 function isAdmin(user){return !!user && ADMIN_UIDS.has(user.uid);}
+// WOLFPACK COMMUNITY CONTROLS START
 async function verifiedUser(){
   const user=auth.currentUser;
   if(!user) return null;
   await reload(user);
   await user.getIdToken(true);
   const token=await getIdTokenResult(user);
-  return (token.claims.email_verified === true || isAdmin(user)) ? user : null;
+  return auth.currentUser?.uid===user.uid && (token.claims.email_verified === true || isAdmin(user)) ? user : null;
 }
 function attachCommunity(card,update){
   if(!update.id) return;
@@ -1549,21 +1551,26 @@ function attachCommunity(card,update){
   like.type=commentsBtn.type="button";
   actions.append(like,commentsBtn);box.append(actions);
   const panel=element("div","community-comments");panel.hidden=true;const persistentStatus=element("p","community-note");persistentStatus.setAttribute("role","status");box.append(panel,persistentStatus);card.append(box);
-  let likes={}, comments={};
+  let likes={}, comments={},likesReady=false,commentsReady=false,likesFailed=false,commentsFailed=false,likePending=false;
+  const panelId="comments-"+id;panel.id=panelId;commentsBtn.setAttribute("aria-controls",panelId);commentsBtn.setAttribute("aria-expanded","false");like.setAttribute("aria-pressed","false");
+  const commentsList=element("div","community-list");
   const likesPath=ref(database,"updateLikes/"+id),commentsPath=ref(database,"updateComments/"+id);
   function updateCounts(){
     const uid=currentUser?.uid;
-    like.textContent="❤️ "+Object.keys(likes).length+" Likes"+(uid&&likes[uid]?" ✓":"");
+    like.textContent="❤️ "+Object.values(likes).filter(v=>v===true).length+" Likes"+(uid&&likes[uid]?" ✓":"");
     like.classList.toggle("liked",!!(uid&&likes[uid]));
-    like.disabled=!!(uid&&likes[uid]);
-    commentsBtn.textContent="💬 "+Object.keys(comments).length+" Comments";
+    like.disabled=likePending||likesFailed||!likesReady||!!(uid&&likes[uid]);
+    like.setAttribute("aria-pressed",String(!!(uid&&likes[uid])));
+    if(!likesReady||likesFailed)like.textContent=likesFailed?"❤️ Likes unavailable":"❤️ Loading likes…";
+    commentsBtn.textContent="💬 "+Object.values(comments).filter(c=>c&&typeof c==="object").length+" Comments";
+    if(!commentsReady||commentsFailed)commentsBtn.textContent=commentsFailed?"💬 Comments unavailable":"💬 Loading comments…";
+    commentsBtn.disabled=!commentsReady||commentsFailed;
   }
   function drawComments(){
-    panel.replaceChildren();
-    const note=element("p","community-note",currentUser?"Verified members can comment.":"Sign in to join the conversation.");
-    panel.append(note);
-    if(!currentUser){const link=element("a","","SIGN IN / REGISTER →");link.href="supporter-account.html";panel.append(link);}
-    const entries=Object.entries(comments).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+    commentsList.replaceChildren();
+    if(!commentsReady||commentsFailed)return;
+    const entries=Object.entries(comments).filter(([,c])=>c&&typeof c==="object").sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+    if(!entries.length)commentsList.append(element("p","community-note","No comments yet. Be the first to join the conversation."));
     for(const [commentId,c] of entries){
       const item=element("div","community-comment"),name=element("strong","",String(c.name||"Supporter").slice(0,40));
       const time=element("small","",c.createdAt?new Date(c.createdAt).toLocaleString("en-GB"):"");
@@ -1578,20 +1585,29 @@ function attachCommunity(card,update){
       });}
       if(currentUser&&(isAdmin(currentUser)||currentUser.uid===c.uid)){
         const del=element("button","community-delete","DELETE");del.type="button";
-        del.onclick=async()=>{if(!confirm("Delete this comment?"))return;try{await remove(ref(database,"updateComments/"+id+"/"+commentId))}catch(e){alert("Unable to delete comment. "+e.code)}};
+        del.onclick=async()=>{if(!card.isConnected||auth.currentUser?.uid!==currentUser?.uid||!currentUser||!(isAdmin(currentUser)||currentUser.uid===c.uid))return;if(!confirm("Delete this comment?"))return;try{await remove(ref(database,"updateComments/"+id+"/"+commentId))}catch(e){alert("Unable to delete comment. "+e.code)}};
         item.append(del);
       }
-      panel.append(item);
+      commentsList.append(item);
     }
+  }
+  function buildCommentPanel(){
+    panel.replaceChildren();
+    const note=element("p","community-note",currentUser?"Verified members can comment.":"Sign in to join the conversation.");
+    panel.append(note);
+    if(!currentUser){const link=element("a","","SIGN IN / REGISTER →");link.href="supporter-account.html";panel.append(link);}
+    panel.append(commentsList);drawComments();
     if(currentUser){
       const form=element("form","community-form");
-      const name=element("input");name.placeholder="Your display name";name.maxLength=40;name.minLength=2;name.required=true;name.value=(currentUser.displayName||"").slice(0,40);
-      const message=element("textarea");message.placeholder="Write a comment (max 500 characters)";message.maxLength=500;message.required=true;
+      const name=element("input");name.placeholder="Your display name";name.setAttribute("aria-label","Your display name");name.maxLength=40;name.minLength=2;name.required=true;name.value=(currentUser.displayName||"").slice(0,40);
+      const message=element("textarea");message.placeholder="Write a comment (max 500 characters)";message.setAttribute("aria-label","Write a comment");message.maxLength=500;message.required=true;
       const submit=element("button","community-button","POST COMMENT");submit.type="submit";
       const feedback=persistentStatus;
       form.append(name,message,submit);panel.append(form);
       form.onsubmit=async ev=>{
         ev.preventDefault();
+        if(submit.disabled||commentsFailed)return;
+        const owner=currentUser?.uid;
         const n=name.value.trim(),m=message.value.trim();
         if(n.length<2||m.length<1)return;
         const last=Number(localStorage.getItem("wolfpack-comment-"+id)||0);
@@ -1599,7 +1615,7 @@ function attachCommunity(card,update){
         submit.disabled=true;
         try{
           const user=await verifiedUser();
-          if(!user){feedback.textContent="Please verify your email first. Open My Wolfpack Account to check your status.";return;}
+          if(!user||user.uid!==owner||!card.isConnected){feedback.textContent="Please verify your email first. Open My Wolfpack Account to check your status.";return;}
           await set(push(commentsPath),{uid:user.uid,name:n,message:m,createdAt:serverTimestamp()});
           localStorage.setItem("wolfpack-comment-"+id,String(Date.now()));
           message.value="";feedback.textContent="Comment posted!";
@@ -1609,18 +1625,25 @@ function attachCommunity(card,update){
     }
   }
   like.onclick=async()=>{
+    if(likePending||likesFailed||!likesReady)return;
+    const owner=currentUser?.uid;
     try{
       if(!currentUser){location.href="supporter-account.html";return;}
+      likePending=true;updateCounts();
       const user=await verifiedUser();
-      if(!user){alert("Please verify your email in My Wolfpack Account before liking.");return;}
+      if(!user||user.uid!==owner||!card.isConnected){persistentStatus.textContent="Please verify your email in My Wolfpack Account before liking.";return;}
       await set(ref(database,"updateLikes/"+id+"/"+user.uid),true);
-    }catch(e){alert("Like could not be saved: "+(e.code||"Please try again."));}
+      likes[user.uid]=true;persistentStatus.textContent="Like saved!";
+    }catch(e){persistentStatus.textContent="Like could not be saved. Please try again.";}finally{likePending=false;updateCounts();}
   };
-  commentsBtn.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)drawComments();};
-  communityUnsubscribers.push(onValue(likesPath,snap=>{likes=snap.val()||{};updateCounts();},err=>{console.warn("Likes unavailable",err);like.disabled=true;}));
-  communityUnsubscribers.push(onValue(commentsPath,snap=>{comments=snap.val()||{};updateCounts();if(!panel.hidden)drawComments();},err=>{console.warn("Comments unavailable",err);commentsBtn.disabled=true;}));
+  let panelBuilt=false;
+  commentsBtn.onclick=()=>{panel.hidden=!panel.hidden;commentsBtn.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){if(!panelBuilt){buildCommentPanel();panelBuilt=true;}else drawComments();}};
+  communityUnsubscribers.push(onValue(likesPath,snap=>{likes=snap.val()||{};likesReady=true;likesFailed=false;updateCounts();},err=>{console.warn("Likes unavailable",err);likesFailed=true;updateCounts();}));
+  communityUnsubscribers.push(onValue(commentsPath,snap=>{comments=snap.val()||{};commentsReady=true;commentsFailed=false;updateCounts();if(!panel.hidden)drawComments();},err=>{console.warn("Comments unavailable",err);commentsFailed=true;updateCounts();if(!panel.hidden)commentsList.replaceChildren(element("p","community-note","Comments are temporarily unavailable."));}));
+  updateCounts();
 }
 
+// WOLFPACK COMMUNITY CONTROLS END
 let allUpdates = [];
 
 let currentFilter = "all",currentSearch="",feedReady=false,feedFailed=false;
