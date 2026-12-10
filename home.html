@@ -7780,6 +7780,7 @@ ADMIN
 <section
   id="nextFightCard"
   class="next-fight wolfpack-three-card"
+  style="display:none;"
 >
 
   <!-- =====================================
@@ -7793,7 +7794,7 @@ ADMIN
 
     <img
       id="nextFightImage"
-      src="greig-sloan.jpg"
+      src="zoey-james.jpg"
       class="fighter-photo"
       alt="Featured fighter"
     >
@@ -7986,166 +7987,7 @@ VIEW ALL FIGHTS →
 
 
 <div id="nextUpList" class="next-list">
-
-
-<!-- FIGHT 1 -->
-
-<a
-  class="next-item"
-  href="fights.html"
-  onclick="gtag('event','home_upcoming_fight_click',{
-    fighter:'Greig Sloan',
-    opponent:'TBA',
-    event:'Unfinished Business'
-  });"
->
-
-<div class="date-box">
-
-<div class="date-number">
-19
-</div>
-
-<div class="date-month">
-SEPT
-</div>
-
-</div>
-
-<div class="next-info">
-
-<div class="next-fight-label">
-UPCOMING FIGHT
-</div>
-
-<div class="next-name">
-GREIG SLOAN
-<span class="versus">VS</span>
-TBA
-</div>
-
-<div class="next-meta">
-HAMPDEN PARK
-</div>
-
-<div class="next-event">
-UNFINISHED BUSINESS
-</div>
-
-</div>
-
-<div class="next-arrow">
-›
-</div>
-
-</a>
-
-
-<!-- FIGHT 2 -->
-
-<a
-  class="next-item"
-  href="fights.html"
-  onclick="gtag('event','home_upcoming_fight_click',{
-    fighter:'Mrs Wolfie',
-    opponent:'Colleen Leyden',
-    event:'The Launch'
-  });"
->
-
-<div class="date-box">
-
-<div class="date-number">
-17
-</div>
-
-<div class="date-month">
-OCT
-</div>
-
-</div>
-
-<div class="next-info">
-
-<div class="next-fight-label">
-UPCOMING FIGHT
-</div>
-
-<div class="next-name">
-MRS WOLFIE
-<span class="versus">VS</span>
-COLLEEN LEYDEN
-</div>
-
-<div class="next-meta">
-AYR RACECOURSE
-</div>
-
-<div class="next-event">
-THE LAUNCH
-</div>
-
-</div>
-
-<div class="next-arrow">
-›
-</div>
-
-</a>
-
-
-<!-- FIGHT 3 -->
-
-<a
-  class="next-item"
-  href="fights.html"
-  onclick="gtag('event','home_upcoming_fight_click',{
-    fighter:'Mrs Wolfie',
-    opponent:'TBA',
-    event:'Super Middleweight Title'
-  });"
->
-
-<div class="date-box">
-
-<div class="date-number">
-NOV
-</div>
-
-<div class="date-month">
-2026
-</div>
-
-</div>
-
-<div class="next-info">
-
-<div class="next-fight-label">
-TITLE FIGHT
-</div>
-
-<div class="next-name">
-MRS WOLFIE
-<span class="versus">VS</span>
-TBA
-</div>
-
-<div class="next-meta">
-EASTHOUSES MINERS CLUB
-</div>
-
-<div class="next-event">
-SUPER MIDDLEWEIGHT TITLE
-</div>
-
-</div>
-
-<div class="next-arrow">
-›
-</div>
-
-</a>
-
+  <div class="live-empty" role="status">CHECKING UPCOMING FIGHTS…</div>
 </div>
 
 
@@ -9924,14 +9766,6 @@ const fighterStatusDefaults = {
     image: "zoey-james.jpg",
     profile: "mrs-wolfie.html",
     motto: "HUNT WITHOUT FEAR"
-  },
-
-  "greig-sloan": {
-    name: "GREIG SLOAN",
-    team: "TEAM SLOAN",
-    image: "greig-sloan.jpg",
-    profile: "greig-sloan.html",
-    motto: "THE AWAKENING"
   }
 };
 
@@ -10183,7 +10017,7 @@ function updateHomepageFights() {
   const wolfpackUpcoming = latestFights.filter(function(f) {
     // Mrs Wolfie's announced fights are managed exclusively in Firestore.
     // Never resurrect stale RTDB fights when their opponent or date changes.
-    if (getFightFighterId(f) === "mrs-wolfie") return false;
+    if (["mrs-wolfie","greig-sloan"].includes(getFightFighterId(f))) return false;
     return String(f.status || "").trim().toUpperCase() === "UPCOMING";
   });
 
@@ -11515,7 +11349,7 @@ const memberAuth=getAuth(memberApp),memberDb=getDatabase(memberApp);
 const officialWelcomeMembers={
  "mr-wolfie":{name:"Mr Wolfie",role:"CO-FOUNDER & JOINT OWNER • TEAM WOLFIE MANAGER",photo:"mr-wolfie.jpg"},
  "mrs-wolfie":{name:"Mrs Wolfie",role:"CO-FOUNDER & JOINT OWNER • OFFICIAL TEAM WOLFIE FIGHTER",photo:"zoey-james.jpg"},
- "greig-sloan":{name:"Greig Sloan",role:"OFFICIAL FIGHTER • TEAM SLOAN",photo:"greig-sloan.jpg"},
+ "greig-sloan":{name:"Greig Sloan",role:"OFFICIAL CORNER TEAM MEMBER",photo:"greig-sloan.jpg"},
  "bry-kelly":{name:"Bry Kelly",role:"OFFICIAL CORNER TEAM MEMBER",photo:"bry-kelly.jpg"},
  "billy-burton":{name:"Billy Bossman Burton",role:"OFFICIAL CORNER TEAM MEMBER",photo:"billy-burton.jpg"},
  "kelly-mcsporran":{name:"Kelly McSporran",role:"OFFICIAL CORNER TEAM MEMBER",photo:"kelly-mcsporran.jpeg"},
@@ -11664,7 +11498,7 @@ if(slug&&Object.prototype.hasOwnProperty.call(officialWelcomeMembers,slug)){
 
     title.textContent="🐺 WELCOME BACK, "+official.name.toLocaleUpperCase()+"!";
     caption.textContent="⭐ OFFICIAL TEAM MEMBER • "+
-      String(record.role||official.role).toLocaleUpperCase();
+      String(slug==="greig-sloan"?official.role:(record.role||official.role)).toLocaleUpperCase();
 
     setWelcomePhoto(
       avatar,
