@@ -20,3 +20,6 @@
 4. Run staged browser and existing feature regression checks; separate explicit approval for any publication, rules change or backend activation.
 
 NO-GO for production activation. No billing, IAM roles, database writes, hosting or production change performed.
+
+## Phase 17.4 evidence
+Owner reported exit-0 browser acceptance on 10 December 2026: widths 1280/375/320, six closed features, keyboard navigation to local destination stubs, no external requests or forms. Candidate remains unpublished; production pages and authenticated workflows were not tested by this run. Billing disabled; no additional runtime IAM privileges granted. No production activation or hosted API authorized.
