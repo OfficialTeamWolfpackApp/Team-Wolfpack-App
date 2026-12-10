@@ -5,7 +5,7 @@ const fail=code=>{throw Object.assign(Error(code),{code})};
 const key=v=>{if(typeof v!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(v)||["__proto__","constructor","prototype"].includes(v))fail("INVALID_ID");return v};
 const text=(v,max=150)=>{if(typeof v!=="string"||!v.trim()||v.length>max||/[\x00-\x1f\x7f]/.test(v))fail("INVALID_INPUT");return v.trim()};
 const only=(o,k)=>{if(!o||typeof o!=="object"||Array.isArray(o)||Object.keys(o).some(x=>!k.includes(x)))fail("INVALID_INPUT")};
-export function makeRecognitionService({verifyAdministrator,verifyPublicApp,readAgreement,readLedger,readRecognition,transactRecognition,clock=Date.now}){
+export function makeRecognitionService({verifyAdministrator,verifyPublicApp,readAgreement,readLedger,readRecognition,readSnapshot,transactRecognition,clock=Date.now}){
  if([verifyAdministrator,verifyPublicApp,readAgreement,readLedger,readRecognition,transactRecognition,clock].some(f=>typeof f!=="function"))throw Error("Trusted dependencies required");
  async function admin(c){let u;try{u=await verifyAdministrator(c)}catch{}if(typeof u!=="string"||!u.trim()||u.length>128)fail("UNAUTHORIZED");return u}
  const stamp=()=>{const n=clock();if(!Number.isSafeInteger(n)||n<1)fail("CLOCK_UNAVAILABLE");return n};
@@ -54,10 +54,10 @@ export function makeRecognitionService({verifyAdministrator,verifyPublicApp,read
   // Candidate read-only public projection. No public database materialization or endpoint.
   async getPublic(ctx,input){
    let ok=false;try{ok=await verifyPublicApp(ctx)}catch{}if(ok!==true)fail("UNAUTHORIZED");
-   only(input,["applicationId"]);const id=key(input.applicationId),at=stamp(),r=await readRecognition(id);
+   only(input,["applicationId"]);const id=key(input.applicationId),at=stamp(),snapshot=readSnapshot?await readSnapshot():undefined,r=readSnapshot?snapshot?.recognitions?.[id]:await readRecognition(id);
    if(!r||r.status!=="issued"||r.publicConsent!==true)return null;
-   try{await eligibility(id,at)}catch(e){if(["NOT_ELIGIBLE","CASH_NOT_SETTLED"].includes(e.code))return null;throw e}
-   const fresh=await readRecognition(id);if(!fresh||fresh.revision!==r.revision||fresh.status!=="issued"||fresh.publicConsent!==true)return null;
+   try{const {a,p}=readSnapshot?eligibilitySnapshot(id,at,snapshot?.agreements?.[id],snapshot?.financialLedger):await eligibility(id,at);if(r.schemaVersion!==2027||r.applicationId!==id||r.agreementId!==a.agreementId||r.packageId!==p.packageId||r.badgeId!==p.badgeId||r.programme!==p.programme||r.validFrom!==a.terms.start||r.validUntil!==a.terms.end)return null}catch(e){if(["NOT_ELIGIBLE","CASH_NOT_SETTLED"].includes(e.code))return null;throw e}
+   const fresh=readSnapshot?r:await readRecognition(id);if(!fresh||fresh.revision!==r.revision||fresh.status!=="issued"||fresh.publicConsent!==true)return null;
    return {displayName:r.displayName,badgeId:r.badgeId,packageName:r.packageName,programme:r.programme,validFrom:r.validFrom,validUntil:r.validUntil};
   }
  };
