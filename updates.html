@@ -938,6 +938,13 @@ body.menu-open{
 .filters{flex-wrap:wrap;overflow:visible;margin-bottom:8px}.filter-button{min-height:44px}
 .update-results{color:#b8d4e0;font-size:12px;margin:8px 0 18px}
 .update-search :focus-visible,.filter-button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.update-card{border-top-color:#315266;background:linear-gradient(145deg,#10202d,#080d15 55%,#21150e)}
+.update-card::before{height:3px;opacity:1}.update-top{flex-wrap:wrap;gap:8px;align-items:center}
+.update-type{font-size:11px;max-width:100%;overflow-wrap:anywhere}.update-type.announcement{color:#bcefff;background:#153849}
+.update-date{color:#bbcad3;white-space:normal;overflow-wrap:anywhere}.update-title{line-height:1.3;overflow-wrap:anywhere}
+.update-message{white-space:pre-wrap;overflow-wrap:anywhere;color:#d0dde4}.update-meta .meta-item{max-width:100%;overflow-wrap:anywhere}
+.update-card a:focus-visible,.update-card button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.media-unavailable{display:flex;align-items:center;justify-content:center;min-height:70px;aspect-ratio:auto!important;padding:12px;color:#c6dbe5;font-size:12px;text-align:center}
 </style>
 
 </head>
@@ -1676,6 +1683,14 @@ function filterUpdates(updates,category,query){
  return updates.filter(u=>(category==="all"||updateCategory(u)===category)&&
   terms.every(term=>[u.title,u.message,u.fighter,u.venue,updateCategory(u)].map(safeText).join(" ").toLowerCase().includes(term)));
 }
+function mediaURL(value){
+ if(typeof value!=="string"||!value.trim())return "";
+ try{const url=new URL(value,document.baseURI);return ["https:","http:"].includes(url.protocol)&&!url.username&&!url.password?url.href:""}catch{return ""}
+}
+function boundedMediaNumber(value,fallback,min,max){
+ const n=value==null||value===""?fallback:Number(value);
+ return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
+}
 function renderUpdates(){
  if(!feedReady||feedFailed)return;
  clearCommunityListeners();
@@ -1698,6 +1713,7 @@ function renderUpdates(){
 
       card.className =
         "update-card";
+      card.dataset.category=updateCategory(update);
 
 
       const top =
@@ -1754,9 +1770,7 @@ function renderUpdates(){
         "update-title";
 
       title.textContent =
-        safeText(
-          update.title
-        );
+        safeText(update.title).trim()||"Team Wolfpack update";
 
 const imageFrame =
   document.createElement(
@@ -1769,40 +1783,11 @@ const image =
   );
 
 
-if(update.image){
-
-  const positionX =
-    Math.min(
-      100,
-      Math.max(
-        0,
-        Number(
-          update.imagePositionX ?? 50
-        )
-      )
-    );
-
-  const positionY =
-    Math.min(
-      100,
-      Math.max(
-        0,
-        Number(
-          update.imagePositionY ?? 50
-        )
-      )
-    );
-
-  const zoom =
-    Math.min(
-      300,
-      Math.max(
-        100,
-        Number(
-          update.imageZoom ?? 100
-        )
-      )
-    );
+const imageURL=mediaURL(update.image),videoURL=mediaURL(update.video);
+if(imageURL){
+  const positionX=boundedMediaNumber(update.imagePositionX,50,0,100);
+  const positionY=boundedMediaNumber(update.imagePositionY,50,0,100);
+  const zoom=boundedMediaNumber(update.imageZoom,100,100,300);
 
   const allowedRatios = [
     "16:9",
@@ -1841,10 +1826,7 @@ if(update.image){
     "update-image";
 
 
-  image.src =
-    safeText(
-      update.image
-    );
+  image.src=imageURL;
 
 
   image.alt =
@@ -1891,9 +1873,8 @@ if(update.image){
   }
 
 
-  imageFrame.appendChild(
-    image
-  );
+  imageFrame.appendChild(image);
+  image.addEventListener("error",()=>{imageFrame.replaceChildren();imageFrame.classList.add("media-unavailable");imageFrame.textContent="Image temporarily unavailable.";},{once:true});
 
 }
       
@@ -1914,7 +1895,7 @@ if(update.image){
 card.appendChild(top);
 card.appendChild(title);
 
-if(update.image){
+if(imageURL){
   card.appendChild(
     imageFrame
   );
@@ -1924,13 +1905,14 @@ if(update.image){
    TEAM WOLFPACK VIDEO PLAYER
 ========================================= */
 
-if(update.video){
+if(videoURL){
 
   const video =
     document.createElement("video");
 
-  video.src =
-    safeText(update.video);
+  video.src=videoURL;
+  video.setAttribute("aria-label",title.textContent+" video");
+  video.addEventListener("error",()=>{const notice=document.createElement("p");notice.className="media-unavailable";notice.textContent="Video temporarily unavailable.";video.replaceWith(notice);},{once:true});
 
   video.controls = true;
 
@@ -1968,8 +1950,8 @@ if(update.linkURL){
       new URL(update.linkURL);
 
     if(
-      parsedURL.protocol === "https:" ||
-      parsedURL.protocol === "http:"
+      (parsedURL.protocol === "https:" ||
+      parsedURL.protocol === "http:") && !parsedURL.username && !parsedURL.password
     ){
       validLink = parsedURL.href;
     }
