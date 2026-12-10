@@ -38,9 +38,10 @@ try{
    assert.equal(await trigger.getAttribute("aria-expanded"),"true");
    assert.equal(await drawer.evaluate(e=>e.inert),false);
    assert.equal(await close.evaluate(e=>e===document.activeElement),true);
-   assert.equal(await page.locator("body > main").evaluate(e=>e.inert),true,name);
+   assert.equal(await page.locator("main").evaluate(e=>Boolean(e.closest("[inert]"))),true,name);
    assert.equal(await drawer.locator('[aria-current="page"]').count(),1);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute("href"),name);
+   assert.ok(await page.evaluate(()=>Array.from(document.body.children).filter(e=>!e.matches("#sideMenu,#menuBackdrop,script,style,link,template")).every(e=>e.inert)),name+" background");
    await page.keyboard.press("Shift+Tab");
    assert.ok(await drawer.evaluate(e=>e.contains(document.activeElement)&&document.activeElement.id!=="closeMenuButton"));
    await page.keyboard.press("Tab");
@@ -48,7 +49,7 @@ try{
    await page.keyboard.press("Escape");
    assert.equal(await drawer.evaluate(e=>e.inert),true);
    assert.equal(await trigger.evaluate(e=>e===document.activeElement),true);
-   assert.equal(await page.locator("body > main").evaluate(e=>e.inert),false);
+   assert.equal(await page.locator("main").evaluate(e=>Boolean(e.closest("[inert]"))),false);
    await trigger.click();await close.click();
    assert.equal(await trigger.getAttribute("aria-expanded"),"false");
    await page.close();
