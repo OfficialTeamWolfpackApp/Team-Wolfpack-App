@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import vm from "node:vm";
+const origin="https://wolfpack-demo.invalid";
+const source=await readFile(resolve(process.argv[2]||".","service-worker.js"),"utf8");
+const current="team-wolfpack-v35-roster2027",old="team-wolfpack-v34-partnership2027";
+const stores=new Map([[old,new Map() ],["unrelated-cache",new Map()]]);
+const key=request=>new URL(typeof request==="string"?request:request.url,origin+"/").href;
+const open=async name=>{if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return {put:async(r,v)=>store.set(key(r),v.clone()),match:async r=>store.get(key(r))?.clone()}};
+const caches={open,keys:async()=>[...stores.keys()],delete:async n=>stores.delete(n),match:async r=>{for(const n of stores.keys()){const found=await (await open(n)).match(r);if(found)return found}}};
+const handlers={},requests=[];let offline=false,claimed=false,skipped=false;
+const self={location:{origin},registration:{scope:origin+"/"},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:()=>{skipped=true},clients:{claim:async()=>{claimed=true}}};
+const sandbox={self,caches,URL,Response,console,importScripts:()=>{},firebase:{initializeApp:()=>{},messaging:()=>({onBackgroundMessage:()=>{}})},fetch:async(r,options)=>{requests.push({url:key(r),options});if(offline)throw Error("Synthetic offline");return new Response("candidate:"+key(r),{status:200})}};
+vm.runInNewContext(source,sandbox,{timeout:1000});
+const event=async type=>{let pending;handlers[type]({waitUntil:p=>{pending=p}});await pending};
+await event("install");assert.ok(skipped);
+const pages=["home.html","pack.html","greig-sloan.html","sponsors.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-apply.html","partnership-recognition.html"];
+for(const p of pages)assert.ok(await (await open(current)).match("./"+p),p);
+await event("activate");assert.ok(claimed);assert.equal(stores.has(old),false);assert.equal(stores.has("unrelated-cache"),true);
+async function navigate(path){let pending;handlers.fetch({request:{url:origin+"/"+path,method:"GET",mode:"navigate"},respondWith:p=>{pending=p}});return pending}
+for(const p of pages){const response=await navigate(p);assert.equal(await response.text(),"candidate:"+origin+"/"+p)}
+offline=true;
+for(const p of pages){const response=await navigate(p);assert.equal(await response.text(),"candidate:"+origin+"/"+p)}
+const unavailable=await navigate("not-cached.html");assert.equal(unavailable.status,503);
+await assert.rejects(navigate("fights.html"),/Synthetic offline/);
+let intercepted=false;handlers.fetch({request:{url:"https://outside.invalid/data",method:"GET",mode:"cors"},respondWith:()=>{intercepted=true}});assert.equal(intercepted,false);
+assert.ok(requests.every(r=>r.url.startsWith(origin+"/")));
+console.log("PASS: simulated worker install/activate, v35 cache, old-cache cleanup, 10 online/offline pages, existing fights network-only exception, external bypass. No browser or Firebase access.");
