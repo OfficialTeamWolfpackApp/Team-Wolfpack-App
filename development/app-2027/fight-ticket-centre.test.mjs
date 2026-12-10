@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {createRequire} from "node:module";
 import vm from "node:vm";
-const html=await readFile(resolve(process.argv[2]||".","fights.html"),"utf8");
+const html=(await readFile(resolve(process.argv[2]||".","fights.html"),"utf8")).replace(/\r\n?/g,"\n");
 const get=(name)=>html.match(new RegExp("// WOLFPACK "+name+" START([\\s\\S]*?)// WOLFPACK "+name+" END"))?.[1];
 const presentation=get("TICKET PRESENTATION"),centre=get("TICKET CENTRE");
 const escape=html.match(/function escapeHTML\(value\)\{[\s\S]*?\n\}/)?.[0];
