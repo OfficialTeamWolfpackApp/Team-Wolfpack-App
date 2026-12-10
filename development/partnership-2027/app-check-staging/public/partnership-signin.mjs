@@ -1,9 +1,10 @@
 import {createStagingClient} from "./staging-client-transport.mjs";
+import {mountDashboard} from "./partnership-dashboard.mjs";
 import {createSessionReadiness} from "./staging-session-controller.mjs";
 const $=id=>document.getElementById(id),project="team-wolfpack-2027-staging",appId="1:201454842724:web:b88641ecf40f3cba3f4071";
 const status=t=>$("status").textContent=t;
-let auth,sdk,client,readiness,epoch=0,busy=false;
-function clear(){epoch++;client?.clear();readiness?.clear();$("identity").textContent="";$("check").textContent="";$("password").value="";}
+let auth,sdk,client,readiness,dashboard,epoch=0,busy=false;
+function clear(){epoch++;dashboard?.clear();client?.clear();readiness?.clear();$("identity").textContent="";$("check").textContent="";$("password").value="";}
 function render(user){clear();$("login").hidden=!!user;$("session").hidden=!user;$("identity").textContent=user?"Signed in to the staging project.":"";$("check").textContent=user?.emailVerified?"Email verified. Check session readiness.":user?"Email verification required.":""}
 function sync(){for(const id of ["enter","verify","gate"])$(id).disabled=busy||!auth}
 async function run(fn){if(busy||!auth)return;busy=true;sync();try{await fn()}finally{busy=false;sync()}}
@@ -17,6 +18,7 @@ try{
  const appCheck=checkSdk.initializeAppCheck(app,{provider:new checkSdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:false});
  client=createStagingClient({enabled:false,baseUrl:"",origin:location.origin,auth,appCheck,getAppCheckToken:checkSdk.getToken});
  readiness=createSessionReadiness({auth,appCheck,getToken:checkSdk.getToken});
+ dashboard=mountDashboard($("dashboard"),client);
  sdk.onAuthStateChanged(auth,user=>{render(user);status(user?"Staging sign-in complete.":"Ready for a staging test account.");sync()});
  sync();
 }catch{auth=null;status("Setup blocked. Confirm the staging domain and configuration.");sync()}
