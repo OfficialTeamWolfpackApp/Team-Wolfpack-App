@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import vm from "node:vm";
+const home=await readFile(resolve(process.argv[2]||".","home.html"),"utf8");
+const functions=(start,end)=>{const a=home.indexOf(start),b=home.indexOf(end,a);assert.ok(a>=0&&b>a);return home.slice(a,b)};
+const dateFunctions=functions("function confirmedHomeFightDate(f)","function fighterName(f)");
+const renders=functions("function renderHomePostponedFights(fights)","document.addEventListener(\"click\", function(event)");
+const nextUpList={},postponed={hidden:true},postponedList={innerHTML:"",replaceChildren(){this.innerHTML=""}};
+const sandbox={Date,Intl,nextUpList,document:{getElementById:id=>id==="homePostponedSection"?postponed:postponedList},fighterName:f=>f.fighterName||"MRS WOLFIE",escapeHTML:s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+vm.runInNewContext(dateFunctions+renders,sandbox,{timeout:1000});
+const confirmed={status:"UPCOMING",date:"2027-03-27",displayDate:"OLD DATE",opponent:"Synthetic"};
+assert.equal(sandbox.homeFightAnnouncement(confirmed),"DATE CONFIRMED");assert.equal(sandbox.fightDisplayDate(confirmed),"27 MARCH 2027");
+const tba={...confirmed,dateTba:true};assert.equal(sandbox.homeFightAnnouncement(tba),"DATE TO BE ANNOUNCED");assert.equal(sandbox.fightDisplayDate(tba),"DATE TBA");
+for(const date of ["2027-02-30","TBA","2027-03-27junk"]){assert.equal(sandbox.fightDisplayDate({...confirmed,date}),"DATE TBA")}
+sandbox.renderNextUp([confirmed,tba]);assert.match(nextUpList.innerHTML,/DATE CONFIRMED/);assert.match(nextUpList.innerHTML,/DATE TO BE ANNOUNCED/);assert.match(nextUpList.innerHTML,/>TBA</);
+sandbox.renderNextUp([]);assert.match(nextUpList.innerHTML,/NO UPCOMING FIGHTS CONFIRMED/);
+sandbox.renderHomePostponedFights([{...confirmed,status:"POSTPONED",opponent:"<synthetic>"}]);assert.equal(postponed.hidden,false);assert.match(postponedList.innerHTML,/NEW DATE/);assert.match(postponedList.innerHTML,/AWAITING CONFIRMED NEW DATE/);assert.doesNotMatch(postponedList.innerHTML,/>27</);assert.match(postponedList.innerHTML,/&lt;synthetic&gt;/);
+sandbox.renderHomePostponedFights([]);assert.equal(postponed.hidden,true);
+assert.match(home,/nextFightPromotion\.replaceChildren\(document\.createTextNode/);assert.match(home,/nextFightPromotion\.append\(nextFightEvent\)/);
+console.log("PASS: confirmed date, TBA/invalid date, postponed new-date placeholder, escaped text, empty list and event-label structure. Synthetic rendering; no Firebase.");
