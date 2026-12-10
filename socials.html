@@ -1333,14 +1333,16 @@ const menuButton = document.getElementById("menuButton");
 const closeMenuButton = document.getElementById("closeMenuButton");
 const sideMenu = document.getElementById("sideMenu");
 const menuBackdrop = document.getElementById("menuBackdrop");
-const menuBackground = Array.from(document.querySelectorAll("body > header, body > main"));
+const menuBackground = () => Array.from(document.body.children).filter(el =>
+  el !== sideMenu && el !== menuBackdrop && !el.matches("script,style,link,template")
+);
 let menuIsOpen = false;
 let previousInert = [];
 
 function openMenu(){
   if(menuIsOpen)return;
   menuIsOpen=true;
-  previousInert=menuBackground.map(el=>[el,el.inert]);
+  previousInert=menuBackground().map(el=>[el,el.inert]);
   sideMenu.inert=false;
   sideMenu.removeAttribute("aria-hidden");
   sideMenu.classList.add("show");
