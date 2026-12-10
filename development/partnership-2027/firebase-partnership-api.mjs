@@ -1,4 +1,5 @@
 // Staging composition only. No onRequest export, no deployed function.
+import {makeProfileRecognitionService} from "./profile-recognition-service.mjs";
 import {makeAccountService} from "./account-service.mjs";
 import {makeDashboardService} from "./dashboard-service.mjs";
 import {getAuth} from "firebase-admin/auth";
@@ -40,6 +41,7 @@ export function composePartnershipApi(args){
  });
  const tracking=makeFirebaseApplicantTracking(args);
  const account=makeAccountService({getOwn:(ctx,input)=>tracking.getOwn(ctx,input),readRecognition:id=>read(base+"recognitions/"+id),readRenewal:id=>read(base+"renewals/"+id)});
- const services={account,dashboard,agreements:makeFirebaseAgreementService(args),tracking,finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
+ const profile=makeProfileRecognitionService({getOwn:(ctx,input)=>tracking.getOwn(ctx,input),readRecognition:id=>read(base+"recognitions/"+id),readAgreement:id=>read(base+"agreements/"+id),readLedger:()=>read(base+"financialLedger"),clock:args.clock||Date.now});
+ const services={profile,account,dashboard,agreements:makeFirebaseAgreementService(args),tracking,finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
  return makePartnershipApi({readConfig:()=>{const current=partnershipApiConfig(args.env);return current&&JSON.stringify(current)===JSON.stringify(config)?current:null},services,verifyIdToken:args.verifyIdToken,verifyAppCheck:args.verifyAppCheck,administratorUids:args.administratorUids});
 }
