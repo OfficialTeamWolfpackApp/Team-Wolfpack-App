@@ -932,6 +932,12 @@ body.menu-open{
 
 }
 
+.update-search{margin:16px 0 12px}.update-search label{display:block;color:#a8e7ff;font-size:11px;font-weight:900;letter-spacing:.6px;margin-bottom:8px}
+.update-search-row{display:flex;gap:8px;flex-wrap:wrap}.update-search input{flex:1 1 180px;min-width:0;max-width:100%;min-height:44px;padding:10px;border:1px solid #39748a;border-radius:9px;background:#101c25;color:#fff;font:inherit;font-size:16px}
+.update-search button{min-height:44px;padding:10px 12px;border:1px solid #4a8fa9;border-radius:9px;color:#eafbff;background:#102b3a;font-weight:800;cursor:pointer}
+.filters{flex-wrap:wrap;overflow:visible;margin-bottom:8px}.filter-button{min-height:44px}
+.update-results{color:#b8d4e0;font-size:12px;margin:8px 0 18px}
+.update-search :focus-visible,.filter-button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 </style>
 
 </head>
@@ -1200,39 +1206,40 @@ CONNECTING TO THE PACK...
 
 <!-- FILTERS -->
 
-<div class="filters">
+<form id="updateSearchForm" class="update-search" role="search"><label for="updateSearch">SEARCH TEAM WOLFPACK UPDATES</label><div class="update-search-row"><input id="updateSearch" type="search" maxlength="100" placeholder="Search news, fighters or venues"><button type="submit">SEARCH</button><button type="button" id="clearUpdateSearch">CLEAR</button></div></form>
+<div class="filters" role="group" aria-label="Filter announcement category">
 
 <button
   class="filter-button active"
-  data-filter="all"
+  data-filter="all" aria-pressed="true" type="button"
 >
 ALL
 </button>
 
 <button
   class="filter-button"
-  data-filter="news"
+  data-filter="news" aria-pressed="false" type="button"
 >
 NEWS
 </button>
 
 <button
   class="filter-button"
-  data-filter="result"
+  data-filter="result" aria-pressed="false" type="button"
 >
 RESULTS
 </button>
 
 <button
   class="filter-button"
-  data-filter="fight"
+  data-filter="fight" aria-pressed="false" type="button"
 >
 FIGHTS
 </button>
 
 <button
   class="filter-button"
-  data-filter="announcement"
+  data-filter="announcement" aria-pressed="false" type="button"
 >
 ANNOUNCEMENTS
 </button>
@@ -1240,6 +1247,7 @@ ANNOUNCEMENTS
 </div>
 
 
+<p id="updateResults" class="update-results" role="status" aria-live="polite">Loading updates…</p>
 <!-- LIVE FEED -->
 
 <section
@@ -1608,8 +1616,7 @@ function attachCommunity(card,update){
 
 let allUpdates = [];
 
-let currentFilter =
-  "all";
+let currentFilter = "all",currentSearch="",feedReady=false,feedFailed=false;
 
 
 function safeText(value){
@@ -1655,53 +1662,31 @@ function formatDate(value){
 }
 
 
+// WOLFPACK FEED FILTER START
+function updateCategory(update){return safeText(update.type||"news").trim().toLowerCase()||"news"}
+function prepareUpdates(data){
+ if(!data||typeof data!=="object")return [];
+ const time=value=>{const n=new Date(value||0).getTime();return Number.isFinite(n)?n:0};
+ return Object.entries(data).filter(([,v])=>v&&typeof v==="object"&&v.published!==false)
+  .map(([id,v])=>({...v,id}))
+  .sort((a,b)=>time(b.date)-time(a.date));
+}
+function filterUpdates(updates,category,query){
+ const terms=safeText(query).trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return updates.filter(u=>(category==="all"||updateCategory(u)===category)&&
+  terms.every(term=>[u.title,u.message,u.fighter,u.venue,updateCategory(u)].map(safeText).join(" ").toLowerCase().includes(term)));
+}
 function renderUpdates(){
-  clearCommunityListeners();
-
-  let updates =
-    allUpdates;
-
-
-  if(
-    currentFilter !== "all"
-  ){
-
-    updates =
-      allUpdates.filter(
-        function(update){
-
-          return (
-            safeText(
-              update.type
-            ).toLowerCase()
-            ===
-            currentFilter
-          );
-
-        }
-      );
-
-  }
-
-
-  updatesFeed.innerHTML =
-    "";
-
-
-  if(
-    updates.length === 0
-  ){
-
-    updatesFeed.innerHTML =
-      '<div class="feed-message">' +
-      'No Team Wolfpack updates to show yet.' +
-      '</div>';
-
-    return;
-
-  }
-
-
+ if(!feedReady||feedFailed)return;
+ clearCommunityListeners();
+ const updates=filterUpdates(allUpdates,currentFilter,currentSearch);
+ updatesFeed.replaceChildren();
+ document.getElementById("updateResults").textContent=updates.length+" of "+allUpdates.length+" update"+(allUpdates.length===1?"":"s")+" shown";
+ if(!updates.length){
+  const empty=document.createElement("div");empty.className="feed-message";
+  empty.textContent=allUpdates.length?"No updates match your search or category. Try another filter or clear your search.":"No Team Wolfpack updates to show yet.";
+  updatesFeed.append(empty);return;
+ }
   updates.forEach(
     function(update){
 
@@ -1730,10 +1715,7 @@ function renderUpdates(){
         );
 
 
-      const updateType =
-        safeText(
-          update.type || "news"
-        ).toLowerCase();
+      const updateType = updateCategory(update);
 
 
       type.className =
@@ -2118,6 +2100,7 @@ if(update.linkURL){
 }
 
 
+// WOLFPACK FEED FILTER END
 /* =========================================
    FIREBASE LISTENER
 ========================================= */
@@ -2132,71 +2115,8 @@ onValue(
       "LIVE • CONNECTED";
 
 
-    const data =
-      snapshot.val();
-
-
-    if(!data){
-
-      allUpdates = [];
-
-      renderUpdates();
-
-      return;
-
-    }
-
-
-    allUpdates =
-      Object.entries(data)
-        .map(
-          function(entry){
-
-            const id =
-              entry[0];
-
-            const value =
-              entry[1] || {};
-
-            return {
-              id:id,
-              ...value
-            };
-
-          }
-        )
-        .filter(
-          function(update){
-
-            return (
-              update.published
-              !==
-              false
-            );
-
-          }
-        )
-      .sort(
-  function(a, b){
-
-    const aTime =
-      new Date(
-        a.date || 0
-      ).getTime();
-
-    const bTime =
-      new Date(
-        b.date || 0
-      ).getTime();
-
-    return (
-      bTime -
-      aTime
-    );
-
-  }
-);
-
+    feedReady=true;feedFailed=false;
+    allUpdates=prepareUpdates(snapshot.val());
 
     renderUpdates();
 
@@ -2209,6 +2129,8 @@ onValue(
       error
     );
 
+    feedFailed=true;clearCommunityListeners();
+    document.getElementById("updateResults").textContent="Updates unavailable.";
     connectionText.textContent =
       "UPDATES UNAVAILABLE";
 
@@ -2226,49 +2148,22 @@ onValue(
    FILTER BUTTONS
 ========================================= */
 
-document
-  .querySelectorAll(
-    ".filter-button"
-  )
-  .forEach(
-    function(button){
-
-      button.addEventListener(
-        "click",
-        function(){
-
-          document
-            .querySelectorAll(
-              ".filter-button"
-            )
-            .forEach(
-              function(item){
-
-                item.classList.remove(
-                  "active"
-                );
-
-              }
-            );
-
-
-          button.classList.add(
-            "active"
-          );
-
-
-          currentFilter =
-            button.dataset.filter;
-
-
-          renderUpdates();
-
-        }
-      );
-
-    }
-  );
-
+// WOLFPACK FEED CONTROLS START
+document.querySelectorAll(".filter-button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".filter-button").forEach(item=>{
+   const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));
+  });
+  currentFilter=button.dataset.filter;renderUpdates();
+ });
+});
+document.getElementById("updateSearchForm").addEventListener("submit",event=>{
+ event.preventDefault();currentSearch=document.getElementById("updateSearch").value.trim().slice(0,100);renderUpdates();
+});
+document.getElementById("clearUpdateSearch").addEventListener("click",()=>{
+ document.getElementById("updateSearch").value="";currentSearch="";renderUpdates();document.getElementById("updateSearch").focus();
+});
+// WOLFPACK FEED CONTROLS END
 </script>
 
 
