@@ -1329,6 +1329,7 @@ body.edit-open {
 
 }
 
+.recent-sort-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}.recent-sort-row label{font-size:12px;font-weight:800;color:#a8e7ff}.recent-sort-row select{flex:1 1 160px;min-width:0;min-height:44px}.recent-sort-row button,.recent-action,.select-visible-button,.bulk-action,.bulk-clear{min-height:44px}.bulk-action:disabled{opacity:.5;cursor:not-allowed}.recent-sort-row :focus-visible,.recent-action:focus-visible,.bulk-action:focus-visible{outline:3px solid #a8edff;outline-offset:2px}#clearHiddenSelection[hidden]{display:none!important}
 </style>
 
 </head>
@@ -1670,6 +1671,7 @@ body.edit-open {
 
       <input
         id="recentSearch"
+        aria-label="Search loaded gallery photos" maxlength="100"
         class="recent-search"
         type="search"
         placeholder="Search event, caption or gallery..."
@@ -1707,7 +1709,9 @@ body.edit-open {
 
     </div>
 
-    <p id="recentResultCount" class="recent-result-count"></p>
+    <div class="recent-sort-row"><label for="recentSort">DATE ORDER</label><select id="recentSort" class="recent-filter"><option value="recent">Recently uploaded</option><option value="event-newest">Event date newest</option><option value="event-oldest">Event date oldest</option></select><button type="button" id="clearRecentFilters" class="select-visible-button secondary">CLEAR FILTERS</button></div>
+    <p id="recentResultCount" class="recent-result-count" role="status" aria-live="polite"></p>
+    <p class="recent-result-count">Search applies to loaded photos only. Use Load More Photos to include older uploads.</p>
 
     <div class="select-visible-row">
 
@@ -1732,7 +1736,7 @@ body.edit-open {
     <div id="bulkToolbar" class="bulk-toolbar">
 
       <div class="bulk-toolbar-head">
-        <span id="bulkCount" class="bulk-count">0 PHOTOS SELECTED</span>
+        <span id="bulkCount" class="bulk-count" role="status">0 PHOTOS SELECTED</span><button type="button" id="clearHiddenSelection" class="bulk-clear" hidden>CLEAR HIDDEN SELECTION</button>
 
         <button
           id="bulkClear"
@@ -3318,67 +3322,27 @@ function categoryLabel(value) {
 
 }
 
-function getFilteredRecentItems() {
-
-  const searchText =
-    recentSearch.value
-      .trim()
-      .toLowerCase();
-
-  const categoryValue =
-    recentCategoryFilter.value;
-
-  const statusValue =
-    recentStatusFilter.value;
-
-  return recentGalleryItems.filter(
-    (record) => {
-
-      const item =
-        record.data;
-
-      const matchesSearch =
-        !searchText ||
-        [
-          categoryLabel(item.category),
-          item.event || "",
-          item.caption || "",
-          item.date || "",
-          item.fileName || ""
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(searchText);
-
-      const matchesCategory =
-        categoryValue === "all" ||
-        item.category === categoryValue;
-
-      let matchesStatus =
-        true;
-
-      if (statusValue === "published") {
-        matchesStatus =
-          Boolean(item.published);
-      } else if (statusValue === "hidden") {
-        matchesStatus =
-          !Boolean(item.published);
-      } else if (statusValue === "featured") {
-        matchesStatus =
-          Boolean(item.featured);
-      }
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesStatus
-      );
-
-    }
-  );
-
+// WOLFPACK ADMIN GALLERY FILTER START
+function selectGalleryRecords(records,search,category,status,sort){
+ const terms=String(search||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const visible=records.filter(record=>{
+  const item=record.data||{};
+  return (category==="all"||item.category===category)&&
+   (status==="all"||(status==="published"&&item.published===true)||(status==="hidden"&&item.published!==true)||(status==="featured"&&item.featured===true))&&
+   terms.every(t=>[categoryLabel(item.category),item.event,item.caption,item.date,item.fileName].map(v=>String(v||"")).join(" ").toLowerCase().includes(t));
+ });
+ if(sort==="recent")return visible;
+ const stamp=item=>{const n=Date.parse(item.data?.date||"");return Number.isFinite(n)?n:null};
+ return visible.sort((a,b)=>{const x=stamp(a),y=stamp(b);if(x===null)return y===null?0:1;if(y===null)return -1;return sort==="event-oldest"?x-y:y-x});
 }
-
+function getFilteredRecentItems(){
+ return selectGalleryRecords(recentGalleryItems,recentSearch.value,recentCategoryFilter.value,recentStatusFilter.value,document.getElementById("recentSort").value);
+}
+function hiddenGallerySelections(){
+ const visible=new Set(getFilteredRecentItems().map(record=>record.id));
+ return [...selectedGalleryIds].filter(id=>!visible.has(id));
+}
+// WOLFPACK ADMIN GALLERY FILTER END
 
 function renderRecentUploads() {
 
@@ -3402,8 +3366,8 @@ function renderRecentUploads() {
     recentGalleryItems.length +
     (
       recentGalleryItems.length === 1
-        ? " PHOTO"
-        : " PHOTOS"
+        ? " LOADED PHOTO"
+        : " LOADED PHOTOS"
     );
 
   if (filteredItems.length === 0) {
@@ -3623,26 +3587,23 @@ clearAllVisible.addEventListener(
 );
 
 
-function updateBulkToolbar() {
-
-  const count =
-    selectedGalleryIds.size;
-
-  bulkCount.textContent =
-    count +
-    (
-      count === 1
-        ? " PHOTO SELECTED"
-        : " PHOTOS SELECTED"
-    );
-
-  bulkToolbar.classList.toggle(
-    "visible",
-    count > 0
-  );
-
+// WOLFPACK ADMIN GALLERY SELECTION START
+function updateBulkToolbar(){
+ const count=selectedGalleryIds.size,hidden=hiddenGallerySelections().length;
+ bulkCount.textContent=count+(count===1?" PHOTO SELECTED":" PHOTOS SELECTED")+(hidden?" • "+hidden+" OUTSIDE CURRENT FILTER":"");
+ bulkToolbar.classList.toggle("visible",count>0);
+ document.getElementById("clearHiddenSelection").hidden=!hidden;
+ document.getElementById("clearHiddenSelection").disabled=bulkActionInProgress;
+ bulkToolbar.querySelectorAll("[data-bulk-action]").forEach(button=>button.disabled=bulkActionInProgress||hidden>0);
 }
-
+document.getElementById("clearHiddenSelection").addEventListener("click",()=>{
+ if(bulkActionInProgress)return;for(const id of hiddenGallerySelections())selectedGalleryIds.delete(id);renderRecentUploads();
+});
+document.getElementById("recentSort").addEventListener("change",renderRecentUploads);
+document.getElementById("clearRecentFilters").addEventListener("click",()=>{
+ recentSearch.value="";recentCategoryFilter.value="all";recentStatusFilter.value="all";document.getElementById("recentSort").value="recent";renderRecentUploads();recentSearch.focus();
+});
+// WOLFPACK ADMIN GALLERY SELECTION END
 
 function clearBulkSelection() {
 
@@ -3718,7 +3679,8 @@ async function runBulkAction(
   if (
     !currentAdmin ||
     bulkActionInProgress ||
-    selectedGalleryIds.size === 0
+    selectedGalleryIds.size === 0 ||
+    hiddenGallerySelections().length > 0
   ) {
     return;
   }
