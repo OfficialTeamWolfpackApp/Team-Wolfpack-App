@@ -1,4 +1,5 @@
 // Staging composition only. No onRequest export, no deployed function.
+import {makeAccountService} from "./account-service.mjs";
 import {makeDashboardService} from "./dashboard-service.mjs";
 import {getAuth} from "firebase-admin/auth";
 import {getAppCheck} from "firebase-admin/app-check";
@@ -37,6 +38,8 @@ export function composePartnershipApi(args){
   listApplications:async(before,limit)=>{let q=db.ref("sponsorshipApplications").orderByKey();if(before!==null)q=q.endAt(before);const snap=await q.limitToLast(limit+1).once("value"),rows=[];snap.forEach(child=>{if(child.key!==before)rows.push({id:child.key,value:child.val()})});return rows.reverse().slice(0,limit)},
   readApplication:id=>read("sponsorshipApplications/"+id),readAgreement:id=>read(base+"agreements/"+id),readTracking:id=>read(base+"trackingLinks/"+id),readRecognition:id=>read(base+"recognitions/"+id),readRenewal:id=>read(base+"renewals/"+id)
  });
- const services={dashboard,agreements:makeFirebaseAgreementService(args),tracking:makeFirebaseApplicantTracking(args),finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
+ const tracking=makeFirebaseApplicantTracking(args);
+ const account=makeAccountService({getOwn:(ctx,input)=>tracking.getOwn(ctx,input),readRecognition:id=>read(base+"recognitions/"+id),readRenewal:id=>read(base+"renewals/"+id)});
+ const services={account,dashboard,agreements:makeFirebaseAgreementService(args),tracking,finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
  return makePartnershipApi({readConfig:()=>{const current=partnershipApiConfig(args.env);return current&&JSON.stringify(current)===JSON.stringify(config)?current:null},services,verifyIdToken:args.verifyIdToken,verifyAppCheck:args.verifyAppCheck,administratorUids:args.administratorUids});
 }
