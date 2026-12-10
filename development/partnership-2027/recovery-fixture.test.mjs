@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {assertDemo,makeFixtureBackup,validateFixtureBackup,SCOPED_PATHS,DEMO_PROJECT} from "./recovery-fixture.mjs";
+const env={GCLOUD_PROJECT:DEMO_PROJECT,GOOGLE_CLOUD_PROJECT:DEMO_PROJECT,FIREBASE_DATABASE_EMULATOR_HOST:"127.0.0.1:19012"};
+assertDemo(env,DEMO_PROJECT);
+assert.throws(()=>assertDemo(env,"team-wolfpack-app"),e=>e.code==="DEMO_ONLY");
+assert.throws(()=>assertDemo({...env,FIREBASE_DATABASE_EMULATOR_HOST:""},DEMO_PROJECT),e=>e.code==="DEMO_ONLY");
+const data=Object.fromEntries(SCOPED_PATHS.map(k=>[k,{sample:{status:"synthetic"}}]));
+const backup=makeFixtureBackup(data,123);assert.deepEqual(validateFixtureBackup(JSON.parse(JSON.stringify(backup))),data);
+const tampered=structuredClone(backup);tampered.data.partnership2027Private.sample.status="tampered";assert.throws(()=>validateFixtureBackup(tampered),e=>e.code==="INTEGRITY_MISMATCH");
+const wrong=structuredClone(backup);wrong.project="team-wolfpack-app";assert.throws(()=>validateFixtureBackup(wrong));
+const extra=structuredClone(backup);extra.data.users={};assert.throws(()=>validateFixtureBackup(extra),e=>e.code==="INVALID_SCOPE");
+const missing=structuredClone(backup);delete missing.data.sponsorshipApplications;assert.throws(()=>validateFixtureBackup(missing),e=>e.code==="INVALID_SCOPE");
+console.log("PASS: demo-only guard, exact scope, round-trip integrity, modified/truncated/wrong-project backup rejection.");
