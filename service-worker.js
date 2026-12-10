@@ -175,7 +175,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v35-roster2027";
+  "team-wolfpack-v36-fight2027";
 
 
 /* =========================================================
@@ -186,6 +186,8 @@ const APP_FILES = [
   "./",
   "./index.html",
   "./home.html",
+  "./wolfpack-home-countdown.js",
+  "./wolfpack-home-countdown.css",
   "./team-wolfpack-welcome.png",
   "./wolf-howl.mp3",
   "./notifications.js",
@@ -615,3 +617,4 @@ if (
 
   }
 );
+
