@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v39-community2027";
+  "team-wolfpack-v40-admin2027";
 
 
 /* =========================================================
@@ -194,7 +194,6 @@ const APP_FILES = [
   "./team-wolfpack-welcome.png",
   "./wolf-howl.mp3",
   "./notifications.js",
-  "./admin-login.html",
   "./mrs-wolfie.html",
   "./mr-wolfie.html",
   "./greig-sloan.html",
@@ -215,10 +214,6 @@ const APP_FILES = [
   "./about.html",
   "./updates.html",
   "./live.html",
-  "./admin-dashboard.html",
-  "./admin-notifications.html",
-  "./admin-fights.html",
-  "./admin-updates.html",
   "./icon-192.png",
   "./icon-512.png",
   "./manifest.json"
@@ -425,6 +420,16 @@ self.addEventListener(
     }
 
 
+    /* Administration pages always require a fresh network response. */
+    if (/\/admin(?:-[^/]+)?\.html$/i.test(requestURL.pathname)) {
+      event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
+        new Response("Connect to the internet to access Team Wolfpack administration.",{
+          status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}
+        })
+      ));
+      return;
+    }
+
     /* Shared announcement links need a fresh publication check. */
     if (requestURL.pathname.endsWith("/updates.html") && requestURL.searchParams.has("update")) {
       event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
@@ -446,9 +451,8 @@ self.addEventListener(
       return;
     }
 
-    /* Notification Manager must always load its own page, never an
-       older cached welcome screen or an offline navigation fallback. */
-    if (requestURL.pathname.endsWith("/admin-notifications.html") || requestURL.pathname.endsWith("/fights.html") || requestURL.pathname.endsWith("/mia-serrio.jpeg")) {
+    /* Fight information and this fighter image retain their network-only policy. */
+    if (requestURL.pathname.endsWith("/fights.html") || requestURL.pathname.endsWith("/mia-serrio.jpeg")) {
       event.respondWith(fetch(event.request, {cache:"no-store"}));
       return;
     }
