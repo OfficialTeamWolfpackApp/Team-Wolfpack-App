@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {makeAccountService} from "./account-service.mjs";
+const own={applicationReference:"one",programme:"personal",packageId:"2027-pack-member",packageName:"Pack Member",status:"agreement_signed"};
+let calls=0,revoked=false;
+const service=makeAccountService({getOwn:async(c,{applicationId})=>{calls++;if(c!=="owner"||applicationId!=="one"||revoked)throw Object.assign(Error("NOT_FOUND"),{code:"NOT_FOUND"});return own},readRecognition:async()=>({schemaVersion:2027,applicationId:"one",packageId:"2027-pack-member",status:"issued",name:"secret",certificateReference:"private"}),readRenewal:async()=>({schemaVersion:2027,applicationId:"one",status:"approved_pending_activation",terms:{cashPence:5000},acceptanceReference:"secret"})});
+const result=await service.detail("owner",{applicationId:"one"});
+assert.deepEqual(result,{...own,recognitionRecordStatus:"issued",renewalStatus:"approved_pending_activation"});assert.equal(calls,2);
+await assert.rejects(service.detail("other",{applicationId:"one"}),e=>e.code==="NOT_FOUND");
+await assert.rejects(service.detail("owner",{applicationId:"two"}),e=>e.code==="NOT_FOUND");
+await assert.rejects(service.detail("owner",{applicationId:"one",ownerUid:"other"}),e=>e.code==="INVALID_INPUT");
+revoked=true;await assert.rejects(service.detail("owner",{applicationId:"one"}),e=>e.code==="NOT_FOUND");
+let reads=0;const race=makeAccountService({getOwn:async()=>{if(++reads===2)throw Object.assign(Error("NOT_FOUND"),{code:"NOT_FOUND"});return own},readRecognition:async()=>({}),readRenewal:async()=>({})});
+await assert.rejects(race.detail("owner",{applicationId:"one"}),e=>e.code==="NOT_FOUND");
+console.log("PASS: owner-only account projection, minimal recognition/renewal status, private data exclusion and revocation recheck.");
