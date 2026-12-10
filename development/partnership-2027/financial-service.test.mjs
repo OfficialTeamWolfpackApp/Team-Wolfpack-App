@@ -10,6 +10,12 @@ await bad(s.create("admin",{...input,status:"verified"}),"INVALID_INPUT");
 await bad(s.create("admin",{...input,applicationId:"unknown"}),"AGREEMENT_NOT_ELIGIBLE");
 await bad(s.create("admin",{...input,amountPence:0}),"INVALID_INPUT");
 await bad(s.create("admin",{...input,id:"__proto__"}),"INVALID_INPUT");
+const race=makeFinancialService({...args,transactLedger:async fn=>{
+ const next=fn(structuredClone(root),{agreements:{one:{...signed,status:"cancelled"}}});
+ assert.equal(next,undefined);return {committed:false};
+}});
+await bad(race.create("admin",input),"AGREEMENT_NOT_ELIGIBLE");assert.equal(root,null);
+console.log("PASS: concurrent agreement cancellation blocks new financial receipt.");
 assert.equal((await s.create("admin",input)).status,"pending");
 await bad(s.create("admin",{...input,id:"duplicate",applicationId:"two",reference:" rec-1 "}),"DUPLICATE_REFERENCE");
 await bad(s.create("admin",{...input,reference:"new"}),"DUPLICATE_ID");
