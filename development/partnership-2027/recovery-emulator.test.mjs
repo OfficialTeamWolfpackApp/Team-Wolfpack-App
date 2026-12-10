@@ -67,6 +67,7 @@ try{
  const reject=(p,code)=>assert.rejects(p,e=>e.code===code);
  const completed=[];let index=0;
  for(const [id,record] of Object.entries(records)){
+  now+=60000; // synthetic bulk workflows span virtual minutes; limits unchanged
   assert.equal(record.status,"new");assert.equal(record.role,undefined);
   await assertFails(member.ref("sponsorshipApplications/"+id+"/status").set("approved"));
   const declined=record.email==="integrated-99@example.test";
@@ -179,6 +180,7 @@ try{
  const sentinel={schemaVersion:1,legacyBadge:"official-role-fixture",unchanged:true};
  await db.ref("legacyCompatibilityFixture").set(sentinel);
  const readScoped=async()=>Object.fromEntries(await Promise.all(SCOPED_PATHS.map(async p=>[p,(await db.ref(p).once("value")).val()])));
+ const limits=(await db.ref("partnership2027ApiLimits").once("value")).val();assert.ok(limits?.current,"Expected populated operational limiter");
  const before=await readScoped(),backup=makeFixtureBackup(before,Date.now());
  temporary=await mkdtemp(join(tmpdir(),"wolfpack-demo-recovery-"));
  const file=join(temporary,"synthetic-backup.json");await writeFile(file,JSON.stringify(backup),{flag:"wx"});
@@ -195,6 +197,9 @@ try{
  await db.ref().update(restored);
  assert.deepEqual(await readScoped(),before);
  assert.deepEqual((await db.ref("legacyCompatibilityFixture").once("value")).val(),sentinel);
+ assert.deepEqual((await db.ref("partnership2027ApiLimits").once("value")).val(),limits);
+ console.log("PASS: scoped recovery preserves operational API rate-limit state.");
+ now+=60000;
  assert.deepEqual(await finance.summary(adminCtx,{applicationId:rootId}),oldFinance);
  assert.deepEqual((await call("terms/list",adminCtx,{applicationId:rootId})).map(t=>t.start),["2027-01-01","2028-01-01","2029-01-01"]);
  const ownerRestored=await call("account/detail",ctx(original.owner),{applicationId:rootId});assert.equal(ownerRestored.status,"agreement_signed");
