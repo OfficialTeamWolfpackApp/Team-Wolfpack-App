@@ -20,10 +20,10 @@ export function makeFirebaseRenewalService({env,app,getDatabaseWithUrl,verifyIdT
   readAgreement:async id=>(await db.ref("partnership2027Private/agreements/"+id).once("value")).val(),
   readRenewal:async id=>(await db.ref("partnership2027Private/renewals/"+id).once("value")).val(),
   transactRenewal:async(id,mutate)=>{
-   const ref=db.ref("partnership2027Private/renewals/"+id),keepAlive=()=>{};
+   const ref=db.ref("partnership2027Private"),keepAlive=()=>{};
    // Keep a subscription while the transaction runs so an existing record is available on the initial callback.
    ref.on("value",keepAlive);
-   try{await ref.once("value");const result=await ref.transaction(mutate,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keepAlive)}
+   try{await ref.once("value");const result=await ref.transaction(root=>{const next=mutate(root?.renewals?.[id],{agreement:root?.agreements?.[id]});if(next===undefined)return undefined;return {...root,renewals:{...root?.renewals,[id]:next}}},undefined,false);return {committed:result.committed,value:result.snapshot.val()?.renewals?.[id]}}finally{ref.off("value",keepAlive)}
   }
  });
 }
