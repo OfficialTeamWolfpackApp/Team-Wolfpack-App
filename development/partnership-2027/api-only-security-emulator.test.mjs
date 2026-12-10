@@ -52,7 +52,7 @@ try{
  await assertSucceeds(admin.ref("legacyCompatibilityFixture").set({status:"synthetic legacy sentinel"}));
  assert.equal((await assertSucceeds(anon.ref("legacyCompatibilityFixture").once("value"))).val().status,"synthetic legacy sentinel");
  await assertFails(member.ref("legacyCompatibilityFixture").set({status:"changed"}));
- const accountEmails=new Map(),clock=()=>Date.parse("2027-12-10T12:00:00Z");
+ let testNow=Date.parse("2027-12-10T12:00:00Z");const accountEmails=new Map(),clock=()=>testNow;
  browserOrigin="http://127.0.0.1:"+server.address().port;
  guardEnv.PARTNERSHIP_ALLOWED_ORIGINS=origin+","+browserOrigin;
  for(const name of ["admin-centre-preview.html","admin-centre-preview.mjs","financial-panel-preview.html","financial-panel-preview.mjs","financial-panel-model.mjs","recognition-panel-preview.html","recognition-panel-preview.mjs","multi-term-preview.html","multi-term-preview.mjs"])expressApp.get("/"+name,(req,res)=>res.sendFile(fileURLToPath(new URL(name,import.meta.url))));
@@ -72,6 +72,8 @@ try{
  const reject=(p,code)=>assert.rejects(p,e=>e.code===code);
  const completed=[];let index=0;
  for(const [id,record] of Object.entries(records)){
+  // Spread synthetic bulk workflows over virtual minutes; no production limits changed.
+  testNow+=60000;
   assert.equal(record.status,"new");assert.equal(record.role,undefined);
   await assertFails(member.ref("sponsorshipApplications/"+id+"/status").set("approved"));
   const declined=record.email==="integrated-99@example.test";
@@ -156,12 +158,13 @@ try{
  assert.equal((await call("account/detail",ctx("synthetic-centre-owner"),{applicationId:id})).status,"agreement_signed");
  assert.equal((await db.ref("sponsorshipApplications/"+id+"/email").once("value")).val(),latest[id].email);
  console.log("PASS: durable administrator application review audit, stale decision rejection, private data isolation and restored account-to-agreement status.");
- // Exercise shared DB limiter with a non-admin owner; do not change the global limit.
+ // Exercise a fresh minute bucket with a non-admin owner; do not change the global limit.
+ testNow+=60000;
  let blocked=false;
  for(let i=0;i<45;i++){try{await call("tracking/list",ctx("synthetic-centre-owner"))}catch(e){assert.equal(e.code,"RATE_LIMITED");blocked=true;break}}
  assert.equal(blocked,true);
  const bucket=(await db.ref("partnership2027ApiLimits/current").once("value")).val();
- assert.ok(bucket.total>0);assert.equal(JSON.stringify(bucket).includes("synthetic-centre-owner"),false);
+ assert.equal(bucket.total,40);assert.equal(JSON.stringify(bucket).includes("synthetic-centre-owner"),false);
  for(const c of [admin,member,anon]){await assertFails(c.ref("partnership2027ApiLimits").once("value"));await assertFails(c.ref("partnership2027ApiLimits/current").remove());await assertFails(c.ref("partnership2027Private").once("value"))}
  assert.equal((await db.ref("legacyCompatibilityFixture").once("value")).val().status,"synthetic legacy sentinel");
  console.log("PASS: API-only RTDB rules deny raw admin/owner/anonymous reads, status writes and deletes; audited API review still works; legacy sentinel preserved; shared limiter blocks repeated requests.");
