@@ -20,10 +20,10 @@ export function makeFirebaseFinancialService({env,app,getDatabaseWithUrl,verifyI
   readAgreement:async id=>(await db.ref("partnership2027Private/agreements/"+id).once("value")).val(),
   readLedger:async()=>(await db.ref("partnership2027Private/financialLedger").once("value")).val(),
   transactLedger:async(mutate)=>{
-   const ref=db.ref("partnership2027Private/financialLedger"),keepAlive=()=>{};
+   const ref=db.ref("partnership2027Private"),keepAlive=()=>{};
    // Keep a subscription while the transaction runs so an existing record is available on the initial callback.
    ref.on("value",keepAlive);
-   try{await ref.once("value");const result=await ref.transaction(mutate,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keepAlive)}
+   try{await ref.once("value");const result=await ref.transaction(root=>{const next=mutate(root?.financialLedger,{agreements:root?.agreements});if(next===undefined)return undefined;return {...root,financialLedger:next}},undefined,false);return {committed:result.committed,value:result.snapshot.val()?.financialLedger}}finally{ref.off("value",keepAlive)}
   }
  });
 }
