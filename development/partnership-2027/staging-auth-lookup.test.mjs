@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {makeStagingAuthLookup} from "./staging-auth-lookup.mjs";
+let user={localId:"test",email:"test@example.test",emailVerified:true,validSince:"100"},code=200;
+const claims={uid:"test",email:user.email,email_verified:true,auth_time:100,iat:101};
+const s=makeStagingAuthLookup({verifySignature:async()=>claims,readAccessToken:()=>"synthetic",fetchImpl:async(url,opt)=>{assert.equal(url,"https://identitytoolkit.googleapis.com/v1/projects/team-wolfpack-2027-staging/accounts:lookup");assert.equal(opt.headers["x-goog-user-project"],"team-wolfpack-2027-staging");assert.deepEqual(JSON.parse(opt.body),{localId:["test"]});return {ok:code===200,status:code,json:async()=>code===200?{users:[user]}:{error:{status:"PERMISSION_DENIED"}}}}});
+assert.deepEqual(await s.verifyIdToken("synthetic",true),claims);
+const reject=async c=>assert.rejects(s.verifyIdToken("synthetic",true),e=>e.code===c);
+user.disabled=true;await reject("auth/user-disabled");user.disabled=false;
+user.validSince="101";await reject("auth/id-token-revoked");user.validSince="100";
+user.emailVerified=false;await reject("auth/email-not-verified");user.emailVerified=true;
+delete user.validSince;await reject("auth/revocation-state-unavailable");user.validSince="100";
+code=403;await reject("lookup/HTTP_403_PERMISSION_DENIED");
+console.log("PASS: explicit staging quota project, current verified account, disabled/revoked/missing-state denial and sanitized lookup errors.");
