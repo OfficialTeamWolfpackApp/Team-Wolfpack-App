@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v41-gallery2027";
+  "team-wolfpack-v42-tickets2027";
 
 
 /* =========================================================
@@ -197,7 +197,6 @@ const APP_FILES = [
   "./mrs-wolfie.html",
   "./mr-wolfie.html",
   "./greig-sloan.html",
-  "./fights.html",
   "./pack.html",
   "./sponsors.html",
   "./sponsorship-application.html",
@@ -452,7 +451,13 @@ self.addEventListener(
     }
 
     /* Fight information and this fighter image retain their network-only policy. */
-    if (requestURL.pathname.endsWith("/fights.html") || requestURL.pathname.endsWith("/mia-serrio.jpeg")) {
+    if (requestURL.pathname.endsWith("/fights.html")) {
+      event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
+        new Response("Connect to the internet for current Team Wolfpack fight and ticket information.",{status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}})
+      ));
+      return;
+    }
+    if (requestURL.pathname.endsWith("/mia-serrio.jpeg")) {
       event.respondWith(fetch(event.request, {cache:"no-store"}));
       return;
     }
