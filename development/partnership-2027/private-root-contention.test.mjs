@@ -19,7 +19,7 @@ try{
  for(let i=0;i<36;i++){
   const id="case-"+i;
   agreements[id]={schemaVersion:2027,agreementId:"WP27-"+id,applicationId:id,status:"signed",name:"Synthetic "+i,programme:"personal",packageId:"2027-pack-member",terms:{start:"2027-01-01",end:"2027-12-31",cashPence:1000,inKindPence:0}};
-  transactions["seed-"+i]={agreementId:"WP27-"+id,amountPence:1000,status:"verified"};
+  transactions["seed-"+i]={id:"seed-"+i,applicationId:id,agreementId:"WP27-"+id,date:"2027-01-01",amountPence:1000,reference:"SYN-SEED-"+i,status:"verified",revision:2,createdAt:clock(),createdBy:"fixture-admin",history:{r000001:{action:"create",actor:"fixture-admin",at:clock(),reason:"Synthetic seed"},r000002:{action:"verify",actor:"fixture-admin",at:clock(),reason:"Synthetic seed",evidenceReference:"SYN-SEED-EVIDENCE-"+i}}};
  }
  const seed={agreements,financialLedger:{schemaVersion:1,transactions},testSentinel:{unchanged:true}};
  await base.set(seed);
