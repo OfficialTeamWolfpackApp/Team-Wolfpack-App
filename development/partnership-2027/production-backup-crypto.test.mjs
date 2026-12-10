@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {encryptBackup,decryptBackup,summarize} from "./production-backup-crypto.mjs";
+const database=Buffer.from('{"profiles":{"synthetic":{"name":"private-test"}},".priority":1}'),rules=Buffer.from('{"rules":{".read":false,".write":false,"profiles":{".read":true}}}'),passphrase="synthetic-test-passphrase-not-real";
+const envelope=encryptBackup({database,rules,passphrase});
+assert.equal(JSON.stringify(envelope).includes("private-test"),false);
+assert.deepEqual(decryptBackup(JSON.parse(JSON.stringify(envelope)),passphrase),{database,rules});
+assert.throws(()=>decryptBackup(envelope,"wrong-test-passphrase"));
+const wrong={...envelope,project:"other"};assert.throws(()=>decryptBackup(wrong,passphrase));
+const damaged=Buffer.from(envelope.ciphertext,"base64");damaged[0]^=1;assert.throws(()=>decryptBackup({...envelope,ciphertext:damaged.toString("base64")},passphrase));
+assert.equal(summarize(database,rules).legacy.find(x=>x.path==="profiles").dataPresent,true);
+assert.equal(JSON.stringify(summarize(database,rules)).includes("private-test"),false);
+console.log("PASS: encrypted round trip, wrong passphrase/tamper rejection, exact project guard and metadata-only summary.");
