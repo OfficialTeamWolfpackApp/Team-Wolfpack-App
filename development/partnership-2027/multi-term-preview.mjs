@@ -1,0 +1,16 @@
+const $=id=>document.getElementById(id),el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+let active=false,epoch=0,controller=null,busy=false,offer=null,source=null;
+const message=t=>$("feedback").textContent=t;
+function clear(){offer=null;source=null;$("terms").replaceChildren();$("offer").textContent="";$("activate").hidden=true;$("activate").reset()}
+async function call(route,body){if(!active||location.hostname!=="127.0.0.1"||location.protocol!=="http:")throw Error("Local preview only");const res=await fetch("/api/v1/"+route,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer fixture-admin-2027","X-Firebase-AppCheck":"synthetic-valid"},body:JSON.stringify(body),signal:controller.signal,cache:"no-store",credentials:"omit",redirect:"error"});const r=await res.json();if(!res.ok||r.success!==true)throw Error(r.error||"REQUEST_FAILED");return r.data}
+function sync(){$("application").disabled=busy;for(const b of document.querySelectorAll("#area button"))b.disabled=busy}
+async function run(fn,done){if(busy||!active)return;const g=epoch;busy=true;sync();try{await fn(g);if(g===epoch)message(done)}catch(e){if(g===epoch)message("Request stopped: "+e.message)}finally{if(g===epoch){busy=false;sync()}}}
+async function load(g){clear();const id=$("application").value;if(!id)return;const terms=await call("terms/list",{applicationId:id});if(g!==epoch)return;
+ for(const t of terms){const n=el("div","");n.className="transaction";n.append(el("strong",t.packageName+" • "+t.start+" to "+t.end),el("small",t.status+" • "+t.renewal.status.replaceAll("_"," ")));$("terms").append(n)}
+ const latest=terms.at(-1);if(!latest)return;const preview=await call("renewals/preview",{applicationId:latest.termId});if(g!==epoch)return;
+ if(preview.renewal?.status==="approved_pending_activation"){offer=preview.renewal;source=latest.termId;$("offer").textContent=offer.terms.packageId+" • "+offer.terms.start+" to "+offer.terms.end;$("activate").hidden=false}
+}
+$("enter").addEventListener("click",()=>{active=true;epoch++;controller=new AbortController();$("enter").hidden=true;$("exit").hidden=false;$("area").hidden=false;run(async g=>{const page=await call("dashboard/list",{});if(g===epoch)$("application").replaceChildren(new Option("Choose application",""),...page.items.filter(r=>r.status==="approved").map(r=>new Option(r.packageName,r.id)))}, "Choose a partnership.")});
+$("exit").addEventListener("click",()=>{epoch++;controller?.abort();active=false;busy=false;clear();$("application").replaceChildren();$("area").hidden=true;$("enter").hidden=false;$("exit").hidden=true;message("")});
+$("application").addEventListener("change",()=>run(load,"Term history refreshed."));$("refresh").addEventListener("click",()=>run(load,"Term history refreshed."));
+$("activate").addEventListener("submit",e=>{e.preventDefault();run(async g=>{if(!offer||!source)throw Error("No approved offer");await call("terms/activate",{sourceAgreementId:source,expectedRenewalRevision:offer.revision,confirmSigned:$("confirm").checked,signatureReference:$("signature").value,reason:$("reason").value});if(g===epoch)await load(g)},"Separate signed term recorded.")});
