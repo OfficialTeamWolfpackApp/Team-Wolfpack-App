@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {runtimeConfig,STAGING_PROJECT,STAGING_APP} from "./staging-runtime-config.mjs";
+import {makeStagingRuntimeHandler} from "./staging-runtime-handler.mjs";
+const origin="https://"+STAGING_PROJECT+".web.app",env={GCLOUD_PROJECT:STAGING_PROJECT,PARTNERSHIP_RUNTIME_ENABLED:"true",PARTNERSHIP_EXPECTED_PROJECT_ID:STAGING_PROJECT,PARTNERSHIP_EXPECTED_APP_ID:STAGING_APP,PARTNERSHIP_DATABASE_URL:"https://"+STAGING_PROJECT+"-default-rtdb.firebaseio.com",PARTNERSHIP_ALLOWED_ORIGINS:origin,PARTNERSHIP_ADMIN_UIDS:"test-admin",PARTNERSHIP_API_ENABLED:"true"};
+assert.ok(runtimeConfig(env));for(const changes of [{PARTNERSHIP_RUNTIME_ENABLED:"false"},{GCLOUD_PROJECT:"team-wolfpack-app"},{GOOGLE_CLOUD_PROJECT:"team-wolfpack-app"},{PARTNERSHIP_DATABASE_URL:"https://team-wolfpack-app-default-rtdb.firebaseio.com"},{PARTNERSHIP_ALLOWED_ORIGINS:"https://app.officialteamwolfpack.com"},{PARTNERSHIP_EXPECTED_APP_ID:"wrong"},{PARTNERSHIP_ADMIN_UIDS:""},{FIREBASE_DATABASE_EMULATOR_HOST:"127.0.0.1:19012"}])assert.equal(runtimeConfig({...env,...changes}),null);
+let config=runtimeConfig(env),calls=0,minute=0;
+const dispatch=()=>async(req,res)=>{calls++;return res.status(200).json({success:true})};
+const handler=makeStagingRuntimeHandler({readConfig:()=>config,makeApi:dispatch,makeSubmission:dispatch,clock:()=>minute*60000,limit:2});
+async function request(changes={}){const headers={Origin:origin,"Content-Type":"application/json"};const req={method:"POST",path:"/v1/tracking/list",body:{},rawBody:Buffer.from("{}"),get:k=>headers[k],...changes};const out={headers:{}};const res={set(k,v){out.headers[k]=v;return this},status(s){out.status=s;return this},json(b){out.body=b;return this},end(){return this}};await handler(req,res);assert.equal(out.headers["Cache-Control"],"no-store");return out}
+assert.equal((await request({path:"/submit"})).status,503);
+assert.equal((await request({method:"OPTIONS"})).status,204);
+assert.equal((await request({method:"GET"})).status,405);
+assert.equal((await request({rawBody:Buffer.alloc(32769)})).status,413);
+assert.equal((await request({body:[]})).status,400);
+assert.equal((await request({path:"/"})).status,404);
+assert.equal((await request({get:k=>k==="Origin"?"https://evil.test":headers[k]})).status,403);
+assert.equal(calls,0);
+assert.equal((await request()).status,200);assert.equal((await request()).status,200);assert.equal((await request()).status,429);assert.equal(calls,2);
+minute++;assert.equal((await request()).status,200);
+config=null;assert.equal((await request()).status,503);
+console.log("PASS: staging-only runtime config, disabled submission, origin/method/body gates, bounded per-instance throttle and no-store.");
