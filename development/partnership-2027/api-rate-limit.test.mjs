@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {makeApiRateLimiter} from "./api-rate-limit.mjs";
+let state=null,now=60000;
+const reserve=makeApiRateLimiter({clock:()=>now,globalLimit:4,adminLimit:3,ownerLimit:2,publicLimit:1,transact:async fn=>{const next=fn(state);if(next===undefined)return {committed:false};state=next;return {committed:true}}});
+assert.equal(await reserve({role:"owner",uid:"private-uid"}),true);
+assert.equal(await reserve({role:"owner",uid:"private-uid"}),true);
+assert.equal(await reserve({role:"owner",uid:"private-uid"}),false);
+assert.equal(JSON.stringify(state).includes("private-uid"),false);
+assert.equal(await reserve({role:"public"}),true);assert.equal(await reserve({role:"public"}),false);
+assert.equal(await reserve({role:"admin",uid:"another"}),true);assert.equal(await reserve({role:"admin",uid:"another"}),false);
+now+=60000;assert.equal(await reserve({role:"owner",uid:"private-uid"}),true);assert.equal(state.total,1);
+now=60000;assert.equal(await reserve({role:"owner",uid:"private-uid"}),false);
+console.log("PASS: shared global/identity/public limits, minute reset, no raw UID, backward clock rejection.");
