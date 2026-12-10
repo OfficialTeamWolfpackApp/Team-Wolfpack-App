@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {makeApplicationReviewService} from "./application-review-service.mjs";
+let r={schemaVersion:2027,type:"personal",packageId:"2027-pack-member",status:"new",fullName:"Synthetic",email:"synthetic@example.test",role:"untrusted"};
+const s=makeApplicationReviewService({verifyAdministrator:async c=>c==="admin"?"admin":null,readApplication:async()=>r,transactApplication:async(id,fn)=>{const next=fn(structuredClone(r));if(!next)return {committed:false};r=next;return {committed:true,value:r}},clock:()=>123});
+const input={applicationId:"one",expectedRevision:0,expectedStatus:"new",decision:"in_progress",reason:"Review started"},bad=(p,c)=>assert.rejects(p,e=>e.code===c);
+await bad(s.decide("member",input),"UNAUTHORIZED");assert.equal((await s.detail("admin",{applicationId:"one"})).role,undefined);
+assert.equal((await s.decide("admin",input)).revision,1);await bad(s.decide("admin",input),"REVISION_CONFLICT");
+await s.decide("admin",{...input,expectedRevision:1,expectedStatus:"in_progress",decision:"approved"});
+await bad(s.decide("admin",{...input,expectedRevision:2,expectedStatus:"in_progress",decision:"declined"}),"REVISION_CONFLICT");
+assert.equal(r.email,"synthetic@example.test");assert.equal(Object.keys(r.reviewHistory).length,2);
+console.log("PASS: administrator-only application review, status/revision conflict, terminal approval and audit preservation.");
