@@ -1617,6 +1617,7 @@ button{
 
 }
 
+.gallery-search{margin:12px 0}.gallery-search label{display:block;color:#a8e7ff;font-size:12px;font-weight:900;margin-bottom:8px}.gallery-search>div{display:flex;flex-wrap:wrap;gap:8px}.gallery-search input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;padding:10px;border:1px solid #39748a;border-radius:9px;background:#101c25;color:#fff;font-size:16px}.gallery-search button{min-height:44px;padding:10px 12px;border:1px solid #4a8fa9;border-radius:9px;color:#eafbff;background:#102b3a;font-weight:800;cursor:pointer}.live-gallery-controls{flex-wrap:wrap}.live-filter{min-height:44px}.gallery-result-count{color:#b8d4e0;font-size:12px;margin:8px 0 18px}.gallery-search :focus-visible,.live-filter:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 </style>
 
 </head>
@@ -1878,19 +1879,21 @@ GALLERY
 
 </div>
 
+<form id="liveGallerySearchForm" class="gallery-search" role="search"><label for="liveGallerySearch">SEARCH LIVE GALLERY</label><div><input id="liveGallerySearch" type="search" maxlength="100" placeholder="Search events, fighters or captions"><button type="submit">SEARCH</button><button type="button" id="clearGallerySearch">CLEAR</button></div></form>
 <div
   id="liveGalleryFilters"
-  class="live-gallery-controls"
+  class="live-gallery-controls" role="group" aria-label="Gallery category"
 >
-  <button class="live-filter active" type="button" data-filter="all">ALL</button>
-  <button class="live-filter" type="button" data-filter="fight-night">FIGHT NIGHT</button>
-  <button class="live-filter" type="button" data-filter="team-wolfie">TEAM WOLFIE</button>
-  <button class="live-filter" type="button" data-filter="greig-sloan">GREIG SLOAN</button>
-  <button class="live-filter" type="button" data-filter="training">TRAINING</button>
-  <button class="live-filter" type="button" data-filter="events">EVENTS</button>
-  <button class="live-filter" type="button" data-filter="team">TEAM WOLFPACK</button>
+  <button class="live-filter active" type="button" data-filter="all" aria-pressed="true">ALL</button>
+  <button class="live-filter" type="button" data-filter="fight-night" aria-pressed="false">FIGHT NIGHT</button>
+  <button class="live-filter" type="button" data-filter="team-wolfie" aria-pressed="false">TEAM WOLFIE</button>
+  <button class="live-filter" type="button" data-filter="greig-sloan" aria-pressed="false">GREIG SLOAN</button>
+  <button class="live-filter" type="button" data-filter="training" aria-pressed="false">TRAINING</button>
+  <button class="live-filter" type="button" data-filter="events" aria-pressed="false">EVENTS</button>
+  <button class="live-filter" type="button" data-filter="team" aria-pressed="false">TEAM WOLFPACK</button>
 </div>
 
+<p id="liveGalleryResults" class="gallery-result-count" role="status" aria-live="polite">Loading gallery photos…</p>
 <div
   id="liveGalleryGrid"
   class="live-gallery-grid"
@@ -3411,7 +3414,8 @@ const liveLightboxDetails =
   );
 
 let liveGalleryItems = [];
-let activeGalleryFilter = "all";
+let activeGalleryFilter = "all",liveGallerySearch="",galleryReady=false,galleryFailed=false;
+// WOLFPACK LIVE GALLERY FILTER START
 
 
 function liveEscapeHTML(value){
@@ -3461,42 +3465,17 @@ function liveSortValue(item){
 }
 
 
+function selectLiveGallery(items,category,search){
+ const terms=String(search||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return items.filter(item=>item&&item.published===true&&(category==="all"||item.category===category)&&terms.every(term=>[item.event,item.caption,item.date,liveCategoryLabel(item.category)].map(v=>String(v||"")).join(" ").toLowerCase().includes(term)))
+ .sort((a,b)=>Boolean(a.featured)!==Boolean(b.featured)?(a.featured?-1:1):liveSortValue(b)-liveSortValue(a));
+}
 function renderLiveGallery(){
-
-  if(!liveGalleryGrid){
-    return;
-  }
-
-  const visibleItems =
-    liveGalleryItems
-      .filter(function(item){
-
-        return (
-          activeGalleryFilter === "all" ||
-          item.category === activeGalleryFilter
-        );
-
-      })
-      .sort(function(a,b){
-
-        if(Boolean(a.featured) !== Boolean(b.featured)){
-          return a.featured ? -1 : 1;
-        }
-
-        return liveSortValue(b) - liveSortValue(a);
-
-      });
-
-  if(visibleItems.length === 0){
-
-    liveGalleryGrid.innerHTML =
-      '<div class="live-gallery-empty">' +
-      'No published photos are available in this gallery yet.' +
-      '</div>';
-
-    return;
-
-  }
+ if(!liveGalleryGrid||!galleryReady||galleryFailed)return;
+ const visibleItems=selectLiveGallery(liveGalleryItems,activeGalleryFilter,liveGallerySearch);
+ const total=liveGalleryItems.filter(item=>item&&item.published===true).length;
+ document.getElementById("liveGalleryResults").textContent=visibleItems.length+" of "+total+" photos shown";
+ if(!visibleItems.length){liveGalleryGrid.innerHTML='<div class="live-gallery-empty">'+(total?"No published photos match your search or category.":"No published photos are available in this gallery yet.")+'</div>';return;}
 
   liveGalleryGrid.innerHTML =
     visibleItems.map(function(item,index){
@@ -3668,6 +3647,7 @@ if(liveGalleryFilters){
             "active",
             filterButton === button
           );
+          filterButton.setAttribute("aria-pressed",String(filterButton===button));
 
         });
 
@@ -3679,6 +3659,9 @@ if(liveGalleryFilters){
 }
 
 
+document.getElementById("liveGallerySearchForm").addEventListener("submit",e=>{e.preventDefault();liveGallerySearch=document.getElementById("liveGallerySearch").value.trim().slice(0,100);renderLiveGallery()});
+document.getElementById("clearGallerySearch").addEventListener("click",()=>{document.getElementById("liveGallerySearch").value="";liveGallerySearch="";renderLiveGallery();document.getElementById("liveGallerySearch").focus()});
+// WOLFPACK LIVE GALLERY FILTER END
 const publishedGalleryQuery =
   query(
     collection(
@@ -3697,13 +3680,14 @@ onSnapshot(
   publishedGalleryQuery,
   function(snapshot){
 
+    galleryReady=true;galleryFailed=false;
     liveGalleryItems =
       snapshot.docs.map(
         function(documentSnapshot){
 
           return {
-            id:documentSnapshot.id,
-            ...documentSnapshot.data()
+            ...documentSnapshot.data(),
+            id:documentSnapshot.id
           };
 
         }
@@ -3714,6 +3698,7 @@ onSnapshot(
   },
   function(error){
 
+    galleryFailed=true;document.getElementById("liveGalleryResults").textContent="Gallery unavailable.";
     console.error(
       "Live gallery load failed:",
       error
