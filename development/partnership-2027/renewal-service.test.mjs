@@ -20,6 +20,13 @@ await bad(update("offer",2),"REVISION_CONFLICT");
 await update("accept",3,{confirmAccepted:true,acceptanceReference:"SYN-CONSENT"});
 await bad(update("revise",4,{terms:input.terms}),"INVALID_TRANSITION");
 a.status="cancelled";await bad(update("approve",4),"AGREEMENT_NOT_ELIGIBLE");a.status="signed";
+const race=makeRenewalService({...args,transactRenewal:async(id,fn)=>{
+ const result=fn(structuredClone(records[id]),{agreement:{...a,agreementId:"WP27-"+id,status:"cancelled"}});
+ assert.equal(result,undefined);return {committed:false};
+}});
+await bad(race.update("admin",{applicationId:"one",expectedRevision:4,action:"approve",reason:"Synthetic concurrent cancellation"}),"AGREEMENT_NOT_ELIGIBLE");
+assert.equal(records.one.status,"accepted");assert.equal(records.one.revision,4);
+console.log("PASS: source cancellation between read and transaction blocks renewal approval.");
 const r=await update("approve",4);assert.equal(r.status,"approved_pending_activation");assert.equal(r.acceptanceReference,"SYN-CONSENT");assert.equal(Object.keys(r.history).length,5);
 assert.equal((await makeRenewalService(args).preview("admin",{applicationId:"one"})).renewal.revision,5);
 assert.equal(a.packageId,"2027-pack-member");
