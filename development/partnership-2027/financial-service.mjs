@@ -9,11 +9,12 @@ export function makeFinancialService({verifyAdministrator,readAgreement,readLedg
  if([verifyAdministrator,readAgreement,readLedger,transactLedger,clock].some(f=>typeof f!=="function"))throw Error("Trusted server dependencies required");
  const stamp=()=>{const n=clock();if(!Number.isSafeInteger(n)||n<1)fail("CLOCK_UNAVAILABLE");return n};
  async function auth(ctx){let actor;try{actor=await verifyAdministrator(ctx)}catch{}if(typeof actor!=="string"||!actor.trim()||actor.length>128)fail("UNAUTHORIZED");return actor}
- async function linked(applicationId,requireSigned=true){
-  const a=await readAgreement(id(applicationId));
+ function validateLinked(applicationId,a,requireSigned=true){
+  id(applicationId);
   if(!a||a.schemaVersion!==2027||a.agreementId!=="WP27-"+applicationId||!(requireSigned?a.status==="signed":["signed","ended","cancelled"].includes(a.status))||!Number.isSafeInteger(a.terms?.cashPence)||!Number.isSafeInteger(a.terms?.inKindPence)||a.terms.cashPence<0||a.terms.inKindPence<0)fail("AGREEMENT_NOT_ELIGIBLE");
   return a;
  }
+ async function linked(applicationId,requireSigned=true){return validateLinked(applicationId,await readAgreement(id(applicationId)),requireSigned)}
  function refundCheck(rows,t){
   if(t.amountPence>0)return;
   const original=rows.find(x=>x.id===t.originalTransactionId);
@@ -21,7 +22,7 @@ export function makeFinancialService({verifyAdministrator,readAgreement,readLedg
   const reserved=rows.filter(x=>x.id!==t.id&&x.originalTransactionId===original.id&&x.status!=="rejected").reduce((sum,x)=>sum-x.amountPence,0);
   if(reserved-t.amountPence>original.amountPence)fail("REFUND_LIMIT");
  }
- async function mutate(fn){let failure;const r=await transactLedger(root=>{failure=undefined;try{if(root&&root.schemaVersion!==1)fail("INVALID_LEDGER");return fn(root||{schemaVersion:1,transactions:{}})}catch(e){failure=e;return undefined}});if(!r?.committed){if(failure)throw failure;fail("TRANSACTION_ABORTED")}return r.value}
+ async function mutate(fn){let failure;const r=await transactLedger((root,snapshot)=>{failure=undefined;try{if(root&&root.schemaVersion!==1)fail("INVALID_LEDGER");return fn(root||{schemaVersion:1,transactions:{}},snapshot)}catch(e){failure=e;return undefined}});if(!r?.committed){if(failure)throw failure;fail("TRANSACTION_ABORTED")}return r.value}
  return {
   async create(ctx,input){
    const actor=await auth(ctx);keys(input,["applicationId","id","date","amountPence","reference","originalTransactionId","reason"]);
@@ -30,7 +31,8 @@ export function makeFinancialService({verifyAdministrator,readAgreement,readLedg
    if(t.amountPence<0)t.originalTransactionId=id(input.originalTransactionId);
    else if(input.originalTransactionId!==undefined)fail("INVALID_INPUT");
    const now=stamp(),record={...t,applicationId:input.applicationId,revision:1,createdAt:now,createdBy:actor,history:{r000001:{action:"create",actor,at:now,reason}}};
-   const root=await mutate(root=>{
+   const root=await mutate((root,snapshot)=>{
+    if(snapshot){const latest=validateLinked(input.applicationId,snapshot.agreements?.[input.applicationId]);if(latest.terms.cashPence!==a.terms.cashPence||latest.terms.inKindPence!==a.terms.inKindPence)fail("AGREEMENT_NOT_ELIGIBLE")}
     const rows=values(root);
     if(rows.some(x=>x.id===tid))fail("DUPLICATE_ID");
     if(rows.some(x=>x.reference.toLowerCase()===t.reference.toLowerCase()))fail("DUPLICATE_REFERENCE");
