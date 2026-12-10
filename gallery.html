@@ -2909,6 +2909,7 @@ function renderPhotos(files){
 
       image.loading =
         "lazy";
+      image.decoding="async";
 
 
       bindGalleryActivation(image,()=>openLightbox(file.download_url,file.name,images.map(x=>({src:x.download_url,alt:x.name,details:x.name})),images.indexOf(file),image),"Open photo: "+file.name);
@@ -3004,7 +3005,7 @@ function renderVideos(
         true;
 
       video.preload =
-        "metadata";
+        "none";
 
       video.playsInline =
         true;
@@ -3491,7 +3492,7 @@ function renderLiveGallery(){
               liveCategoryLabel(item.category)
             ) +
             '" ' +
-            'loading="lazy" role="button" tabindex="0" ' +
+            'loading="lazy" decoding="async" role="button" tabindex="0" ' +
             'data-live-index="' +
             index +
             '">' +
