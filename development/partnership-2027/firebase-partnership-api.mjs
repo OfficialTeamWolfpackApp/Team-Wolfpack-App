@@ -1,4 +1,5 @@
 // Staging composition only. No onRequest export, no deployed function.
+import {makeApplicationReviewService} from "./application-review-service.mjs";
 import {makeMultiTermService} from "./multi-term-service.mjs";
 import {makeProfileRecognitionService} from "./profile-recognition-service.mjs";
 import {makeAccountService} from "./account-service.mjs";
@@ -47,6 +48,10 @@ export function composePartnershipApi(args){
   readChain:id=>read(base+"termChains/"+id),readAgreement:id=>read(base+"agreements/"+id),clock:args.clock||Date.now,
   transactPrivate:async fn=>{const ref=db.ref("partnership2027Private"),keep=()=>{};ref.on("value",keep);try{await ref.once("value");const result=await ref.transaction(fn,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keep)}}
  });
- const services={terms,profile,account,dashboard,agreements:makeFirebaseAgreementService(args),tracking,finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
+ const review=makeApplicationReviewService({verifyAdministrator:async ctx=>{if((await args.verifyAppCheck(ctx.appCheckToken))?.appId!==config.expectedAppId)return null;const u=await args.verifyIdToken(ctx.idToken,true);return u?.email_verified===true&&admins.has(u.uid)?u.uid:null},
+  readApplication:id=>read("sponsorshipApplications/"+id),clock:args.clock||Date.now,
+  transactApplication:async(id,fn)=>{const ref=db.ref("sponsorshipApplications/"+id),keep=()=>{};ref.on("value",keep);try{await ref.once("value");const result=await ref.transaction(fn,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keep)}}
+ });
+ const services={review,terms,profile,account,dashboard,agreements:makeFirebaseAgreementService(args),tracking,finance:makeFirebaseFinancialService(args),recognition:makeFirebaseRecognitionService(args),renewals:makeFirebaseRenewalService(args)};
  return makePartnershipApi({readConfig:()=>{const current=partnershipApiConfig(args.env);return current&&JSON.stringify(current)===JSON.stringify(config)?current:null},services,verifyIdToken:args.verifyIdToken,verifyAppCheck:args.verifyAppCheck,administratorUids:args.administratorUids});
 }
