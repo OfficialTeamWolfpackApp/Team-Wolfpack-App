@@ -175,7 +175,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v37-navigation2027";
+  "team-wolfpack-v38-membership2027";
 
 
 /* =========================================================
@@ -421,6 +421,17 @@ self.addEventListener(
 
     }
 
+
+    /* Member-specific pages require a fresh network response.
+       Never persist their HTML or use cached data as a fallback. */
+    if (["/supporter-account.html", "/member-badges.html", "/supporter-profile.html"].some(path => requestURL.pathname.endsWith(path))) {
+      event.respondWith(fetch(event.request, {cache:"no-store"}).catch(() =>
+        new Response("Connect to the internet to view Team Wolfpack member pages.", {
+          status:503, headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}
+        })
+      ));
+      return;
+    }
 
     /* Notification Manager must always load its own page, never an
        older cached welcome screen or an offline navigation fallback. */
