@@ -1,0 +1,8 @@
+# Phase 17 closeout — consistency and integrated regression
+10 December 2026. Owner-reported successful isolated unit and emulator results: recognition at 12:08, renewal at 12:38, finance at 12:57, strict API-only and multi-term integration at 13:01–13:02 GMT. Both regression scripts exited 0. Candidate commits 857489e, 9e52c3f, 60a59f6.
+
+Recognition issuance and consent grants, renewal creation and active transitions, and new financial record creation now recheck relevant source state inside their private-root transactions in Firebase adapters. Unit race simulations passed and existing integrated demo RTDB workflows passed. This does not prove atomic multi-path read projections, every concurrent interleaving, or production scalability. Existing pending receipt reconciliation policy is unchanged.
+
+The tests exercised 16 package workflows, 25 API routes, owner/admin separation, raw-client denial, shared API rate limits, refund suppression, three annual terms and legacy record preservation. Identity/App Check simulated for this regression. No deployed endpoint or live data access. Earlier genuine staging token tests were separate local tests.
+
+Remaining gates: bounded transaction contention and payload review, cross-record projection consistency, historical cancellation/refund policy, fresh production rules and legacy management compatibility, resource backup/recovery, dedicated service identity IAM and secret scope, actual hosted staging runtime and full genuine browser workflow, explicit production approval. Billing remains disabled; no hosted Functions deployment authorized. Existing enquiry-only production app unchanged. Phase 17 local work complete; production NO-GO.
