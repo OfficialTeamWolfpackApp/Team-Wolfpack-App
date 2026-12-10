@@ -1624,6 +1624,7 @@ button{
 .live-gallery-caption,.live-gallery-meta,.gallery-file-caption{overflow-wrap:anywhere;white-space:pre-wrap}.gallery-file-caption{font-size:12px;color:#b8d9e5;margin:0;padding:10px 12px}
 .gallery-media-failure{min-height:96px;display:grid;place-items:center;text-align:center;color:#bdd7e2;padding:12px;font-size:12px}
 .photo-card:focus-visible,.video-card:focus-visible,.media-item img:focus-visible,.live-gallery-image:focus-visible{outline:3px solid #a8edff;outline-offset:-4px}
+.lightbox{flex-direction:column;gap:12px;padding:70px 14px 18px}.lightbox img{max-width:100%;max-height:min(67vh,calc(100dvh - 200px));min-height:0;object-fit:contain}.lightbox-navigation{display:flex;align-items:center;gap:12px;color:#fff}.lightbox-navigation button,.lightbox-close{min-width:44px;min-height:44px;border:1px solid #67dcff88;background:#102b3a;color:#fff;border-radius:10px;font-size:20px;cursor:pointer}.lightbox-navigation button:disabled{opacity:.35;cursor:default}.lightbox-details{position:static;max-width:100%;max-height:18vh;overflow:auto;overflow-wrap:anywhere;margin:0}.lightbox button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 </style>
 
 </head>
@@ -2500,6 +2501,7 @@ ONE PACK • ONE PURPOSE
 <div
   id="lightbox"
   class="lightbox"
+  role="dialog" aria-modal="true" aria-label="Fullscreen photo viewer" aria-hidden="true" inert
 >
 
 <button
@@ -2511,6 +2513,7 @@ ONE PACK • ONE PURPOSE
 ×
 </button>
 
+<div class="lightbox-navigation"><button type="button" id="lightboxPrev" aria-label="Previous photo">←</button><span id="lightboxCount" role="status" aria-live="polite"></span><button type="button" id="lightboxNext" aria-label="Next photo">→</button></div>
 <img
   id="lightboxImage"
   src=""
@@ -2906,7 +2909,7 @@ function renderPhotos(files){
         "lazy";
 
 
-      bindGalleryActivation(image,()=>openLightbox(file.download_url,file.name),"Open photo: "+file.name);
+      bindGalleryActivation(image,()=>openLightbox(file.download_url,file.name,images.map(x=>({src:x.download_url,alt:x.name,details:x.name})),images.indexOf(file),image),"Open photo: "+file.name);
       mediaFailure(item,image,"Photo temporarily unavailable.");
 
       item.appendChild(image);
@@ -3129,102 +3132,50 @@ closeGallery.addEventListener(
    LIGHTBOX
 ======================================== */
 
-function openLightbox(
-  src,
-  alt
-){
-
-  lightboxImage.src =
-    src;
-
-  lightboxImage.alt =
-    alt || "";
-
-  lightbox.classList.add(
-    "show"
-  );
-
+// WOLFPACK PHOTO VIEWER START
+const lightboxPrev=document.getElementById("lightboxPrev"),lightboxNext=document.getElementById("lightboxNext"),lightboxCount=document.getElementById("lightboxCount"),viewerDetails=document.getElementById("lightboxDetails");
+let viewerItems=[],viewerIndex=0,viewerOpen=false,viewerReturn=null,viewerBackground=[],viewerOverflow="";
+function drawViewer(){
+ const item=viewerItems[viewerIndex];if(!item)return;
+ lightboxImage.src=item.src;lightboxImage.alt=item.alt||"Team Wolfpack photo";
+ viewerDetails.textContent=item.details||"";viewerDetails.hidden=!item.details;
+ lightboxCount.textContent=(viewerIndex+1)+" of "+viewerItems.length;
+ lightboxPrev.disabled=viewerIndex===0;lightboxNext.disabled=viewerIndex===viewerItems.length-1;
+ if(document.activeElement?.disabled)lightboxClose.focus();
 }
-
-
+function moveViewer(delta){if(!viewerOpen)return;const next=viewerIndex+delta;if(next<0||next>=viewerItems.length)return;viewerIndex=next;drawViewer()}
+function openLightbox(src,alt,items,index=0,trigger=document.activeElement){
+ if(!src)return;
+ viewerItems=Array.isArray(items)&&items.length?items:[{src,alt,details:alt}];
+ viewerIndex=Math.max(0,Math.min(viewerItems.length-1,index));
+ if(!viewerOpen){
+  viewerReturn=trigger;viewerOverflow=document.body.style.overflow;
+  viewerBackground=[...document.body.children].filter(e=>e!==lightbox&&!e.matches("script,style,link,template")).map(e=>[e,e.inert]);
+  viewerOpen=true;lightbox.inert=false;lightbox.removeAttribute("aria-hidden");lightbox.classList.add("show");drawViewer();lightboxClose.focus();
+  viewerBackground.forEach(([e])=>e.inert=true);document.body.style.overflow="hidden";
+ }else drawViewer();
+}
 function closeLightbox(){
-
-  lightbox.classList.remove(
-    "show"
-  );
-
-  lightboxImage.src =
-    "";
-
+ if(!viewerOpen)return;viewerOpen=false;
+ viewerBackground.forEach(([e,was])=>e.inert=was);viewerBackground=[];document.body.style.overflow=viewerOverflow;
+ if(viewerReturn?.isConnected)viewerReturn.focus();else document.getElementById("menuButton")?.focus();
+ lightbox.classList.remove("show");lightbox.inert=true;lightbox.setAttribute("aria-hidden","true");
+ lightboxImage.removeAttribute("src");viewerDetails.textContent="";viewerDetails.hidden=true;viewerItems=[];lightboxCount.textContent="";
 }
-
-
-lightboxClose.addEventListener(
-  "click",
-  closeLightbox
-);
-
-
-lightbox.addEventListener(
-  "click",
-  function(event){
-
-    if(
-      event.target ===
-      lightbox
-    ){
-
-      closeLightbox();
-
-    }
-
-  }
-);
-
-
-/* ========================================
-   ESCAPE KEY
-======================================== */
-
-document.addEventListener(
-  "keydown",
-  function(event){
-
-    if(
-      event.key ===
-      "Escape"
-    ){
-
-      if(
-        lightbox
-          .classList
-          .contains(
-            "show"
-          )
-      ){
-
-        closeLightbox();
-
-      }
-
-
-      if(
-        sideMenu
-          .classList
-          .contains(
-            "show"
-          )
-      ){
-
-        closeMenu();
-
-      }
-
-    }
-
-  }
-);
-
+lightboxClose.addEventListener("click",closeLightbox);lightboxPrev.addEventListener("click",()=>moveViewer(-1));lightboxNext.addEventListener("click",()=>moveViewer(1));
+lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox()});
+document.addEventListener("keydown",e=>{
+ if(!viewerOpen)return;
+ if(e.key==="Escape"){e.preventDefault();closeLightbox();return}
+ if(e.key==="ArrowLeft"){e.preventDefault();moveViewer(-1);return}
+ if(e.key==="ArrowRight"){e.preventDefault();moveViewer(1);return}
+ if(e.key!=="Tab")return;
+ const items=[lightboxClose,lightboxPrev,lightboxNext].filter(el=>!el.disabled);
+ const first=items[0],last=items.at(-1),active=document.activeElement;
+ if(e.shiftKey&&(active===first||!lightbox.contains(active))){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(active===last||!lightbox.contains(active))){e.preventDefault();first.focus()}
+});
+// WOLFPACK PHOTO VIEWER END
 
 /* ========================================
    SERVICE WORKER
@@ -3573,42 +3524,8 @@ function renderLiveGallery(){
             return;
           }
 
-          liveLightboxImage.src =
-            item.imageURL;
-
-          liveLightboxImage.alt =
-            item.caption ||
-            item.event ||
-            liveCategoryLabel(item.category);
-
-          const details = [
-            liveCategoryLabel(item.category),
-            item.event || "",
-            item.date || "",
-            item.caption || ""
-          ].filter(Boolean);
-
-          if(details.length){
-
-            liveLightboxDetails.textContent =
-              details.join(" • ");
-
-            liveLightboxDetails.hidden =
-              false;
-
-          }else{
-
-            liveLightboxDetails.textContent =
-              "";
-
-            liveLightboxDetails.hidden =
-              true;
-
-          }
-
-          liveLightbox.classList.add(
-            "show"
-          );
+          const items=visibleItems.map(photo=>({src:photo.imageURL,alt:photo.caption||photo.event||liveCategoryLabel(photo.category),details:[liveCategoryLabel(photo.category),photo.event,photo.date,photo.caption].filter(Boolean).join(" • ")}));
+          openLightbox(item.imageURL,item.caption||item.event,items,Number(image.dataset.liveIndex),image);
 
         }
       );
@@ -3711,30 +3628,6 @@ onSnapshot(
   }
 );
 
-
-if(liveLightbox){
-
-  liveLightbox.addEventListener(
-    "click",
-    function(event){
-
-      if(
-        event.target === liveLightbox ||
-        event.target.id === "lightboxClose"
-      ){
-
-        liveLightboxDetails.hidden =
-          true;
-
-        liveLightboxDetails.textContent =
-          "";
-
-      }
-
-    }
-  );
-
-}
 
 </script>
 
