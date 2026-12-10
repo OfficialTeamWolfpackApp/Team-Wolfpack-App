@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {createStagingClient} from "./staging-client-transport.mjs";
+const project="team-wolfpack-2027-staging",app={options:{projectId:project,appId:"1:201454842724:web:b88641ecf40f3cba3f4071"}};
+const user={uid:"fixture",emailVerified:true,getIdToken:async()=>"fixture-id"};
+const auth={app,currentUser:user},appCheck={app};let calls=0;
+const config={enabled:true,baseUrl:"https://europe-west1-"+project+".cloudfunctions.net/partnership2027Staging",origin:"https://"+project+".web.app",auth,appCheck,getAppCheckToken:async()=>({token:"fixture-check"}),fetchImpl:async(url,o)=>{calls++;assert.equal(url,config.baseUrl+"/v1/tracking/list");assert.equal(o.headers.Authorization,"Bearer fixture-id");assert.equal(o.headers["X-Firebase-AppCheck"],"fixture-check");assert.equal(o.redirect,"error");assert.equal(o.credentials,"omit");return {ok:true,json:async()=>({success:true,data:[]})}}};
+for(const override of [{enabled:false},{origin:"https://app.officialteamwolfpack.com"},{baseUrl:"https://example.com"},{appCheck:{app:{}}}])await assert.rejects(createStagingClient({...config,...override}).call("tracking/list"),{code:"CLIENT_DISABLED"});
+const client=createStagingClient(config);await assert.rejects(client.call("bad/route"),{code:"INVALID_REQUEST"});auth.currentUser=null;await assert.rejects(client.call("tracking/list"),{code:"AUTH_REQUIRED"});auth.currentUser=user;
+assert.equal(calls,0);assert.deepEqual(await client.call("tracking/list"),[]);assert.equal(calls,1);
+let release;const pending=createStagingClient({...config,getAppCheckToken:()=>new Promise(r=>release=r)});
+const request=pending.call("tracking/list");pending.clear();release({token:"fixture-check"});await assert.rejects(request,{code:"SESSION_CHANGED"});assert.equal(calls,1);
+const changed=createStagingClient({...config,fetchImpl:async()=>{auth.currentUser={...user,uid:"other"};return{ok:true,json:async()=>({success:true,data:[]})}}});
+await assert.rejects(changed.call("tracking/list"),{code:"SESSION_CHANGED"});auth.currentUser=user;
+console.log("PASS: staging-only client transport, disabled gate, route and session checks, token headers, sign-out and switched-account rejection. Mock SDK; zero live calls.");
