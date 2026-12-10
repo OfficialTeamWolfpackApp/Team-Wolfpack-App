@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {makeProfileRecognitionService} from "./profile-recognition-service.mjs";
+const own={applicationReference:"one",programme:"personal",packageId:"2027-pack-member",status:"agreement_signed"};
+const r={schemaVersion:2027,applicationId:"one",agreementId:"WP27-one",packageId:own.packageId,badgeId:"partnership_2027_pack_member",status:"issued",revision:1,validFrom:"2027-01-01",validUntil:"2027-12-31",publicConsent:false,name:"Private"};
+const a={schemaVersion:2027,agreementId:"WP27-one",packageId:own.packageId,programme:own.programme,status:"signed",terms:{cashPence:1000,start:r.validFrom,end:r.validUntil}};
+let now=Date.parse("2027-12-10T12:00:00Z"),amount=1000;
+const s=makeProfileRecognitionService({getOwn:async(c)=>{if(c!=="owner")throw Object.assign(Error("NOT_FOUND"),{code:"NOT_FOUND"});return own},readRecognition:async()=>({...r}),readAgreement:async()=>a,readLedger:async()=>({schemaVersion:1,transactions:{one:{agreementId:"WP27-one",status:"verified",amountPence:amount}}}),clock:()=>now});
+const input={applicationId:"one"};
+assert.deepEqual(await s.badge("owner",input),{badgeId:r.badgeId,packageName:"Pack Member",programme:"personal",validFrom:r.validFrom,validUntil:r.validUntil});
+await assert.rejects(s.badge("other",input),e=>e.code==="NOT_FOUND");
+amount=999;assert.equal(await s.badge("owner",input),null);amount=1000;
+now=Date.parse("2028-01-01");assert.equal(await s.badge("owner",input),null);now=Date.parse("2027-12-10");
+r.status="revoked";assert.equal(await s.badge("owner",input),null);
+console.log("PASS: owner badge projection, consent independence, refund/expiry/revocation suppression and private field exclusion.");
