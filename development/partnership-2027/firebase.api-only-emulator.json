@@ -1,0 +1,1 @@
+{"database":{"rules":"rtdb-api-only-fixture.json"},"emulators":{"database":{"host":"127.0.0.1","port":19012},"ui":{"enabled":false}}}
