@@ -107,6 +107,7 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
  #profilePanel .member-card-label{text-align:center}
  #profilePanel .member-card-footer{justify-content:center;text-align:center}
 }
+.live-badge-list{min-width:0}.live-badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 </style></head><body><main>
 <a class="back-top" href="home.html" aria-label="Back to Team Wolfpack home"><span class="back-top-arrow" aria-hidden="true">←</span><span>BACK TO TEAM WOLFPACK</span></a>
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
@@ -768,11 +769,12 @@ async function loadProfileBadges(user){
   const awarded=data?.awarded&&typeof data.awarded==="object"?data.awarded:{};
   const ids=Object.keys(awarded).filter(id=>awarded[id]===true&&Object.hasOwn(profileBadgeCatalog,id));
   if(!ids.length){notice.textContent="No badges awarded yet.";return}
-  notice.textContent="";
+  notice.textContent=ids.length+" awarded badge"+(ids.length===1?"":"s")+".";
   for(const id of ids)awardedBox.appendChild(profileBadgeElement(id,false));
   const supporterSelection=!official&&results[results.length-1].status==="fulfilled"?results[results.length-1].value.val():null;
   const featured=official?(data?.featured&&typeof data.featured==="object"?data.featured:{}):(supporterSelection&&typeof supporterSelection==="object"?supporterSelection:{});
   const featuredIds=Object.keys(featured).filter(key=>/^[0-3]$/.test(key)).sort((a,b)=>Number(a)-Number(b)).map(key=>featured[key]).filter((id,index,all)=>typeof id==="string"&&awarded[id]===true&&Object.hasOwn(profileBadgeCatalog,id)&&all.indexOf(id)===index).slice(0,4);
+  notice.textContent+=" "+featuredIds.length+" of 4 featured.";
   if(featuredIds.length){for(const id of featuredIds)featuredBox.appendChild(profileBadgeElement(id,true))}
   else{const empty=document.createElement("p");empty.className="live-badge-empty";empty.textContent="No featured badges selected yet.";featuredBox.appendChild(empty)}
  }catch(e){if(request===profileBadgeRequest){notice.textContent="Badges are temporarily unavailable.";console.warn("Profile badges:",e)}}
