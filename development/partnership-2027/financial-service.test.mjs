@@ -38,4 +38,15 @@ assert.equal(summary.received,4000);assert.equal(summary.outstanding,6000);asser
 assert.equal(root.transactions.receipt.history.r000002.evidenceReference,"SYN-EVIDENCE");
 await bad(s.summary("member",{applicationId:"one"}),"UNAUTHORIZED");
 assert.equal((await makeFinancialService(args).summary("admin",{applicationId:"one"})).received,4000);
+for(const status of ["ended","cancelled"]){
+ signed.status=status;
+ await bad(s.create("admin",{...input,id:"closed-"+status,reference:"CLOSED-"+status}),"AGREEMENT_NOT_ELIGIBLE");
+ await bad(s.create("admin",{...refund,id:"excess-"+status,reference:"EXCESS-"+status,amountPence:-1}),"REFUND_LIMIT");
+}
+await s.review("admin",{id:"remaining",expectedRevision:1,action:"reject",reason:"Reservation released"});
+await s.create("admin",{...refund,id:"closed-refund",reference:"REF-CLOSED",amountPence:-1000});
+await s.review("admin",review("closed-refund"));
+assert.equal((await s.summary("admin",{applicationId:"one"})).received,3000);
+assert.equal(signed.status,"cancelled");
+console.log("PASS: closed agreements reject new positive receipts; verified historical refund remains bounded and audited.");
 console.log("PASS: financial authorization, pending/verified/rejected, global duplicate protection, refund limits, revision protection, cash/in-kind separation and audit.");
