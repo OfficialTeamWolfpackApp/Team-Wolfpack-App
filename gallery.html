@@ -1634,6 +1634,8 @@ button{
   type="button"
   aria-label="Open navigation menu"
   aria-expanded="false"
+
+  aria-controls="sideMenu"
 >
 ☰
 </button>
@@ -1673,6 +1675,10 @@ TEAM WOLFPACK
 <aside
   id="sideMenu"
   class="side-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  inert
   aria-label="Team Wolfpack navigation"
 >
 
@@ -1710,7 +1716,7 @@ MAIN
 
 <nav class="menu-nav">
 
-<a class="menu-link active" href="home.html">
+<a class="menu-link" href="home.html">
 <span class="menu-icon">⌂</span>
 <span>HOME</span>
 <span class="menu-arrow">›</span>
@@ -1769,7 +1775,7 @@ EXPLORE
 <span class="menu-arrow">›</span>
 </a>
 
-<a class="menu-link active" href="gallery.html">
+<a class="menu-link active" href="gallery.html" aria-current="page">
 <span class="menu-icon">▣</span>
 <span>GALLERY</span>
 <span class="menu-arrow">›</span>
@@ -2531,102 +2537,62 @@ const GITHUB_BRANCH =
    SIDE MENU
 ======================================== */
 
-const menuButton =
-  document.getElementById(
-    "menuButton"
-  );
-
-const closeMenuButton =
-  document.getElementById(
-    "closeMenuButton"
-  );
-
-const sideMenu =
-  document.getElementById(
-    "sideMenu"
-  );
-
-const menuBackdrop =
-  document.getElementById(
-    "menuBackdrop"
-  );
-
+/* WOLFPACK ACCESSIBLE DRAWER START */
+const menuButton = document.getElementById("menuButton");
+const closeMenuButton = document.getElementById("closeMenuButton");
+const sideMenu = document.getElementById("sideMenu");
+const menuBackdrop = document.getElementById("menuBackdrop");
+const menuBackground = Array.from(document.querySelectorAll("body > header, body > main"));
+let menuIsOpen = false;
+let previousInert = [];
 
 function openMenu(){
-
-  sideMenu.classList.add(
-    "show"
-  );
-
-  menuBackdrop.classList.add(
-    "show"
-  );
-
-  document.body.classList.add(
-    "menu-open"
-  );
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "true"
-  );
-
+  if(menuIsOpen)return;
+  menuIsOpen=true;
+  previousInert=menuBackground.map(el=>[el,el.inert]);
+  sideMenu.inert=false;
+  sideMenu.removeAttribute("aria-hidden");
+  sideMenu.classList.add("show");
+  menuBackdrop.classList.add("show");
+  document.body.classList.add("menu-open");
+  menuButton.setAttribute("aria-expanded","true");
+  closeMenuButton.focus();
+  for(const [el] of previousInert)el.inert=true;
 }
-
 
 function closeMenu(){
-
-  sideMenu.classList.remove(
-    "show"
-  );
-
-  menuBackdrop.classList.remove(
-    "show"
-  );
-
-  document.body.classList.remove(
-    "menu-open"
-  );
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "false"
-  );
-
+  if(!menuIsOpen)return;
+  menuIsOpen=false;
+  for(const [el,wasInert] of previousInert)el.inert=wasInert;
+  previousInert=[];
+  menuButton.setAttribute("aria-expanded","false");
+  menuButton.focus();
+  sideMenu.classList.remove("show");
+  menuBackdrop.classList.remove("show");
+  document.body.classList.remove("menu-open");
+  sideMenu.inert=true;
+  sideMenu.setAttribute("aria-hidden","true");
 }
 
-
-menuButton.addEventListener(
-  "click",
-  openMenu
-);
-
-closeMenuButton.addEventListener(
-  "click",
-  closeMenu
-);
-
-menuBackdrop.addEventListener(
-  "click",
-  closeMenu
-);
-
-
-document
-  .querySelectorAll(
-    ".menu-link"
-  )
-  .forEach(
-    function(link){
-
-      link.addEventListener(
-        "click",
-        closeMenu
-      );
-
-    }
-  );
-
+menuButton.addEventListener("click",openMenu);
+closeMenuButton.addEventListener("click",closeMenu);
+menuBackdrop.addEventListener("click",closeMenu);
+document.addEventListener("keydown",function(event){
+  if(!menuIsOpen)return;
+  if(event.key==="Escape"){event.preventDefault();closeMenu();return;}
+  if(event.key!=="Tab")return;
+  const focusable=Array.from(sideMenu.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden"&&!el.closest("[inert]"));
+  if(!focusable.length){event.preventDefault();closeMenuButton.focus();return;}
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(event.shiftKey&&(active===first||!sideMenu.contains(active))){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&(active===last||!sideMenu.contains(active))){event.preventDefault();first.focus();}
+});
+sideMenu.querySelectorAll(".menu-link").forEach(link=>{
+  if(link.getAttribute("href")==="gallery.html")link.setAttribute("aria-current","page");
+  link.addEventListener("click",closeMenu);
+});
+/* WOLFPACK ACCESSIBLE DRAWER END */
 
 /* ========================================
    GALLERY ELEMENTS
