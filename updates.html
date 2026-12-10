@@ -946,6 +946,8 @@ body.menu-open{
 .update-card a:focus-visible,.update-card button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 .media-unavailable{display:flex;align-items:center;justify-content:center;min-height:70px;aspect-ratio:auto!important;padding:12px;color:#c6dbe5;font-size:12px;text-align:center}
 .community-button{min-height:44px}.community-comment,.community-comment p,.community-comment-info{overflow-wrap:anywhere;min-width:0}.community-form input,.community-form textarea{min-width:0;max-width:100%;font-size:16px}.community-note[role=status]{overflow-wrap:anywhere}
+.announcement-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.announcement-share a,.announcement-share button,.shared-update-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border:1px solid #47859e;border-radius:9px;background:#102b3a;color:#eafbff;font-size:11px;font-weight:900;text-decoration:none;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.announcement-share span{flex-basis:100%;font-size:12px;color:#bceaff}.announcement-share span:empty{display:none}.shared-update-back{justify-self:start;margin-bottom:6px}
 </style>
 
 </head>
@@ -1693,6 +1695,30 @@ function formatDate(value){
 
 
 // WOLFPACK FEED FILTER START
+let directUpdateId=typeof location==="undefined"?"":readUpdateId(location.search);
+function readUpdateId(search){
+ const id=new URLSearchParams(search).get("update")||"";
+ return /^[A-Za-z0-9_-]{1,128}$/.test(id)?id:"";
+}
+function announcementPath(id){
+ return /^[A-Za-z0-9_-]{1,128}$/.test(id||"")?"updates.html?update="+encodeURIComponent(id):"";
+}
+function attachAnnouncementShare(card,update){
+ const path=announcementPath(update.id);if(!path)return;
+ const row=document.createElement("div");row.className="announcement-share";
+ const link=document.createElement("a");link.href=path;link.textContent="OPEN UPDATE ↗";
+ const button=document.createElement("button");button.type="button";button.textContent="COPY UPDATE LINK";
+ const status=document.createElement("span");status.setAttribute("role","status");
+ button.addEventListener("click",async()=>{
+  try{
+   const url=link.href;
+   if(!navigator.clipboard?.writeText)throw Error("Clipboard unavailable");
+   await navigator.clipboard.writeText(url);status.textContent="Update link copied.";
+  }catch{status.textContent="Open the update and copy its address to share."}
+ });
+ row.append(link,button,status);card.append(row);
+}
+
 function updateCategory(update){return safeText(update.type||"news").trim().toLowerCase()||"news"}
 function prepareUpdates(data){
  if(!data||typeof data!=="object")return [];
@@ -1717,12 +1743,13 @@ function boundedMediaNumber(value,fallback,min,max){
 function renderUpdates(){
  if(!feedReady||feedFailed)return;
  clearCommunityListeners();
- const updates=filterUpdates(allUpdates,currentFilter,currentSearch);
+ const updates=directUpdateId?allUpdates.filter(u=>u.id===directUpdateId):filterUpdates(allUpdates,currentFilter,currentSearch);
  updatesFeed.replaceChildren();
- document.getElementById("updateResults").textContent=updates.length+" of "+allUpdates.length+" update"+(allUpdates.length===1?"":"s")+" shown";
+ document.getElementById("updateResults").textContent=directUpdateId?(updates.length?"Viewing shared announcement.":"This announcement is unavailable."):(updates.length+" of "+allUpdates.length+" update"+(allUpdates.length===1?"":"s")+" shown");
+ if(directUpdateId){const back=document.createElement("a");back.className="shared-update-back";back.href="updates.html";back.textContent="← VIEW ALL UPDATES";updatesFeed.append(back)}
  if(!updates.length){
   const empty=document.createElement("div");empty.className="feed-message";
-  empty.textContent=allUpdates.length?"No updates match your search or category. Try another filter or clear your search.":"No Team Wolfpack updates to show yet.";
+  empty.textContent=directUpdateId?"This announcement may have been removed or is not published.":allUpdates.length?"No updates match your search or category. Try another filter or clear your search.":"No Team Wolfpack updates to show yet.";
   updatesFeed.append(empty);return;
  }
   updates.forEach(
@@ -2094,6 +2121,7 @@ if(update.linkURL){
       }
 
 
+      attachAnnouncementShare(card,update);
       attachCommunity(card,update);
       updatesFeed.appendChild(
         card
@@ -2159,14 +2187,14 @@ document.querySelectorAll(".filter-button").forEach(button=>{
   document.querySelectorAll(".filter-button").forEach(item=>{
    const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));
   });
-  currentFilter=button.dataset.filter;renderUpdates();
+  directUpdateId="";currentFilter=button.dataset.filter;renderUpdates();
  });
 });
 document.getElementById("updateSearchForm").addEventListener("submit",event=>{
- event.preventDefault();currentSearch=document.getElementById("updateSearch").value.trim().slice(0,100);renderUpdates();
+ event.preventDefault();directUpdateId="";currentSearch=document.getElementById("updateSearch").value.trim().slice(0,100);renderUpdates();
 });
 document.getElementById("clearUpdateSearch").addEventListener("click",()=>{
- document.getElementById("updateSearch").value="";currentSearch="";renderUpdates();document.getElementById("updateSearch").focus();
+ document.getElementById("updateSearch").value="";directUpdateId="";currentSearch="";renderUpdates();document.getElementById("updateSearch").focus();
 });
 // WOLFPACK FEED CONTROLS END
 </script>
