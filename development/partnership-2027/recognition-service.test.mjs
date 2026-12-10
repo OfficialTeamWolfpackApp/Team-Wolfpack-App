@@ -28,4 +28,15 @@ await bad(s.update("admin",{...update,expectedRevision:4}),"INVALID_TRANSITION")
 assert.equal(Object.keys(records[id].history).length,4);
 agreements.fresh={...agreements[id],agreementId:"WP27-fresh"};await bad(s.issue("admin",input("fresh")),"CASH_NOT_SETTLED");
 await bad(s.issue("admin",{...input("fresh"),confirmEntitlement:false}),"CONFIRMATION_REQUIRED");
+// Simulate a refund after the initial read, before the recognition write callback.
+const raceId="race";agreements[raceId]={...agreements[id],agreementId:"WP27-"+raceId};
+ledger.transactions[raceId]={agreementId:"WP27-"+raceId,amountPence:100,status:"verified"};
+const race=makeRecognitionService({...args,transactRecognition:async (id,fn)=>{
+ ledger.transactions[id].amountPence=0;
+ const value=fn(undefined,{agreement:structuredClone(agreements[id]),ledger:structuredClone(ledger)});
+ assert.equal(value,undefined);return {committed:false};
+}});
+await bad(race.issue("admin",input(raceId)),"CASH_NOT_SETTLED");
+assert.equal(records[raceId],undefined);
+console.log("PASS: refund between eligibility check and transaction blocks certificate issuance.");
 console.log("PASS: all 16 package awards, certificate uniqueness, signed/date/cash entitlement, private access, consent, expiry, withdrawal, revocation and audit.");
