@@ -26,13 +26,15 @@ export function makeFinancialService({verifyAdministrator,readAgreement,readLedg
  return {
   async create(ctx,input){
    const actor=await auth(ctx);keys(input,["applicationId","id","date","amountPence","reference","originalTransactionId","reason"]);
-   const a=await linked(input.applicationId),tid=id(input.id),reason=clean(input.reason,300);
+   // Closed agreements may reconcile a refund against an existing verified receipt only.
+   const requireSigned=!(Number.isSafeInteger(input.amountPence)&&input.amountPence<0);
+   const a=await linked(input.applicationId,requireSigned),tid=id(input.id),reason=clean(input.reason,300);
    let t;try{t=transaction({id:tid,agreementId:a.agreementId,date:input.date,amountPence:input.amountPence,reference:clean(input.reference),status:"pending"})}catch{fail("INVALID_INPUT")}
    if(t.amountPence<0)t.originalTransactionId=id(input.originalTransactionId);
    else if(input.originalTransactionId!==undefined)fail("INVALID_INPUT");
    const now=stamp(),record={...t,applicationId:input.applicationId,revision:1,createdAt:now,createdBy:actor,history:{r000001:{action:"create",actor,at:now,reason}}};
    const root=await mutate((root,snapshot)=>{
-    if(snapshot){const latest=validateLinked(input.applicationId,snapshot.agreements?.[input.applicationId]);if(latest.terms.cashPence!==a.terms.cashPence||latest.terms.inKindPence!==a.terms.inKindPence)fail("AGREEMENT_NOT_ELIGIBLE")}
+    if(snapshot){const latest=validateLinked(input.applicationId,snapshot.agreements?.[input.applicationId],requireSigned);if(latest.terms.cashPence!==a.terms.cashPence||latest.terms.inKindPence!==a.terms.inKindPence)fail("AGREEMENT_NOT_ELIGIBLE")}
     const rows=values(root);
     if(rows.some(x=>x.id===tid))fail("DUPLICATE_ID");
     if(rows.some(x=>x.reference.toLowerCase()===t.reference.toLowerCase()))fail("DUPLICATE_REFERENCE");
