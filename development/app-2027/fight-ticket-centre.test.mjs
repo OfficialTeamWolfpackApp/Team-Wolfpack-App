@@ -24,7 +24,7 @@ try{
   const cards=page.locator(".ticket-centre-card"),status=page.locator("#ticketCentreStatus");
   assert.match(await status.textContent(),/Loading/);await page.evaluate(()=>seed());
   assert.equal(await cards.count(),3);assert.match(await cards.first().textContent(),/Fight B/);
-  assert.equal(await page.locator("#ticketCentreList a").count(),1);
+  assert.equal(await page.locator("#ticketCentreList .ticket-button").count(),1);
   await page.locator('[data-ticket-filter="bookable"]').click();assert.equal(await cards.count(),1);assert.match(await cards.first().textContent(),/<Example>/);
   assert.equal(await page.locator('[data-ticket-filter="bookable"]').getAttribute("aria-pressed"),"true");
   await page.evaluate(()=>partial());assert.match(await status.textContent(),/Some fight sources are unavailable/);
