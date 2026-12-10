@@ -28,6 +28,14 @@ for(const name of names){
  js=js.replace(/async function call\(route,body\)\{[\s\S]*?\n(?=(?:const|function|async function) )/,'async function call(route,body){return session.call(route,body)}\n');
  assert.ok(js.includes("return session.call(route,body)"),name+" transport");
  js=js.replace('const admin=()=>identity==="fixture-admin-2027";','const admin=()=>true;').replace("Certificate preview — synthetic","Certificate review — staging");
+ if(name==="multi-term"){
+  html=html.replace('<form id="activate"', '<div id="renewalEditor" class="panel"></div><form id="activate"');
+  js='import {mountRenewalEditor} from "./staging-renewal-editor.mjs";\n'+js;
+  js=js.replace('function clear(){offer=null;', 'function clear(){renewalEditor.clear();offer=null;');
+  js=js.replace('if(preview.renewal?.status==="approved_pending_activation")', 'renewalEditor.render(latest,preview);\n if(preview.renewal?.status==="approved_pending_activation")');
+  js+='\nconst renewalEditor=mountRenewalEditor($("renewalEditor"),call,()=>run(load,"Renewal refreshed."));\n';
+  assert.ok(html.includes('id="renewalEditor"')&&js.includes('renewalEditor.render(latest,preview)'));
+ }
  js='import {mountManagementSession} from "./staging-management-session.mjs";\nlet session;\n'+js+'\nsession=await mountManagementSession({open:openPanel,close:closePanel});\n';
  assert.ok(!/fixture-admin|synthetic-valid|127\.0\.0\.1|Bearer |\/api\/v1\//.test(js),name+" synthetic transport remained");
  assert.ok(!/fixture-admin|synthetic-owner|id="identity"/.test(html),name+" synthetic selector remained");
@@ -35,6 +43,6 @@ for(const name of names){
  await writeFile(join(output,"staging-"+name+".html"),html);await writeFile(join(output,"staging-"+name+".mjs"),js);
  const checked=spawnSync(process.execPath,["--check",join(output,"staging-"+name+".mjs")],{stdio:"inherit"});assert.equal(checked.status,0,name+" generated syntax");
 }
-for(const n of ["financial-panel-model.mjs","staging-management-session.mjs","staging-client-transport.mjs"])await copyFile(join(here,n),join(output,n));
-for(const n of ["financial-panel-model.mjs","staging-management-session.mjs","staging-client-transport.mjs"]){const checked=spawnSync(process.execPath,["--check",join(output,n)],{stdio:"inherit"});assert.equal(checked.status,0,n+" syntax")}
+for(const n of ["financial-panel-model.mjs","staging-management-session.mjs","staging-client-transport.mjs","staging-renewal-editor.mjs","ledger.mjs"])await copyFile(join(here,n),join(output,n));
+for(const n of ["financial-panel-model.mjs","staging-management-session.mjs","staging-client-transport.mjs","staging-renewal-editor.mjs","ledger.mjs"]){const checked=spawnSync(process.execPath,["--check",join(output,n)],{stdio:"inherit"});assert.equal(checked.status,0,n+" syntax")}
 console.log("PASS: four authenticated staging management panels generated; synthetic transport removed, API disabled. No deployment.");
