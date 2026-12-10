@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {createReviewController} from "./app-check-staging/public/partnership-review.mjs";
+const calls=[],client={clear(){},async call(route,body){calls.push([route,body]);if(route==="review/detail")return {applicationId:body.applicationId,status:"new",revision:3,fullName:"Synthetic",packageName:"Pack Member"};return {applicationId:body.applicationId,status:body.decision,revision:4}}};
+const r=createReviewController(client);await assert.rejects(r.decide("approved","reason",true),/INVALID_DECISION/);
+assert.deepEqual((await r.load("one")).decisions,["in_progress","approved","declined"]);
+await assert.rejects(r.decide("delete","reason",true),/INVALID_DECISION/);
+await assert.rejects(r.decide("approved","reason",false),/INVALID_DECISION/);
+assert.deepEqual(await r.decide("approved","Reviewed",true),{status:"approved",revision:4});
+assert.deepEqual(calls.at(-1),["review/decide",{applicationId:"one",expectedStatus:"new",expectedRevision:3,decision:"approved",reason:"Reviewed"}]);
+await assert.rejects(r.decide("approved","reason",true),/INVALID_DECISION/);
+await r.load("one");r.clear();await assert.rejects(r.decide("declined","reason",true),/INVALID_DECISION/);
+const denied=createReviewController({clear(){},call(){throw Error("DENIED")}});await assert.rejects(denied.load("one"),/DENIED/);await assert.rejects(denied.decide("approved","reason",true),/INVALID_DECISION/);
+console.log("PASS: audited review client, explicit confirmation, expected status/revision, no deletion, denial and session clearing. Mock API; no network.");
