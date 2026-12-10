@@ -21,6 +21,7 @@ export function makeFirebaseRecognitionService({env,app,getDatabaseWithUrl,verif
    if(typeof context?.appCheckToken!=="string"||!context.appCheckToken||context.appCheckToken.length>8192)return false;
    return (await verifyAppCheck(context.appCheckToken))?.appId===config.expectedAppId;
   },
+  readSnapshot:async()=>(await db.ref("partnership2027Private").once("value")).val(),
   readRecognition:async id=>(await db.ref("partnership2027Private/recognitions/"+id).once("value")).val(),
   readAgreement:async id=>(await db.ref("partnership2027Private/agreements/"+id).once("value")).val(),
   readLedger:async()=>(await db.ref("partnership2027Private/financialLedger").once("value")).val(),
