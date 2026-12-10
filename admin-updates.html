@@ -923,6 +923,7 @@ textarea{
 
 }
 
+.admin-update-filter{padding:15px;margin:14px 0 20px;border:1px solid #67dcff45;border-radius:12px;background:#0c1b27}.admin-update-filter label{display:block;color:#a7e8ff;font-size:12px;font-weight:800;margin:0 0 6px}.admin-update-filter input,.admin-update-filter select{width:100%;min-width:0;min-height:44px;font-size:16px}.admin-update-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.admin-update-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.admin-update-filter button,.admin-public-update-link{min-height:44px;padding:10px 14px;color:#eafaff;border:1px solid #47869c;border-radius:9px;background:#102b3a;font-weight:800;cursor:pointer}.admin-public-update-link{display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;font-size:12px}.admin-update-filter p,.publication-note{color:#b9d8e5;font-size:12px}.publication-state{color:#ffba86;font-size:11px;font-weight:900}.update-title,.update-message{overflow-wrap:anywhere}.admin-update-filter :focus-visible{outline:3px solid #a8edff;outline-offset:2px}@media(max-width:400px){.admin-update-options{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -1550,6 +1551,11 @@ UPDATES
 </div>
 
 
+<form id="adminUpdateFilter" class="admin-update-filter" role="search">
+ <label for="adminUpdateSearch">SEARCH ANNOUNCEMENTS</label><input id="adminUpdateSearch" type="search" maxlength="100" placeholder="Title, message, fighter or venue">
+ <div class="admin-update-options"><div><label for="adminUpdateType">CATEGORY</label><select id="adminUpdateType"><option value="all">All categories</option><option value="news">News</option><option value="result">Results</option><option value="fight">Fights</option><option value="announcement">Announcements</option></select></div><div><label for="adminUpdatePublication">PUBLICATION</label><select id="adminUpdatePublication"><option value="published">Published</option><option value="unpublished">Unpublished (read-only)</option><option value="all">All records</option></select></div></div>
+ <div class="admin-update-filter-actions"><button type="submit">SEARCH / FILTER</button><button type="button" id="clearAdminUpdateFilter">CLEAR</button></div><p id="adminUpdateResults" role="status" aria-live="polite">Loading updates…</p>
+</form>
 <div
   id="updateList"
   class="update-list"
@@ -1788,6 +1794,7 @@ let currentUser =
 
 let updates =
   {};
+let adminUpdatesReady=false,adminUpdatesFailed=false,unsubscribeAdminUpdates=null;
 
 let selectedRatio =
   "16:9";
@@ -2665,49 +2672,21 @@ const usedElsewhere =
    RENDER LIVE UPDATES
 ========================================= */
 
+// WOLFPACK ADMIN UPDATE LIST START
+function selectAdminUpdates(data,query,category,publication){
+ const terms=String(query||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const time=x=>{const n=Number(x.timestamp||0);return Number.isFinite(n)?n:0};
+ return Object.entries(data||{}).filter(([,u])=>u&&typeof u==="object"&&
+  (publication==="all"||(publication==="published"?u.published!==false:u.published===false))&&
+  (category==="all"||String(u.type||"news").trim().toLowerCase()===category)&&terms.every(t=>[u.title,u.message,u.fighter,u.venue].map(x=>String(x||"")).join(" ").toLowerCase().includes(t)))
+  .sort((a,b)=>time(b[1])-time(a[1]));
+}
 function renderUpdates(){
-
-  const entries =
-    Object.entries(
-      updates || {}
-    )
-    .filter(
-      function(entry){
-
-        return (
-          entry[1] &&
-          entry[1].published !== false
-        );
-
-      }
-    )
-    .sort(
-      function(a,b){
-
-        return (
-          Number(
-            b[1].timestamp || 0
-          ) -
-          Number(
-            a[1].timestamp || 0
-          )
-        );
-
-      }
-    );
-
-
-  if(
-    entries.length === 0
-  ){
-
-    updateList.innerHTML =
-      '<div class="empty">NO LIVE UPDATES YET</div>';
-
-    return;
-
-  }
-
+ if(!adminUpdatesReady||adminUpdatesFailed)return;
+ const entries=selectAdminUpdates(updates,document.getElementById("adminUpdateSearch").value,document.getElementById("adminUpdateType").value,document.getElementById("adminUpdatePublication").value);
+ const total=Object.values(updates||{}).filter(u=>u&&typeof u==="object").length;
+ document.getElementById("adminUpdateResults").textContent=entries.length+" of "+total+" announcements shown";
+ if(!entries.length){updateList.innerHTML='<div class="empty">'+(total?"NO ANNOUNCEMENTS MATCH YOUR FILTERS":"NO UPDATES YET")+'</div>';return;}
 
   updateList.innerHTML =
     entries.map(
@@ -2842,7 +2821,7 @@ function renderUpdates(){
 
             <div class="update-title">
               ${title}
-            </div>
+            </div><p class="publication-state">${item.published===false?"UNPUBLISHED • READ ONLY":"PUBLISHED"}</p>
 
             ${
               image
@@ -2948,9 +2927,7 @@ ${
     : ""
 }
 
-            <div class="update-actions">
-
-              <button
+            ${item.published===false?'<p class="publication-note">Unpublished record. Existing editor publishes on save; editing is disabled here to prevent accidental publication.</p>':`<div class="update-actions">\n\n              <button
                 class="small-button edit-button"
                 type="button"
                 data-edit="${escapeHTML(id)}"
@@ -2966,7 +2943,7 @@ ${
                 DELETE
               </button>
 
-            </div>
+            </div>${/./.test(id)&&/^[A-Za-z0-9_-]{1,128}$/.test(id)?`<a class="admin-public-update-link" href="updates.html?update=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">VIEW PUBLIC UPDATE ↗</a>`:""}`}
 
           </article>
         `;
@@ -2978,20 +2955,26 @@ ${
 }
 
 
+document.getElementById("adminUpdateFilter").addEventListener("submit",e=>{e.preventDefault();renderUpdates()});
+document.getElementById("clearAdminUpdateFilter").addEventListener("click",()=>{document.getElementById("adminUpdateSearch").value="";document.getElementById("adminUpdateType").value="all";document.getElementById("adminUpdatePublication").value="published";renderUpdates();document.getElementById("adminUpdateSearch").focus()});
+// WOLFPACK ADMIN UPDATE LIST END
+
 /* =========================================
    DATABASE LISTENER
 ========================================= */
 
 function listenForUpdates(){
-
-  onValue(
+  if(unsubscribeAdminUpdates)unsubscribeAdminUpdates();
+  const owner=currentUser?.uid;adminUpdatesReady=false;adminUpdatesFailed=false;updates={};updateList.innerHTML='<div class="empty">LOADING UPDATES...</div>';document.getElementById("adminUpdateResults").textContent="Loading updates…";
+  unsubscribeAdminUpdates=onValue(
     ref(
       database,
       "updates"
     ),
 
     function(snapshot){
-
+      if(currentUser?.uid!==owner)return;
+      adminUpdatesReady=true;adminUpdatesFailed=false;
       updates =
         snapshot.val() || {};
 
@@ -3000,7 +2983,8 @@ function listenForUpdates(){
     },
 
     function(error){
-
+      if(currentUser?.uid!==owner)return;
+      adminUpdatesFailed=true;document.getElementById("adminUpdateResults").textContent="Updates unavailable.";
       console.error(
         "Updates:",
         error
@@ -3259,7 +3243,7 @@ imageRatio:
 updateList.addEventListener(
   "click",
   async function(event){
-
+    if(!currentUser||!ADMINS[currentUser.uid])return;
     const editButton =
       event.target.closest(
         "[data-edit]"
@@ -3281,7 +3265,7 @@ updateList.addEventListener(
       const item =
         updates[id];
 
-      if(!item){
+      if(!item||item.published===false){
         return;
       }
 
@@ -3439,7 +3423,7 @@ if(deleteButton){
   const item =
     updates[id];
 
-  if(!item){
+  if(!item||item.published===false){
     return;
   }
 
@@ -3563,6 +3547,8 @@ onAuthStateChanged(
 
     currentUser =
       null;
+    if(unsubscribeAdminUpdates){unsubscribeAdminUpdates();unsubscribeAdminUpdates=null}
+    adminUpdatesReady=false;updates={};updateList.replaceChildren();document.getElementById("adminUpdateResults").textContent="Loading updates…";
 
     status.textContent =
       "ADMIN ACCESS REQUIRED";
