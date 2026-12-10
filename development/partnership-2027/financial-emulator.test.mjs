@@ -43,6 +43,17 @@ try{
  for(const client of [adminClient,memberClient,anon])await assertFails(client.ref(path+"/transactions/"+receipt.id+"/amountPence").set(99999));
  assert.deepEqual((await db.ref("partnership2027Private/agreements/one").once("value")).val(),signed);
  assert.equal((await db.ref("partnership2027PublicRecognition").once("value")).exists(),false);
+ const closedRef=db.ref("partnership2027Private/agreements/"+receipt.applicationId),original=(await closedRef.once("value")).val();
+ for(const status of ["ended","cancelled"]){
+  await closedRef.child("status").set(status);
+  await bad(s.create(admin,{...input,applicationId:receipt.applicationId,id:"closed-"+status,reference:"CLOSED-"+status}),"AGREEMENT_NOT_ELIGIBLE");
+ }
+ await s.create(admin,{...refund,id:"closed-refund",reference:"SYN-CLOSED",amountPence:-1000});
+ await s.review(admin,review("closed-refund"));
+ assert.equal((await s.summary(admin,{applicationId:receipt.applicationId})).received,3000);
+ assert.deepEqual((await closedRef.once("value")).val(),{...original,status:"cancelled"});
+ await bad(s.create(admin,{...refund,id:"closed-excess",reference:"SYN-CLOSED-EXCESS",amountPence:-4000}),"REFUND_LIMIT");
+ console.log("PASS: closed agreement reconciliation persisted, positive receipts blocked, original terms preserved.");
  console.log("PASS: real demo RTDB financial persistence, concurrent global duplicate/revision protection, refund bounds, outstanding balances and audit recovery.");
  console.log("PASS: non-admin and direct client writes denied; cash/in-kind separate, agreements unchanged. No actual payments or production calls; Auth/App Check simulated.");
 }finally{if(rules)await rules.cleanup();await deleteApp(app)}
