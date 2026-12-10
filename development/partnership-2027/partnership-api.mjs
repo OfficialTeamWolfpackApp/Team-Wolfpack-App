@@ -1,5 +1,7 @@
 // Transport boundary for the isolated 2027 server candidates. No deployed export.
 const routes={
+ "/v1/review/detail":["admin","review","detail"],
+ "/v1/review/decide":["admin","review","decide"],
  "/v1/terms/activate":["admin","terms","activate"],
  "/v1/terms/list":["admin","terms","list"],
  "/v1/profile/badge":["owner","profile","badge"],
