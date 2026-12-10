@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {createServer} from "node:http";
+import {once} from "node:events";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url),{chromium}=require("playwright");
+const dir=resolve(process.argv[2]||"."),original=await readFile(resolve(dir,"service-worker.js"),"utf8");
+const version="team-wolfpack-v36-fight2027";
+const source=original.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/12\.2\.1\/firebase-(?:app|messaging)-compat\.js/g,"/sdk-stub.js");
+assert.ok(!source.includes("https://www.gstatic.com"),"External SDK imports must be stubbed");
+const candidatePages=["home.html","pack.html","greig-sloan.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css"];
+const actual=Object.fromEntries(await Promise.all(candidatePages.map(async name=>[name,await readFile(resolve(dir,name),"utf8")])));
+const server=createServer((req,res)=>{
+ const name=new URL(req.url,"http://127.0.0.1").pathname.slice(1);
+ const send=(type,body)=>res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store"}).end(body);
+ if(name==="service-worker.js")return send("application/javascript",source);
+ if(name==="sdk-stub.js")return send("application/javascript","self.firebase={initializeApp(){},messaging(){return {onBackgroundMessage(){}}}};");
+ if(name==="test.html")return send("text/html","<!doctype html><title>Isolated worker test</title>");
+ if(Object.hasOwn(actual,name))return send(name.endsWith(".js")?"application/javascript":name.endsWith(".css")?"text/css":"text/html; charset=utf-8",actual[name]);
+ if(/^[a-zA-Z0-9._/-]*$/.test(name))return send("text/plain","Fixture:"+name);
+ res.writeHead(404).end();
+});
+server.listen(0,"127.0.0.1");await once(server,"listening");
+const origin="http://127.0.0.1:"+server.address().port;
+let browser;
+try{
+ browser=await chromium.launch({headless:true,...(process.env.WOLFPACK_CHROMIUM?{executablePath:process.env.WOLFPACK_CHROMIUM}:{})});
+ const context=await browser.newContext({serviceWorkers:"allow"});
+ await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ const page=await context.newPage();await page.goto(origin+"/test.html");
+ await page.evaluate(async()=>{await caches.open("team-wolfpack-v35-roster2027");await caches.open("unrelated-cache");await navigator.serviceWorker.register("/service-worker.js");await navigator.serviceWorker.ready;});
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes("team-wolfpack-v35-roster2027"));
+ // Only fetch page source; never execute candidate page scripts or live Firebase logic.
+ const paths=[...candidatePages,"sponsors.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-apply.html","partnership-recognition.html"];
+ const read=()=>page.evaluate(async paths=>Promise.all(paths.map(async p=>{const r=await fetch("/"+p);return {status:r.status,body:await r.text()}})),paths);
+ const online=await read();assert.ok(online.every(r=>r.status===200));assert.match(online[1].body,/View Greig Sloan corner team profile/);
+ await context.setOffline(true);const offline=await read();assert.deepEqual(offline,online);
+ const missing=await page.evaluate(async()=>{const r=await fetch("/not-precached.html");return r.status});assert.equal(missing,503);
+ console.log("PASS: installed Chromium worker v36, old cache removed, 10 page and 2 countdown asset responses identical online/offline, missing page returns 503. SDK stubbed; no live Firebase or page scripts.");
+ await context.close();
+}finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
+
