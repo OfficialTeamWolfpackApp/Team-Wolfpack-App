@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {makeSupporterHistoryService} from "./supporter-history-service.mjs";
+const own={applicationReference:"one",programme:"personal",packageId:"2027-pack-member",packageName:"Pack Member",status:"agreement_signed"};
+const root={schemaVersion:2027,applicationId:"one",agreementId:"WP27-one",programme:"personal",packageId:own.packageId,status:"signed",terms:{start:"2027-01-01",end:"2027-12-31",cashPence:1000}};
+const successor={...root,applicationId:"term-two",agreementId:"WP27-term-two",rootApplicationId:"one",previousAgreementId:root.agreementId,packageId:"2027-loyal-supporter",terms:{start:"2028-01-01",end:"2028-12-31",cashPence:2500}};
+let received=2500,revoked=false;
+const r={schemaVersion:2027,applicationId:"term-two",agreementId:successor.agreementId,packageId:successor.packageId,badgeId:"partnership_2027_loyal_supporter",validFrom:"2028-01-01",validUntil:"2028-12-31",status:"issued",revision:1,certificateReference:"private"};
+const s=makeSupporterHistoryService({getOwn:async(c,{applicationId})=>{if(c!=="owner"||applicationId!=="one"||revoked)throw Object.assign(Error("NOT_FOUND"),{code:"NOT_FOUND"});return own},readChain:async()=>({"term-two":true}),readAgreement:async id=>id==="one"?root:successor,readRecognition:async id=>id==="term-two"?r:null,readRenewal:async()=>null,readLedger:async()=>({schemaVersion:1,transactions:{one:{agreementId:successor.agreementId,amountPence:received,status:"verified"}}}),clock:()=>Date.parse("2028-06-01T12:00:00Z")});
+const d=await s.history("owner",{applicationId:"one"});
+assert.equal(d.terms[0].status,"expired");assert.equal(d.terms[1].status,"current");assert.equal(d.terms[1].badge.badgeId,r.badgeId);assert.equal(JSON.stringify(d).includes("cashPence"),false);assert.equal(JSON.stringify(d).includes("private"),false);
+received=2499;assert.equal((await s.history("owner",{applicationId:"one"})).terms[1].badge,null);
+await assert.rejects(s.history("other",{applicationId:"one"}),e=>e.code==="NOT_FOUND");
+await assert.rejects(s.history("owner",{applicationId:"term-two"}),e=>e.code==="NOT_FOUND");
+revoked=true;await assert.rejects(s.history("owner",{applicationId:"one"}),e=>e.code==="NOT_FOUND");
+console.log("PASS: owner-only annual history, separate successor recognition, refund suppression, no private financial/signature fields, cross-account and revoked access denied.");
