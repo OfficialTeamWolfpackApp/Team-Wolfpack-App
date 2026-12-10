@@ -21,4 +21,4 @@ const handler=makeStagingRuntimeHandler({
  makeApi:c=>makeFirebasePartnershipApi({env:c.serviceEnv,app:stagingApp(),administratorUids:c.administratorUids}),
  makeSubmission:c=>makeHttpSubmissionHandler({readConfig:()=>({allowedOrigins:c.allowedOrigins,databaseURL:c.serviceEnv.PARTNERSHIP_DATABASE_URL,expectedAppId:c.serviceEnv.PARTNERSHIP_EXPECTED_APP_ID}),getDb:url=>getDatabaseWithUrl(url,stagingApp()),verifyAppCheck:t=>getAppCheck(stagingApp()).verifyToken(t),readSecret:()=>rateSecret.value()})
 });
-export const partnership2027Staging=onRequest({region:"europe-west1",timeoutSeconds:30,minInstances:0,maxInstances:1,memory:"512MiB",concurrency:4,cors:false,secrets:[rateSecret]},handler);
+export const partnership2027Staging=onRequest({region:"europe-west1",serviceAccount:"partnership-2027-runtime@team-wolfpack-2027-staging.iam.gserviceaccount.com",timeoutSeconds:30,minInstances:0,maxInstances:1,memory:"512MiB",concurrency:4,cors:false,secrets:[rateSecret]},handler);
