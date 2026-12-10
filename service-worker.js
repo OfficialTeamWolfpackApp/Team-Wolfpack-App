@@ -53,6 +53,25 @@ const messaging =
    FIREBASE BACKGROUND MESSAGES
 ========================================================= */
 
+// WOLFPACK NOTIFICATION TARGET START
+function resolveNotificationTarget(payload,base){
+ const fallback=new URL("./updates.html",base);
+ const data=payload?.data||payload||{},fcm=data.FCM_MSG||payload?.FCM_MSG||{},nested=fcm.data||{};
+ const updateId=data.updateId||nested.updateId;
+ if(typeof updateId==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(updateId)){
+  fallback.searchParams.set("update",updateId);return fallback.href;
+ }
+ const raw=data.url||data.Link||data.link||nested.url||nested.Link||nested.link||fcm.fcmOptions?.link||data.fcmOptions?.link||payload?.fcmOptions?.link;
+ if(typeof raw!=="string"||!raw.trim())return fallback.href;
+ try{
+  const url=new URL(raw,base);
+  if(url.origin!==fallback.origin||!["https:","http:"].includes(url.protocol)||url.username||url.password)return fallback.href;
+  if(url.pathname.endsWith("/updates.html")&&url.searchParams.has("update")&&!/^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get("update")))return fallback.href;
+  return url.href;
+ }catch{return fallback.href}
+}
+// WOLFPACK NOTIFICATION TARGET END
+
 messaging.onBackgroundMessage(
   (payload) => {
 
@@ -77,9 +96,7 @@ messaging.onBackgroundMessage(
       data.body ||
       "A new Team Wolfpack update is available.";
 
-    const targetURL =
-      data.url ||
-      "./updates.html";
+    const targetURL = resolveNotificationTarget(payload,self.registration.scope);
 
 
     /*
@@ -136,21 +153,7 @@ self.addEventListener("notificationclick", (event) => {
 
   const notificationData = event.notification.data || {};
 
-  const targetURL =
-  notificationData.url ||
-  notificationData.Link ||
-  notificationData.link ||
-  notificationData.FCM_MSG?.data?.url ||
-  notificationData.FCM_MSG?.data?.Link ||
-  notificationData.FCM_MSG?.data?.link ||
-  notificationData.FCM_MSG?.fcmOptions?.link ||
-  notificationData.fcmOptions?.link ||
-  "./updates.html";
-
-  const absoluteURL = new URL(
-    targetURL,
-    self.registration.scope
-  ).href;
+  const absoluteURL = resolveNotificationTarget(notificationData,self.registration.scope);
 
   event.waitUntil(
     clients.matchAll({
@@ -160,7 +163,7 @@ self.addEventListener("notificationclick", (event) => {
 
       for (const client of windowClients) {
         if ("navigate" in client) {
-          return client.navigate(absoluteURL).then(() => client.focus());
+          return client.navigate(absoluteURL).then(navigated => navigated ? navigated.focus() : clients.openWindow(absoluteURL)).catch(() => clients.openWindow(absoluteURL));
         }
       }
 
