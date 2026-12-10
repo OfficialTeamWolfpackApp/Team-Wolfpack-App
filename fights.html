@@ -2135,6 +2135,7 @@ body.menu-open{
 }  
   
 .postponed-fights-section{margin:30px auto;max-width:1100px;padding:20px;border:1px solid rgba(255,176,0,.35);border-radius:16px;background:linear-gradient(120deg,rgba(0,190,255,.06),rgba(255,176,0,.07))}.postponed-fights-section[hidden]{display:none!important}.postponed-fights-section h2{font-size:20px;letter-spacing:2px;color:#ffb000}.postponed-fights-subtitle{font-size:12px;color:#b8c3cc;margin:8px 0 18px}.postponed-fight-card{padding:18px;margin:12px 0;border:1px solid rgba(255,176,0,.26);border-radius:12px;background:rgba(4,9,14,.85)}.postponed-fight-status{display:inline-block;color:#ffb000;border:1px solid rgba(255,176,0,.5);border-radius:20px;padding:5px 9px;font-size:11px;font-weight:bold;letter-spacing:1px}.postponed-fight-match{font-weight:900;font-size:18px;margin:12px 0}.postponed-fight-meta{font-size:13px;color:#b9c5ce;line-height:1.8}.postponed-fight-note{margin-top:10px;font-size:12px;color:#ffcf80}
+.ticket-summary{margin-top:12px;padding:12px;border:1px solid #67dcff40;border-radius:10px;background:linear-gradient(125deg,#0b202c,#18120e);min-width:0}.ticket-summary-heading{color:#a9eaff;font-size:11px;font-weight:900;letter-spacing:.6px;margin:0 0 8px}.ticket-summary-note{color:#bdced8;font-size:11px;line-height:1.45;margin:9px 0 0;overflow-wrap:anywhere}.ticket-summary .ticket-button{min-height:44px;white-space:normal;overflow-wrap:anywhere}.ticket-summary .ticket-availability{white-space:normal;overflow-wrap:anywhere}.ticket-summary .ticket-button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 </style>
 
 </head>
@@ -2838,6 +2839,30 @@ function getProfile(fight){
    RENDER FIGHT
 ========================================= */
 
+// WOLFPACK TICKET PRESENTATION START
+function ticketPresentation(fight){
+ const status=String(fight.ticketStatus||"").trim().toLowerCase();
+ const known=["available","limited","sold-out","coming-soon"];
+ const state=known.includes(status)?status:"unknown";
+ let url="";
+ try{const parsed=new URL(String(fight.ticketUrl||"").trim());if(["https:","http:"].includes(parsed.protocol)&&!parsed.username&&!parsed.password)url=parsed.href}catch{}
+ const price=fight.ticketPrice!==null&&fight.ticketPrice!==undefined&&String(fight.ticketPrice).trim()!==""&&Number.isFinite(Number(fight.ticketPrice))&&Number(fight.ticketPrice)>=0?"£"+Number(fight.ticketPrice).toFixed(2):"";
+ const upcoming=String(fight.status||"").trim().toLowerCase()==="upcoming";
+ const bookable=upcoming&&!!url&&["available","limited","unknown"].includes(state);
+ const label={"available":"TICKETS AVAILABLE","limited":"LIMITED AVAILABILITY","sold-out":"SOLD OUT","coming-soon":"COMING SOON","unknown":url?"BOOKING LINK PROVIDED":"TICKET INFORMATION TBC"}[state];
+ const note=!upcoming?"Ticket booking is not available for this fight.":state==="sold-out"?"Tickets are marked sold out.":state==="coming-soon"?"Booking details will be announced when available.":bookable?"Booking is handled by the external ticket provider.":url?"Booking is not currently available.":"No booking link has been provided yet.";
+ return {state,label,price,url:bookable?url:"",note};
+}
+function renderTicketInformation(fight){
+ const ticket=ticketPresentation(fight);
+ return '<section class="ticket-summary" aria-label="Ticket information"><div class="ticket-summary-heading">FIGHT NIGHT TICKETS</div>'+
+ '<div class="ticket-info">'+(ticket.price?'<div class="ticket-price">🎟 TICKETS <span>'+ticket.price+'</span></div>':'')+
+ '<div class="ticket-availability '+ticket.state+'">'+ticket.label+'</div></div>'+
+ (ticket.url?'<a class="ticket-button" href="'+escapeHTML(ticket.url)+'" target="_blank" rel="noopener noreferrer">🎟 GET TICKETS ↗</a>':'')+
+ '<p class="ticket-summary-note">'+ticket.note+'</p></section>';
+}
+// WOLFPACK TICKET PRESENTATION END
+
 function renderFightCard(fight){
 
   const fighterName =
@@ -2896,34 +2921,6 @@ function renderFightCard(fight){
       .trim()
       .toUpperCase() ===
     "TBA";
-  
-const ticketUrl =
-  String(fight.ticketUrl || "").trim();
-
- /* =========================================
-   FIREBASE TICKET INFORMATION
-========================================= */
-
-const ticketPrice =
-  fight.ticketPrice !== undefined &&
-  fight.ticketPrice !== null &&
-  fight.ticketPrice !== "" &&
-  Number.isFinite(Number(fight.ticketPrice))
-    ? "£" + Number(fight.ticketPrice).toFixed(2)
-    : "";
-
-const ticketStatus =
-  String(fight.ticketStatus || "").trim();
-
-const ticketStatusLabels = {
-  "available":"TICKETS AVAILABLE",
-  "limited":"LIMITED AVAILABILITY",
-  "sold-out":"SOLD OUT",
-  "coming-soon":"COMING SOON"
-};
-
-const ticketStatusLabel =
-  ticketStatusLabels[ticketStatus] || "";
   
   return `
     <article class="fight-card">
@@ -3031,82 +3028,7 @@ const ticketStatusLabel =
 
 
   <!-- TICKET INFORMATION -->
-
-  ${
-    ticketPrice || ticketStatusLabel
-      ? `
-          <div class="ticket-info">
-
-            ${
-              ticketPrice
-                ? `
-                    <div class="ticket-price">
-                      🎟 TICKETS <span>${ticketPrice}</span>
-                    </div>
-                  `
-                : ""
-            }
-
-            ${
-              ticketStatusLabel
-                ? `
-                    <div class="ticket-availability ${ticketStatus}">
-                      ${ticketStatusLabel}
-                    </div>
-                  `
-                : ""
-            }
-
-          </div>
-        `
-      : ""
-  }
-
-
-  <!-- TICKET BUTTON -->
-
-  ${
-    ticketStatus === "sold-out"
-      ? `
-          <span
-            class="ticket-button"
-            style="
-              background:rgba(150,20,20,.25);
-              border-color:#ff755f;
-              color:#ff755f;
-              cursor:not-allowed;
-            "
-          >
-            🔴 SOLD OUT
-          </span>
-        `
-      : ticketStatus === "coming-soon"
-      ? `
-          <span
-            class="ticket-button"
-            style="
-              background:rgba(0,120,180,.15);
-              border-color:#67dcff;
-              color:#67dcff;
-              cursor:not-allowed;
-            "
-          >
-            🔵 COMING SOON
-          </span>
-        `
-      : ticketUrl
-      ? `
-          <a
-            class="ticket-button"
-            href="${escapeHTML(ticketUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            🎟 GET TICKETS →
-          </a>
-        `
-      : ""
-  }
+${renderTicketInformation(fight)}
 
 </div>
 
