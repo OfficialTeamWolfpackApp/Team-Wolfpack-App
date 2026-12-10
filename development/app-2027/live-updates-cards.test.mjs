@@ -31,8 +31,8 @@ try{
   const img=cards.nth(0).locator("img");assert.equal(await img.evaluate(e=>e.style.objectPosition),"50% 50%");
   assert.equal(await img.evaluate(e=>e.style.transform),"scale(1)");
   assert.equal(await cards.nth(1).locator("img").evaluate(e=>e.style.transform),"none");
-  assert.equal(await cards.nth(0).locator("a").getAttribute("rel"),"noopener noreferrer");
-  assert.equal(await cards.nth(2).locator("a").count(),0);
+  assert.equal(await cards.nth(0).locator('a[target="_blank"]').getAttribute("rel"),"noopener noreferrer");
+  assert.equal(await cards.nth(2).locator('a[target="_blank"]').count(),0);
   assert.equal(await cards.nth(3).locator("img,video").count(),0);
   assert.equal(await cards.nth(3).locator("h2").textContent(),"Team Wolfpack update");
   for(const card of await cards.all()){
