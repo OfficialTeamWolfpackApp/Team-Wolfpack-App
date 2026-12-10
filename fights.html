@@ -2138,6 +2138,7 @@ body.menu-open{
 .ticket-summary{margin-top:12px;padding:12px;border:1px solid #67dcff40;border-radius:10px;background:linear-gradient(125deg,#0b202c,#18120e);min-width:0}.ticket-summary-heading{color:#a9eaff;font-size:11px;font-weight:900;letter-spacing:.6px;margin:0 0 8px}.ticket-summary-note{color:#bdced8;font-size:11px;line-height:1.45;margin:9px 0 0;overflow-wrap:anywhere}.ticket-summary .ticket-button{min-height:44px;white-space:normal;overflow-wrap:anywhere}.ticket-summary .ticket-availability{white-space:normal;overflow-wrap:anywhere}.ticket-summary .ticket-button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 .ticket-centre{padding:18px;margin:16px 0 24px;border:1px solid #67dcff55;border-radius:15px;background:linear-gradient(125deg,#0c202b,#0a1016 60%,#24150c)}.ticket-centre h2{font-size:clamp(19px,3vw,25px);color:#aeeaff;margin:0 0 10px}.ticket-centre-intro,.ticket-centre #ticketCentreStatus,.ticket-centre-empty{font-size:13px;line-height:1.5;color:#bdd3de}.ticket-centre-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ticket-centre-controls button{min-height:44px;padding:10px 13px;border:1px solid #4a879d;border-radius:9px;background:#102b3a;color:#eafbff;font-size:12px;font-weight:900;cursor:pointer}.ticket-centre-controls button[aria-pressed=true]{border-color:#ff8529;background:#482918}.ticket-centre-controls button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}.ticket-centre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.ticket-centre-card{padding:14px;border:1px solid #35596c;border-radius:12px;background:#08131c;min-width:0}.ticket-centre-card h3{font-size:16px;color:#fff;margin:0 0 9px;overflow-wrap:anywhere}.ticket-centre-card>p{font-size:12px;color:#becdd7;line-height:1.4;margin:6px 0;overflow-wrap:anywhere}
 .fight-event-details{margin:12px 0;border:1px solid #365c70;border-radius:10px;padding:10px;background:#0a202a}.fight-event-details summary{min-height:44px;display:flex;align-items:center;color:#a8e8ff;font-size:11px;font-weight:900;cursor:pointer;overflow-wrap:anywhere}.fight-event-details summary::before{content:"＋";margin-right:7px}.fight-event-details[open] summary::before{content:"−"}.fight-event-details dl{margin:8px 0}.fight-event-details dl>div{padding:8px 0;border-top:1px solid #ffffff19}.fight-event-details dt{font-size:10px;color:#ffb27b;font-weight:800}.fight-event-details dd{margin:4px 0 0;font-size:13px;color:#eefaff;overflow-wrap:anywhere}.event-map-link{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid #4b8da5;border-radius:9px;color:#eafbff;text-decoration:none;font-size:11px;font-weight:900;overflow-wrap:anywhere}.event-map-note{font-size:11px;color:#bed4df;line-height:1.5;margin:8px 0 0}.fight-event-details :focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.fight-supporter-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}.fight-supporter-actions a,.fight-supporter-actions button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px;border:1px solid #4a899f;border-radius:9px;background:#102b3a;color:#eafbff;text-decoration:none;font-size:11px;font-weight:900;text-align:center;cursor:pointer;overflow-wrap:anywhere}.fight-supporter-actions p,.fight-share-status{font-size:11px;color:#bed4df;line-height:1.4;margin:0}.fight-share-status:empty{display:none}.fight-supporter-actions :focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 </style>
 
 </head>
@@ -3406,6 +3407,35 @@ function renderEventDetails(fight){
  '</dl>'+(map?'<a class="event-map-link" target="_blank" rel="noopener noreferrer" href="'+escapeHTML(map)+'">SEARCH VENUE ON MAPS ↗</a><p class="event-map-note">Check the exact location with the event organiser before travelling.</p>':'<p class="event-map-note">Venue location to be confirmed.</p>')+'</details>';
 }
 // WOLFPACK EVENT DETAILS END
+// WOLFPACK FIGHT SUPPORTER START
+function confirmedCalendarDate(value){
+ const text=String(value||"").trim();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return "";
+ const parsed=new Date(text+"T00:00:00Z");
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===text?text:"";
+}
+function fightCalendarURL(fight){
+ if(String(fight.status||"").trim().toLowerCase()!=="upcoming"||fight.dateTba===true)return "";
+ const start=confirmedCalendarDate(fight.fightDate||fight.date);
+ if(!start)return "";
+ const end=fight.dateEnd?confirmedCalendarDate(fight.dateEnd):start;
+ if(!end||end<start)return "";
+ const exclusive=new Date(end+"T00:00:00Z");exclusive.setUTCDate(exclusive.getUTCDate()+1);
+ const dates=start.replaceAll("-","")+"/"+exclusive.toISOString().slice(0,10).replaceAll("-","");
+ const params=new URLSearchParams({action:"TEMPLATE",text:String(fight.fighterName||"Team Wolfpack")+" vs "+String(fight.opponent||"TBA"),dates,details:"Team Wolfpack fight date. Event time not supplied; confirm details with the organiser. https://app.officialteamwolfpack.com/fights.html#ticketCentre"});
+ const venue=String(fight.venue||"").trim();if(eventVenueLink(venue))params.set("location",venue);
+ return "https://calendar.google.com/calendar/render?"+params.toString();
+}
+function fightShareText(fight){
+ const date=formatDate(fight).replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#039;/g,"'");
+ return [String(fight.fighterName||"Team Wolfpack")+" vs "+String(fight.opponent||"TBA"),String(fight.eventName||"Fight Night"),date,String(fight.venue||"VENUE TBA"),"https://app.officialteamwolfpack.com/fights.html#ticketCentre"].join("\n");
+}
+function renderFightSupporterActions(fight,index){
+ const url=fightCalendarURL(fight);
+ return '<div class="fight-supporter-actions">'+(url?'<a href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">ADD DATE TO GOOGLE CALENDAR ↗</a>':'<p>Calendar date unavailable until confirmed.</p>')+'<button type="button" data-copy-fight="'+index+'">COPY FIGHT DETAILS</button><span role="status" class="fight-share-status"></span></div>';
+}
+// WOLFPACK FIGHT SUPPORTER END
+
 
 let ticketCentreRecords=[],ticketCentreFilter="all",ticketCentreReady=false,ticketCentreIncomplete=false;
 function selectTicketCentre(fights,filter){
@@ -3417,7 +3447,13 @@ function renderTicketCentre(){
  if(!ticketCentreReady)return;
  const entries=selectTicketCentre(ticketCentreRecords,ticketCentreFilter);
  status.textContent=(ticketCentreIncomplete?"Some fight sources are unavailable. ":"")+entries.length+" upcoming fight"+(entries.length===1?"":"s")+" shown";
- list.innerHTML=entries.length?entries.map(f=>'<article class="ticket-centre-card"><h3>'+escapeHTML(f.fighterName||"Team Wolfpack fighter")+' vs '+escapeHTML(f.opponent||"TBA")+'</h3><p>'+escapeHTML(f.eventName||"Fight Night")+'</p><p>'+formatDate(f)+' • '+escapeHTML(f.venue||"VENUE TBA")+'</p>'+renderEventDetails(f)+renderTicketInformation(f)+'</article>').join(""):'<p class="ticket-centre-empty">'+(ticketCentreFilter==="bookable"?"No booking links are currently available.":"No upcoming fights are currently available.")+'</p>';
+ list.innerHTML=entries.length?entries.map((f,index)=>'<article class="ticket-centre-card"><h3>'+escapeHTML(f.fighterName||"Team Wolfpack fighter")+' vs '+escapeHTML(f.opponent||"TBA")+'</h3><p>'+escapeHTML(f.eventName||"Fight Night")+'</p><p>'+formatDate(f)+' • '+escapeHTML(f.venue||"VENUE TBA")+'</p>'+renderEventDetails(f)+renderTicketInformation(f)+renderFightSupporterActions(f,index)+'</article>').join(""):'<p class="ticket-centre-empty">'+(ticketCentreFilter==="bookable"?"No booking links are currently available.":"No upcoming fights are currently available.")+'</p>';
+ list.querySelectorAll("[data-copy-fight]").forEach(button=>button.addEventListener("click",async()=>{
+  const fight=entries[Number(button.dataset.copyFight)],notice=button.parentElement.querySelector(".fight-share-status");
+  if(!fight)return;
+  try{if(!navigator.clipboard?.writeText)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(fightShareText(fight));notice.textContent="Fight details copied."}
+  catch{notice.textContent="Unable to copy. Share the Fight Centre link manually."}
+ }));
 }
 function updateTicketCentre(fights,status){
  ticketCentreRecords=fights;ticketCentreReady=!!status.ready;ticketCentreIncomplete=!!status.failedSources?.length;
