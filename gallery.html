@@ -1625,6 +1625,7 @@ button{
 .gallery-media-failure{min-height:96px;display:grid;place-items:center;text-align:center;color:#bdd7e2;padding:12px;font-size:12px}
 .photo-card:focus-visible,.video-card:focus-visible,.media-item img:focus-visible,.live-gallery-image:focus-visible{outline:3px solid #a8edff;outline-offset:-4px}
 .lightbox{flex-direction:column;gap:12px;padding:70px 14px 18px}.lightbox img{max-width:100%;max-height:min(67vh,calc(100dvh - 200px));min-height:0;object-fit:contain}.lightbox-navigation{display:flex;align-items:center;gap:12px;color:#fff}.lightbox-navigation button,.lightbox-close{min-width:44px;min-height:44px;border:1px solid #67dcff88;background:#102b3a;color:#fff;border-radius:10px;font-size:20px;cursor:pointer}.lightbox-navigation button:disabled{opacity:.35;cursor:default}.lightbox-details{position:static;max-width:100%;max-height:18vh;overflow:auto;overflow-wrap:anywhere;margin:0}.lightbox button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.lightbox img{touch-action:pan-y pinch-zoom;-webkit-user-drag:none;user-select:none}.lightbox-swipe-hint{display:none;color:#b8d9e5;font-size:11px;margin:0;text-align:center}@media(pointer:coarse){.lightbox-swipe-hint{display:block}}
 </style>
 
 </head>
@@ -2520,6 +2521,7 @@ ONE PACK • ONE PURPOSE
   alt=""
 >
 
+<p class="lightbox-swipe-hint">Swipe left or right, or use the arrow buttons.</p>
 <div
   id="lightboxDetails"
   class="lightbox-details"
@@ -3156,7 +3158,7 @@ function openLightbox(src,alt,items,index=0,trigger=document.activeElement){
  }else drawViewer();
 }
 function closeLightbox(){
- if(!viewerOpen)return;viewerOpen=false;
+ if(!viewerOpen)return;viewerOpen=false;viewerTouch=null;
  viewerBackground.forEach(([e,was])=>e.inert=was);viewerBackground=[];document.body.style.overflow=viewerOverflow;
  if(viewerReturn?.isConnected)viewerReturn.focus();else document.getElementById("menuButton")?.focus();
  lightbox.classList.remove("show");lightbox.inert=true;lightbox.setAttribute("aria-hidden","true");
@@ -3175,6 +3177,24 @@ document.addEventListener("keydown",e=>{
  if(e.shiftKey&&(active===first||!lightbox.contains(active))){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&(active===last||!lightbox.contains(active))){e.preventDefault();first.focus()}
 });
+// WOLFPACK VIEWER SWIPE START
+let viewerTouch=null;
+function swipeDirection(dx,dy,elapsed){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||elapsed<0||elapsed>1000||Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return 0;
+ return dx<0?1:-1;
+}
+lightboxImage.addEventListener("touchstart",event=>{
+ viewerTouch=viewerOpen&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY,id:event.touches[0].identifier,time:Date.now()}:null;
+},{passive:true});
+lightboxImage.addEventListener("touchmove",event=>{if(event.touches.length!==1)viewerTouch=null},{passive:true});
+lightboxImage.addEventListener("touchcancel",()=>{viewerTouch=null},{passive:true});
+lightboxImage.addEventListener("touchend",event=>{
+ const start=viewerTouch;viewerTouch=null;if(!start||!viewerOpen||event.touches.length!==0)return;
+ const end=Array.from(event.changedTouches).find(t=>t.identifier===start.id);if(!end)return;
+ const direction=swipeDirection(end.clientX-start.x,end.clientY-start.y,Date.now()-start.time);
+ if(direction)moveViewer(direction);
+},{passive:true});
+// WOLFPACK VIEWER SWIPE END
 // WOLFPACK PHOTO VIEWER END
 
 /* ========================================
