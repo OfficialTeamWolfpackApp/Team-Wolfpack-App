@@ -34,8 +34,8 @@ const known={
  RENEWAL_NOT_APPROVED:409,RENEWAL_ALREADY_ACTIVATED:409,CHAIN_CAPACITY:409,APPLICATION_NOT_APPROVED:409,AGREEMENT_NOT_ELIGIBLE:409,NOT_ELIGIBLE:409,CASH_NOT_SETTLED:409,IDENTITY_MISMATCH:409,AGREEMENT_EXISTS:409,LINK_ALREADY_EXISTS:409,LINK_NOT_ACTIVE:409,DUPLICATE_ID:409,DUPLICATE_REFERENCE:409,REFUND_LIMIT:409,ALREADY_ISSUED:409,RENEWAL_EXISTS:409,REVISION_CONFLICT:409,INVALID_TRANSITION:409,SOURCE_CHANGED:409,TRANSACTION_ABORTED:409,CONFLICT:409,REVISION_LIMIT:409,LEDGER_CAPACITY:409,TRACKING_LIMIT:409
 };
 const token=v=>typeof v==="string"&&v.length>0&&v.length<=8192&&!/\s/.test(v);
-export function makePartnershipApi({readConfig,services,verifyIdToken,verifyAppCheck,administratorUids}){
- if([readConfig,verifyIdToken,verifyAppCheck].some(f=>typeof f!=="function")||!Array.isArray(administratorUids)||!administratorUids.length||administratorUids.some(u=>typeof u!=="string"||!u.trim()||u.length>128))throw Error("Trusted configuration required");
+export function makePartnershipApi({readConfig,services,verifyIdToken,verifyAppCheck,administratorUids,reserveRequest}){
+ if([readConfig,verifyIdToken,verifyAppCheck,reserveRequest].some(f=>typeof f!=="function")||!Array.isArray(administratorUids)||!administratorUids.length||administratorUids.some(u=>typeof u!=="string"||!u.trim()||u.length>128))throw Error("Trusted configuration required");
  for(const [,group,method] of Object.values(routes))if(typeof services?.[group]?.[method]!=="function")throw Error("Missing service route");
  const admins=new Set(administratorUids);
  return async(req,res)=>{
@@ -57,7 +57,7 @@ export function makePartnershipApi({readConfig,services,verifyIdToken,verifyAppC
   const appCheckToken=req.get("X-Firebase-AppCheck")||"";
   if(!token(appCheckToken))return error(401,"APP_CHECK_REQUIRED");
   try{if((await verifyAppCheck(appCheckToken))?.appId!==config.expectedAppId)return error(401,"INVALID_APP_CHECK")}catch{return error(401,"INVALID_APP_CHECK")}
-  let idToken="";
+  let idToken="",uid=null;
   if(role!=="public"){
    const header=req.get("Authorization")||"";
    if(!header.startsWith("Bearer ")||!token(header.slice(7)))return error(401,"AUTH_REQUIRED");
@@ -65,7 +65,9 @@ export function makePartnershipApi({readConfig,services,verifyIdToken,verifyAppC
    let user;try{user=await verifyIdToken(idToken,true)}catch{return error(401,"INVALID_IDENTITY")}
    if(typeof user?.uid!=="string"||!user.uid||user.uid.length>128||user.email_verified!==true)return error(401,"INVALID_IDENTITY");
    if(role==="admin"&&!admins.has(user.uid))return error(403,"ADMIN_REQUIRED");
+   uid=user.uid;
   }
+  try{if(!await reserveRequest({role,uid})){res.set("Retry-After","60");return error(429,"RATE_LIMITED")}}catch{return error(503,"RATE_LIMIT_UNAVAILABLE")}
   try{
    const data=await services[group][method]({idToken,appCheckToken},req.body);
    return res.status(200).json({success:true,data:data??null});
