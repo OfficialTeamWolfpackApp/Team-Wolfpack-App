@@ -40,7 +40,7 @@ try {
     $env:GOOGLE_CLOUD_PROJECT = $project
     $env:FIREBASE_DATABASE_EMULATOR_HOST = '127.0.0.1:19012'
     & $firebase.Source emulators:exec --config firebase.api-only-emulator.json --project $project --only database 'node api-only-security-emulator.test.mjs'
-    if ($LASTEXITCODE -ne 0) { throw 'Phase 13 API test did not pass.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Phase 14.5 API-only security test did not pass.' }
     Write-Host 'PASS: Phase 14.5 isolated API-only security completed.' -ForegroundColor Green
     $exitCode = 0
 } catch {
