@@ -1617,6 +1617,15 @@ button{
 
 }
 
+.gallery-search{margin:12px 0}.gallery-search label{display:block;color:#a8e7ff;font-size:12px;font-weight:900;margin-bottom:8px}.gallery-search>div{display:flex;flex-wrap:wrap;gap:8px}.gallery-search input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;padding:10px;border:1px solid #39748a;border-radius:9px;background:#101c25;color:#fff;font-size:16px}.gallery-search button{min-height:44px;padding:10px 12px;border:1px solid #4a8fa9;border-radius:9px;color:#eafbff;background:#102b3a;font-weight:800;cursor:pointer}.live-gallery-controls{flex-wrap:wrap}.live-filter{min-height:44px}.gallery-result-count{color:#b8d4e0;font-size:12px;margin:8px 0 18px}.gallery-search :focus-visible,.live-filter:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.photo-action,.video-action{min-height:44px;background:linear-gradient(90deg,#081925ed,#1b100de8);padding:8px 10px}
+.photo-action-text,.video-action-text{min-width:0;overflow-wrap:anywhere;line-height:1.3}.album-card-title{display:block;font-size:12px;letter-spacing:.3px;color:#eafbff;margin-bottom:3px}
+.live-gallery-card,.media-item{border-color:#67dcff42;background:linear-gradient(130deg,#0c202b,#080d15 65%,#20130d)}.live-gallery-card:nth-child(even),.media-item:nth-child(even){border-color:#ff751c50}
+.live-gallery-caption,.live-gallery-meta,.gallery-file-caption{overflow-wrap:anywhere;white-space:pre-wrap}.gallery-file-caption{font-size:12px;color:#b8d9e5;margin:0;padding:10px 12px}
+.gallery-media-failure{min-height:96px;display:grid;place-items:center;text-align:center;color:#bdd7e2;padding:12px;font-size:12px}
+.photo-card:focus-visible,.video-card:focus-visible,.media-item img:focus-visible,.live-gallery-image:focus-visible{outline:3px solid #a8edff;outline-offset:-4px}
+.lightbox{flex-direction:column;gap:12px;padding:70px 14px 18px}.lightbox img{max-width:100%;max-height:min(67vh,calc(100dvh - 200px));min-height:0;object-fit:contain}.lightbox-navigation{display:flex;align-items:center;gap:12px;color:#fff}.lightbox-navigation button,.lightbox-close{min-width:44px;min-height:44px;border:1px solid #67dcff88;background:#102b3a;color:#fff;border-radius:10px;font-size:20px;cursor:pointer}.lightbox-navigation button:disabled{opacity:.35;cursor:default}.lightbox-details{position:static;max-width:100%;max-height:18vh;overflow:auto;overflow-wrap:anywhere;margin:0}.lightbox button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+.lightbox img{touch-action:pan-y pinch-zoom;-webkit-user-drag:none;user-select:none}.lightbox-swipe-hint{display:none;color:#b8d9e5;font-size:11px;margin:0;text-align:center}@media(pointer:coarse){.lightbox-swipe-hint{display:block}}
 </style>
 
 </head>
@@ -1878,19 +1887,21 @@ GALLERY
 
 </div>
 
+<form id="liveGallerySearchForm" class="gallery-search" role="search"><label for="liveGallerySearch">SEARCH LIVE GALLERY</label><div><input id="liveGallerySearch" type="search" maxlength="100" placeholder="Search events, fighters or captions"><button type="submit">SEARCH</button><button type="button" id="clearGallerySearch">CLEAR</button></div></form>
 <div
   id="liveGalleryFilters"
-  class="live-gallery-controls"
+  class="live-gallery-controls" role="group" aria-label="Gallery category"
 >
-  <button class="live-filter active" type="button" data-filter="all">ALL</button>
-  <button class="live-filter" type="button" data-filter="fight-night">FIGHT NIGHT</button>
-  <button class="live-filter" type="button" data-filter="team-wolfie">TEAM WOLFIE</button>
-  <button class="live-filter" type="button" data-filter="greig-sloan">GREIG SLOAN</button>
-  <button class="live-filter" type="button" data-filter="training">TRAINING</button>
-  <button class="live-filter" type="button" data-filter="events">EVENTS</button>
-  <button class="live-filter" type="button" data-filter="team">TEAM WOLFPACK</button>
+  <button class="live-filter active" type="button" data-filter="all" aria-pressed="true">ALL</button>
+  <button class="live-filter" type="button" data-filter="fight-night" aria-pressed="false">FIGHT NIGHT</button>
+  <button class="live-filter" type="button" data-filter="team-wolfie" aria-pressed="false">TEAM WOLFIE</button>
+  <button class="live-filter" type="button" data-filter="greig-sloan" aria-pressed="false">GREIG SLOAN</button>
+  <button class="live-filter" type="button" data-filter="training" aria-pressed="false">TRAINING</button>
+  <button class="live-filter" type="button" data-filter="events" aria-pressed="false">EVENTS</button>
+  <button class="live-filter" type="button" data-filter="team" aria-pressed="false">TEAM WOLFPACK</button>
 </div>
 
+<p id="liveGalleryResults" class="gallery-result-count" role="status" aria-live="polite">Loading gallery photos…</p>
 <div
   id="liveGalleryGrid"
   class="live-gallery-grid"
@@ -2491,6 +2502,7 @@ ONE PACK • ONE PURPOSE
 <div
   id="lightbox"
   class="lightbox"
+  role="dialog" aria-modal="true" aria-label="Fullscreen photo viewer" aria-hidden="true" inert
 >
 
 <button
@@ -2502,12 +2514,14 @@ ONE PACK • ONE PURPOSE
 ×
 </button>
 
+<div class="lightbox-navigation"><button type="button" id="lightboxPrev" aria-label="Previous photo">←</button><span id="lightboxCount" role="status" aria-live="polite"></span><button type="button" id="lightboxNext" aria-label="Next photo">→</button></div>
 <img
   id="lightboxImage"
   src=""
   alt=""
 >
 
+<p class="lightbox-swipe-hint">Swipe left or right, or use the arrow buttons.</p>
 <div
   id="lightboxDetails"
   class="lightbox-details"
@@ -2826,6 +2840,12 @@ async function openGallery(card){
    RENDER PHOTOS
 ======================================== */
 
+// WOLFPACK GALLERY CARD START
+function bindGalleryActivation(target,activate,label){
+ target.setAttribute("role","button");target.tabIndex=0;target.setAttribute("aria-label",label);
+ target.addEventListener("click",activate);target.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate()}});
+}
+function mediaFailure(item,media,label){media.addEventListener("error",()=>{if(!media.isConnected)return;const note=document.createElement("p");note.className="gallery-media-failure";note.textContent=label;media.replaceWith(note)},{once:true})}
 function renderPhotos(files){
 
   const images =
@@ -2889,24 +2909,14 @@ function renderPhotos(files){
 
       image.loading =
         "lazy";
+      image.decoding="async";
 
 
-      image.addEventListener(
-        "click",
-        function(){
+      bindGalleryActivation(image,()=>openLightbox(file.download_url,file.name,images.map(x=>({src:x.download_url,alt:x.name,details:x.name})),images.indexOf(file),image),"Open photo: "+file.name);
+      mediaFailure(item,image,"Photo temporarily unavailable.");
 
-          openLightbox(
-            file.download_url,
-            file.name
-          );
-
-        }
-      );
-
-
-      item.appendChild(
-        image
-      );
+      item.appendChild(image);
+      const caption=document.createElement("p");caption.className="gallery-file-caption";caption.textContent=file.name;item.append(caption);
 
       grid.appendChild(
         item
@@ -2995,13 +3005,15 @@ function renderVideos(
         true;
 
       video.preload =
-        "metadata";
+        "none";
 
       video.playsInline =
         true;
 
       video.src =
         file.download_url;
+      video.setAttribute("aria-label",file.name);
+      mediaFailure(item,video,"Video temporarily unavailable.");
 
 
       const poster =
@@ -3046,9 +3058,8 @@ function renderVideos(
       );
 
 
-      item.appendChild(
-        video
-      );
+      item.appendChild(video);
+      const caption=document.createElement("p");caption.className="gallery-file-caption";caption.textContent=file.name;item.append(caption);
 
       grid.appendChild(
         item
@@ -3079,19 +3090,14 @@ document
   .forEach(
     function(card){
 
-      card.addEventListener(
-        "click",
-        function(){
-
-          openGallery(
-            card
-          );
-
-        }
-      );
+      const title=card.dataset.title||"Team Wolfpack gallery";
+      const action=card.querySelector(".photo-action-text,.video-action-text");
+      if(action){const name=document.createElement("span");name.className="album-card-title";name.textContent=title;action.prepend(name);}
+      bindGalleryActivation(card,()=>openGallery(card),"Open gallery: "+title);
 
     }
   );
+// WOLFPACK GALLERY CARD END
 
 
 /* ========================================
@@ -3129,102 +3135,68 @@ closeGallery.addEventListener(
    LIGHTBOX
 ======================================== */
 
-function openLightbox(
-  src,
-  alt
-){
-
-  lightboxImage.src =
-    src;
-
-  lightboxImage.alt =
-    alt || "";
-
-  lightbox.classList.add(
-    "show"
-  );
-
+// WOLFPACK PHOTO VIEWER START
+const lightboxPrev=document.getElementById("lightboxPrev"),lightboxNext=document.getElementById("lightboxNext"),lightboxCount=document.getElementById("lightboxCount"),viewerDetails=document.getElementById("lightboxDetails");
+let viewerItems=[],viewerIndex=0,viewerOpen=false,viewerReturn=null,viewerBackground=[],viewerOverflow="";
+function drawViewer(){
+ const item=viewerItems[viewerIndex];if(!item)return;
+ lightboxImage.src=item.src;lightboxImage.alt=item.alt||"Team Wolfpack photo";
+ viewerDetails.textContent=item.details||"";viewerDetails.hidden=!item.details;
+ lightboxCount.textContent=(viewerIndex+1)+" of "+viewerItems.length;
+ lightboxPrev.disabled=viewerIndex===0;lightboxNext.disabled=viewerIndex===viewerItems.length-1;
+ if(document.activeElement?.disabled)lightboxClose.focus();
 }
-
-
+function moveViewer(delta){if(!viewerOpen)return;const next=viewerIndex+delta;if(next<0||next>=viewerItems.length)return;viewerIndex=next;drawViewer()}
+function openLightbox(src,alt,items,index=0,trigger=document.activeElement){
+ if(!src)return;
+ viewerItems=Array.isArray(items)&&items.length?items:[{src,alt,details:alt}];
+ viewerIndex=Math.max(0,Math.min(viewerItems.length-1,index));
+ if(!viewerOpen){
+  viewerReturn=trigger;viewerOverflow=document.body.style.overflow;
+  viewerBackground=[...document.body.children].filter(e=>e!==lightbox&&!e.matches("script,style,link,template")).map(e=>[e,e.inert]);
+  viewerOpen=true;lightbox.inert=false;lightbox.removeAttribute("aria-hidden");lightbox.classList.add("show");drawViewer();lightboxClose.focus();
+  viewerBackground.forEach(([e])=>e.inert=true);document.body.style.overflow="hidden";
+ }else drawViewer();
+}
 function closeLightbox(){
-
-  lightbox.classList.remove(
-    "show"
-  );
-
-  lightboxImage.src =
-    "";
-
+ if(!viewerOpen)return;viewerOpen=false;viewerTouch=null;
+ viewerBackground.forEach(([e,was])=>e.inert=was);viewerBackground=[];document.body.style.overflow=viewerOverflow;
+ if(viewerReturn?.isConnected)viewerReturn.focus();else document.getElementById("menuButton")?.focus();
+ lightbox.classList.remove("show");lightbox.inert=true;lightbox.setAttribute("aria-hidden","true");
+ lightboxImage.removeAttribute("src");viewerDetails.textContent="";viewerDetails.hidden=true;viewerItems=[];lightboxCount.textContent="";
 }
-
-
-lightboxClose.addEventListener(
-  "click",
-  closeLightbox
-);
-
-
-lightbox.addEventListener(
-  "click",
-  function(event){
-
-    if(
-      event.target ===
-      lightbox
-    ){
-
-      closeLightbox();
-
-    }
-
-  }
-);
-
-
-/* ========================================
-   ESCAPE KEY
-======================================== */
-
-document.addEventListener(
-  "keydown",
-  function(event){
-
-    if(
-      event.key ===
-      "Escape"
-    ){
-
-      if(
-        lightbox
-          .classList
-          .contains(
-            "show"
-          )
-      ){
-
-        closeLightbox();
-
-      }
-
-
-      if(
-        sideMenu
-          .classList
-          .contains(
-            "show"
-          )
-      ){
-
-        closeMenu();
-
-      }
-
-    }
-
-  }
-);
-
+lightboxClose.addEventListener("click",closeLightbox);lightboxPrev.addEventListener("click",()=>moveViewer(-1));lightboxNext.addEventListener("click",()=>moveViewer(1));
+lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox()});
+document.addEventListener("keydown",e=>{
+ if(!viewerOpen)return;
+ if(e.key==="Escape"){e.preventDefault();closeLightbox();return}
+ if(e.key==="ArrowLeft"){e.preventDefault();moveViewer(-1);return}
+ if(e.key==="ArrowRight"){e.preventDefault();moveViewer(1);return}
+ if(e.key!=="Tab")return;
+ const items=[lightboxClose,lightboxPrev,lightboxNext].filter(el=>!el.disabled);
+ const first=items[0],last=items.at(-1),active=document.activeElement;
+ if(e.shiftKey&&(active===first||!lightbox.contains(active))){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(active===last||!lightbox.contains(active))){e.preventDefault();first.focus()}
+});
+// WOLFPACK VIEWER SWIPE START
+let viewerTouch=null;
+function swipeDirection(dx,dy,elapsed){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||elapsed<0||elapsed>1000||Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return 0;
+ return dx<0?1:-1;
+}
+lightboxImage.addEventListener("touchstart",event=>{
+ viewerTouch=viewerOpen&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY,id:event.touches[0].identifier,time:Date.now()}:null;
+},{passive:true});
+lightboxImage.addEventListener("touchmove",event=>{if(event.touches.length!==1)viewerTouch=null},{passive:true});
+lightboxImage.addEventListener("touchcancel",()=>{viewerTouch=null},{passive:true});
+lightboxImage.addEventListener("touchend",event=>{
+ const start=viewerTouch;viewerTouch=null;if(!start||!viewerOpen||event.touches.length!==0)return;
+ const end=Array.from(event.changedTouches).find(t=>t.identifier===start.id);if(!end)return;
+ const direction=swipeDirection(end.clientX-start.x,end.clientY-start.y,Date.now()-start.time);
+ if(direction)moveViewer(direction);
+},{passive:true});
+// WOLFPACK VIEWER SWIPE END
+// WOLFPACK PHOTO VIEWER END
 
 /* ========================================
    SERVICE WORKER
@@ -3411,7 +3383,8 @@ const liveLightboxDetails =
   );
 
 let liveGalleryItems = [];
-let activeGalleryFilter = "all";
+let activeGalleryFilter = "all",liveGallerySearch="",galleryReady=false,galleryFailed=false;
+// WOLFPACK LIVE GALLERY FILTER START
 
 
 function liveEscapeHTML(value){
@@ -3461,42 +3434,17 @@ function liveSortValue(item){
 }
 
 
+function selectLiveGallery(items,category,search){
+ const terms=String(search||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return items.filter(item=>item&&item.published===true&&(category==="all"||item.category===category)&&terms.every(term=>[item.event,item.caption,item.date,liveCategoryLabel(item.category)].map(v=>String(v||"")).join(" ").toLowerCase().includes(term)))
+ .sort((a,b)=>Boolean(a.featured)!==Boolean(b.featured)?(a.featured?-1:1):liveSortValue(b)-liveSortValue(a));
+}
 function renderLiveGallery(){
-
-  if(!liveGalleryGrid){
-    return;
-  }
-
-  const visibleItems =
-    liveGalleryItems
-      .filter(function(item){
-
-        return (
-          activeGalleryFilter === "all" ||
-          item.category === activeGalleryFilter
-        );
-
-      })
-      .sort(function(a,b){
-
-        if(Boolean(a.featured) !== Boolean(b.featured)){
-          return a.featured ? -1 : 1;
-        }
-
-        return liveSortValue(b) - liveSortValue(a);
-
-      });
-
-  if(visibleItems.length === 0){
-
-    liveGalleryGrid.innerHTML =
-      '<div class="live-gallery-empty">' +
-      'No published photos are available in this gallery yet.' +
-      '</div>';
-
-    return;
-
-  }
+ if(!liveGalleryGrid||!galleryReady||galleryFailed)return;
+ const visibleItems=selectLiveGallery(liveGalleryItems,activeGalleryFilter,liveGallerySearch);
+ const total=liveGalleryItems.filter(item=>item&&item.published===true).length;
+ document.getElementById("liveGalleryResults").textContent=visibleItems.length+" of "+total+" photos shown";
+ if(!visibleItems.length){liveGalleryGrid.innerHTML='<div class="live-gallery-empty">'+(total?"No published photos match your search or category.":"No published photos are available in this gallery yet.")+'</div>';return;}
 
   liveGalleryGrid.innerHTML =
     visibleItems.map(function(item,index){
@@ -3544,7 +3492,7 @@ function renderLiveGallery(){
               liveCategoryLabel(item.category)
             ) +
             '" ' +
-            'loading="lazy" ' +
+            'loading="lazy" decoding="async" role="button" tabindex="0" ' +
             'data-live-index="' +
             index +
             '">' +
@@ -3580,6 +3528,8 @@ function renderLiveGallery(){
     )
     .forEach(function(image){
 
+      image.setAttribute("aria-label","Open photo: "+image.alt);
+      image.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();image.click()}});
       image.addEventListener(
         "click",
         function(){
@@ -3595,42 +3545,8 @@ function renderLiveGallery(){
             return;
           }
 
-          liveLightboxImage.src =
-            item.imageURL;
-
-          liveLightboxImage.alt =
-            item.caption ||
-            item.event ||
-            liveCategoryLabel(item.category);
-
-          const details = [
-            liveCategoryLabel(item.category),
-            item.event || "",
-            item.date || "",
-            item.caption || ""
-          ].filter(Boolean);
-
-          if(details.length){
-
-            liveLightboxDetails.textContent =
-              details.join(" • ");
-
-            liveLightboxDetails.hidden =
-              false;
-
-          }else{
-
-            liveLightboxDetails.textContent =
-              "";
-
-            liveLightboxDetails.hidden =
-              true;
-
-          }
-
-          liveLightbox.classList.add(
-            "show"
-          );
+          const items=visibleItems.map(photo=>({src:photo.imageURL,alt:photo.caption||photo.event||liveCategoryLabel(photo.category),details:[liveCategoryLabel(photo.category),photo.event,photo.date,photo.caption].filter(Boolean).join(" • ")}));
+          openLightbox(item.imageURL,item.caption||item.event,items,Number(image.dataset.liveIndex),image);
 
         }
       );
@@ -3668,6 +3584,7 @@ if(liveGalleryFilters){
             "active",
             filterButton === button
           );
+          filterButton.setAttribute("aria-pressed",String(filterButton===button));
 
         });
 
@@ -3679,6 +3596,9 @@ if(liveGalleryFilters){
 }
 
 
+document.getElementById("liveGallerySearchForm").addEventListener("submit",e=>{e.preventDefault();liveGallerySearch=document.getElementById("liveGallerySearch").value.trim().slice(0,100);renderLiveGallery()});
+document.getElementById("clearGallerySearch").addEventListener("click",()=>{document.getElementById("liveGallerySearch").value="";liveGallerySearch="";renderLiveGallery();document.getElementById("liveGallerySearch").focus()});
+// WOLFPACK LIVE GALLERY FILTER END
 const publishedGalleryQuery =
   query(
     collection(
@@ -3697,13 +3617,14 @@ onSnapshot(
   publishedGalleryQuery,
   function(snapshot){
 
+    galleryReady=true;galleryFailed=false;
     liveGalleryItems =
       snapshot.docs.map(
         function(documentSnapshot){
 
           return {
-            id:documentSnapshot.id,
-            ...documentSnapshot.data()
+            ...documentSnapshot.data(),
+            id:documentSnapshot.id
           };
 
         }
@@ -3714,6 +3635,7 @@ onSnapshot(
   },
   function(error){
 
+    galleryFailed=true;document.getElementById("liveGalleryResults").textContent="Gallery unavailable.";
     console.error(
       "Live gallery load failed:",
       error
@@ -3727,30 +3649,6 @@ onSnapshot(
   }
 );
 
-
-if(liveLightbox){
-
-  liveLightbox.addEventListener(
-    "click",
-    function(event){
-
-      if(
-        event.target === liveLightbox ||
-        event.target.id === "lightboxClose"
-      ){
-
-        liveLightboxDetails.hidden =
-          true;
-
-        liveLightboxDetails.textContent =
-          "";
-
-      }
-
-    }
-  );
-
-}
 
 </script>
 
