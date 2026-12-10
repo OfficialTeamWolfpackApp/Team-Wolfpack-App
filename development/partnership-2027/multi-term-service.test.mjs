@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {makeMultiTermService} from "./multi-term-service.mjs";
+const initial={schemaVersion:2027,applicationId:"one",agreementId:"WP27-one",status:"signed",name:"Synthetic",programme:"personal",packageId:"2027-pack-member",terms:{start:"2027-01-01",end:"2027-12-31",cashPence:1000,inKindPence:0}};
+const offer=(a,start,end)=>({schemaVersion:2027,applicationId:a.applicationId,sourceAgreementId:a.agreementId,sourceEnd:a.terms.end,sourcePackageId:a.packageId,programme:a.programme,status:"approved_pending_activation",revision:4,acceptanceReference:"SYN-ACCEPT",renewalReference:"SYN-REN",terms:{packageId:"2027-loyal-supporter",cashPence:2500,inKindPence:0,start,end,benefits:"Synthetic"}});
+let root={agreements:{one:initial},renewals:{one:offer(initial,"2028-01-01","2028-12-31")},financialLedger:{schemaVersion:1,transactions:{}},recognitions:{one:{status:"issued"}}};
+const args={verifyAdministrator:async c=>c==="admin"?"admin":null,readChain:async id=>root.termChains?.[id],readAgreement:async id=>root.agreements[id],transactPrivate:async fn=>{const n=fn(structuredClone(root));if(n===undefined)return {committed:false};root=structuredClone(n);return {committed:true,value:root}},clock:()=>Date.parse("2027-12-10T12:00:00Z")};
+const s=makeMultiTermService(args),bad=(p,c)=>assert.rejects(p,e=>e.code===c),input={sourceAgreementId:"one",expectedRenewalRevision:4,confirmSigned:true,signatureReference:"SYN-SIGN",reason:"Manual signed review"};
+await bad(s.activate("member",input),"UNAUTHORIZED");await bad(s.activate("admin",{...input,confirmSigned:false}),"SIGNATURE_CONFIRMATION_REQUIRED");await bad(s.activate("admin",{...input,expectedRenewalRevision:3}),"REVISION_CONFLICT");
+const a=await s.activate("admin",input);assert.equal(a.packageId,"2027-loyal-supporter");assert.equal(a.rootApplicationId,"one");assert.equal(a.terms.start,"2028-01-01");
+await bad(s.activate("admin",input),"RENEWAL_ALREADY_ACTIVATED");
+root.renewals[a.applicationId]=offer(a,"2029-01-01","2029-12-31");
+const b=await s.activate("admin",{...input,sourceAgreementId:a.applicationId});assert.equal(b.previousAgreementId,a.agreementId);
+assert.deepEqual((await s.list("admin",{applicationId:"one"})).map(x=>x.start),["2027-01-01","2028-01-01","2029-01-01"]);
+assert.deepEqual(root.agreements.one,initial);assert.deepEqual(root.recognitions,{one:{status:"issued"}});assert.deepEqual(root.financialLedger,{schemaVersion:1,transactions:{}});
+console.log("PASS: three distinct annual terms, signed confirmation, duplicate/revision gates, package upgrade and historical record preservation.");
