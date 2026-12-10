@@ -175,7 +175,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v36-fight2027";
+  "team-wolfpack-v37-navigation2027";
 
 
 /* =========================================================
@@ -211,6 +211,7 @@ const APP_FILES = [
   "./socials.html",
   "./about.html",
   "./updates.html",
+  "./live.html",
   "./admin-dashboard.html",
   "./admin-notifications.html",
   "./admin-fights.html",
