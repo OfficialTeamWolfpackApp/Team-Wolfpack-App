@@ -25,10 +25,10 @@ export function makeFirebaseRecognitionService({env,app,getDatabaseWithUrl,verif
   readAgreement:async id=>(await db.ref("partnership2027Private/agreements/"+id).once("value")).val(),
   readLedger:async()=>(await db.ref("partnership2027Private/financialLedger").once("value")).val(),
   transactRecognition:async(id,mutate)=>{
-   const ref=db.ref("partnership2027Private/recognitions/"+id),keepAlive=()=>{};
+   const ref=db.ref("partnership2027Private"),keepAlive=()=>{};
    // Keep a subscription while the transaction runs so an existing record is available on the initial callback.
    ref.on("value",keepAlive);
-   try{await ref.once("value");const result=await ref.transaction(mutate,undefined,false);return {committed:result.committed,value:result.snapshot.val()}}finally{ref.off("value",keepAlive)}
+   try{await ref.once("value");const result=await ref.transaction(root=>{const next=mutate(root?.recognitions?.[id],{agreement:root?.agreements?.[id],ledger:root?.financialLedger});if(next===undefined)return undefined;return {...root,recognitions:{...root?.recognitions,[id]:next}}},undefined,false);return {committed:result.committed,value:result.snapshot.val()?.recognitions?.[id]}}finally{ref.off("value",keepAlive)}
   }
  });
 }
