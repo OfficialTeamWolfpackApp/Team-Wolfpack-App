@@ -11282,9 +11282,12 @@ if("serviceWorker" in navigator){
         data.body ||
         "A new Team Wolfpack update is available.";
 
-      targetURL =
-        data.url ||
-        "./updates.html";
+      // The foreground module resolves the destination; enforce same-origin again.
+      targetURL="./updates.html";
+      try{
+        const url=new URL(payload.targetURL||"./updates.html",window.location.href);
+        if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href;
+      }catch{}
 
       titleElement.textContent =
         title;
