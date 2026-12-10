@@ -7,6 +7,7 @@ import {getAuth} from "firebase-admin/auth";
 import {getAppCheck} from "firebase-admin/app-check";
 import {getDatabaseWithUrl} from "firebase-admin/database";
 import {initializeTestEnvironment,assertFails} from "@firebase/rules-unit-testing";
+import {makeStagingAuthLookup} from "./staging-auth-lookup.mjs";
 import {composePartnershipApi} from "./firebase-partnership-api.mjs";
 const demo="demo-wolfpack-2027-rules",staging="team-wolfpack-2027-staging",appId="1:201454842724:web:b88641ecf40f3cba3f4071",url="https://"+demo+"-default-rtdb.firebaseio.com";
 if(process.env.FIREBASE_DATABASE_EMULATOR_HOST!=="127.0.0.1:19012"||process.env.GCLOUD_PROJECT!==demo||process.env.GOOGLE_CLOUD_PROJECT!==demo||process.env.FIREBASE_AUTH_EMULATOR_HOST)throw Error("Incorrect isolated environment");
@@ -19,13 +20,22 @@ const dataApp=initializeApp({projectId:demo,databaseURL:url},"genuine-auth-demo"
 const auth=getAuth(identityApp),check=getAppCheck(identityApp),db=getDatabaseWithUrl(url,dataApp);
 let rules,server;
 try{
- const verifyIdToken=(t,revoked)=>{assert.equal(revoked,true);return auth.verifyIdToken(t,true)};
+ // Verify signatures separately first, then explicitly look up the current staging account with quota attribution.
+ const verifySignature=t=>auth.verifyIdToken(t,false);
+ const [signedA,signedB]=await Promise.all([verifySignature(a.idToken),verifySignature(b.idToken)]);
+ assert.ok(signedA.email_verified&&signedB.email_verified);assert.notEqual(signedA.uid,signedB.uid);
+ console.log("PASS: two genuine Firebase ID token signatures and verified-email claims.");
+ const lookup=makeStagingAuthLookup({verifySignature,readAccessToken:()=>access});
+ const verifyIdToken=lookup.verifyIdToken;
  const verifyAppCheck=t=>check.verifyToken(t);
- const [admin,owner,appA,appB]=await Promise.all([verifyIdToken(a.idToken,true),verifyIdToken(b.idToken,true),verifyAppCheck(a.appCheckToken),verifyAppCheck(b.appCheckToken)]);
+ const [appA,appB]=await Promise.all([verifyAppCheck(a.appCheckToken),verifyAppCheck(b.appCheckToken)]);
+ assert.equal(appA.appId,appId);assert.equal(appB.appId,appId);
+ console.log("PASS: both genuine App Check tokens match the staging app.");
+ const [admin,owner]=await Promise.all([verifyIdToken(a.idToken,true),verifyIdToken(b.idToken,true)]);
  assert.equal(appA.appId,appId);assert.equal(appB.appId,appId);
  assert.ok(admin.email_verified&&owner.email_verified&&admin.email&&owner.email);
  assert.notEqual(admin.uid,owner.uid,"Use two different controlled staging accounts");
- console.log("PASS: two genuine verified staging identities and expected App Check app; SDK revocation and disabled-user checks completed.");
+ console.log("PASS: two genuine verified staging identities and expected App Check app; live staging account lookup and revocation/disabled-user checks completed.");
  rules=await initializeTestEnvironment({projectId:demo,database:{host:"127.0.0.1",port:19012}});
  const source=(email)=>({schemaVersion:2027,status:"approved",type:"personal",packageId:"2027-pack-member",fullName:"Synthetic test applicant",email,createdAt:1});
  // The verified test email is used only to check owner association in this isolated database.
@@ -34,7 +44,7 @@ try{
  const origin="http://127.0.0.1:8080",guardEnv={...process.env,PARTNERSHIP_API_ENABLED:"true",PARTNERSHIP_SUBMISSIONS_ENABLED:"true",PARTNERSHIP_EXPECTED_PROJECT_ID:demo,FUNCTIONS_EMULATOR:"true",PARTNERSHIP_DATABASE_URL:url,PARTNERSHIP_EXPECTED_APP_ID:appId,PARTNERSHIP_ALLOWED_ORIGINS:origin};
  const require=createRequire(import.meta.url),express=createRequire(require.resolve("firebase-functions"))("express");
  const app=express();app.use(express.json({limit:"32kb",verify:(req,res,buf)=>{req.rawBody=buf}}));
- const args={env:guardEnv,app:dataApp,getDatabaseWithUrl,verifyIdToken,verifyAppCheck,getAuthUser:uid=>auth.getUser(uid),administratorUids:[admin.uid],clock:()=>Date.parse("2027-03-01T12:00:00Z")};
+ const args={env:guardEnv,app:dataApp,getDatabaseWithUrl,verifyIdToken,verifyAppCheck,getAuthUser:lookup.getUser,administratorUids:[admin.uid],clock:()=>Date.parse("2027-03-01T12:00:00Z")};
  app.use("/api",composePartnershipApi(args));server=app.listen(0,"127.0.0.1");await once(server,"listening");
  const call=async(path,c,body={},from=origin)=>{
   const headers={Origin:from,"Content-Type":"application/json"};if(c.idToken)headers.Authorization="Bearer "+c.idToken;if(c.appCheckToken)headers["X-Firebase-AppCheck"]=c.appCheckToken;
