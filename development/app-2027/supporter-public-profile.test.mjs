@@ -30,7 +30,7 @@ const get=async path=>{
 try{
  for(const width of [1280,375,320]){
   const page=await browser.newPage({viewport:{width,height:820}});await page.route("**/*",r=>r.abort());
-  const show=async mode=>{await page.setContent(fixture.replace(/<\/body>/i,"<script>"+menu+"\n"+mock(mode)+"\n"+logic+"</script></body>"));};
+  const show=async mode=>{await page.setContent(fixture.replace(/<\/body>/i,"<script>(()=>{"+menu+"\n"+mock(mode)+"\n"+logic+"\n})();</script></body>"));};
   await show("valid");
   await page.locator("#publicProfileContent").waitFor({state:"visible"});
   await page.waitForFunction(()=>document.querySelector("#comments").textContent==="1");
