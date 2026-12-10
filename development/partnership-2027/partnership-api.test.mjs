@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {makePartnershipApi,API_ROUTES} from "./partnership-api.mjs";
 const calls=[],group=new Proxy({}, {get:(o,m)=>async(ctx,body)=>{calls.push({m,ctx,body});if(body.fail)throw Object.assign(Error("private detail"),{code:body.fail});return {ok:true}}});
 let enabled=true;
-const handler=makePartnershipApi({readConfig:()=>enabled?{allowedOrigins:["http://127.0.0.1:8080"],expectedAppId:"test"}:null,services:{review:group,terms:group,profile:group,account:group,dashboard:group,agreements:group,tracking:group,finance:group,recognition:group,renewals:group},administratorUids:["admin"],verifyIdToken:async(t,r)=>{assert.equal(r,true);if(t==="bad")throw Error("bad");return {uid:t,email_verified:t!=="unverified"}},verifyAppCheck:async t=>({appId:t==="valid"?"test":"wrong"})});
+const handler=makePartnershipApi({readConfig:()=>enabled?{allowedOrigins:["http://127.0.0.1:8080"],expectedAppId:"test"}:null,services:{history:group,review:group,terms:group,profile:group,account:group,dashboard:group,agreements:group,tracking:group,finance:group,recognition:group,renewals:group},administratorUids:["admin"],verifyIdToken:async(t,r)=>{assert.equal(r,true);if(t==="bad")throw Error("bad");return {uid:t,email_verified:t!=="unverified"}},verifyAppCheck:async t=>({appId:t==="valid"?"test":"wrong"})});
 async function request(path,opts={}){
  const headers={Origin:"http://127.0.0.1:8080","Content-Type":"application/json","X-Firebase-AppCheck":"valid",Authorization:"Bearer admin",...opts.headers};
  const body=opts.body??{},req={path,method:"POST",body,rawBody:Buffer.from(JSON.stringify(body)),get:n=>headers[n],...opts.req};
@@ -20,4 +20,4 @@ assert.equal((await request("/v1/tracking/list",{body:{unexpected:true}})).statu
 assert.deepEqual((await request(path,{body:{fail:"REVISION_CONFLICT"}})).body,{success:false,error:"REVISION_CONFLICT"});
 assert.deepEqual((await request(path,{body:{fail:"private secret"}})).body,{success:false,error:"INTERNAL_ERROR"});
 enabled=false;assert.equal((await request(path)).status,503);
-console.log("PASS: all 24 API routes, role gates, verified identity, App Check, CORS, body bounds, no-store, safe errors and disabled gate.");
+console.log("PASS: all 25 API routes, role gates, verified identity, App Check, CORS, body bounds, no-store, safe errors and disabled gate.");
