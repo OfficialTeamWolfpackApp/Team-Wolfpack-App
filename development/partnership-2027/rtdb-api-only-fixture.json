@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sponsorshipApplications": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["createdAt", "status"]
+    },
+    "sponsorshipApplicationLimits": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["expiresAt"]
+    },
+    "partnership2027ApiLimits": {
+      ".read": false,
+      ".write": false
+    },
+    "partnership2027Private": {
+      ".read": false,
+      ".write": false,
+      "trackingLinks": { ".indexOn": ["ownerUid"] }
+    },
+    "partnership2027PublicRecognition": {
+      ".read": false,
+      ".write": false
+    },
+    "legacyCompatibilityFixture": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'fixture-admin-2027'"
+    }
+  }
+}
