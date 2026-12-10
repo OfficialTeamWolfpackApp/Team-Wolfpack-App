@@ -1604,7 +1604,7 @@ ADMIN
 <div class="photo-overlay">
 
 <div class="photo-team">
-TEAM SLOAN • BOXER
+TEAM WOLFPACK • CORNER TEAM
 </div>
 
 <div class="photo-name">
@@ -1623,7 +1623,7 @@ GREIG SLOAN
 <section class="section">
 
 <div class="section-kicker">
-FIGHTER INFORMATION
+TEAM MEMBER INFORMATION
 </div>
 
 <h2 class="section-title">
@@ -1658,7 +1658,7 @@ FIGHTER INFORMATION
   class="value"
   id="publicProfileRole"
 >
-  Boxer
+  Corner Team
 </span>
 </div>
 
@@ -1945,10 +1945,10 @@ L
 
 
 <!-- =========================================
-     UPCOMING FIGHTS
+     UPCOMING FIGHTS (historical code retained; Greig is no longer an active fighter)
 ========================================= -->
 
-<section class="section">
+<section class="section" style="display:none;" aria-hidden="true">
 
 <div class="section-kicker">
 WHAT'S NEXT
@@ -2316,7 +2316,7 @@ onValue(
     const fields = {
       publicProfileName: profile.name,
       publicProfileTeam: profile.team,
-      publicProfileRole: profile.role,
+      publicProfileRole: "Corner Team",
       publicProfileRepresenting: profile.representing
     };
 
