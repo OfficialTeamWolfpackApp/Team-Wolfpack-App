@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v38-membership2027";
+  "team-wolfpack-v39-community2027";
 
 
 /* =========================================================
@@ -424,6 +424,16 @@ self.addEventListener(
 
     }
 
+
+    /* Shared announcement links need a fresh publication check. */
+    if (requestURL.pathname.endsWith("/updates.html") && requestURL.searchParams.has("update")) {
+      event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
+        new Response("Connect to the internet to view this Team Wolfpack announcement.",{
+          status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}
+        })
+      ));
+      return;
+    }
 
     /* Member-specific pages require a fresh network response.
        Never persist their HTML or use cached data as a fallback. */
