@@ -116,8 +116,8 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
 <section class="panel" id="authPanel">
 <div class="row"><button type="button" id="showLogin">SIGN IN</button><button type="button" class="secondary" id="showRegister">REGISTER</button></div>
-<form id="loginForm"><label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="email" required maxlength="254"><label for="loginPassword">PASSWORD</label><div class="password-line"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" data-toggle-password="loginPassword" aria-label="Show password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="rememberMe" type="checkbox" checked style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Uncheck to sign out automatically when this browser session ends. On shared devices, leave this unchecked.</p><button class="primary" type="submit">SIGN IN</button><div class="row"><button id="resetPassword" type="button" class="secondary">FORGOT PASSWORD?</button></div></form>
-<form id="registerForm" class="hidden"><h2 class="register-heading">🐺 BECOME PART OF THE PACK</h2><p class="register-tagline">ONE PACK • ONE PURPOSE</p><label for="displayName">DISPLAY NAME</label><input id="displayName" autocomplete="nickname" required minlength="2" maxlength="40"><label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required maxlength="254"><label for="registerPassword">PASSWORD (AT LEAST 8 CHARACTERS)</label><div class="password-line"><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="registerPassword" aria-label="Show password">SHOW</button></div><label for="confirmRegisterPassword">CONFIRM PASSWORD</label><div class="password-line"><input id="confirmRegisterPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="confirmRegisterPassword" aria-label="Show confirmed password">SHOW</button></div><button class="primary" type="submit">🥊 JOIN TEAM WOLFPACK</button><p class="note">We'll email you a verification link. Your email address stays private. After verification you can like, comment and appear in MEET OUR PACK.</p></form>
+<form id="loginForm"><label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="email" required maxlength="254"><label for="loginPassword">PASSWORD</label><div class="password-line"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" data-toggle-password="loginPassword" aria-label="Show password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="rememberMe" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Leave this unchecked on shared devices. Your sign-in stays in this browser tab or window until its session ends. Only choose Remember Me on a trusted personal device.</p><button class="primary" type="submit">SIGN IN</button><div class="row"><button id="resetPassword" type="button" class="secondary">FORGOT PASSWORD?</button></div></form>
+<form id="registerForm" class="hidden"><h2 class="register-heading">🐺 BECOME PART OF THE PACK</h2><p class="register-tagline">ONE PACK • ONE PURPOSE</p><label for="displayName">DISPLAY NAME</label><input id="displayName" autocomplete="nickname" required minlength="2" maxlength="40"><label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required maxlength="254"><label for="registerPassword">PASSWORD (AT LEAST 8 CHARACTERS)</label><div class="password-line"><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="registerPassword" aria-label="Show password">SHOW</button></div><label for="confirmRegisterPassword">CONFIRM PASSWORD</label><div class="password-line"><input id="confirmRegisterPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="confirmRegisterPassword" aria-label="Show confirmed password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="registerRememberMe" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Optional — leave unchecked on shared devices.</p><button class="primary" type="submit">🥊 JOIN TEAM WOLFPACK</button><p class="note">We'll email you a verification link. Your email address stays private. After verification you can like, comment and appear in MEET OUR PACK.</p></form>
 </section>
 <section class="panel hidden" id="verificationPanel" aria-labelledby="verificationHeading"><h2 id="verificationHeading" style="color:#91dfff;text-align:center">📧 VERIFY YOUR EMAIL ADDRESS</h2><p class="note" style="text-align:center;margin-top:12px">Welcome to Team Wolfpack! We've sent a verification link to:</p><p id="verificationEmail" style="text-align:center;font-weight:bold;overflow-wrap:anywhere"></p><p class="note" style="text-align:center">Open the link in your email, then return here and press <strong>I'VE VERIFIED MY EMAIL</strong>. Check your spam folder if needed.</p><div class="row"><button type="button" id="verifyRefresh" class="primary">🔄 I'VE VERIFIED MY EMAIL</button></div><div class="row"><button type="button" id="verifyResend" class="secondary">📧 RESEND VERIFICATION EMAIL</button><button type="button" id="verifySignOut" class="secondary">🔐 RETURN TO SIGN IN</button></div><p id="verificationStatus" class="note" role="status" aria-live="polite"></p></section>
 <section class="panel hidden" id="profilePanel"><div class="profile-hero"><div class="hero-kicker" id="profileTypeHeading">🐺 TEAM WOLFPACK SUPPORTER PROFILE</div><div class="avatar-wrap"><div id="avatarDefault" class="avatar avatar-default" aria-label="Default supporter avatar">🐺</div><img id="avatarImage" class="avatar hidden" alt="Your profile picture"><div class="avatar-actions"><button id="uploadAvatar" type="button" class="secondary">📸 UPLOAD PROFILE PICTURE</button><button id="removeAvatar" type="button" class="secondary hidden">REMOVE PHOTO</button></div><input id="avatarFile" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><p class="avatar-help">JPG, PNG or WebP • Maximum 2 MB • Your photo will be publicly visible.</p></div><p id="profileName"></p><span class="member-badge" id="memberBadge">🐺 PACK MEMBER</span><p class="hero-motto">ONE PACK • ONE PURPOSE</p></div><nav class="profile-nav" role="tablist" aria-label="Profile sections"><button type="button" class="profile-tab" data-profile-tab="profile" id="profileTab-profile" role="tab" aria-controls="profilePane-profile" tabindex="0" aria-selected="true">🐺 PROFILE</button><button type="button" class="profile-tab" data-profile-tab="activity" id="profileTab-activity" role="tab" aria-controls="profilePane-activity" tabindex="-1" aria-selected="false">📊 ACTIVITY</button><button type="button" class="profile-tab" data-profile-tab="settings" id="profileTab-settings" role="tab" aria-controls="profilePane-settings" tabindex="-1" aria-selected="false">⚙️ SETTINGS</button></nav><div class="profile-pane" data-profile-pane="profile" id="profilePane-profile" role="tabpanel" aria-labelledby="profileTab-profile" tabindex="0"><h3>🐺 MY PACK PROFILE</h3><p class="settings-intro">Your Wolfpack identity, public profile and digital membership card.</p><section class="official-identity" id="officialIdentity" hidden aria-label="Linked official team profile"><img id="officialBanner" class="official-banner" alt="Official team member banner" hidden><div class="row" id="officialBannerActions"><button type="button" class="secondary" id="uploadOfficialBanner">🖼️ CHANGE PROFILE BANNER</button></div><input id="officialBannerFile" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><p class="avatar-help">JPG, PNG or WebP • Maximum 5 MB • Banner is publicly visible.</p><h3>🐺 MY OFFICIAL TEAM PROFILE</h3><div class="official-label" id="officialIdentityLabel">OFFICIAL TEAM MEMBER</div><div class="official-details"><div><strong>NAME</strong><span id="officialName"></span></div><div><strong>TEAM</strong><span id="officialTeam"></span></div><div><strong>ROLE</strong><span id="officialRole"></span></div><div><strong>REPRESENTING</strong><span id="officialRepresenting"></span></div></div><p class="official-biography" id="officialBiography" hidden></p><section id="officialPersonalDetails" hidden aria-label="Personal profile details"><h3>ABOUT ME</h3><div id="officialPersonalContent"></div></section><a id="officialFullProfile" class="official-link" href="mr-wolfie.html">VIEW FULL MEET THE PACK PROFILE →</a></section><section class="member-card" aria-labelledby="membershipCardHeading"><div class="member-card-head"><div class="member-card-brand"><img class="member-card-logo" src="icon-192.png" alt=""><div class="card-title">TEAM WOLFPACK</div></div><h3 class="member-card-label" id="membershipCardHeading">DIGITAL MEMBER CARD</h3></div><div class="member-card-body"><div><div id="cardAvatarDefault" class="member-card-photo member-card-fallback" aria-hidden="true">🐺</div><img id="cardAvatarImage" class="member-card-photo hidden" alt="Your membership card portrait"></div><div><div class="card-name" id="cardMemberName">PACK MEMBER</div><div class="card-role" id="cardMemberRole">PACK MEMBER</div><div class="card-motto">ONE PACK • ONE PURPOSE</div></div></div><div class="member-card-footer"><span id="cardFooterRole">🐺 <strong>PACK MEMBER</strong></span><span>STRENGTH IN UNITY</span></div></section><p class="member-card-note">Your digital Team Wolfpack membership card reflects your profile and management-assigned role.</p><section class="featured-badges" aria-labelledby="featuredBadgesHeading"><h3 id="featuredBadgesHeading">⭐ FEATURED BADGES</h3><p class="note">Management awards badges. Choose up to four earned badges to feature from My Rewards.</p><div id="profileBadgeStatus" class="live-badge-empty" role="status">Loading badges…</div><div id="profileFeaturedBadges" class="live-badge-list" aria-label="Featured badges"></div><h3 style="margin-top:20px">🏆 AWARDED BADGES</h3><div id="profileAwardedBadges" class="live-badge-list" aria-label="Awarded badges"></div><a class="dash-link" href="member-badges.html">🏅 VIEW ALL BADGES →</a></section><div class="row"><button type="button" id="editMyProfile" class="secondary">✏️ EDIT MY PROFILE</button></div><form id="editMyProfileForm" class="hidden"><label for="newProfileName">DISPLAY NAME</label><input id="newProfileName" type="text" minlength="2" maxlength="40" autocomplete="nickname" required>
@@ -137,7 +137,13 @@ import {getStorage,ref as storageRef,getDownloadURL,uploadBytes,deleteObject} fr
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,updateProfile,sendPasswordResetEmail,signOut,reload,setPersistence,browserLocalPersistence,browserSessionPersistence,EmailAuthProvider,reauthenticateWithCredential,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 const auth=getAuth(app),db=getDatabase(app),storage=getStorage(app),$=id=>document.getElementById(id),status=$("status");
-function message(s){status.textContent=s}function mode(register){$("registerForm").classList.toggle("hidden",!register);$("loginForm").classList.toggle("hidden",register);message("")}
+const sessionState={authBusy:false,refreshBusy:false,signOutBusy:false,resetCooldown:false,lastUser:null};
+function message(s){status.textContent=s}
+function mode(register,force=false){
+ if(sessionState.authBusy&&!force)return;
+ clearAuthPasswords();
+ $("registerForm").classList.toggle("hidden",!register);$("loginForm").classList.toggle("hidden",register);message("");
+}
 $("showLogin").onclick=()=>mode(false);$("showRegister").onclick=()=>mode(true);
 document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEventListener("click",()=>{const input=$(button.dataset.togglePassword);const visible=input.type==="text";input.type=visible?"password":"text";button.textContent=visible?"SHOW":"HIDE";button.setAttribute("aria-label",visible?"Show password":"Hide password")}));
 const entryFlow=new URLSearchParams(location.search).has("entry");
@@ -841,6 +847,7 @@ const securityForms={password:{form:"changePasswordForm",button:"changePasswordB
 const securityState={busy:false,epoch:0};
 onAuthStateChanged(auth,user=>{
   resetSecurityForms();
+  clearSessionIdentity(user);
   const link=$("myPublicProfileLink");
   const activateButton=$("activatePublicProfile");
 
@@ -882,16 +889,130 @@ onAuthStateChanged(auth,user=>{
   // Profile synchronisation performs its own membership verification.
   void trySync(user);
 });
-function readable(e){const code=e?.code||"";if(code==="auth/email-already-in-use")return"This email already has an account. Please sign in.";if(code==="auth/invalid-email")return"Enter a valid email address.";if(code==="auth/weak-password")return"Please choose a stronger password.";if(code==="auth/too-many-requests")return"Too many attempts. Please try again later.";if(code==="auth/invalid-credential")return"Email or password not recognised.";return"Unable to complete the request. "+code}
-async function run(form,fn){const b=form.querySelector('button[type="submit"]');b.disabled=true;message("Please wait...");try{await fn()}catch(e){message(readable(e))}finally{b.disabled=false}}
-$("registerForm").onsubmit=e=>{e.preventDefault();run(e.currentTarget,async()=>{const name=$("displayName").value.trim();if(name.length<2||name.length>40){message("Display name must be between 2 and 40 characters.");return}if($("registerPassword").value!==$("confirmRegisterPassword").value){message("Passwords do not match. Please check both fields.");return}const result=await createUserWithEmailAndPassword(auth,$("registerEmail").value.trim(),$("registerPassword").value);await updateProfile(result.user,{displayName:name});await sendEmailVerification(result.user);render(result.user);message("Account created! Check your inbox and spam folder for the verification email.")})};
-$("loginForm").onsubmit=e=>{e.preventDefault();run(e.currentTarget,async()=>{await setPersistence(auth,$("rememberMe").checked?browserLocalPersistence:browserSessionPersistence);const result=await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);const activated=await trySync(result.user);if(entryFlow&&result.user.emailVerified&&activated){location.replace("home.html");return}if(!status.textContent.includes("could not be saved"))message("Signed in successfully.")})};
-$("resetPassword").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){message("Enter your email address first.");return}try{await sendPasswordResetEmail(auth,email);message("If the address is registered, check your email for a reset link.")}catch(e){message(readable(e))}};
-$("sendVerification").onclick=async()=>{try{await sendEmailVerification(auth.currentUser);message("Verification email sent. Check your inbox and spam folder.")}catch(e){message(readable(e))}};
-async function checkVerification(){const user=auth.currentUser;if(!user)return;const button=$("verifyRefresh");button.disabled=true;message("Checking email verification…");try{await reload(user);await user.getIdToken(true);render(user);watchProfile(user);startActivity(user);if(!user.emailVerified){message("Not verified yet. Please click the link in your email and try again.");return}const activated=await trySync(user);if(!activated)return;message("✓ Your email is verified and your Wolfpack membership is active!");if(entryFlow){location.replace("home.html");return}}catch(e){message(readable(e))}finally{button.disabled=false}}
+function readable(e){const code=e?.code||"";if(code==="auth/email-already-in-use")return"This email already has an account. Please sign in.";if(code==="auth/invalid-email")return"Enter a valid email address.";if(code==="auth/weak-password")return"Please choose a stronger password.";if(code==="auth/too-many-requests")return"Too many attempts. Please try again later.";if(code==="auth/invalid-credential"||code==="auth/user-not-found"||code==="auth/wrong-password")return"Email or password not recognised.";return"Unable to complete the request. "+code}
+/* V48 SESSION CONTROLS START */
+function clearAuthPasswords(){
+ for(const id of ["loginPassword","registerPassword","confirmRegisterPassword"]){
+  const input=$(id);input.value="";input.type="password";
+  const toggle=document.querySelector('[data-toggle-password="'+id+'"]');
+  if(toggle){toggle.textContent="SHOW";toggle.setAttribute("aria-label",id==="confirmRegisterPassword"?"Show confirmed password":"Show password")}
+ }
+}
+function clearSessionIdentity(user){
+ const previous=sessionState.lastUser;sessionState.lastUser=user;
+ if(!user&&!previous)return;
+ clearAuthPasswords();
+ for(const id of ["loginEmail","registerEmail","displayName","newProfileName","newProfileLocation","newProfileBio","newProfileFacebook","newProfileInstagram","newProfileTiktok","newProfileYoutube","avatarFile","officialBannerFile"])$(id).value="";
+ $("rememberMe").checked=false;$("registerRememberMe").checked=false;
+ currentSavedName="";
+ $("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden");
+ $("profileName").textContent="";$("verifyState").textContent="";
+}
+function sessionCurrent(user){return !!user&&auth.currentUser===user}
+async function runAuthOperation(control,task){
+ if(sessionState.authBusy)return;
+ sessionState.authBusy=true;control.disabled=true;
+ try{await task()}catch(error){if(!auth.currentUser)message(readable(error))}
+ finally{clearAuthPasswords();sessionState.authBusy=false;control.disabled=control.id==="resetPassword"&&sessionState.resetCooldown}
+}
+$("registerForm").onsubmit=e=>{
+ e.preventDefault();if(sessionState.authBusy||auth.currentUser)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]');
+ const name=$("displayName").value.trim(),email=$("registerEmail").value.trim(),password=$("registerPassword").value,confirmation=$("confirmRegisterPassword").value,remember=$("registerRememberMe").checked;
+ if(name.length<2||name.length>40){message("Display name must be between 2 and 40 characters.");return}
+ if(password.length<8||password!==confirmation){message("Please enter matching passwords of at least 8 characters.");return}
+ clearAuthPasswords();message("Creating your account…");
+ return runAuthOperation(button,async()=>{
+  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  if(auth.currentUser)return;
+  const result=await createUserWithEmailAndPassword(auth,email,password),user=result.user;
+  if(!sessionCurrent(user))return;
+  try{
+   await updateProfile(user,{displayName:name});if(!sessionCurrent(user))return;
+   await sendEmailVerification(user);if(!sessionCurrent(user))return;
+   render(user);message("Account created! Check your inbox and spam folder for the verification email.");
+  }catch(error){if(sessionCurrent(user))message("Account created, but profile or verification setup could not finish. You can resend the verification email. "+readable(error))}
+ });
+};
+$("loginForm").onsubmit=e=>{
+ e.preventDefault();if(sessionState.authBusy||auth.currentUser)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]'),email=$("loginEmail").value.trim(),password=$("loginPassword").value,remember=$("rememberMe").checked;
+ if(!email||!password){message("Enter your email and password.");return}
+ clearAuthPasswords();message("Signing in…");
+ return runAuthOperation(button,async()=>{
+  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  if(auth.currentUser)return;
+  const result=await signInWithEmailAndPassword(auth,email,password),user=result.user;
+  if(!sessionCurrent(user))return;
+  const activated=await trySync(user);
+  if(!sessionCurrent(user))return;
+  if(entryFlow&&user.emailVerified&&activated){location.replace("home.html");return}
+  if(!status.textContent.includes("could not be saved"))message("Signed in successfully.");
+ });
+};
+$("resetPassword").onclick=()=>{
+ if(sessionState.authBusy||sessionState.resetCooldown||auth.currentUser)return;
+ const email=$("loginEmail").value.trim(),button=$("resetPassword");
+ if(!email){message("Enter your email address first.");return}
+ clearAuthPasswords();
+ return runAuthOperation(button,async()=>{
+  try{await sendPasswordResetEmail(auth,email)}
+  catch(error){if(!["auth/user-not-found","auth/invalid-credential"].includes(error.code))throw error}
+  if(auth.currentUser)return;
+  message("If the address is registered, check your email for a reset link.");
+  sessionState.resetCooldown=true;
+  setTimeout(()=>{sessionState.resetCooldown=false;button.disabled=false},30000);
+ });
+};
+function expiredSessionError(error){return ["auth/user-token-expired","auth/invalid-user-token","auth/user-disabled"].includes(error?.code)}
+async function checkVerification(){
+ const user=auth.currentUser;if(!user||sessionState.refreshBusy)return;
+ const buttons=[$("verifyRefresh"),$("refreshAccount")];sessionState.refreshBusy=true;buttons.forEach(b=>b.disabled=true);
+ message("Checking account status…");
+ try{
+  await reload(user);if(!sessionCurrent(user))return;
+  await user.getIdToken(true);if(!sessionCurrent(user))return;
+  render(user);watchProfile(user);startActivity(user);
+  if(!user.emailVerified){message("Not verified yet. Please click the link in your email and try again.");return}
+  const activated=await trySync(user);if(!sessionCurrent(user)||!activated)return;
+  message("✓ Your email is verified and your Wolfpack membership is active!");
+  if(entryFlow)location.replace("home.html");
+ }catch(error){
+  if(!sessionCurrent(user))return;
+  if(expiredSessionError(error)){
+   resetSecurityForms();clearAuthPasswords();
+   try{await signOut(auth);if(!auth.currentUser)message("Your session is no longer valid. Please sign in again.")}
+   catch{if(sessionCurrent(user))message("Your session could not be verified. Please sign out and sign in again.")}
+  }else message(readable(error));
+ }finally{sessionState.refreshBusy=false;buttons.forEach(b=>b.disabled=false)}
+}
 $("refreshAccount").onclick=checkVerification;$("verifyRefresh").onclick=checkVerification;
-$("verifyResend").onclick=async()=>{const user=auth.currentUser;if(!user)return;const button=$("verifyResend");button.disabled=true;try{await sendEmailVerification(user);message("Verification email sent. Check your inbox and spam folder.")}catch(e){message(readable(e))}finally{setTimeout(()=>button.disabled=false,30000)}};
-$("verifySignOut").onclick=async()=>{await signOut(auth);mode(false);message("Signed out. Please sign in after verifying your email.")};
+async function sendVerificationForCurrent(button){
+ const user=auth.currentUser;if(!user||user.emailVerified||button.disabled)return;
+ button.disabled=true;
+ try{await sendEmailVerification(user);if(sessionCurrent(user))message("Verification email sent. Check your inbox and spam folder.")}
+ catch(error){if(sessionCurrent(user))message(readable(error))}
+ finally{setTimeout(()=>button.disabled=false,30000)}
+}
+$("sendVerification").onclick=()=>sendVerificationForCurrent($("sendVerification"));
+$("verifyResend").onclick=()=>sendVerificationForCurrent($("verifyResend"));
+async function signOutCurrentSession(button,verification=false){
+ if(sessionState.signOutBusy)return;
+ const user=auth.currentUser;if(!user)return;
+ sessionState.signOutBusy=true;button.disabled=true;
+ resetSecurityForms();clearAuthPasswords();
+ try{
+  await signOut(auth);
+  if(!auth.currentUser){
+   mode(false,true);
+   message(verification?"Signed out. Please sign in after verifying your email.":"Signed out.");
+  }
+ }catch(error){if(sessionCurrent(user))message("Unable to sign out. Please try again. "+readable(error))}
+ finally{sessionState.signOutBusy=false;button.disabled=false}
+}
+$("verifySignOut").onclick=()=>signOutCurrentSession($("verifySignOut"),true);
+window.addEventListener("pagehide",clearAuthPasswords);
+/* V48 SESSION CONTROLS END */
 /* V48 SENSITIVE ACCOUNT CONTROLS START */
 function securityMessage(text){$("securityStatus").textContent=text}
 function clearSecurityForm(kind){
@@ -976,7 +1097,7 @@ $("changePasswordForm").onsubmit=e=>submitSecurityChange(e,"password");
 $("changeEmailForm").onsubmit=e=>submitSecurityChange(e,"email");
 window.addEventListener("pagehide",resetSecurityForms);
 /* V48 SENSITIVE ACCOUNT CONTROLS END */
-$("signOut").onclick=async()=>{resetSecurityForms();await signOut(auth);message("Signed out.")};
+$("signOut").onclick=()=>signOutCurrentSession($("signOut"));
 
 // WOLFPACK PROFILE TABS START
 // Presentation-only tabs: never alter Firebase permissions or profile data.

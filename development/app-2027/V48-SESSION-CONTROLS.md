@@ -1,0 +1,6 @@
+# V48 Phase 14.3 — Sign-in and session controls
+Remember Me defaults unchecked for both sign-in and registration. Apply the explicit choice through the existing Firebase setPersistence API before starting an authentication operation; no persistence changes on page load for existing sessions. Session-only default stays within the current browser tab/window session. Persistent choice remains available for trusted personal devices.
+
+Clear credential values and restore hidden password types on form switches, submission, operation completion, authentication state changes and pagehide. Clear private editor fields and input identities on account changes; existing activity, avatar, badge and official-profile listeners retain their own cleanup. Prevent concurrent sign-in/registration/reset submissions. Password reset uses generic feedback for unknown addresses and a 30-second client-side cooldown, not a server-side rate limit. Refresh only updates UI if the captured account remains current, and terminal expired/invalid/disabled-account errors attempt sign-out. Network errors do not force sign-out; sign-out failures are reported honestly.
+
+Synthetic tests only; no live Firebase requests, passwords, emails, accounts, rules or permissions modified. Firebase web persistence reference: https://firebase.google.com/docs/auth/web/auth-state-persistence
