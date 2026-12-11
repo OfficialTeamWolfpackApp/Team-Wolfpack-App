@@ -6,7 +6,7 @@ import {once} from "node:events";
 import {createRequire} from "node:module";
 const require=createRequire(import.meta.url),{chromium}=require("playwright");
 const dir=resolve(process.argv[2]||"."),original=await readFile(resolve(dir,"service-worker.js"),"utf8");
-const version="team-wolfpack-v49-integration2027";
+const version="team-wolfpack-v50-official2027";
 const source=original.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/12\.2\.1\/firebase-(?:app|messaging)-compat\.js/g,"/sdk-stub.js");
 assert.ok(!source.includes("https://www.gstatic.com"),"External SDK imports must be stubbed");
 const candidatePages=["home.html","pack.html","greig-sloan.html","mrs-wolfie.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
@@ -21,8 +21,8 @@ const icons=Object.fromEntries(await Promise.all(pwaManifest.icons.map(async i=>
 assert.deepEqual(pwaManifest.icons.map(i=>i.sizes),["192x192","512x512"]);
 for(const file of ["index.html","welcome-to-pack.html"])actual[file]=await readFile(resolve(dir,file),"utf8");
 for(const name of ["index.html","home.html"])assert.match(actual[name],/<link rel="manifest" href="manifest.json">/);
-const previousVersion="team-wolfpack-v48-accountsecurity2027";
-const previousSource=source.replace(version,previousVersion).replace('  "./welcome-to-pack.html",\n',"");
+const previousVersion="team-wolfpack-v49-integration2027";
+const previousSource=source.replace(version,previousVersion);
 let servedWorker=previousSource;
 const requestCounts=new Map();
 let fixtureOffline=false;
@@ -53,19 +53,19 @@ try{
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.waitForLoadState("networkidle");
  assert.ok((await page.evaluate(()=>caches.keys())).includes(previousVersion));
- await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V48_ACCOUNT"));},previousVersion);
+ await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V49_ACCOUNT"));},previousVersion);
  requestCounts.clear();servedWorker=source;
- await page.evaluate(async()=>{window.v49ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v49ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
+ await page.evaluate(async()=>{window.v50ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v50ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
  // Poll awaited results explicitly: an async waitForFunction predicate can return a truthy Promise before activation completes.
  const deadline=Date.now()+30000;let activation;
  do{
-  activation=await page.evaluate(async()=>({keys:await caches.keys(),changed:window.v49ControllerChanged,controllerState:navigator.serviceWorker.controller?.state}));
+  activation=await page.evaluate(async()=>({keys:await caches.keys(),changed:window.v50ControllerChanged,controllerState:navigator.serviceWorker.controller?.state}));
   if(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion))break;
   await new Promise(resolve=>setTimeout(resolve,100));
  }while(Date.now()<deadline);
- assert.ok(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion),"V49 activation incomplete: "+JSON.stringify(activation));
+ assert.ok(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion),"V50 activation incomplete: "+JSON.stringify(activation));
  await page.waitForLoadState("networkidle");
- const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V48 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
+ const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V49 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
  const installedManifest=await page.evaluate(async()=>{const r=await fetch("/manifest.json");return {status:r.status,body:await r.json()}});assert.equal(installedManifest.status,200);assert.deepEqual(installedManifest.body,pwaManifest);
  // Only fetch page source; never execute candidate page scripts or live Firebase logic.
  const paths=[...candidatePages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html"];
@@ -95,7 +95,7 @@ try{
  const memberOffline=await page.evaluate(async paths=>Promise.all(paths.map(async p=>{const r=await fetch("/"+p);return {status:r.status,body:await r.text()}})),memberPaths);
  assert.ok(memberOffline.every(r=>r.status===503&&!r.body.includes("STALE_MEMBER_CONTENT")));assert.match(online[paths.indexOf("mrs-wolfie.html")].body,/wolfieOfflineNotice/);assert.match(online[paths.indexOf("mrs-wolfie.html")].body,/wolfiePartnershipTitle/);const offline=await read();assert.deepEqual(offline,online);
  const missing=await page.evaluate(async()=>{const r=await fetch("/not-precached.html");return r.status});assert.equal(missing,503);
- console.log("PASS: installed Chromium worker v49, admin/shared announcement/member pages network-only, stale member/admin/fight/enquiry fallback denied, old cache removed, 18 page and 3 script/style asset responses identical online/offline, missing page returns 503. SDK stubbed; no live Firebase or page scripts.");
+ console.log("PASS: installed Chromium worker v50, admin/shared announcement/member pages network-only, stale member/admin/fight/enquiry fallback denied, old cache removed, 18 page and 3 script/style asset responses identical online/offline, missing page returns 503. SDK stubbed; no live Firebase or page scripts.");
  const launch=await context.newPage();
  await launch.goto(origin+"/index.html");await launch.locator("#enterWolfpack").click();
  await launch.waitForURL(origin+"/welcome-to-pack.html");
@@ -106,7 +106,7 @@ try{
  fixtureOffline=false;await context.setOffline(false);
  const restored=await page.evaluate(async()=>{const r=await fetch("/supporter-account.html");return {status:r.status,body:await r.text()}});assert.equal(restored.status,200);assert.match(restored.body,/V49 MOBILE ACCESSIBILITY START/);assert.doesNotMatch(restored.body,/STALE_MEMBER_CONTENT/);
  const recovered=await read();assert.deepEqual(recovered,online);
- console.log("PASS: actual V48 to V49 installed service worker upgrade, real manifest/icon validation, offline launch through welcome guest route, fresh member page on reconnect.");
+ console.log("PASS: actual V49 to V50 installed service worker upgrade, real manifest/icon validation, offline launch through welcome guest route, fresh member page on reconnect.");
  await context.close();
 }finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 

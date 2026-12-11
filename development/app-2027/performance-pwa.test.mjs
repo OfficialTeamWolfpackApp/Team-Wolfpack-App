@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import vm from "node:vm";
 const origin="https://wolfpack-demo.invalid";
 const source=await readFile(resolve(process.argv[2]||".","service-worker.js"),"utf8");
-const current="team-wolfpack-v49-integration2027",old="team-wolfpack-v48-accountsecurity2027";
+const current="team-wolfpack-v50-official2027",old="team-wolfpack-v49-integration2027";
 const stores=new Map([[old,new Map() ],["unrelated-cache",new Map()]]);
 const key=request=>new URL(typeof request==="string"?request:request.url,origin+"/").href;
 const open=async name=>{if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return {put:async(r,v)=>store.set(key(r),v.clone()),match:async r=>store.get(key(r))?.clone()}};
@@ -55,7 +55,7 @@ const unavailable=await navigate("not-cached.html");assert.equal(unavailable.sta
 await assert.rejects(navigate("mia-serrio.jpeg"),/Synthetic offline/);
 let intercepted=false;handlers.fetch({request:{url:"https://outside.invalid/data",method:"GET",mode:"cors"},respondWith:()=>{intercepted=true}});assert.equal(intercepted,false);
 assert.ok(requests.every(r=>r.url.startsWith(origin+"/")));
-console.log("PASS: simulated worker install/activate, v49 cache, admin/shared announcement/member pages network-only, stale member and enquiry fallback denied, old-cache cleanup, 20 pages and 3 script/style assets online/offline, fight/ticket pages fail closed offline, external bypass. No browser or Firebase access.");
+console.log("PASS: simulated worker install/activate, v50 cache, admin/shared announcement/member pages network-only, stale member and enquiry fallback denied, old-cache cleanup, 20 pages and 3 script/style assets online/offline, fight/ticket pages fail closed offline, external bypass. No browser or Firebase access.");
 
 
 const profile=await readFile(resolve(process.argv[2]||".","mrs-wolfie.html"),"utf8");
