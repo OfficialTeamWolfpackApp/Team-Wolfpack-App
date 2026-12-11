@@ -1446,6 +1446,25 @@ body.menu-open{
 .wolfie-integration-links a:focus-visible{outline:3px solid #ff91c9;outline-offset:3px}
 </style>
 
+
+/* V46 profile presentation: Team Wolfie's blue and pink identity. */
+.photo-name{margin:4px 0 0;font-size:clamp(19px,4vw,29px);line-height:1.2;overflow-wrap:anywhere;text-transform:uppercase}
+.photo-team{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;overflow-wrap:anywhere}
+.wolfie-hero-motto{margin-top:8px;color:#ff9ed1;font-size:11px;font-weight:800;letter-spacing:1.4px}
+.wolfie-profile-details .profile-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:12px 18px}
+.wolfie-profile-details .info-row{min-width:0;padding:12px 0;border-bottom:1px solid #ffffff16}
+.wolfie-profile-details .label{font-size:10px;color:#ff9ed1;letter-spacing:1px}
+.wolfie-profile-details .value{font-size:14px;overflow-wrap:anywhere}
+.wolfie-record-overview{border:1px solid #67dcff55;border-radius:13px;padding:15px;margin-bottom:10px;background:linear-gradient(120deg,#102c3b,#25132a);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.wolfie-record-overview span{font-size:12px;font-weight:800;color:#8de4ff;overflow-wrap:anywhere}
+.wolfie-record-overview strong{font-size:30px;color:#fff;font-variant-numeric:tabular-nums}
+.wolfie-record-overview p{grid-column:1/-1;font-size:12px;line-height:1.5;color:#dce7f1;margin:0}
+.wolfie-record-section .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wolfie-record-section .stat-letter{font-size:11px;letter-spacing:.5px;color:#fff}
+.wolfie-stat-win .stat-number{color:#8de4ff}.wolfie-stat-loss .stat-number{color:#ff9ed1}.wolfie-stat-draw .stat-number{color:#f1f4fa}
+.wolfie-record-section .stat-number{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#wolfieHistoryTitle,#wolfieUpcomingTitle{scroll-margin-top:90px}
+@media(max-width:360px){.wolfie-profile-details .profile-box{grid-template-columns:1fr}.wolfie-record-section .stats{gap:6px}.wolfie-record-section .stat{padding:14px 5px}}
 </style>
 
 </head>
@@ -1675,13 +1694,14 @@ ADMIN
 
 <div class="photo-overlay">
 
-<div class="photo-team">
+<div class="photo-team" id="wolfieHeroTeam">
 TEAM WOLFIE • BOXER
 </div>
 
-<div class="photo-name">
+<h1 class="photo-name" id="wolfieHeroName">
 ZOEY “MRS WOLFIE” JAMES
-</div>
+</h1>
+<div class="wolfie-hero-motto">STRENGTH IN UNITY</div>
 
 </div>
 
@@ -1692,13 +1712,13 @@ ZOEY “MRS WOLFIE” JAMES
      PROFILE INFORMATION
 ========================================= -->
 
-<section class="section">
+<section class="section wolfie-profile-details" aria-labelledby="wolfieDetailsTitle">
 
 <div class="section-kicker">
 FIGHTER INFORMATION
 </div>
 
-<h2 class="section-title">
+<h2 class="section-title" id="wolfieDetailsTitle">
 <span class="ice">PROFILE</span>
 <span class="fire">DETAILS</span>
 </h2>
@@ -1749,6 +1769,92 @@ FIGHTER INFORMATION
     <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">MRS WOLFIE APP (NEW TAB) ↗</a>
   </div>
 </section>
+
+<!-- =========================================
+     BOXING STATISTICS
+========================================= -->
+
+<section class="section wolfie-record-section" aria-labelledby="wolfieRecordTitle">
+
+<div class="section-kicker">
+FIGHT RECORD
+</div>
+
+<h2 class="section-title" id="wolfieRecordTitle">
+<span class="ice">BOXING</span>
+<span class="fire">STATISTICS</span>
+</h2>
+
+<div class="wolfie-record-overview" role="status">
+  <span>RECORDED W/L/D RESULTS</span>
+  <strong id="wolfieDecidedTotal">3</strong>
+  <p>Includes recorded wins, losses and draws only; bouts without a recorded result are excluded.</p>
+</div>
+<div class="stats" aria-label="Boxing record">
+
+<div class="stat wolfie-stat-win">
+<div class="stat-letter">WINS</div>
+<div class="stat-number" id="winsCount">1</div>
+</div>
+
+<div class="stat wolfie-stat-loss">
+<div class="stat-letter">LOSSES</div>
+<div class="stat-number" id="lossesCount">2</div>
+</div>
+
+<div class="stat wolfie-stat-draw">
+<div class="stat-letter">DRAWS</div>
+<div class="stat-number" id="drawsCount">0</div>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- =========================================
+     UPCOMING FIGHTS - FIREBASE
+========================================= -->
+
+<section class="section">
+
+<div class="section-kicker">
+WHAT'S NEXT
+</div>
+
+<h2 class="section-title" id="wolfieUpcomingTitle">
+<span class="ice">UPCOMING</span>
+<span class="fire">FIGHTS</span>
+</h2>
+
+
+<div
+  id="fightDatabaseStatus"
+  role="status"
+  class="fight-database-status"
+>
+● CONNECTING TO FIGHT DATABASE...
+</div>
+
+
+<div id="firebaseUpcomingFights">
+
+<div class="upcoming">
+
+<div class="event-name">
+LOADING UPCOMING FIGHTS...
+</div>
+
+</div>
+
+</div>
+
+<div id="wolfiePostponedSection" hidden>
+  <h3 class="section-title">POSTPONED FIGHTS</h3>
+  <div id="wolfiePostponedFights"></div>
+</div>
+</section>
+
 
 <!-- Verified official member's self-managed public information -->
 <section class="section" id="wolfiePersonalSection" hidden aria-labelledby="wolfiePersonalTitle">
@@ -1862,43 +1968,6 @@ One purpose at a time.
 <p class="about-motto">
 ONE PACK • ONE PURPOSE
 </p>
-
-</div>
-
-</section>
-
-
-<!-- =========================================
-     BOXING STATISTICS
-========================================= -->
-
-<section class="section">
-
-<div class="section-kicker">
-FIGHT RECORD
-</div>
-
-<h2 class="section-title">
-<span class="ice">BOXING</span>
-<span class="fire">STATISTICS</span>
-</h2>
-
-<div class="stats">
-
-<div class="stat">
-<div class="stat-letter">WINS</div>
-<div class="stat-number" id="winsCount">1</div>
-</div>
-
-<div class="stat">
-<div class="stat-letter">LOSSES</div>
-<div class="stat-number" id="lossesCount">2</div>
-</div>
-
-<div class="stat">
-<div class="stat-letter">DRAWS</div>
-<div class="stat-number" id="drawsCount">0</div>
-</div>
 
 </div>
 
@@ -2037,48 +2106,6 @@ THE VENUE
 </section>
 
 
-<!-- =========================================
-     UPCOMING FIGHTS - FIREBASE
-========================================= -->
-
-<section class="section">
-
-<div class="section-kicker">
-WHAT'S NEXT
-</div>
-
-<h2 class="section-title" id="wolfieUpcomingTitle">
-<span class="ice">UPCOMING</span>
-<span class="fire">FIGHTS</span>
-</h2>
-
-
-<div
-  id="fightDatabaseStatus"
-  role="status"
-  class="fight-database-status"
->
-● CONNECTING TO FIGHT DATABASE...
-</div>
-
-
-<div id="firebaseUpcomingFights">
-
-<div class="upcoming">
-
-<div class="event-name">
-LOADING UPCOMING FIGHTS...
-</div>
-
-</div>
-
-</div>
-
-<div id="wolfiePostponedSection" hidden>
-  <h3 class="section-title">POSTPONED FIGHTS</h3>
-  <div id="wolfiePostponedFights"></div>
-</div>
-</section>
 
 
 <a
@@ -2560,6 +2587,10 @@ paragraphs.forEach(function(text){
       }
     );
 
+    const heroName=document.getElementById("wolfieHeroName");
+    const heroTeam=document.getElementById("wolfieHeroTeam");
+    heroName.textContent=document.getElementById("publicProfileName").textContent.trim();
+    heroTeam.textContent=[document.getElementById("publicProfileTeam").textContent.trim(),document.getElementById("publicProfileRole").textContent.trim()].filter(Boolean).join(" • ");
     console.log("Mrs Wolfie profile details updated");
 
   },
@@ -3059,6 +3090,7 @@ onValue(ref(database,"fights"),snapshot=>{
  winsCount.textContent=String(wins);
  lossesCount.textContent=String(losses);
  drawsCount.textContent=String(draws);
+ document.getElementById("wolfieDecidedTotal").textContent=String(wins+losses+draws);
  document.getElementById("wolfieHistoryStatus").textContent="";
 },error=>{
  console.error("Mrs Wolfie historical result listener error:",error);
