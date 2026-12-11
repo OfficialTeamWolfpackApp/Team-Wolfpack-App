@@ -1158,6 +1158,8 @@ a:focus-visible{outline:3px solid var(--admin-ice);outline-offset:3px}
 @media(max-width:380px){.tw-admin-nav-bar{gap:8px;padding-inline:10px}.tw-admin-nav-bar>a{letter-spacing:.5px;font-size:11px}.tw-admin-nav-bar>span{font-size:8px;letter-spacing:.2px}}
 @media(prefers-reduced-motion:reduce){.tw-admin-menu{transition:none}}
 .admin-partnership-notice{margin:0 0 16px;padding:15px;border:1px solid #b87942;border-radius:12px;background:#251b13;color:#f5dcc2;overflow-wrap:anywhere}.admin-partnership-notice strong{font-size:13px;color:#ffbd86}.admin-partnership-notice p{font-size:12px;line-height:1.6;margin:8px 0 12px}.admin-partnership-notice nav{display:flex;flex-wrap:wrap;gap:8px}.admin-partnership-notice a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #4e889d;border-radius:8px;background:#102d39;color:#e8faff;font-weight:800;font-size:11px;text-decoration:none;text-align:center}.admin-partnership-notice a:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:560px){.admin-partnership-notice nav a{width:100%}}
+
+.wolfie-admin-guide{margin:0 0 16px;padding:15px;border:1px solid #ff4faf55;border-radius:12px;background:#141d2b;color:#f0f5fa;overflow-wrap:anywhere}.wolfie-admin-guide strong{font-size:13px;color:#ff9ed1}.wolfie-admin-guide p{font-size:12px;line-height:1.65;margin:8px 0 12px;color:#d4e2eb}.wolfie-admin-guide nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.wolfie-admin-guide nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px;box-sizing:border-box;border:1px solid #67dcff66;border-radius:8px;background:#102936;color:#fff;text-align:center;font-size:11px;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -1939,7 +1941,7 @@ CONTROL CENTRE
       </div>
 
       <div class="control-section-subtitle">
-        Dedicated management controls for the Mrs Wolfie app.
+        Manage Team Wolfie and Mrs Wolfie across the dedicated app and Team Wolfpack.
       </div>
 
     </div>
@@ -1947,9 +1949,35 @@ CONTROL CENTRE
   </div>
 
 
+  <div class="wolfie-admin-guide" role="note">
+    <strong>TEAM WOLFIE • MANAGEMENT GUIDE</strong>
+    <p>Use Mrs Wolfie Published Fights for upcoming and postponed fight announcements. Use Team Wolfpack Fight Management for existing historical results. The Team Wolfpack public fighter profile and dedicated Mrs Wolfie team member profiles are separate editors.</p>
+    <nav aria-label="Team Wolfie related management tools">
+      <a href="admin-profiles.html">PUBLIC FIGHTER PROFILE EDITOR</a>
+      <a href="admin-fights.html">HISTORICAL RESULTS</a>
+      <a href="admin-fighter-status.html">FIGHTER STATUS</a>
+      <a href="#admin-sponsors">SPONSOR &amp; SUPPORTER TOOLS</a>
+      <a href="#admin-notifications">ANNOUNCEMENTS &amp; NOTIFICATIONS</a>
+      <a href="mrs-wolfie.html">VIEW PUBLIC FIGHTER PROFILE</a>
+      <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">VIEW DEDICATED APP (NEW TAB) ↗</a>
+    </nav>
+    <p>Each management tool retains its existing administrator checks. No notification is sent by opening these links.</p>
+  </div>
+
   <div class="control-grid">
 
 
+    <!-- V46 dedicated published fight controls -->
+    <a class="control-card" href="admin-mrs-wolfie-fights.html">
+      <div class="control-card-name">MRS WOLFIE PUBLISHED FIGHTS</div>
+      <div class="control-card-description">Manage announced and postponed fights from the shared Firestore source used by the homepage, Fight Centre and V46 fighter profile.</div>
+      <div class="control-card-badge pink">MANAGE →</div>
+    </a>
+    <a class="control-card" href="admin-mrs-wolfie-updates.html">
+      <div class="control-card-name">MRS WOLFIE APP UPDATES</div>
+      <div class="control-card-description">Manage dedicated app news and announcements. Publishing an update does not automatically send a notification.</div>
+      <div class="control-card-badge pink">MANAGE →</div>
+    </a>
     <!-- MRS WOLFIE CONTROL -->
 
     <a
