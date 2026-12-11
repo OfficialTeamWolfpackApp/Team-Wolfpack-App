@@ -113,6 +113,12 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
 .account-overview,.account-privacy-guide{margin:16px 0;padding:16px;border:1px solid #31596f;border-radius:12px;background:#10202c;min-width:0;overflow-wrap:anywhere}.account-overview h3,.account-privacy-guide h3{color:#a6e7ff;font-size:14px;line-height:1.45;margin:0 0 12px}.account-overview-grid,.account-privacy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:0 0 12px}.account-overview-grid div,.account-privacy-grid div{min-width:0;padding:12px;border:1px solid #31596f;background:#0b1721;border-radius:9px}.account-overview dt,.account-privacy-grid strong{font-size:11px;letter-spacing:.5px;color:#b9deed;font-weight:800}.account-overview dd{margin:7px 0 0;font-size:14px;font-weight:700;color:#fff;overflow-wrap:anywhere}.account-overview dd.verified{color:#8bf3b2}.account-privacy-grid p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#d4e7ef}.account-overview button{min-height:44px}.account-overview .note,.account-privacy-guide .note{line-height:1.6}
 
 .account-privacy-draft{margin:12px 0;padding:12px;border:1px solid #47788c;border-radius:9px;background:#0b1721;color:#d4e7ef;overflow-wrap:anywhere}.account-privacy-draft strong{font-size:12px;color:#a6e7ff}.account-privacy-draft p{font-size:12px;line-height:1.55;margin:7px 0}.account-privacy-draft button{min-height:44px}
+/* V49 MOBILE ACCESSIBILITY START */
+#authPanel button,#verificationPanel button{min-height:44px}
+#authPanel label:has(input[type=checkbox]){min-height:44px;cursor:pointer}
+#authPanel :is(input,button):focus-visible,#verificationPanel button:focus-visible,#profilePanel :is(input,textarea,select,button,a):focus-visible{outline:3px solid #a8edff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#authPanel *,#verificationPanel *,#profilePanel *{transition:none!important;animation:none!important}}
+/* V49 MOBILE ACCESSIBILITY END */
 </style></head><body><main>
 <a class="back-top" href="home.html" aria-label="Back to Team Wolfpack home"><span class="back-top-arrow" aria-hidden="true">←</span><span>BACK TO TEAM WOLFPACK</span></a>
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
