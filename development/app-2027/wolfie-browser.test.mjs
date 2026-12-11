@@ -18,7 +18,7 @@ try{
    if(name==="admin-fights.html"){assert.equal(await page.locator("#managerContent").isVisible(),false);await page.locator("#managerContent").evaluate(e=>e.style.display="block")}
    const targets=page.locator(selectors[name]);assert.ok(await targets.count(),name);
    for(const target of await targets.all()){
-    const b=await target.boundingBox();assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=width+1,name+" touch/overflow "+width);
+    const b=await target.boundingBox();assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=width+1,name+" touch/overflow "+width+" "+JSON.stringify(b)+" "+await target.getAttribute("href"));
     assert.ok(await target.evaluate(e=>e.scrollWidth<=e.clientWidth+2),name+" text overflow "+width);
    }
    if(name==="mrs-wolfie.html"){assert.equal(await page.locator("#wolfieDecidedTotal").textContent(),"3");assert.equal(await page.locator("#wolfieOfflineNotice").isVisible(),false);assert.equal(await page.locator("h1").count(),1);assert.equal(await page.locator("#wolfieUpcomingTitle").count(),1)}

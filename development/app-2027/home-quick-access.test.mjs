@@ -13,7 +13,7 @@ const {chromium}=createRequire(import.meta.url)("playwright");
 const browser=await chromium.launch({headless:true,...(process.env.WOLFPACK_CHROMIUM?{executablePath:process.env.WOLFPACK_CHROMIUM}:{})});
 try{
  for(const width of [1280,700,375,320]){
-  const page=await browser.newPage({viewport:{width,hnine:820}});
+  const page=await browser.newPage({viewport:{width,height:820}});
   await page.route("**/*",r=>r.abort());
   await page.setContent(home.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,""));
   const area=page.locator("#homeQuickAccess"),links=area.locator("a");
@@ -24,7 +24,7 @@ try{
   for(let i=0;i<9;i++){
    const link=links.nth(i),box=await link.boundingBox();
    assert.equal(await link.getAttribute("href"),expected[i]);
-   assert.ok(box&&box.hnine>=44&&box.width>=44,"Touch target "+i+" at "+width);
+   assert.ok(box&&box.height>=44&&box.width>=44,"Touch target "+i+" at "+width);
    assert.ok(box.x>=bounds.x-1&&box.x+box.width<=bounds.x+bounds.width+1,"Card overflow "+i+" at "+width);
    assert.ok(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+1),"Content overflow");
    if(i===0)await link.focus();else await page.keyboard.press("Tab");
