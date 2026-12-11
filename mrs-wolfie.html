@@ -1670,11 +1670,14 @@ ADMIN
 
 <div class="profile-banner">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture">
+  <source id="wolfieOptimizedBannerSource" type="image/webp" srcset="assets/optimized/v47/mrs-wolfie-banner-768.webp 768w, assets/optimized/v47/mrs-wolfie-banner-1983.webp 1983w" sizes="100vw">
+  <img
   id="publicProfileBanner"
   src="mrs-wolfie-banner.png"
   alt="Mrs Wolfie Team Wolfpack profile banner"
- fetchpriority="high" loading="eager" decoding="async">
+ fetchpriority="high" loading="eager" decoding="async" width="1983" height="793">
+</picture>
 
 </div>
 
@@ -2546,6 +2549,19 @@ if(
    /^[a-zA-Z0-9/_-]+(?:\.(?:jpg|jpeg|png|webp))+$/i.test(bannerPath)
   ){
 
+    // Responsive derivatives are valid only for the original banner.
+    const optimizedSource = document.getElementById("wolfieOptimizedBannerSource");
+    if (optimizedSource) {
+      if (bannerPath === "mrs-wolfie-banner.png") {
+        optimizedSource.srcset = "assets/optimized/v47/mrs-wolfie-banner-768.webp 768w, assets/optimized/v47/mrs-wolfie-banner-1983.webp 1983w";
+        profileBanner.width = 1983;
+        profileBanner.height = 793;
+      } else {
+        optimizedSource.removeAttribute("srcset");
+        profileBanner.removeAttribute("width");
+        profileBanner.removeAttribute("height");
+      }
+    }
     profileBanner.src = bannerPath;
 
   }

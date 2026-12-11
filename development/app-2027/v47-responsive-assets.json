@@ -1,0 +1,146 @@
+[
+  {
+    "asset": "bry-kelly-480.webp",
+    "width": 480,
+    "height": 961,
+    "bytes": 46688,
+    "original": "bry-kelly.jpg",
+    "original_bytes": 2320506,
+    "saving": 98
+  },
+  {
+    "asset": "bry-kelly-960.webp",
+    "width": 960,
+    "height": 1922,
+    "bytes": 108900,
+    "original": "bry-kelly.jpg",
+    "original_bytes": 2320506,
+    "saving": 95.3
+  },
+  {
+    "asset": "fights-banner-768.webp",
+    "width": 768,
+    "height": 432,
+    "bytes": 144998,
+    "original": "fights-banner.png",
+    "original_bytes": 2897931,
+    "saving": 95
+  },
+  {
+    "asset": "fights-banner-1672.webp",
+    "width": 1672,
+    "height": 941,
+    "bytes": 469816,
+    "original": "fights-banner.png",
+    "original_bytes": 2897931,
+    "saving": 83.8
+  },
+  {
+    "asset": "gallery-banner-768.webp",
+    "width": 768,
+    "height": 307,
+    "bytes": 95520,
+    "original": "gallery-banner.png.png",
+    "original_bytes": 2770096,
+    "saving": 96.6
+  },
+  {
+    "asset": "gallery-banner-1983.webp",
+    "width": 1983,
+    "height": 793,
+    "bytes": 438124,
+    "original": "gallery-banner.png.png",
+    "original_bytes": 2770096,
+    "saving": 84.2
+  },
+  {
+    "asset": "merch-banner-768.webp",
+    "width": 768,
+    "height": 288,
+    "bytes": 77356,
+    "original": "merch-banner.png",
+    "original_bytes": 2341742,
+    "saving": 96.7
+  },
+  {
+    "asset": "merch-banner-2048.webp",
+    "width": 2048,
+    "height": 768,
+    "bytes": 337668,
+    "original": "merch-banner.png",
+    "original_bytes": 2341742,
+    "saving": 85.6
+  },
+  {
+    "asset": "mrs-wolfie-banner-768.webp",
+    "width": 768,
+    "height": 307,
+    "bytes": 53574,
+    "original": "mrs-wolfie-banner.png",
+    "original_bytes": 2363586,
+    "saving": 97.7
+  },
+  {
+    "asset": "mrs-wolfie-banner-1983.webp",
+    "width": 1983,
+    "height": 793,
+    "bytes": 216836,
+    "original": "mrs-wolfie-banner.png",
+    "original_bytes": 2363586,
+    "saving": 90.8
+  },
+  {
+    "asset": "pack-banner-768.webp",
+    "width": 768,
+    "height": 432,
+    "bytes": 138640,
+    "original": "pack-banner.jpeg",
+    "original_bytes": 414708,
+    "saving": 66.6
+  },
+  {
+    "asset": "sponsors-banner-768.webp",
+    "width": 768,
+    "height": 288,
+    "bytes": 87914,
+    "original": "sponsors-banner.png",
+    "original_bytes": 2562670,
+    "saving": 96.6
+  },
+  {
+    "asset": "sponsors-banner-2048.webp",
+    "width": 2048,
+    "height": 768,
+    "bytes": 386752,
+    "original": "sponsors-banner.png",
+    "original_bytes": 2562670,
+    "saving": 84.9
+  },
+  {
+    "asset": "team-wolfpack-banner-new-768.webp",
+    "width": 768,
+    "height": 288,
+    "bytes": 109290,
+    "original": "team-wolfpack-banner-new.png",
+    "original_bytes": 3066038,
+    "saving": 96.4
+  },
+  {
+    "asset": "team-wolfpack-banner-new-2046.webp",
+    "width": 2046,
+    "height": 768,
+    "bytes": 522492,
+    "original": "team-wolfpack-banner-new.png",
+    "original_bytes": 3066038,
+    "saving": 83
+  },
+  {
+    "asset": "pack-banner-1440.webp",
+    "width": 1440,
+    "height": 810,
+    "bytes": 351142,
+    "original": "pack-banner.jpeg",
+    "original_bytes": 414708,
+    "saving": 15.3
+  }
+]
