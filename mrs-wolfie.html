@@ -2032,6 +2032,7 @@ THE VENUE
 <!-- NEW FIREBASE COMPLETED FIGHTS APPEAR HERE -->
 
 <div id="firebasePastFights"></div>
+<p id="wolfieHistoryStatus" role="status"></p>
 
 </section>
 
@@ -2054,6 +2055,7 @@ WHAT'S NEXT
 
 <div
   id="fightDatabaseStatus"
+  role="status"
   class="fight-database-status"
 >
 ● CONNECTING TO FIGHT DATABASE...
@@ -2072,6 +2074,10 @@ LOADING UPCOMING FIGHTS...
 
 </div>
 
+<div id="wolfiePostponedSection" hidden>
+  <h3 class="section-title">POSTPONED FIGHTS</h3>
+  <div id="wolfiePostponedFights"></div>
+</div>
 </section>
 
 
@@ -2229,6 +2235,8 @@ import {
   onValue
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
+import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
 
@@ -2267,6 +2275,7 @@ const auth =
 
 const database =
   getDatabase(firebaseApp);
+const sharedFightFirestore = getFirestore(firebaseApp);
 
 
 /* Public personal profile is keyed by the verified official member's UID.
@@ -2788,13 +2797,14 @@ function venueDetails(fight){
 ========================================= */
 
 function renderUpcoming(fight){
+  const postponed = String(fight.status || "").toUpperCase() === "POSTPONED";
 
   return `
     <div class="upcoming">
 
       <div class="upcoming-badge">
         <span class="upcoming-dot"></span>
-        UPCOMING
+        ${postponed ? "POSTPONED" : "UPCOMING"}
       </div>
 
       <div class="event-name">
@@ -2906,258 +2916,154 @@ function renderCompleted(fight){
 }
 
 
-/* =========================================
-   LIVE FIGHT DATABASE
-========================================= */
-
-onValue(
-  ref(
-    database,
-    "fights"
-  ),
-
-  function(snapshot){
-
-    const upcoming = [];
-    const completed = [];
-
-
-    snapshot.forEach(
-      function(childSnapshot){
-
-        const fight =
-          childSnapshot.val();
-
-        if(!fight){
-          return;
-        }
-
-        const fighterId =
-          String(
-            fight.fighterId || ""
-          )
-          .trim()
-          .toLowerCase();
-
-        const status =
-          String(
-            fight.status || ""
-          )
-          .trim()
-          .toLowerCase();
-
-        if(
-          fighterId !==
-          "mrs-wolfie"
-        ){
-          return;
-        }
-
-        if(
-          status ===
-          "upcoming"
-        ){
-
-          upcoming.push({
-            id:
-              childSnapshot.key,
-
-            ...fight
-          });
-
-        }
-
-        if(
-          status ===
-          "completed" &&
-          String(
-            fight.result || ""
-          ).trim()
-        ){
-
-          completed.push({
-            id:
-              childSnapshot.key,
-
-            ...fight
-          });
-
-        }
-
-      }
-    );
-
-
-    /* =====================================
-       SORT UPCOMING
-    ===================================== */
-
-    upcoming.sort(
-      function(a,b){
-
-        return (
-          fightTime(a) -
-          fightTime(b)
-        );
-
-      }
-    );
-
-
-    /* =====================================
-       SORT COMPLETED
-    ===================================== */
-
-    completed.sort(
-      function(a,b){
-
-        return (
-          fightTime(a) -
-          fightTime(b)
-        );
-
-      }
-    );
-
-
-    /* =====================================
-       DATABASE STATUS
-    ===================================== */
-
-    fightDatabaseStatus.className =
-      "fight-database-status";
-
-    fightDatabaseStatus.textContent =
-      "● LIVE • FIGHT DATABASE CONNECTED";
-
-
-    /* =====================================
-       UPCOMING FIGHTS
-    ===================================== */
-
-    if(upcoming.length){
-
-      upcomingContainer.innerHTML =
-        upcoming
-          .map(
-            renderUpcoming
-          )
-          .join("");
-
-    }else{
-
-      upcomingContainer.innerHTML =
-        `
-          <div class="upcoming">
-
-            <div class="event-name">
-              NO UPCOMING FIGHTS CURRENTLY SCHEDULED
-            </div>
-
-          </div>
-        `;
-
-    }
-
-
-    /* =====================================
-       COMPLETED FIGHTS
-    ===================================== */
-
-    pastContainer.innerHTML =
-      completed
-        .map(
-          renderCompleted
-        )
-        .join("");
-
-
-    /* =====================================
-       BOXING RECORD
-
-       EXISTING HISTORICAL RECORD:
-       1 WIN
-       2 LOSSES
-       0 DRAWS
-
-       NEW FIREBASE RESULTS ARE ADDED
-       TO THIS EXISTING RECORD.
-    ===================================== */
-
-    let wins = 1;
-    let losses = 2;
-    let draws = 0;
-
-
-    completed.forEach(
-      function(fight){
-
-        const result =
-          String(
-            fight.result || ""
-          )
-          .trim()
-          .toUpperCase();
-
-
-        if(result === "WIN"){
-          wins++;
-        }
-
-
-        if(result === "LOSS"){
-          losses++;
-        }
-
-
-        if(result === "DRAW"){
-          draws++;
-        }
-
-      }
-    );
-
-
-    winsCount.textContent =
-      String(wins);
-
-    lossesCount.textContent =
-      String(losses);
-
-    drawsCount.textContent =
-      String(draws);
-
-  },
-
-
-  function(error){
-
-    console.error(
-      "Fight database error:",
-      error
-    );
-
-
-    fightDatabaseStatus.className =
-      "fight-database-status error";
-
-    fightDatabaseStatus.textContent =
-      "FIGHT DATABASE COULD NOT BE LOADED";
-
-
-    upcomingContainer.innerHTML =
-      `
-        <div class="upcoming">
-
-          <div class="event-name">
-            UPCOMING FIGHTS COULD NOT BE LOADED
-          </div>
-
-        </div>
-      `;
-
+/* V46 PROFILE SHARED FIGHTS START */
+function normalizeProfileMrsWolfieFight(id, fight) {
+
+  if (!fight || typeof fight !== "object") {
+    return null;
   }
-);
+
+  const status = String(
+    fight.status || "UPCOMING"
+  ).trim().toUpperCase();
+
+  if (
+    status !== "UPCOMING" &&
+    status !== "POSTPONED"
+  ) {
+    return null;
+  }
+
+  const opponent = String(
+    fight.opponent || "TBA"
+  ).trim() || "TBA";
+
+  const rawDate = String(
+    fight.date || fight.fightDate || ""
+  ).trim();
+
+  const dateIsTBA =
+    !rawDate ||
+    rawDate.toUpperCase() === "TBA";
+
+  const parsedDate = dateIsTBA
+    ? NaN
+    : Date.parse(rawDate);
+
+  return {
+    ...fight,
+
+    id: "firestore-mrs-wolfie-" + id,
+    source: "mrsWolfieFights",
+
+    fighterId: "mrs-wolfie",
+    fighterName: "MRS WOLFIE",
+    team: "TEAM WOLFIE",
+
+    status: status,
+    opponent: opponent,
+
+    fightDate: dateIsTBA ? "" : rawDate,
+    date: dateIsTBA ? "" : rawDate,
+
+    displayDate: String(
+      fight.displayDate ||
+      (dateIsTBA ? "DATE TBA" : "")
+    ).trim(),
+
+    eventName: String(
+      fight.eventName ||
+      fight.event ||
+      fight.promotion ||
+      "FIGHT NIGHT"
+    ).trim(),
+
+    fightType: String(
+      fight.fightTitle ||
+      fight.fightType ||
+      fight.type ||
+      ""
+    ).trim(),
+
+    fighterImage: String(
+      fight.fighterImage || ""
+    ).trim(),
+
+    opponentImage: String(
+      fight.opponentImage || ""
+    ).trim(),
+
+    dateTimestamp: Number.isFinite(parsedDate)
+      ? parsedDate
+      : Number.MAX_SAFE_INTEGER
+  };
+}
+function isPastMrsWolfieFightDate(f) {
+  if(f.dateTba===true)return false;
+  const raw=String(f.date||f.fightDate||"").trim();
+  const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  if(!match)return false;
+  const date=match[1]+"-"+match[2]+"-"+match[3],parsed=new Date(date+"T00:00:00Z");
+  if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return false;
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const today=["year","month","day"].map(type=>parts.find(p=>p.type===type).value).join("-");
+  return date<today;
+}
+function selectProfileAnnouncedFights(records){
+ const announced=records.filter(f=>f.status==="UPCOMING"&&!isPastMrsWolfieFightDate(f)).sort((a,b)=>fightTime(a)-fightTime(b));
+ const postponed=records.filter(f=>f.status==="POSTPONED").sort((a,b)=>fightTime(b)-fightTime(a));
+ return {announced,postponed};
+}
+function renderProfileAnnouncedFights(records,error=false){
+ const {announced,postponed}=selectProfileAnnouncedFights(records);
+ const section=document.getElementById("wolfiePostponedSection");
+ const list=document.getElementById("wolfiePostponedFights");
+ fightDatabaseStatus.className="fight-database-status"+(error?" error":"");
+ fightDatabaseStatus.textContent=error?"FIGHT DATABASE COULD NOT BE LOADED":"● LIVE • FIGHT DATABASE CONNECTED";
+ upcomingContainer.innerHTML=error?'<div class="upcoming"><div class="event-name">UPCOMING FIGHTS COULD NOT BE LOADED</div></div>':announced.length?announced.map(renderUpcoming).join(""):'<div class="upcoming"><div class="event-name">NO UPCOMING FIGHTS CURRENTLY SCHEDULED</div></div>';
+ section.hidden=error||!postponed.length;
+ list.innerHTML=error?"":postponed.map(renderUpcoming).join("");
+}
+/* V46 PROFILE SHARED FIGHTS END */
+onSnapshot(query(collection(sharedFightFirestore,"mrsWolfieFights"),where("published","==",true)),snapshot=>{
+ const records=[];
+ snapshot.forEach(doc=>{
+  const data=doc.data();
+  if(data?.published!==true)return;
+  const fight=normalizeProfileMrsWolfieFight(doc.id,data);
+  if(fight)records.push(fight);
+ });
+ renderProfileAnnouncedFights(records);
+},error=>{
+ console.error("Mrs Wolfie announced fight listener error:",error);
+ renderProfileAnnouncedFights([],true);
+});
+
+// RTDB is retained only for completed historical results and existing record totals.
+onValue(ref(database,"fights"),snapshot=>{
+ const completed=[];
+ snapshot.forEach(child=>{
+  const fight=child.val();
+  if(!fight||String(fight.fighterId||"").trim().toLowerCase()!=="mrs-wolfie")return;
+  if(String(fight.status||"").trim().toLowerCase()==="completed"&&String(fight.result||"").trim())completed.push({id:child.key,...fight});
+ });
+ completed.sort((a,b)=>fightTime(a)-fightTime(b));
+ pastContainer.innerHTML=completed.map(renderCompleted).join("");
+ let wins=1,losses=2,draws=0;
+ completed.forEach(fight=>{
+  const result=String(fight.result||"").trim().toUpperCase();
+  if(result==="WIN")wins++;
+  if(result==="LOSS")losses++;
+  if(result==="DRAW")draws++;
+ });
+ winsCount.textContent=String(wins);
+ lossesCount.textContent=String(losses);
+ drawsCount.textContent=String(draws);
+ document.getElementById("wolfieHistoryStatus").textContent="";
+},error=>{
+ console.error("Mrs Wolfie historical result listener error:",error);
+ document.getElementById("wolfieHistoryStatus").textContent="Additional fight history could not be refreshed.";
+});
 
 </script>
 

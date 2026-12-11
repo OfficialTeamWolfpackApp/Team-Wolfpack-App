@@ -3466,6 +3466,18 @@ document.querySelectorAll("[data-ticket-filter]").forEach(button=>button.addEven
 }));
 // WOLFPACK TICKET CENTRE END
 
+function isPastMrsWolfieFightDate(f) {
+  if(f.dateTba===true)return false;
+  const raw=String(f.date||f.fightDate||"").trim();
+  const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  if(!match)return false;
+  const date=match[1]+"-"+match[2]+"-"+match[3],parsed=new Date(date+"T00:00:00Z");
+  if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return false;
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const today=["year","month","day"].map(type=>parts.find(p=>p.type===type).value).join("-");
+  return date<today;
+}
+
 function renderSharedFights() {
 
   const shared = getCombinedFightData();
@@ -3473,7 +3485,8 @@ function renderSharedFights() {
   const upcoming = shared.filter(function(fight) {
     return String(fight.status || "")
       .trim()
-      .toUpperCase() === "UPCOMING";
+      .toUpperCase() === "UPCOMING" &&
+      (!isMrsWolfieFight(fight) || !isPastMrsWolfieFightDate(fight));
   });
 
   const firestorePostponedOpponents = new Set(firestoreFights
