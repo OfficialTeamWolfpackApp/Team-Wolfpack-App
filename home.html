@@ -7533,7 +7533,7 @@ span:last-child{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -7576,7 +7576,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -7732,7 +7732,7 @@ ADMIN
   src="team-wolfpack-banner-new.png"
   class="home-banner-image"
   alt="Team Wolfpack - One Pack One Purpose"
->
+ fetchpriority="high" loading="eager" decoding="async">
 
 </section>
 
@@ -7835,7 +7835,7 @@ ADMIN
       src="zoey-james.jpg"
       class="fighter-photo"
       alt="Featured fighter"
-    >
+     decoding="async">
 
     <div class="fighter-name left">
 
@@ -9871,7 +9871,7 @@ function renderFighterStatuses(statuses) {
             src="${image}"
             alt="${name}"
             loading="lazy"
-          >
+           decoding="async">
 
           <div class="fighter-status-content">
 
@@ -10457,7 +10457,7 @@ function renderHomeUpdates(items){
                       src="${image}"
                       alt="${title}"
                       loading="lazy"
-                    >
+                     decoding="async">
                   </div>
                 `
               : ""

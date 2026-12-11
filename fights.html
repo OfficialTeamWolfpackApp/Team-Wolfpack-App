@@ -2170,7 +2170,7 @@ body.menu-open{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -2214,7 +2214,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -2372,7 +2372,7 @@ ADMIN
   src="fights-banner.png"
   class="fights-banner-image"
   alt="Team Wolfpack Fight Night - One Pack One Purpose"
->
+ fetchpriority="high" loading="eager" decoding="async">
 
 </section>
 
@@ -2946,7 +2946,7 @@ function renderFightCard(fight){
   <img
     src="${fighterImage}"
     alt="${escapeHTML(fighterName)}"
-  >
+   decoding="async">
 
   <div class="fight-photo-nameplate">
 
@@ -3048,7 +3048,7 @@ ${renderTicketInformation(fight)}
             alt="${escapeHTML(opponent)}"
             loading="eager"
             onerror="if(!this.dataset.fallback){this.dataset.fallback='1';console.error('Opponent image failed:',this.currentSrc);this.src='./icon-512.png';}"
-          >
+           decoding="async">
 <div class="fight-photo-nameplate">
 
   <div class="fight-photo-name fire">
