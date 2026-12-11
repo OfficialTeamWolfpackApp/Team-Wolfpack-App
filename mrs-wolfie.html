@@ -1436,6 +1436,14 @@ body.menu-open{
 /* Public personal details — separately maintained by the verified official member. */
 .personal-details-card{padding:20px;border:1px solid rgba(103,220,255,.3);border-left:3px solid #67dcff;border-right:3px solid #ff751c;border-radius:15px;background:linear-gradient(110deg,rgba(0,30,42,.94),rgba(5,5,5,.96) 50%,rgba(48,15,0,.94));overflow-wrap:anywhere}
 .personal-detail-row{margin:0 0 16px}.personal-detail-row:last-child{margin-bottom:0}.personal-detail-label{display:block;color:#ff9d59;font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:6px}.personal-detail-value{color:#eafaff;font-size:14px;line-height:1.65;white-space:pre-wrap}.personal-social-links{display:flex;flex-wrap:wrap;gap:9px}.personal-social-links a{display:inline-block;padding:10px 13px;border:1px solid #67dcff;border-radius:9px;color:#eafaff;text-decoration:none;font-size:12px;font-weight:800}.personal-social-links a:hover{border-color:#ff751c}
+
+/* V46 Team Wolfie integration */
+.wolfie-integration{margin:0 0 24px;padding:16px;border:1px solid #67dcff66;border-radius:15px;background:#101923;color:#f3f7fb;box-sizing:border-box;min-width:0}
+.wolfie-integration h2{font-size:18px;margin:0 0 8px;color:#67dcff;overflow-wrap:anywhere}
+.wolfie-integration p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#d4dfe8}
+.wolfie-integration-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
+.wolfie-integration-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;box-sizing:border-box;border:1px solid #67dcff80;border-radius:9px;color:#fff;background:#182b3a;text-decoration:none;font-size:13px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.wolfie-integration-links a:focus-visible{outline:3px solid #ff91c9;outline-offset:3px}
 </style>
 
 </style>
@@ -1730,6 +1738,18 @@ FIGHTER INFORMATION
 </section>
 
 
+<section class="wolfie-integration" aria-labelledby="wolfieProfileHubTitle">
+  <h2 id="wolfieProfileHubTitle">FOLLOW TEAM WOLFIE</h2>
+  <p>Mrs Wolfie is Team Wolfpack's current fighter. Explore her fight information, support the team or visit her dedicated app.</p>
+  <div class="wolfie-integration-links">
+    <a href="#wolfieUpcomingTitle">UPCOMING FIGHTS</a>
+    <a href="#wolfieHistoryTitle">FIGHT HISTORY</a>
+    <a href="pack.html">MEET THE PACK</a>
+    <a href="sponsors.html">SPONSORS &amp; SUPPORTERS</a>
+    <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">MRS WOLFIE APP (NEW TAB) ↗</a>
+  </div>
+</section>
+
 <!-- Verified official member's self-managed public information -->
 <section class="section" id="wolfiePersonalSection" hidden aria-labelledby="wolfiePersonalTitle">
   <div class="section-kicker">FROM MRS WOLFIE</div>
@@ -1895,7 +1915,7 @@ FIGHT RECORD
 FIGHT HISTORY
 </div>
 
-<h2 class="section-title">
+<h2 class="section-title" id="wolfieHistoryTitle">
 <span class="ice">PAST</span>
 <span class="fire">EVENTS</span>
 </h2>
@@ -2026,7 +2046,7 @@ THE VENUE
 WHAT'S NEXT
 </div>
 
-<h2 class="section-title">
+<h2 class="section-title" id="wolfieUpcomingTitle">
 <span class="ice">UPCOMING</span>
 <span class="fire">FIGHTS</span>
 </h2>
