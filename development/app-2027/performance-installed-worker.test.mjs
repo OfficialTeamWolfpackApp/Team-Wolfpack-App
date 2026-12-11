@@ -36,7 +36,7 @@ const server=createServer((req,res)=>{
  if(Object.hasOwn(icons,name))return send("image/png",icons[name]);
  if(name==="sdk-stub.js")return send("application/javascript","self.firebase={initializeApp(){},messaging(){return {onBackgroundMessage(){}}}};");
  if(Object.hasOwn(assets,name))return send("image/webp",assets[name]);
- if(name==="test.html")return send("text/html","<!doctype html><title>Isolated worker test</title>");
+ if(name==="test.html")return send("text/html","<!doctype html><title>Isolated worker test</title><link rel=\"icon\" href=\"data:,\">");
  if(Object.hasOwn(actual,name))return send(name.endsWith(".js")?"application/javascript":name.endsWith(".css")?"text/css":"text/html; charset=utf-8",actual[name]);
  if(/^[a-zA-Z0-9._/-]*$/.test(name))return send("text/plain","Fixture:"+name);
  res.writeHead(404).end();
@@ -51,12 +51,14 @@ try{
  const page=await context.newPage();await page.goto(origin+"/test.html");
  await page.evaluate(async()=>{await caches.open("unrelated-cache");await navigator.serviceWorker.register("/service-worker.js");await navigator.serviceWorker.ready;});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await page.waitForLoadState("networkidle");
  assert.ok((await page.evaluate(()=>caches.keys())).includes(previousVersion));
  await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V48_ACCOUNT"));},previousVersion);
  requestCounts.clear();servedWorker=source;
  await page.evaluate(async()=>{window.v49ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v49ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
- await page.waitForFunction(async version=>(await caches.keys()).includes(version)&&!(await caches.keys()).includes("team-wolfpack-v48-accountsecurity2027")&&window.v49ControllerChanged&&!!navigator.serviceWorker.controller,version);
- const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion));
+ await page.waitForFunction(async version=>{const keys=await caches.keys();return keys.includes(version)&&!keys.includes("team-wolfpack-v48-accountsecurity2027")&&window.v49ControllerChanged&&!!navigator.serviceWorker.controller},version);
+ await page.waitForLoadState("networkidle");
+ const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V48 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
  const installedManifest=await page.evaluate(async()=>{const r=await fetch("/manifest.json");return {status:r.status,body:await r.json()}});assert.equal(installedManifest.status,200);assert.deepEqual(installedManifest.body,pwaManifest);
  // Only fetch page source; never execute candidate page scripts or live Firebase logic.
  const paths=[...candidatePages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html"];
