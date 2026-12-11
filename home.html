@@ -7502,6 +7502,8 @@ span:last-child{
 @media(prefers-reduced-motion:reduce){
   #homeQuickAccess .quick-access-link{transition:none;transform:none}
 }
+
+.notification-guidance{width:100%;flex:1 1 100%;border:1px solid #67dcff55;border-radius:10px;padding:12px;background:#0b1c28;text-align:left;overflow-wrap:anywhere}.notification-guidance summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:12px;color:#a8e8ff}.notification-guidance p{font-size:12px;line-height:1.6;color:#d3e3ec;margin:9px 0}.notification-banner-option{display:flex;gap:9px;align-items:center;min-height:44px;font-size:13px;color:#eafbff}.notification-banner-option input{width:21px;height:21px;accent-color:#67dcff;flex:none}.notification-guidance a{display:inline-flex;align-items:center;min-height:44px;color:#a8e8ff;font-size:12px;font-weight:bold}.notification-guidance :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}
 </style>
 
 <link rel="stylesheet" href="wolfpack-home-countdown.css">
@@ -7762,7 +7764,7 @@ ADMIN
 
     <div
       id="notificationText"
-      class="notification-text"
+      class="notification-text" role="status" aria-live="polite"
     >
       Enable notifications for Team Wolfpack updates.
     </div>
@@ -7777,6 +7779,7 @@ ADMIN
     ENABLE
   </button>
 
+<details class="notification-guidance"><summary>NOTIFICATION SETTINGS &amp; HELP</summary><p>Browser permission and saved device registration are different. Use the notification button above to complete or retry registration. Receiving a push message depends on the browser, device and network.</p><p>To stop browser push notifications, use your browser or device site-notification settings. This does not delete your Team Wolfpack account. Changing the in-app banner preference below does not change push delivery.</p><div id="notificationLocalSettings" hidden><label class="notification-banner-option"><input type="checkbox" id="notificationBannerPreference" checked> Show notification banners while using this app</label><p id="notificationPreferenceStatus" role="status">Banners enabled on this browser.</p></div><a href="updates.html">VIEW LIVE UPDATES ↗</a></details>
 <!-- LIKE & SHARE BUTTONS INSIDE NOTIFICATIONS -->
 
 <div class="wolfpack-support-buttons">
@@ -8622,12 +8625,7 @@ import {
   query as firestoreQuery, where
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 
-import {
-  getMessaging,
-  getToken,
-  onMessage,
-  isSupported
-} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-messaging.js";  
+  
 
 const firebaseConfig = {
 
@@ -9224,8 +9222,7 @@ if (wolfpackLikeButton) {
 
 }
 
-  const VAPID_KEY =
-  "BFiQ3IfeNlorv_csTQPN0qD7MKDu-98GjjPzxL7x5AK3sJmxlZyA6dGpDD9uEUpkxWlNZv4jQ37QdnvRTQckRrg";
+  
 
 const ADMIN_UIDS =
   new Set([
@@ -10599,412 +10596,7 @@ onValue(
    TEAM WOLFPACK NOTIFICATIONS
 ========================================= */
 
-const notificationButton =
-  document.getElementById("notificationButton");
 
-const notificationText =
-  document.getElementById("notificationText");
-
-
-async function updateNotificationUI(){
-
-  if(
-    !notificationButton ||
-    !notificationText
-  ){
-    return;
-  }
-
-  if(!("Notification" in window)){
-
-    notificationButton.textContent =
-      "NOT SUPPORTED";
-
-    notificationButton.disabled =
-      true;
-
-    notificationText.textContent =
-      "Notifications are not supported on this device.";
-
-    return;
-  }
-
-
-  notificationButton.classList.remove(
-    "enabled"
-  );
-
-
-  if(
-    Notification.permission ===
-    "granted"
-  ){
-
-    notificationButton.textContent =
-      "ENABLED ✓";
-
-    notificationButton.disabled =
-      false;
-
-    notificationButton.classList.add(
-      "enabled"
-    );
-
-    notificationText.textContent =
-      "Team Wolfpack notifications are enabled.";
-
-    return;
-  }
-
-
-  if(
-    Notification.permission ===
-    "denied"
-  ){
-
-    notificationButton.textContent =
-      "BLOCKED";
-
-    notificationButton.disabled =
-      true;
-
-    notificationText.textContent =
-      "Notifications are blocked in your browser settings.";
-
-    return;
-  }
-
-
-  notificationButton.textContent =
-    "ENABLE";
-
-  notificationButton.disabled =
-    false;
-
-  notificationText.textContent =
-    "Enable notifications for Team Wolfpack updates.";
-
-}
-
-
-/* =========================================
-   ENABLE NOTIFICATIONS
-========================================= */
-
-async function enableNotifications(){
-
-  if(
-    !notificationButton ||
-    !notificationText
-  ){
-    return;
-  }
-
-  try{
-
-    notificationButton.disabled =
-      true;
-
-    notificationButton.textContent =
-      "SETTING UP...";
-
-
-    const supported =
-      await isSupported();
-
-
-    if(!supported){
-
-      notificationButton.textContent =
-        "NOT SUPPORTED";
-
-      notificationButton.disabled =
-        true;
-
-      notificationText.textContent =
-        "Firebase notifications are not supported on this device.";
-
-      return;
-    }
-
-
-    const permission =
-      await Notification.requestPermission();
-
-
-    if(
-      permission !==
-      "granted"
-    ){
-
-      notificationButton.disabled =
-        false;
-
-      await updateNotificationUI();
-
-      return;
-    }
-
-
-    const registration =
-      await navigator.serviceWorker.register(
-        "./service-worker.js"
-      );
-
-
-    await navigator.serviceWorker.ready;
-
-
-    const messaging =
-      getMessaging(firebaseApp);
-
-
-    const token =
-      await getToken(
-        messaging,
-        {
-          vapidKey:
-            VAPID_KEY,
-
-          serviceWorkerRegistration:
-            registration
-        }
-      );
-
-
-    if(!token){
-
-      throw new Error(
-        "No Firebase messaging token returned."
-      );
-
-    }
-
-
-    console.log(
-      "Team Wolfpack notification token created successfully."
-    );
-
-
-    window.teamWolfpackFCMToken =
-      token;
-
-
-    notificationButton.disabled =
-      false;
-
-
-    await updateNotificationUI();
-
-
-  }catch(error){
-
-    console.error(
-      "Notification setup error:",
-      error
-    );
-
-
-    notificationButton.disabled =
-      false;
-
-    notificationButton.textContent =
-      "TRY AGAIN";
-
-    notificationText.textContent =
-      "Notifications could not be enabled. Please try again.";
-
-  }
-
-}
-
-
-/* =========================================
-   RESTORE NOTIFICATIONS
-========================================= */
-
-async function restoreNotifications(){
-
-  await updateNotificationUI();
-
-
-  if(
-    !("Notification" in window)
-  ){
-    return;
-  }
-
-
-  if(
-    Notification.permission !==
-    "granted"
-  ){
-    return;
-  }
-
-
-  try{
-
-    const supported =
-      await isSupported();
-
-
-    if(!supported){
-
-      console.error(
-        "Firebase Messaging is not supported."
-      );
-
-      return;
-    }
-
-
-    console.log(
-      "Firebase Messaging supported:",
-      supported
-    );
-
-
-    const registration =
-      await navigator.serviceWorker.register(
-        "./service-worker.js"
-      );
-
-
-    await navigator.serviceWorker.ready;
-
-
-    const messaging =
-      getMessaging(firebaseApp);
-
-
-    const token =
-      await getToken(
-        messaging,
-        {
-          vapidKey:
-            VAPID_KEY,
-
-          serviceWorkerRegistration:
-            registration
-        }
-      );
-
-
-    if(!token){
-
-      throw new Error(
-        "No Firebase messaging token returned."
-      );
-
-    }
-
-
-    console.log(
-      "Team Wolfpack notification token restored successfully."
-    );
-
-
-    window.teamWolfpackFCMToken =
-      token;
-
-
-    await updateNotificationUI();
-
-
-  }catch(error){
-
-    console.error(
-      "Notification restore error:",
-      error
-    );
-
-  }
-
-}
-
-
-/* =========================================
-   NOTIFICATION BUTTON
-========================================= */
-
-if(notificationButton){
-
-  notificationButton.addEventListener(
-    "click",
-    async () => {
-
-      notificationButton.disabled = true;
-      notificationButton.textContent = "SETTING UP...";
-
-      try {
-
-        if (
-          !window.TeamWolfpackNotifications ||
-          typeof window.TeamWolfpackNotifications.enable !== "function"
-        ) {
-          throw new Error(
-            "Notification system is not ready."
-          );
-        }
-
-        const result =
-          await window.TeamWolfpackNotifications.enable();
-
-        if (
-          !result ||
-          result.success !== true
-        ) {
-          throw new Error(
-            result?.reason ||
-            "Notification registration failed."
-          );
-        }
-
-        await updateNotificationUI();
-
-      } catch (error) {
-
-        console.error(
-          "Team Wolfpack notification registration error:",
-          error
-        );
-
-        notificationButton.textContent = "TRY AGAIN";
-
-     if(notificationText){
-
-  const debugStatus =
-    window.TeamWolfpackNotificationDebug ||
-    "NOT STARTED";
-
-  notificationText.textContent =
-    "ERROR: " +
-    (
-      error?.message ||
-      String(error)
-    ) +
-    " | MODULE: " +
-    debugStatus;
-}
-
-      } finally {
-
-        notificationButton.disabled = false;
-
-      }
-
-    }
-  );
-
-}
-
-
-/* =========================================
-   INITIALISE NOTIFICATIONS
-========================================= */
-
-restoreNotifications();
   
 </script>
 
@@ -11172,13 +10764,16 @@ if("serviceWorker" in navigator){
     padding: 7px 8px;
   }
 }
+
+/* V45 accessible foreground banner */
+#teamWolfpackPushBanner{top:calc(12px + env(safe-area-inset-top,0px));max-height:80vh;overflow:auto}.team-wolfpack-push-content{flex-wrap:wrap}.team-wolfpack-push-text{overflow-wrap:anywhere}#teamWolfpackPushView,#teamWolfpackPushClose{min-width:44px;min-height:44px}#teamWolfpackPushView:focus-visible,#teamWolfpackPushClose:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:520px){.team-wolfpack-push-text{flex:1 1 calc(100% - 50px)}#teamWolfpackPushView{margin-left:auto}}
 </style> 
   
 <!-- TEAM WOLFPACK IN-APP NOTIFICATION -->
 <div
   id="teamWolfpackPushBanner"
-  role="alert"
-  aria-live="polite"
+  role="region"
+  aria-label="Incoming Team Wolfpack notification"
   hidden
 >
   <div class="team-wolfpack-push-content">
@@ -11187,7 +10782,7 @@ if("serviceWorker" in navigator){
       🐺
     </div>
 
-    <div class="team-wolfpack-push-text">
+    <div class="team-wolfpack-push-text" role="status" aria-live="polite" aria-atomic="true">
       <strong id="teamWolfpackPushTitle">
         TEAM WOLFPACK
       </strong>
@@ -11217,111 +10812,94 @@ if("serviceWorker" in navigator){
   
 <!-- TEAM WOLFPACK PUSH NOTIFICATIONS -->
 <script type="module" src="./notifications.js"></script>
+<script>
+// WOLFPACK NOTIFICATION STATUS START
+(function(){
+ const button=document.getElementById("notificationButton"),message=document.getElementById("notificationText");
+ if(!button||!message)return;
+ let busy=false,failed=false,loaded=document.readyState==="complete";
+ function render(){
+  const permission="Notification" in window?Notification.permission:"unsupported";
+  const api=window.TeamWolfpackNotifications;
+  let registered=false;try{registered=api?.status()?.registered===true}catch{}
+  let label,text,disabled=false;
+  if(permission==="unsupported"){label="NOT SUPPORTED";text="Notifications are not supported on this device.";disabled=true}
+  else if(permission==="denied"){label="BLOCKED";text="Notifications are blocked in your browser settings.";disabled=true}
+  else if(busy){label="SETTING UP…";text="Checking notification registration…";disabled=true}
+  else if(!api){label=loaded?"UNAVAILABLE":"LOADING…";text=loaded?"Notification setup is unavailable. Try reloading the app.":"Loading notification controls…";disabled=true}
+  else if(failed){label="TRY AGAIN";text="Registration could not be confirmed. Please try again."}
+  else if(permission==="granted"&&registered){label="REGISTERED ✓";text="This browser has a saved registration. Actual delivery is not guaranteed."}
+  else if(permission==="granted"){label="COMPLETE SETUP";text="Browser permission is granted. Complete device registration to receive notifications."}
+  else{label="ENABLE";text="Enable notifications for Team Wolfpack updates."}
+  button.textContent=label;message.textContent=text;button.disabled=disabled;button.classList.toggle("enabled",permission==="granted"&&registered&&!failed&&!busy);
+ }
+ button.addEventListener("click",async()=>{
+  if(busy||!window.TeamWolfpackNotifications)return;
+  busy=true;failed=false;render();
+  try{const result=await window.TeamWolfpackNotifications.enable();failed=result?.success!==true}
+  catch{failed=true}
+  finally{busy=false;render()}
+ });
+ window.addEventListener("teamWolfpackNotificationsReady",render);
+ window.addEventListener("teamWolfpackNotificationRegistered",()=>{failed=false;render()});
+ window.addEventListener("focus",render);document.addEventListener("visibilitychange",render);
+ window.addEventListener("load",()=>{loaded=true;render()},{once:true});render();
+})();
+// WOLFPACK NOTIFICATION STATUS END
+</script>
   
+<script>
+// WOLFPACK NOTIFICATION PREFERENCES START
+(function(){
+ const holder=document.getElementById("notificationLocalSettings"),input=document.getElementById("notificationBannerPreference"),status=document.getElementById("notificationPreferenceStatus"),key="teamWolfpackInAppBannerPreference";
+ let enabled=true;
+ function read(){try{enabled=localStorage.getItem(key)!=="off"}catch{}return enabled}
+ function show(){input.checked=enabled;status.textContent=enabled?"In-app banners enabled on this browser.":"In-app banners hidden on this browser. Browser push settings are unchanged."}
+ window.TeamWolfpackBannerEnabled=()=>enabled;
+ read();show();holder.hidden=false;
+ input.addEventListener("change",()=>{
+  enabled=input.checked;
+  try{localStorage.setItem(key,enabled?"on":"off");show()}catch{show();status.textContent+=" Preference applies only until this page is reloaded."}
+  window.dispatchEvent(new CustomEvent("teamWolfpackBannerPreferenceChanged"));
+ });
+ window.addEventListener("storage",event=>{if(event.key===key||event.key===null){read();show();window.dispatchEvent(new CustomEvent("teamWolfpackBannerPreferenceChanged"))}});
+})();
+// WOLFPACK NOTIFICATION PREFERENCES END
+</script>
 <!-- TEAM WOLFPACK FOREGROUND NOTIFICATION BANNER -->
 <script>
+// WOLFPACK NOTIFICATION BANNER START
 (() => {
-  const banner =
-    document.getElementById(
-      "teamWolfpackPushBanner"
-    );
-
-  const titleElement =
-    document.getElementById(
-      "teamWolfpackPushTitle"
-    );
-
-  const messageElement =
-    document.getElementById(
-      "teamWolfpackPushMessage"
-    );
-
-  const viewButton =
-    document.getElementById(
-      "teamWolfpackPushView"
-    );
-
-  const closeButton =
-    document.getElementById(
-      "teamWolfpackPushClose"
-    );
-
-  let targetURL =
-    "./updates.html";
-
-  let hideTimer = null;
-
-  function hideBanner() {
-    banner.hidden = true;
-
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = null;
-    }
-  }
-
-  window.addEventListener(
-    "teamWolfpackForegroundNotification",
-    (event) => {
-      const payload =
-        event.detail || {};
-
-      const data =
-        payload.data || {};
-
-      const notification =
-        payload.notification || {};
-
-      const title =
-        notification.title ||
-        data.title ||
-        "TEAM WOLFPACK";
-
-      const message =
-        notification.body ||
-        data.body ||
-        "A new Team Wolfpack update is available.";
-
-      // The foreground module resolves the destination; enforce same-origin again.
-      targetURL="./updates.html";
-      try{
-        const url=new URL(payload.targetURL||"./updates.html",window.location.href);
-        if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href;
-      }catch{}
-
-      titleElement.textContent =
-        title;
-
-      messageElement.textContent =
-        message;
-
-      banner.hidden = false;
-
-      if (hideTimer) {
-        clearTimeout(hideTimer);
-      }
-
-      hideTimer =
-        setTimeout(
-          hideBanner,
-          10000
-        );
-    }
-  );
-
-  viewButton.addEventListener(
-    "click",
-    () => {
-      window.location.href =
-        targetURL;
-    }
-  );
-
-  closeButton.addEventListener(
-    "click",
-    hideBanner
-  );
+ const banner=document.getElementById("teamWolfpackPushBanner"),titleElement=document.getElementById("teamWolfpackPushTitle"),messageElement=document.getElementById("teamWolfpackPushMessage"),viewButton=document.getElementById("teamWolfpackPushView"),closeButton=document.getElementById("teamWolfpackPushClose");
+ let targetURL="./updates.html",previousFocus=null;
+ function limit(value,fallback,max){const text=typeof value==="string"?value.trim():"";return !text?fallback:text.length>max?text.slice(0,max-1)+"…":text}
+ function hideBanner(){
+  const hadFocus=banner.contains(document.activeElement);
+  banner.hidden=true;
+  if(hadFocus&&previousFocus?.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
+  previousFocus=null;
+ }
+ window.addEventListener("teamWolfpackBannerPreferenceChanged",()=>{if(window.TeamWolfpackBannerEnabled?.()===false)hideBanner()});
+ window.addEventListener("teamWolfpackForegroundNotification",event=>{
+  if(window.TeamWolfpackBannerEnabled?.()===false)return;
+  const payload=event.detail||{},data=payload.data||{},notification=payload.notification||{};
+  targetURL="./updates.html";
+  try{
+   const base=window.location.href,url=new URL(payload.targetURL||"./updates.html",base);
+   const allowed=["","index.html","home.html","updates.html","fights.html","pack.html","mrs-wolfie.html","mr-wolfie.html","greig-sloan.html","gallery.html","merch.html","sponsors.html","live.html","contact.html","socials.html","about.html","sponsorship-application.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","partnership-recognition.html"];
+   const validQuery=!url.search||(url.pathname.endsWith("/updates.html")&&[...url.searchParams.keys()].every(key=>key==="update")&&url.searchParams.getAll("update").length===1&&/^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get("update")));
+   if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password&&allowed.some(page=>new URL("./"+page,base).pathname===url.pathname)&&validQuery&&(!url.hash||/^#[A-Za-z0-9_-]{1,100}$/.test(url.hash)))targetURL=url.href;
+  }catch{}
+  titleElement.textContent=limit(notification.title||data.title,"TEAM WOLFPACK",120);
+  messageElement.textContent=limit(notification.body||data.body,"A new Team Wolfpack update is available.",500);
+  if(banner.hidden)previousFocus=document.activeElement;
+  banner.hidden=false;
+ });
+ viewButton.addEventListener("click",()=>{window.location.href=targetURL});
+ closeButton.addEventListener("click",hideBanner);
+ banner.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();hideBanner()}});
 })();
+// WOLFPACK NOTIFICATION BANNER END
 </script>
 <!-- =========================================
      TEAM WOLFPACK — SHARE APP
