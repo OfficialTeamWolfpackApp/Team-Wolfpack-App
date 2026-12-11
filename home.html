@@ -10761,13 +10761,16 @@ if("serviceWorker" in navigator){
     padding: 7px 8px;
   }
 }
+
+/* V45 accessible foreground banner */
+#teamWolfpackPushBanner{top:calc(12px + env(safe-area-inset-top,0px));max-height:80vh;overflow:auto}.team-wolfpack-push-content{flex-wrap:wrap}.team-wolfpack-push-text{overflow-wrap:anywhere}#teamWolfpackPushView,#teamWolfpackPushClose{min-width:44px;min-height:44px}#teamWolfpackPushView:focus-visible,#teamWolfpackPushClose:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:520px){.team-wolfpack-push-text{flex:1 1 calc(100% - 50px)}#teamWolfpackPushView{margin-left:auto}}
 </style> 
   
 <!-- TEAM WOLFPACK IN-APP NOTIFICATION -->
 <div
   id="teamWolfpackPushBanner"
-  role="alert"
-  aria-live="polite"
+  role="region"
+  aria-label="Incoming Team Wolfpack notification"
   hidden
 >
   <div class="team-wolfpack-push-content">
@@ -10776,7 +10779,7 @@ if("serviceWorker" in navigator){
       🐺
     </div>
 
-    <div class="team-wolfpack-push-text">
+    <div class="team-wolfpack-push-text" role="status" aria-live="polite" aria-atomic="true">
       <strong id="teamWolfpackPushTitle">
         TEAM WOLFPACK
       </strong>
@@ -10844,108 +10847,31 @@ if("serviceWorker" in navigator){
   
 <!-- TEAM WOLFPACK FOREGROUND NOTIFICATION BANNER -->
 <script>
+// WOLFPACK NOTIFICATION BANNER START
 (() => {
-  const banner =
-    document.getElementById(
-      "teamWolfpackPushBanner"
-    );
-
-  const titleElement =
-    document.getElementById(
-      "teamWolfpackPushTitle"
-    );
-
-  const messageElement =
-    document.getElementById(
-      "teamWolfpackPushMessage"
-    );
-
-  const viewButton =
-    document.getElementById(
-      "teamWolfpackPushView"
-    );
-
-  const closeButton =
-    document.getElementById(
-      "teamWolfpackPushClose"
-    );
-
-  let targetURL =
-    "./updates.html";
-
-  let hideTimer = null;
-
-  function hideBanner() {
-    banner.hidden = true;
-
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = null;
-    }
-  }
-
-  window.addEventListener(
-    "teamWolfpackForegroundNotification",
-    (event) => {
-      const payload =
-        event.detail || {};
-
-      const data =
-        payload.data || {};
-
-      const notification =
-        payload.notification || {};
-
-      const title =
-        notification.title ||
-        data.title ||
-        "TEAM WOLFPACK";
-
-      const message =
-        notification.body ||
-        data.body ||
-        "A new Team Wolfpack update is available.";
-
-      // The foreground module resolves the destination; enforce same-origin again.
-      targetURL="./updates.html";
-      try{
-        const url=new URL(payload.targetURL||"./updates.html",window.location.href);
-        if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href;
-      }catch{}
-
-      titleElement.textContent =
-        title;
-
-      messageElement.textContent =
-        message;
-
-      banner.hidden = false;
-
-      if (hideTimer) {
-        clearTimeout(hideTimer);
-      }
-
-      hideTimer =
-        setTimeout(
-          hideBanner,
-          10000
-        );
-    }
-  );
-
-  viewButton.addEventListener(
-    "click",
-    () => {
-      window.location.href =
-        targetURL;
-    }
-  );
-
-  closeButton.addEventListener(
-    "click",
-    hideBanner
-  );
+ const banner=document.getElementById("teamWolfpackPushBanner"),titleElement=document.getElementById("teamWolfpackPushTitle"),messageElement=document.getElementById("teamWolfpackPushMessage"),viewButton=document.getElementById("teamWolfpackPushView"),closeButton=document.getElementById("teamWolfpackPushClose");
+ let targetURL="./updates.html",previousFocus=null;
+ function limit(value,fallback,max){const text=typeof value==="string"?value.trim():"";return !text?fallback:text.length>max?text.slice(0,max-1)+"…":text}
+ function hideBanner(){
+  const hadFocus=banner.contains(document.activeElement);
+  banner.hidden=true;
+  if(hadFocus&&previousFocus?.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
+  previousFocus=null;
+ }
+ window.addEventListener("teamWolfpackForegroundNotification",event=>{
+  const payload=event.detail||{},data=payload.data||{},notification=payload.notification||{};
+  targetURL="./updates.html";
+  try{const url=new URL(payload.targetURL||"./updates.html",window.location.href);if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href}catch{}
+  titleElement.textContent=limit(notification.title||data.title,"TEAM WOLFPACK",120);
+  messageElement.textContent=limit(notification.body||data.body,"A new Team Wolfpack update is available.",500);
+  if(banner.hidden)previousFocus=document.activeElement;
+  banner.hidden=false;
+ });
+ viewButton.addEventListener("click",()=>{window.location.href=targetURL});
+ closeButton.addEventListener("click",hideBanner);
+ banner.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();hideBanner()}});
 })();
+// WOLFPACK NOTIFICATION BANNER END
 </script>
 <!-- =========================================
      TEAM WOLFPACK — SHARE APP
