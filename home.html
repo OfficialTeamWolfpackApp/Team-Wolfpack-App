@@ -10884,7 +10884,12 @@ if("serviceWorker" in navigator){
   if(window.TeamWolfpackBannerEnabled?.()===false)return;
   const payload=event.detail||{},data=payload.data||{},notification=payload.notification||{};
   targetURL="./updates.html";
-  try{const url=new URL(payload.targetURL||"./updates.html",window.location.href);if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href}catch{}
+  try{
+   const base=window.location.href,url=new URL(payload.targetURL||"./updates.html",base);
+   const allowed=["","index.html","home.html","updates.html","fights.html","pack.html","mrs-wolfie.html","mr-wolfie.html","greig-sloan.html","gallery.html","merch.html","sponsors.html","live.html","contact.html","socials.html","about.html","sponsorship-application.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","partnership-recognition.html"];
+   const validQuery=!url.search||(url.pathname.endsWith("/updates.html")&&[...url.searchParams.keys()].every(key=>key==="update")&&url.searchParams.getAll("update").length===1&&/^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get("update")));
+   if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password&&allowed.some(page=>new URL("./"+page,base).pathname===url.pathname)&&validQuery&&(!url.hash||/^#[A-Za-z0-9_-]{1,100}$/.test(url.hash)))targetURL=url.href;
+  }catch{}
   titleElement.textContent=limit(notification.title||data.title,"TEAM WOLFPACK",120);
   messageElement.textContent=limit(notification.body||data.body,"A new Team Wolfpack update is available.",500);
   if(banner.hidden)previousFocus=document.activeElement;
