@@ -19,21 +19,21 @@ const browser=await chromium.launch({headless:true,...(process.env.WOLFPACK_CHRO
 const controls={"home.html":"#notificationButton","sponsors.html":"#packageCategory,#packageSearch,#packageClear,#showcaseSearch,#showcaseClear","fights.html":"[data-ticket-filter]","merch.html":"#merchCategory,#merchSearch,#merchClear,#topName,#topEdition,#topRole","gallery.html":"#liveGallerySearch,#clearGallerySearch,.live-filter"};
 try{
  for(const width of [320,375,430,700]){
-  const page=await browser.newPage({viewport:{width,height:820},reducedMotion:"reduce"});
-  await page.route("**/*",r=>r.abort());
   for(const name of names){
+   const page=await browser.newPage({viewport:{width,height:820},reducedMotion:"reduce"});
+   await page.route("**/*",r=>r.abort());
    const fixture=pages[name].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<\/body>/i,()=>"<script>"+scripts[name]+"</script></body>");
    await page.setContent(fixture);
    const open=page.locator("#menuButton"),close=page.locator("#closeMenuButton"),drawer=page.locator("#sideMenu");
    const box=await open.boundingBox();assert.ok(box&&box.width>=44&&box.height>=44,name+" open target "+width);
    assert.equal(await drawer.evaluate(e=>e.inert),true);
-   await open.click();assert.equal(await open.getAttribute("aria-expanded"),"true");assert.equal(await close.evaluate(e=>e===document.activeElement),true);
+   await open.click();assert.equal(await open.getAttribute("aria-expanded"),"true",name+" drawer open "+width);assert.equal(await close.evaluate(e=>e===document.activeElement),true);
    const c=await close.boundingBox();assert.ok(c&&c.width>=44&&c.height>=44&&c.x>=0&&c.x+c.width<=width+1,name+" close target "+width);
    for(const link of await drawer.locator(".menu-link:visible").all()){const b=await link.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,name+" menu bounds "+width);assert.ok(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+2),name+" text overflow "+width)}
    await page.keyboard.press("Escape");assert.equal(await drawer.evaluate(e=>e.inert),true);assert.equal(await open.evaluate(e=>e===document.activeElement),true);
    if(controls[name])for(const el of await page.locator(controls[name]).all()){if(!await el.isVisible())continue;const b=await el.boundingBox();assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=width+1,name+" control "+width+" "+await el.getAttribute("id")+" "+JSON.stringify(b));if(await el.evaluate(e=>e.matches("input,select,textarea")))assert.ok(await el.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=16),name+" form font")}
+   await page.close();
   }
-  await page.close();
  }
  console.log("PASS: seven menus, focus restoration, touch targets and visible form controls at 320/375/430/700. Isolated browser; no Firebase or external requests.");
 }finally{await browser.close()}
