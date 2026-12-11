@@ -1,0 +1,5 @@
+# V48 phase 14.6 — Combined security and cache validation
+
+Candidate worker: team-wolfpack-v48-accountsecurity2027. Keep public shell and versioned artwork offline behavior; retain network-only member, admin, fight, shared announcement and live enquiry routes. Same-origin GET requests carrying Authorization now bypass application CacheStorage. The simulated and installed Chromium worker tests upgrade from V47, inspect the actual six V48 runtime HTML pages, verify stale entries in old, unrelated and current caches are never served for protected routes, and test synthetic authenticated requests online and offline.
+
+All 30 existing development regression suites run together, including synthetic credential/session, administrator races, profile privacy, mobile layout and offline behavior. The installed worker uses a local fixture and a stub Firebase SDK; no live auth, backend writes, real push or production deployment. These are client-side checks, not a server authorization audit or validation of every possible browser or deployed configuration. Production review and release are separate phase 14.7.
