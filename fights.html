@@ -2139,6 +2139,20 @@ body.menu-open{
 .ticket-centre{padding:18px;margin:16px 0 24px;border:1px solid #67dcff55;border-radius:15px;background:linear-gradient(125deg,#0c202b,#0a1016 60%,#24150c)}.ticket-centre h2{font-size:clamp(19px,3vw,25px);color:#aeeaff;margin:0 0 10px}.ticket-centre-intro,.ticket-centre #ticketCentreStatus,.ticket-centre-empty{font-size:13px;line-height:1.5;color:#bdd3de}.ticket-centre-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ticket-centre-controls button{min-height:44px;padding:10px 13px;border:1px solid #4a879d;border-radius:9px;background:#102b3a;color:#eafbff;font-size:12px;font-weight:900;cursor:pointer}.ticket-centre-controls button[aria-pressed=true]{border-color:#ff8529;background:#482918}.ticket-centre-controls button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}.ticket-centre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.ticket-centre-card{padding:14px;border:1px solid #35596c;border-radius:12px;background:#08131c;min-width:0}.ticket-centre-card h3{font-size:16px;color:#fff;margin:0 0 9px;overflow-wrap:anywhere}.ticket-centre-card>p{font-size:12px;color:#becdd7;line-height:1.4;margin:6px 0;overflow-wrap:anywhere}
 .fight-event-details{margin:12px 0;border:1px solid #365c70;border-radius:10px;padding:10px;background:#0a202a}.fight-event-details summary{min-height:44px;display:flex;align-items:center;color:#a8e8ff;font-size:11px;font-weight:900;cursor:pointer;overflow-wrap:anywhere}.fight-event-details summary::before{content:"＋";margin-right:7px}.fight-event-details[open] summary::before{content:"−"}.fight-event-details dl{margin:8px 0}.fight-event-details dl>div{padding:8px 0;border-top:1px solid #ffffff19}.fight-event-details dt{font-size:10px;color:#ffb27b;font-weight:800}.fight-event-details dd{margin:4px 0 0;font-size:13px;color:#eefaff;overflow-wrap:anywhere}.event-map-link{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid #4b8da5;border-radius:9px;color:#eafbff;text-decoration:none;font-size:11px;font-weight:900;overflow-wrap:anywhere}.event-map-note{font-size:11px;color:#bed4df;line-height:1.5;margin:8px 0 0}.fight-event-details :focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 .fight-supporter-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}.fight-supporter-actions a,.fight-supporter-actions button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px;border:1px solid #4a899f;border-radius:9px;background:#102b3a;color:#eafbff;text-decoration:none;font-size:11px;font-weight:900;text-align:center;cursor:pointer;overflow-wrap:anywhere}.fight-supporter-actions p,.fight-share-status{font-size:11px;color:#bed4df;line-height:1.4;margin:0}.fight-share-status:empty{display:none}.fight-supporter-actions :focus-visible{outline:3px solid #a8edff;outline-offset:2px}
+
+/* V47 MOBILE OPTIMISATION START */
+@media(max-width:700px){
+  .menu-button,.close-menu{width:44px;height:44px;min-width:44px;min-height:44px}
+  .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}
+  .menu-link > span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .menu-section-label{font-size:10px;color:#a8b6c2;letter-spacing:1.2px}
+  .menu-website{min-height:44px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .app-bar-title{letter-spacing:.8px}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side-menu,.menu-backdrop{transition:none}}
+/* V47 MOBILE OPTIMISATION END */
+@media(max-width:700px){.live-status{font-size:11px;line-height:1.5}.event-name{font-size:12px;overflow-wrap:anywhere}[data-ticket-filter],[data-copy-fight]{min-height:44px;min-width:44px}}
 </style>
 
 </head>

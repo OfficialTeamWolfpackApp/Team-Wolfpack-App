@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/v46-isolated-browser.yml'
       - 'development/app-2027/wolfie*.test.mjs'
+      - 'development/app-2027/performance*.test.mjs'
       - 'home.html'
       - 'pack.html'
       - 'mrs-wolfie.html'
@@ -38,7 +39,7 @@ jobs:
         run: |
           export NODE_PATH="$RUNNER_TEMP/wolfie-test/node_modules"
           failed=0
-          for test in team-wolfie-navigation wolfie-shared-fights wolfie-fighter-profile wolfie-partnership-links wolfie-admin-integration wolfie-pwa wolfie-installed-worker wolfie-browser home-quick-access admin-dashboard-layout admin-dashboard-search sponsorship-admin-navigation; do
+          for test in team-wolfie-navigation wolfie-shared-fights wolfie-fighter-profile wolfie-partnership-links wolfie-admin-integration wolfie-pwa wolfie-installed-worker wolfie-browser home-quick-access admin-dashboard-layout admin-dashboard-search sponsorship-admin-navigation performance-image-loading performance-responsive-assets performance-mobile-layout; do
             echo "::group::$test"
             node "development/app-2027/$test.test.mjs" . || failed=1
             echo "::endgroup::"
