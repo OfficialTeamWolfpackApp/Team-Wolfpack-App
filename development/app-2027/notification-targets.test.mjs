@@ -18,6 +18,16 @@ for(const [payload,expected] of [
  [{data:{url:"https://user:pass@wolfpack-demo.invalid/"}},fallback],
  [{data:{url:"./updates.html?update=../bad"}},fallback],
  [{data:{updateId:"../bad"}},fallback],
+ [{data:{url:"./admin-dashboard.html"}},fallback],
+ [{data:{url:"./member-badges.html"}},fallback],
+ [{data:{url:"./supporter-account.html"}},fallback],
+ [{data:{url:"./unknown.html"}},fallback],
+ [{data:{url:"./fights.html#ticketCentre"}},base+"fights.html#ticketCentre"],
+ [{data:{url:"./updates.html?update=abc&update=def"}},fallback],
+ [{data:{url:"./updates.html?update=abc&next=admin"}},fallback],
+ [{data:{url:"./merch.html?unknown=1"}},fallback],
+ [{data:{url:"./gallery.html#bad%20hash"}},fallback],
+ [{data:{url:"./sponsorship-application.html"}},base+"sponsorship-application.html"],
  [{},fallback]
 ])assert.equal(ctx.resolveNotificationTarget(payload,base),expected);
 const handlers={},events=[],notifications=[];let background,windows=[];
@@ -34,4 +44,10 @@ windows=[{navigate:async()=>null}];await click({url:"https://evil.invalid/"});as
 assert.match(foreground,/url:resolveNotificationTarget\(payload,window.location.href\)/);
 assert.match(foreground,/targetURL:resolveNotificationTarget\(payload,window.location.href\)/);
 assert.match(home,/url.origin===window.location.origin/);
-console.log("PASS: notification target parity, direct update IDs, legacy nested payloads, same-origin routing, unsafe URL fallback, background data payload, existing-window and new-window navigation, foreground wiring. No notifications sent or Firebase access.");
+const banner=home.match(/\/\/ WOLFPACK NOTIFICATION BANNER START([\s\S]*?)\/\/ WOLFPACK NOTIFICATION BANNER END/)?.[1];assert.ok(banner);
+const ui={},listeners={},location={href:base+"home.html",origin:new URL(base).origin};
+const document={activeElement:null,getElementById:id=>ui[id]??=( {hidden:true,textContent:"",contains:()=>false,addEventListener:(name,fn)=>{ui[id][name]=fn}} )};
+const window={location,addEventListener:(name,fn)=>listeners[name]=fn};
+vm.runInNewContext(banner,{window,document,URL});
+for(const [raw,expected] of [["./admin-dashboard.html","./updates.html"],["./updates.html?update=abc",fallback+"?update=abc"],["./fights.html#ticketCentre",base+"fights.html#ticketCentre"],["./updates.html?update=abc&update=def","./updates.html"]]){location.href=base+"home.html";listeners.teamWolfpackForegroundNotification({detail:{targetURL:raw}});ui.teamWolfpackPushView.click();assert.equal(location.href,expected)}
+console.log("PASS: public destination allowlist, private and admin route rejection, duplicate query rejection, notification target parity, direct update IDs, legacy nested payloads, same-origin routing, unsafe URL fallback, background data payload, existing-window and new-window navigation, foreground wiring. No notifications sent or Firebase access.");
