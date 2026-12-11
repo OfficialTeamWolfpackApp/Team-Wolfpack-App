@@ -1385,6 +1385,7 @@ body.menu-open{
 
 }
 
+.merch-finder{margin:16px 0;padding:16px;border:1px solid #478aa4;border-radius:14px;background:#0c1b27}.merch-finder h2{font-size:19px;color:#a8e8ff;margin-bottom:8px}.merch-finder p{color:#c6d9e5;line-height:1.6;margin:8px 0}.merch-filter-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end}.merch-filter-controls label{display:block;color:#a8e8ff;font-size:11px;font-weight:800;margin-bottom:5px}.merch-filter-controls input,.merch-filter-controls select,.merch-filter-controls button{font:inherit;color:#fff;background:#112c3b;border:1px solid #478aa4;border-radius:8px;padding:8px;min-height:44px;width:100%;min-width:0}.merch-filter-controls :focus-visible,.merch-card:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}.merch-grid .merch-card[hidden],#merchFinder[hidden]{display:none!important}@media(max-width:700px){.merch-filter-controls{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 </head>
@@ -1697,6 +1698,7 @@ THE COLLECTION
      MERCH GRID
 ========================================= -->
 
+<section id="merchFinder" class="merch-finder" aria-labelledby="merchFinderTitle" hidden><h2 id="merchFinderTitle">EXPLORE THE COLLECTION</h2><p>Preview upcoming merchandise. Contact the team for confirmed prices, sizes and availability. No online ordering is available here.</p><div class="merch-filter-controls"><div><label for="merchCategory">COLLECTION</label><select id="merchCategory"><option value="">All collections</option><option value="clothing">Team clothing</option><option value="fight wear">Fight wear</option><option value="boxing wear">Boxing wear</option><option value="supporter gear">Supporter gear</option></select></div><div><label for="merchSearch">SEARCH MERCHANDISE</label><input id="merchSearch" type="search" maxlength="100" placeholder="Search the collection"></div><button id="merchClear" type="button">CLEAR FILTERS</button></div><p id="merchResults" role="status"></p></section>
 <div class="merch-grid">
 
 
@@ -2123,5 +2125,25 @@ if("serviceWorker" in navigator){
 
 </script>
 
+<script>
+// WOLFPACK MERCH FINDER START
+(function(){
+ const finder=document.getElementById("merchFinder"),category=document.getElementById("merchCategory"),search=document.getElementById("merchSearch"),results=document.getElementById("merchResults"),cards=[...document.querySelectorAll(".merch-grid .merch-card")],count=document.querySelector(".collection-count");
+ function render(){
+  const term=search.value.trim().toLowerCase();let shown=0;
+  for(const card of cards){
+   const group=card.querySelector(".product-category").textContent.trim().toLowerCase(),name=card.querySelector(".product-name").textContent,info=card.querySelector(".product-type").textContent;
+   const match=(!category.value||group===category.value)&&(!term||(name+" "+info+" "+group).toLowerCase().includes(term));
+   card.hidden=!match;if(match)shown++;
+  }
+  results.textContent=shown+" of "+cards.length+" upcoming collections shown"+(shown?"":" — no matching items. Clear filters to browse all.");
+  count.textContent=shown+" OF "+cards.length+" ITEMS";
+ }
+ category.addEventListener("change",render);search.addEventListener("input",render);
+ document.getElementById("merchClear").addEventListener("click",()=>{category.value="";search.value="";render();search.focus()});
+ finder.hidden=false;render();
+})();
+// WOLFPACK MERCH FINDER END
+</script>
 </body>
 </html>
