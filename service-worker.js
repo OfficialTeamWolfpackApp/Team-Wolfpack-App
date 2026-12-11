@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v43-partnership2027";
+  "team-wolfpack-v44-merchandise2027";
 
 
 /* =========================================================
