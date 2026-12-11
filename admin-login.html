@@ -294,6 +294,17 @@ body{
 
 
 .admin-remember{display:flex;align-items:center;gap:9px;font-size:13px;color:#d2e7f4;line-height:1.5;margin:12px 0}.admin-remember input{width:18px;height:18px;flex:0 0 18px;accent-color:#67dcff}.admin-session-help{font-size:12px;color:#b5c8d5;line-height:1.55;margin:0 0 12px}#adminSwitchAccount{margin-bottom:10px;min-height:44px}#adminSwitchAccount[hidden]{display:none!important}
+/* V49 MOBILE ACCESSIBILITY START */
+.form-label{font-size:12px;line-height:1.4;color:#c3d4dd}
+.login-subtitle,.login-message,.home-link,.login-footer{font-size:12px;line-height:1.5}
+.login-footer{color:#aabac5;overflow-wrap:anywhere}
+.home-link{color:#b5c8d5;min-height:44px;display:flex;align-items:center;justify-content:center}
+.form-input{font-size:16px;min-height:48px}
+.login-button{min-height:48px}
+.admin-remember{min-height:44px;cursor:pointer}
+.login-container :is(input,button,a):focus-visible{outline:3px solid #a8edff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.login-container *{transition:none!important;animation:none!important}}
+/* V49 MOBILE ACCESSIBILITY END */
 </style>
 
 </head>

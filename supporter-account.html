@@ -113,6 +113,12 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
 .account-overview,.account-privacy-guide{margin:16px 0;padding:16px;border:1px solid #31596f;border-radius:12px;background:#10202c;min-width:0;overflow-wrap:anywhere}.account-overview h3,.account-privacy-guide h3{color:#a6e7ff;font-size:14px;line-height:1.45;margin:0 0 12px}.account-overview-grid,.account-privacy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:0 0 12px}.account-overview-grid div,.account-privacy-grid div{min-width:0;padding:12px;border:1px solid #31596f;background:#0b1721;border-radius:9px}.account-overview dt,.account-privacy-grid strong{font-size:11px;letter-spacing:.5px;color:#b9deed;font-weight:800}.account-overview dd{margin:7px 0 0;font-size:14px;font-weight:700;color:#fff;overflow-wrap:anywhere}.account-overview dd.verified{color:#8bf3b2}.account-privacy-grid p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#d4e7ef}.account-overview button{min-height:44px}.account-overview .note,.account-privacy-guide .note{line-height:1.6}
 
 .account-privacy-draft{margin:12px 0;padding:12px;border:1px solid #47788c;border-radius:9px;background:#0b1721;color:#d4e7ef;overflow-wrap:anywhere}.account-privacy-draft strong{font-size:12px;color:#a6e7ff}.account-privacy-draft p{font-size:12px;line-height:1.55;margin:7px 0}.account-privacy-draft button{min-height:44px}
+/* V49 MOBILE ACCESSIBILITY START */
+#authPanel button,#verificationPanel button{min-height:44px}
+#authPanel label:has(input[type=checkbox]){min-height:44px;cursor:pointer}
+#authPanel :is(input,button):focus-visible,#verificationPanel button:focus-visible,#profilePanel :is(input,textarea,select,button,a):focus-visible{outline:3px solid #a8edff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#authPanel *,#verificationPanel *,#profilePanel *{transition:none!important;animation:none!important}}
+/* V49 MOBILE ACCESSIBILITY END */
 </style></head><body><main>
 <a class="back-top" href="home.html" aria-label="Back to Team Wolfpack home"><span class="back-top-arrow" aria-hidden="true">←</span><span>BACK TO TEAM WOLFPACK</span></a>
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
@@ -155,7 +161,7 @@ if(new URLSearchParams(location.search).get("mode")==="register")mode(true);
 const OFFICIAL_MEMBER_DETAILS=Object.freeze({
   "mr-wolfie":{page:"mr-wolfie.html",fallbackName:"Chris “Mr Wolfie” James",fallbackRole:"Co-Founder & Joint Owner • Manager to Team Wolfie",fallbackPhoto:"mr-wolfie.jpg",fallbackBanner:"mr-wolfie-banner.png"},
   "mrs-wolfie":{page:"mrs-wolfie.html",fallbackName:"Zoey “Mrs Wolfie” James",fallbackRole:"Co-Founder & Joint Owner • Boxer",fallbackPhoto:"zoey-james.jpg",fallbackBanner:""},
-  "greig-sloan":{page:"greig-sloan.html",fallbackName:"Greig Sloan",fallbackRole:"Boxer • Team Sloan",fallbackPhoto:"greig-sloan.jpg",fallbackBanner:""},
+  "greig-sloan":{page:"greig-sloan.html",fallbackName:"Greig Sloan",fallbackRole:"Corner Team",fallbackPhoto:"greig-sloan.jpg",fallbackBanner:""},
   "bry-kelly":{page:"bry-kelly.html",fallbackName:"Bry Kelly",fallbackRole:"Corner Team • Boxer",fallbackPhoto:"bry-kelly.jpg",fallbackBanner:""},
   "billy-burton":{page:"billy-burton.html",fallbackName:"Billy “Bossman” Burton",fallbackRole:"Corner Team • Boxer",fallbackPhoto:"billy-burton.jpg",fallbackBanner:""},
   "kelly-mcsporran":{page:"kelly-mcsporran.html",fallbackName:"Kelly “Bossgal” McSporran",fallbackRole:"Corner Team • Team Wolfie",fallbackPhoto:"kelly-mcsporran.jpeg",fallbackBanner:""},
@@ -180,20 +186,20 @@ async function syncOfficialMembership(user){
     throw new Error("A verified account is required.");
   }
 
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user||!user.emailVerified){
     throw new Error("Account changed during membership synchronisation.");
   }
 
   // Prevent simultaneous requests for the same account.
-  if(officialClaimSyncs.has(user.uid)){
-    return officialClaimSyncs.get(user.uid);
+  if(officialClaimSyncs.has(user)){
+    return officialClaimSyncs.get(user);
   }
 
   const task=(async()=>{
 
     const token=await user.getIdToken();
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user||!user.emailVerified){
       throw new Error("Account changed during membership synchronisation.");
     }
 
@@ -224,14 +230,14 @@ async function syncOfficialMembership(user){
       );
     }
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user||!user.emailVerified){
       throw new Error("Account changed during membership synchronisation.");
     }
 
     // Refresh Firebase authentication claims.
     const tokenResult=await user.getIdTokenResult(true);
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user||!user.emailVerified){
       throw new Error("Account changed during membership synchronisation.");
     }
 
@@ -252,19 +258,19 @@ async function syncOfficialMembership(user){
 
   })();
 
-  officialClaimSyncs.set(user.uid,task);
+  officialClaimSyncs.set(user,task);
 
   try{
     return await task;
   }finally{
-    officialClaimSyncs.delete(user.uid);
+    officialClaimSyncs.delete(user);
   }
 }  
 async function findOfficialIdentity(user){
  if(!user)return null;
 
 // Confirm that the correct account is still signed in.
-if(auth.currentUser?.uid!==user.uid){
+if(auth.currentUser!==user){
   throw new Error("Account changed during official identity check.");
 }
 
@@ -276,11 +282,12 @@ if(!user.emailVerified){
 // Synchronise membership against the admin-managed Firebase records.
 // If synchronisation fails, do not classify the account as a supporter.
 await syncOfficialMembership(user);
+if(auth.currentUser!==user||!user.emailVerified)throw Error("Account changed during official identity check.");
 
 // Read the refreshed Firebase authentication claims.
 const tokenResult=await user.getIdTokenResult(true);
   // Stop if the signed-in account changed during the request.
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user||!user.emailVerified){
     throw new Error("Account changed during official identity check.");
   }
 
@@ -382,7 +389,7 @@ async function loadOfficialBanner(user,info){
   const version=++officialBannerVersion;
   const fallback=safeTeamImage(officialData?.banner)||info.fallbackBanner;
   const banner=$("officialBanner");
-  const apply=url=>{if(version!==officialBannerVersion||auth.currentUser?.uid!==user.uid||officialLinkedUid!==user.uid)return;if(url){banner.src=url;banner.hidden=false}else{banner.removeAttribute("src");banner.hidden=true}};
+  const apply=url=>{if(version!==officialBannerVersion||auth.currentUser!==user||officialLinkedUid!==user.uid)return;if(url){banner.src=url;banner.hidden=false}else{banner.removeAttribute("src");banner.hidden=true}};
   try{
     const url=await getDownloadURL(storageRef(storage,"official-member-banners/"+user.uid+"/banner.webp"));
     apply(url);
@@ -418,61 +425,67 @@ function showOfficialPhoto(){
 function stopOfficialProfile(){++officialBannerVersion;if(officialUnsubscribe){officialUnsubscribe();officialUnsubscribe=null}officialLinkedUid=null;officialData=null;$("officialIdentity").hidden=true;$("uploadAvatar").classList.remove("hidden");$("officialBanner").hidden=true;$("memberBadge").textContent="🐺 PACK MEMBER";$("cardMemberRole").textContent="PACK MEMBER";$("profileTypeHeading").textContent="🐺 TEAM WOLFPACK SUPPORTER PROFILE";$("cardFooterRole").replaceChildren("🐺 ",node("strong","PACK MEMBER"));}
 function watchOfficialProfile(user){stopOfficialProfile();const info=user&&OFFICIAL_PROFILE_LINKS[user.uid];if(!info||!user.emailVerified)return;watchOfficialPersonalDetails(user);officialLinkedUid=user.uid;$("profileTypeHeading").textContent="🐺 OFFICIAL TEAM WOLFPACK MEMBER PROFILE";$("officialIdentity").hidden=false;$("officialFullProfile").href=info.page;const draw=(data={})=>{if(auth.currentUser?.uid!==user.uid||officialLinkedUid!==user.uid)return;officialData=data;const name=String(data.name||info.fallbackName),role=String(data.role||info.fallbackRole);$("officialName").textContent=name;$("officialTeam").textContent=String(data.team||"Team Wolfpack • Team Wolfie");$("officialRole").textContent=role;$("officialRepresenting").textContent=String(data.representing||"Team Wolfpack");$("officialBiography").textContent=String(data.biography||"");$("officialBiography").hidden=!data.biography;void loadOfficialBanner(user,info);$("profileName").textContent=name;$("cardMemberName").textContent=name;$("cardMemberRole").textContent=role;$("cardFooterRole").replaceChildren(info.key==="mr-wolfie"?"👑 ":"🐺 ",node("strong",info.key==="mr-wolfie"?"MANAGER":role));$("memberBadge").textContent=info.key==="mr-wolfie"?"👑 OFFICIAL TEAM • MANAGER":"🐺 OFFICIAL TEAM MEMBER";void loadAvatar(user);};draw();officialUnsubscribe=onValue(ref(db,"teamMembers/"+info.key),snap=>draw(snap.val()||{}),err=>{console.warn("Official team profile:",err);message("Official profile data unavailable; showing saved details.")});}
 
+/* V49 PROFILE MEDIA SESSION START */
+let avatarFileOwner=null,bannerFileOwner=null;
+function mediaSessionCurrent(user){return !!user&&auth.currentUser===user&&user.emailVerified===true}
 let avatarVersion=0;
 function showAvatar(url){$("avatarImage").classList.toggle("hidden",!url);$("avatarDefault").classList.toggle("hidden",!!url);$("removeAvatar").classList.toggle("hidden",!url);$("cardAvatarImage").classList.toggle("hidden",!url);$("cardAvatarDefault").classList.toggle("hidden",!!url);if(url){$("avatarImage").src=url;$("cardAvatarImage").src=url}else{$("avatarImage").removeAttribute("src");$("cardAvatarImage").removeAttribute("src")}}
 async function loadAvatar(user){
+  if(auth.currentUser!==user)return;
   const version=++avatarVersion;
   showAvatar("");if(!user)return;
   const official=!!OFFICIAL_PROFILE_LINKS[user.uid]&&user.emailVerified;
   const path=(official?"official-member-avatars/":"supporter-avatars/")+user.uid+"/profile.webp";
   try{
     const url=await getDownloadURL(storageRef(storage,path));
-    if(version===avatarVersion&&auth.currentUser?.uid===user.uid){showAvatar(url);$("removeAvatar").classList.remove("hidden");}
+    if(version===avatarVersion&&auth.currentUser===user){showAvatar(url);$("removeAvatar").classList.remove("hidden");}
   }catch(e){
-    if(official&&version===avatarVersion)showOfficialPhoto();
+    if(official&&version===avatarVersion&&auth.currentUser===user)showOfficialPhoto();
     if(e.code!=="storage/object-not-found")console.warn("Profile photo:",e);
   }
 }
 $("uploadAvatar").onclick=()=>{
-  if(!auth.currentUser?.emailVerified){message("Please verify your email before uploading a photo.");return}
-  $("avatarFile").click();
+  const owner=auth.currentUser;if(!mediaSessionCurrent(owner)){message("Please verify your email before uploading a photo.");return}
+  if($("uploadAvatar").disabled)return;
+  avatarFileOwner=owner;$("avatarFile").click();
 };
 $("avatarFile").onchange=async e=>{
-  const file=e.target.files?.[0];e.target.value="";if(!file)return;
-  const user=auth.currentUser;
-  if(!user?.emailVerified){message("Please sign in with a verified account.");return}
+  const file=e.target.files?.[0],user=avatarFileOwner;avatarFileOwner=null;e.target.value="";if(!file||!mediaSessionCurrent(user))return;
+  if($("uploadAvatar").disabled)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){message("Choose a JPG, PNG or WebP image under 2 MB.");return}
   const button=$("uploadAvatar");button.disabled=true;message("Preparing your profile picture…");
   try{
     const official=await isOfficialTeamAccount(user);
-    if(auth.currentUser?.uid!==user.uid)throw Error("Account changed.");
-    if(official){const token=await user.getIdTokenResult(true);if(token.claims.officialMember!==true)throw Error("Your official member authorisation is not active yet. Contact an administrator to synchronise your account.");}
+    if(!mediaSessionCurrent(user))return;
+    if(official){const token=await user.getIdTokenResult(true);if(!mediaSessionCurrent(user))return;if(token.claims.officialMember!==true)throw Error("Your official member authorisation is not active yet. Contact an administrator to synchronise your account.");}
     const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
     const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
     canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
     canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.85));
     if(!blob||blob.size>2*1024*1024)throw Error("Image processing failed.");
+    if(!mediaSessionCurrent(user))return;
     const path=(official?"official-member-avatars/":"supporter-avatars/")+user.uid+"/profile.webp";
     await uploadBytes(storageRef(storage,path),blob,{contentType:"image/webp"});
-    await loadAvatar(user);message("Profile picture saved successfully!");
-  }catch(err){message("Unable to upload picture: "+(err.code||err.message))}
+    if(!mediaSessionCurrent(user))return;
+    await loadAvatar(user);if(mediaSessionCurrent(user))message("Profile picture saved successfully!");
+  }catch(err){if(mediaSessionCurrent(user))message("Unable to upload picture: "+(err.code||err.message))}
   finally{button.disabled=false}
 };
 $("uploadOfficialBanner").onclick=()=>{
   const user=auth.currentUser;
-  if(!user?.emailVerified||!OFFICIAL_PROFILE_LINKS[user.uid]){message("A verified official team account is required.");return;}
-  $("officialBannerFile").click();
+  if(!mediaSessionCurrent(user)||!OFFICIAL_PROFILE_LINKS[user.uid]){message("A verified official team account is required.");return;}
+  if($("uploadOfficialBanner").disabled)return;
+  bannerFileOwner=user;$("officialBannerFile").click();
 };
 $("officialBannerFile").onchange=async event=>{
-  const file=event.target.files?.[0];event.target.value="";if(!file)return;
-  const user=auth.currentUser,button=$("uploadOfficialBanner");
-  if(!user?.emailVerified){message("Please sign in with a verified official account.");return;}
+  const file=event.target.files?.[0],user=bannerFileOwner;bannerFileOwner=null;event.target.value="";if(!file||!mediaSessionCurrent(user))return;
+  const button=$("uploadOfficialBanner");if(button.disabled)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("Choose a JPG, PNG or WebP banner under 5 MB.");return;}
   button.disabled=true;message("Preparing your banner…");
   try{
     const slug=await findOfficialIdentity(user);
-    if(!slug||auth.currentUser?.uid!==user.uid)throw Error("Your official membership could not be verified.");
+    if(!slug||!mediaSessionCurrent(user))throw Error("Your official membership could not be verified.");
     const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
     try{
       const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
@@ -481,24 +494,28 @@ $("officialBannerFile").onchange=async event=>{
     }finally{bitmap.close();}
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.85));
     if(!blob||blob.size>5*1024*1024)throw Error("Banner processing failed.");
-    if(auth.currentUser?.uid!==user.uid)throw Error("Account changed. Please sign in again.");
+    if(!mediaSessionCurrent(user))return;
     await uploadBytes(storageRef(storage,"official-member-banners/"+user.uid+"/banner.webp"),blob,{contentType:"image/webp"});
+    if(!mediaSessionCurrent(user))return;
     const info=OFFICIAL_PROFILE_LINKS[user.uid];
     if(info)await loadOfficialBanner(user,info);
-    message("✓ Official profile banner saved successfully!");
-  }catch(error){message("Unable to upload banner: "+(error.code||error.message||String(error)));}
+    if(mediaSessionCurrent(user))message("✓ Official profile banner saved successfully!");
+  }catch(error){if(mediaSessionCurrent(user))message("Unable to upload banner: "+(error.code||error.message||String(error)));}
   finally{button.disabled=false;}
 };
 $("removeAvatar").onclick=async()=>{
-  const user=auth.currentUser;if(!user?.emailVerified||!confirm("Remove your profile picture?"))return;
-  const button=$("removeAvatar");button.disabled=true;
+  const user=auth.currentUser,button=$("removeAvatar");if(!mediaSessionCurrent(user)||button.disabled||!confirm("Remove your profile picture?")||!mediaSessionCurrent(user))return;
+  button.disabled=true;
   try{
     const official=await isOfficialTeamAccount(user);
+    if(!mediaSessionCurrent(user))return;
     const path=(official?"official-member-avatars/":"supporter-avatars/")+user.uid+"/profile.webp";
-    await deleteObject(storageRef(storage,path));await loadAvatar(user);message("Profile picture removed.");
-  }catch(err){message("Unable to remove picture: "+(err.code||err.message))}
+    await deleteObject(storageRef(storage,path));if(!mediaSessionCurrent(user))return;await loadAvatar(user);if(mediaSessionCurrent(user))message("Profile picture removed.");
+  }catch(err){if(mediaSessionCurrent(user))message("Unable to remove picture: "+(err.code||err.message))}
   finally{button.disabled=false}
 };
+
+/* V49 PROFILE MEDIA SESSION END */
 
 // Official team accounts must never be automatically enrolled in the public supporter directory.
 // Check the authoritative admin-managed links before any write, including during sign-in
@@ -508,7 +525,7 @@ async function isOfficialTeamAccount(user){
     throw new Error("A signed-in account is required.");
   }
 
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user){
     throw new Error("Account changed during membership verification.");
   }
 
@@ -516,7 +533,7 @@ async function isOfficialTeamAccount(user){
   // Never treat a failed check as confirmation of supporter status.
   const slug=await findOfficialIdentity(user);
 
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user){
     throw new Error("Account changed during membership verification.");
   }
 
@@ -832,21 +849,21 @@ async function trySync(user){
     // Refresh Firebase Authentication credentials.
     await user.getIdToken(true);
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user){
       return false;
     }
 
     // Verify official membership before any profile synchronisation.
     const official=await isOfficialTeamAccount(user);
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user){
       return false;
     }
 
     // Preserve the private account profile for all verified users.
     await syncSupporterProfile(user);
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user){
       return false;
     }
 
@@ -859,7 +876,7 @@ async function trySync(user){
       ref(db,"supporterProfiles/"+user.uid)
     );
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user){
       return false;
     }
 
@@ -871,12 +888,12 @@ async function trySync(user){
       await syncPublicProfile(user,name);
     }
 
-    return true;
+    return auth.currentUser===user&&user.emailVerified===true;
 
   }catch(error){
     console.warn("Supporter profile sync:",error);
 
-    if(auth.currentUser?.uid===user.uid){
+    if(auth.currentUser===user){
       message(
         "Your account profile could not be synchronised: "+
         (error.code||error.message||String(error))

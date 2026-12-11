@@ -10,6 +10,8 @@
 >
 
 <meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <title>Welcome | Team Wolfpack</title>
 
@@ -787,6 +789,10 @@ body {
   <div id="introStatus" role="status">Loading Team Wolfpack intro...</div>
 </div>
 <script>
+// V49: allow the public launch page to install the same app worker.
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(error=>console.warn("Team Wolfpack worker unavailable:",error)));
+}
 const enterButton = document.getElementById("enterWolfpack");
 const introOverlay = document.getElementById("introVideoOverlay");
 const introVideo = document.getElementById("introVideo");
@@ -811,6 +817,7 @@ enterButton.addEventListener("click", async (event) => {
   event.preventDefault();
   if(entering) return;
   entering = true;
+  if(!navigator.onLine){openWolfpackHome();return;}
   introOverlay.classList.add("active");
   introOverlay.setAttribute("aria-hidden","false");
   introVideo.src = introSource;
