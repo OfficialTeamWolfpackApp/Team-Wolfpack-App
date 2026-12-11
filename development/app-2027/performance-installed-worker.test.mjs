@@ -6,7 +6,7 @@ import {once} from "node:events";
 import {createRequire} from "node:module";
 const require=createRequire(import.meta.url),{chromium}=require("playwright");
 const dir=resolve(process.argv[2]||"."),original=await readFile(resolve(dir,"service-worker.js"),"utf8");
-const version="team-wolfpack-v50-official2027";
+const version="team-wolfpack-v50-ui-polish2027";
 const source=original.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/12\.2\.1\/firebase-(?:app|messaging)-compat\.js/g,"/sdk-stub.js");
 assert.ok(!source.includes("https://www.gstatic.com"),"External SDK imports must be stubbed");
 const candidatePages=["home.html","pack.html","greig-sloan.html","mrs-wolfie.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
@@ -21,7 +21,7 @@ const icons=Object.fromEntries(await Promise.all(pwaManifest.icons.map(async i=>
 assert.deepEqual(pwaManifest.icons.map(i=>i.sizes),["192x192","512x512"]);
 for(const file of ["index.html","welcome-to-pack.html"])actual[file]=await readFile(resolve(dir,file),"utf8");
 for(const name of ["index.html","home.html"])assert.match(actual[name],/<link rel="manifest" href="manifest.json">/);
-const previousVersion="team-wolfpack-v49-integration2027";
+const previousVersion="team-wolfpack-v50-official2027";
 const previousSource=source.replace(version,previousVersion);
 let servedWorker=previousSource;
 const requestCounts=new Map();
@@ -53,7 +53,7 @@ try{
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.waitForLoadState("networkidle");
  assert.ok((await page.evaluate(()=>caches.keys())).includes(previousVersion));
- await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V49_ACCOUNT"));},previousVersion);
+ await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V50_ACCOUNT"));},previousVersion);
  requestCounts.clear();servedWorker=source;
  await page.evaluate(async()=>{window.v50ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v50ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
  // Poll awaited results explicitly: an async waitForFunction predicate can return a truthy Promise before activation completes.
@@ -65,7 +65,7 @@ try{
  }while(Date.now()<deadline);
  assert.ok(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion),"V50 activation incomplete: "+JSON.stringify(activation));
  await page.waitForLoadState("networkidle");
- const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V49 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
+ const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V50 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
  const installedManifest=await page.evaluate(async()=>{const r=await fetch("/manifest.json");return {status:r.status,body:await r.json()}});assert.equal(installedManifest.status,200);assert.deepEqual(installedManifest.body,pwaManifest);
  // Only fetch page source; never execute candidate page scripts or live Firebase logic.
  const paths=[...candidatePages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html"];
@@ -106,7 +106,7 @@ try{
  fixtureOffline=false;await context.setOffline(false);
  const restored=await page.evaluate(async()=>{const r=await fetch("/supporter-account.html");return {status:r.status,body:await r.text()}});assert.equal(restored.status,200);assert.match(restored.body,/V49 MOBILE ACCESSIBILITY START/);assert.doesNotMatch(restored.body,/STALE_MEMBER_CONTENT/);
  const recovered=await read();assert.deepEqual(recovered,online);
- console.log("PASS: actual V49 to V50 installed service worker upgrade, real manifest/icon validation, offline launch through welcome guest route, fresh member page on reconnect.");
+ console.log("PASS: actual V50 to V50 maintenance installed service worker upgrade, real manifest/icon validation, offline launch through welcome guest route, fresh member page on reconnect.");
  await context.close();
 }finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 

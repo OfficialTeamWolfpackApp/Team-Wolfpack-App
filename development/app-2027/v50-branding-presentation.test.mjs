@@ -11,7 +11,7 @@ assert.match(index,/<title>Welcome \| Team Wolfpack 2027 App<\/title>/);assert.m
 assert.match(welcome,/class="edition-label">OFFICIAL 2027 APP<\/p>/);
 const manifest=JSON.parse(rawManifest);assert.equal(manifest.name,"Team Wolfpack");assert.equal(manifest.short_name,"Team Wolfpack");assert.equal(manifest.start_url,"./index.html");assert.equal(manifest.scope,"./");assert.equal(manifest.display,"standalone");assert.match(manifest.description,/Official Team Wolfpack 2027 App/);
 assert.deepEqual(manifest.icons.map(i=>[i.src,i.sizes]),[["./icon-192.png","192x192"],["./icon-512.png","512x512"]]);
-assert.match(worker,/team-wolfpack-v50-official2027/);
+assert.match(worker,/team-wolfpack-v50-ui-polish2027/);
 assert.match(welcome,/href="home\.html" class="guest"/);assert.match(index,/window\.location\.assign\("welcome-to-pack\.html"\)/);
 const {chromium}=createRequire(import.meta.url)("playwright");
 const browser=await chromium.launch({headless:true,...(process.env.WOLFPACK_CHROMIUM?{executablePath:process.env.WOLFPACK_CHROMIUM}:{})});
