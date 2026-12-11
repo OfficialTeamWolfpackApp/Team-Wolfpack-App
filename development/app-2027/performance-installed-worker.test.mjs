@@ -56,7 +56,14 @@ try{
  await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V48_ACCOUNT"));},previousVersion);
  requestCounts.clear();servedWorker=source;
  await page.evaluate(async()=>{window.v49ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v49ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
- await page.waitForFunction(async version=>{const keys=await caches.keys();return keys.includes(version)&&!keys.includes("team-wolfpack-v48-accountsecurity2027")&&window.v49ControllerChanged&&!!navigator.serviceWorker.controller},version);
+ // Poll awaited results explicitly: an async waitForFunction predicate can return a truthy Promise before activation completes.
+ const deadline=Date.now()+30000;let activation;
+ do{
+  activation=await page.evaluate(async()=>({keys:await caches.keys(),changed:window.v49ControllerChanged,controllerState:navigator.serviceWorker.controller?.state}));
+  if(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion))break;
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }while(Date.now()<deadline);
+ assert.ok(activation.changed&&activation.controllerState==="activated"&&activation.keys.includes(version)&&!activation.keys.includes(previousVersion),"V49 activation incomplete: "+JSON.stringify(activation));
  await page.waitForLoadState("networkidle");
  const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion),"V48 cache reappeared after activation: "+JSON.stringify({keys,requests:[...requestCounts]}));
  const installedManifest=await page.evaluate(async()=>{const r=await fetch("/manifest.json");return {status:r.status,body:await r.json()}});assert.equal(installedManifest.status,200);assert.deepEqual(installedManifest.body,pwaManifest);
