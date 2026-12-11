@@ -7502,6 +7502,8 @@ span:last-child{
 @media(prefers-reduced-motion:reduce){
   #homeQuickAccess .quick-access-link{transition:none;transform:none}
 }
+
+.notification-guidance{width:100%;flex:1 1 100%;border:1px solid #67dcff55;border-radius:10px;padding:12px;background:#0b1c28;text-align:left;overflow-wrap:anywhere}.notification-guidance summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:12px;color:#a8e8ff}.notification-guidance p{font-size:12px;line-height:1.6;color:#d3e3ec;margin:9px 0}.notification-banner-option{display:flex;gap:9px;align-items:center;min-height:44px;font-size:13px;color:#eafbff}.notification-banner-option input{width:21px;height:21px;accent-color:#67dcff;flex:none}.notification-guidance a{display:inline-flex;align-items:center;min-height:44px;color:#a8e8ff;font-size:12px;font-weight:bold}.notification-guidance :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}
 </style>
 
 <link rel="stylesheet" href="wolfpack-home-countdown.css">
@@ -7777,6 +7779,7 @@ ADMIN
     ENABLE
   </button>
 
+<details class="notification-guidance"><summary>NOTIFICATION SETTINGS &amp; HELP</summary><p>Browser permission and saved device registration are different. Use the notification button above to complete or retry registration. Receiving a push message depends on the browser, device and network.</p><p>To stop browser push notifications, use your browser or device site-notification settings. This does not delete your Team Wolfpack account. Changing the in-app banner preference below does not change push delivery.</p><div id="notificationLocalSettings" hidden><label class="notification-banner-option"><input type="checkbox" id="notificationBannerPreference" checked> Show notification banners while using this app</label><p id="notificationPreferenceStatus" role="status">Banners enabled on this browser.</p></div><a href="updates.html">VIEW LIVE UPDATES ↗</a></details>
 <!-- LIKE & SHARE BUTTONS INSIDE NOTIFICATIONS -->
 
 <div class="wolfpack-support-buttons">
@@ -10845,6 +10848,24 @@ if("serviceWorker" in navigator){
 // WOLFPACK NOTIFICATION STATUS END
 </script>
   
+<script>
+// WOLFPACK NOTIFICATION PREFERENCES START
+(function(){
+ const holder=document.getElementById("notificationLocalSettings"),input=document.getElementById("notificationBannerPreference"),status=document.getElementById("notificationPreferenceStatus"),key="teamWolfpackInAppBannerPreference";
+ let enabled=true;
+ function read(){try{enabled=localStorage.getItem(key)!=="off"}catch{}return enabled}
+ function show(){input.checked=enabled;status.textContent=enabled?"In-app banners enabled on this browser.":"In-app banners hidden on this browser. Browser push settings are unchanged."}
+ window.TeamWolfpackBannerEnabled=()=>enabled;
+ read();show();holder.hidden=false;
+ input.addEventListener("change",()=>{
+  enabled=input.checked;
+  try{localStorage.setItem(key,enabled?"on":"off");show()}catch{show();status.textContent+=" Preference applies only until this page is reloaded."}
+  window.dispatchEvent(new CustomEvent("teamWolfpackBannerPreferenceChanged"));
+ });
+ window.addEventListener("storage",event=>{if(event.key===key||event.key===null){read();show();window.dispatchEvent(new CustomEvent("teamWolfpackBannerPreferenceChanged"))}});
+})();
+// WOLFPACK NOTIFICATION PREFERENCES END
+</script>
 <!-- TEAM WOLFPACK FOREGROUND NOTIFICATION BANNER -->
 <script>
 // WOLFPACK NOTIFICATION BANNER START
@@ -10858,7 +10879,9 @@ if("serviceWorker" in navigator){
   if(hadFocus&&previousFocus?.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
   previousFocus=null;
  }
+ window.addEventListener("teamWolfpackBannerPreferenceChanged",()=>{if(window.TeamWolfpackBannerEnabled?.()===false)hideBanner()});
  window.addEventListener("teamWolfpackForegroundNotification",event=>{
+  if(window.TeamWolfpackBannerEnabled?.()===false)return;
   const payload=event.detail||{},data=payload.data||{},notification=payload.notification||{};
   targetURL="./updates.html";
   try{const url=new URL(payload.targetURL||"./updates.html",window.location.href);if(url.origin===window.location.origin&&["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)targetURL=url.href}catch{}
