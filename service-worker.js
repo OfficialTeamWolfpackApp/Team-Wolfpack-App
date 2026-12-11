@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v48-accountsecurity2027";
+  "team-wolfpack-v49-integration2027";
 
 
 /* =========================================================
@@ -238,6 +238,7 @@ function isCacheableOptimizedImage(response){
 const APP_FILES = [
   "./",
   "./index.html",
+  "./welcome-to-pack.html",
   "./home.html",
   "./assets/optimized/v47/team-wolfpack-banner-new-768.webp",
   "./wolfpack-home-countdown.js",

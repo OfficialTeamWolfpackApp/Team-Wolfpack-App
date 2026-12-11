@@ -6,7 +6,7 @@ import {once} from "node:events";
 import {createRequire} from "node:module";
 const require=createRequire(import.meta.url),{chromium}=require("playwright");
 const dir=resolve(process.argv[2]||"."),original=await readFile(resolve(dir,"service-worker.js"),"utf8");
-const version="team-wolfpack-v48-accountsecurity2027";
+const version="team-wolfpack-v49-integration2027";
 const source=original.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/12\.2\.1\/firebase-(?:app|messaging)-compat\.js/g,"/sdk-stub.js");
 assert.ok(!source.includes("https://www.gstatic.com"),"External SDK imports must be stubbed");
 const candidatePages=["home.html","pack.html","greig-sloan.html","mrs-wolfie.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
@@ -14,6 +14,16 @@ const memberPages=["supporter-account.html","member-badges.html","supporter-prof
 const actual=Object.fromEntries(await Promise.all([...candidatePages,...memberPages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","partnership-recognition.html","sponsorship-application.html","sponsorship-apply.html","admin-mrs-wolfie.html","admin-mrs-wolfie-fights.html","admin-mrs-wolfie-profiles.html","admin-mrs-wolfie-updates.html"].map(async name=>[name,await readFile(resolve(dir,name),"utf8")])));
 const manifest=JSON.parse(await readFile(resolve(dir,"development/app-2027/v47-responsive-assets.json"),"utf8"));
 const assets=Object.fromEntries(await Promise.all(manifest.map(async m=>["assets/optimized/v47/"+m.asset,await readFile(resolve(dir,"assets/optimized/v47",m.asset))])));
+const pwaManifest=JSON.parse(await readFile(resolve(dir,"manifest.json"),"utf8"));
+assert.equal(pwaManifest.start_url,"./index.html");assert.equal(pwaManifest.scope,"./");assert.equal(pwaManifest.display,"standalone");
+assert.equal(pwaManifest.name,"Team Wolfpack");
+const icons=Object.fromEntries(await Promise.all(pwaManifest.icons.map(async i=>{const name=i.src.replace(/^\.\//,""),bytes=await readFile(resolve(dir,name));assert.equal(bytes.subarray(1,4).toString(),"PNG");const [width,height]=i.sizes.split("x").map(Number);assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),height);return [name,bytes]})));
+assert.deepEqual(pwaManifest.icons.map(i=>i.sizes),["192x192","512x512"]);
+for(const file of ["index.html","welcome-to-pack.html"])actual[file]=await readFile(resolve(dir,file),"utf8");
+for(const name of ["index.html","home.html"])assert.match(actual[name],/<link rel="manifest" href="manifest.json">/);
+const previousVersion="team-wolfpack-v48-accountsecurity2027";
+const previousSource=source.replace(version,previousVersion).replace('  "./welcome-to-pack.html",\n',"");
+let servedWorker=previousSource;
 const requestCounts=new Map();
 let fixtureOffline=false;
 const server=createServer((req,res)=>{
@@ -21,7 +31,9 @@ const server=createServer((req,res)=>{
  const name=new URL(req.url,"http://127.0.0.1").pathname.slice(1);
  requestCounts.set(name,(requestCounts.get(name)||0)+1);
  const send=(type,body)=>res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store"}).end(body);
- if(name==="service-worker.js")return send("application/javascript",source);
+ if(name==="service-worker.js")return send("application/javascript",servedWorker);
+ if(name==="manifest.json")return send("application/manifest+json",JSON.stringify(pwaManifest));
+ if(Object.hasOwn(icons,name))return send("image/png",icons[name]);
  if(name==="sdk-stub.js")return send("application/javascript","self.firebase={initializeApp(){},messaging(){return {onBackgroundMessage(){}}}};");
  if(Object.hasOwn(assets,name))return send("image/webp",assets[name]);
  if(name==="test.html")return send("text/html","<!doctype html><title>Isolated worker test</title>");
@@ -37,9 +49,15 @@ try{
  const context=await browser.newContext({serviceWorkers:"allow"});
  await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const page=await context.newPage();await page.goto(origin+"/test.html");
- await page.evaluate(async()=>{const stale=await caches.open("team-wolfpack-v47-performance2027");await stale.put("/supporter-account.html",new Response("STALE_V47_ACCOUNT"));await caches.open("unrelated-cache");await navigator.serviceWorker.register("/service-worker.js");await navigator.serviceWorker.ready;});
+ await page.evaluate(async()=>{await caches.open("unrelated-cache");await navigator.serviceWorker.register("/service-worker.js");await navigator.serviceWorker.ready;});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes("team-wolfpack-v47-performance2027"));
+ assert.ok((await page.evaluate(()=>caches.keys())).includes(previousVersion));
+ await page.evaluate(async previousVersion=>{const cache=await caches.open(previousVersion);await cache.put("/supporter-account.html",new Response("STALE_V48_ACCOUNT"));},previousVersion);
+ requestCounts.clear();servedWorker=source;
+ await page.evaluate(async()=>{window.v49ControllerChanged=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{window.v49ControllerChanged=true},{once:true});const registration=await navigator.serviceWorker.getRegistration();await registration.update();});
+ await page.waitForFunction(async version=>(await caches.keys()).includes(version)&&!(await caches.keys()).includes("team-wolfpack-v48-accountsecurity2027")&&window.v49ControllerChanged&&!!navigator.serviceWorker.controller,version);
+ const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes(version));assert.ok(keys.includes("unrelated-cache"));assert.ok(!keys.includes(previousVersion));
+ const installedManifest=await page.evaluate(async()=>{const r=await fetch("/manifest.json");return {status:r.status,body:await r.json()}});assert.equal(installedManifest.status,200);assert.deepEqual(installedManifest.body,pwaManifest);
  // Only fetch page source; never execute candidate page scripts or live Firebase logic.
  const paths=[...candidatePages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html"];
  const read=()=>page.evaluate(async paths=>Promise.all(paths.map(async p=>{const r=await fetch("/"+p);return {status:r.status,body:await r.text()}})),paths);
@@ -68,7 +86,18 @@ try{
  const memberOffline=await page.evaluate(async paths=>Promise.all(paths.map(async p=>{const r=await fetch("/"+p);return {status:r.status,body:await r.text()}})),memberPaths);
  assert.ok(memberOffline.every(r=>r.status===503&&!r.body.includes("STALE_MEMBER_CONTENT")));assert.match(online[paths.indexOf("mrs-wolfie.html")].body,/wolfieOfflineNotice/);assert.match(online[paths.indexOf("mrs-wolfie.html")].body,/wolfiePartnershipTitle/);const offline=await read();assert.deepEqual(offline,online);
  const missing=await page.evaluate(async()=>{const r=await fetch("/not-precached.html");return r.status});assert.equal(missing,503);
- console.log("PASS: installed Chromium worker v48, admin/shared announcement/member pages network-only, stale member/admin/fight/enquiry fallback denied, old cache removed, 18 page and 3 script/style asset responses identical online/offline, missing page returns 503. SDK stubbed; no live Firebase or page scripts.");
+ console.log("PASS: installed Chromium worker v49, admin/shared announcement/member pages network-only, stale member/admin/fight/enquiry fallback denied, old cache removed, 18 page and 3 script/style asset responses identical online/offline, missing page returns 503. SDK stubbed; no live Firebase or page scripts.");
+ const launch=await context.newPage();
+ await launch.goto(origin+"/index.html");await launch.locator("#enterWolfpack").click();
+ await launch.waitForURL(origin+"/welcome-to-pack.html");
+ assert.ok(await launch.locator(".guest").isVisible());assert.equal(await launch.locator(".signin").isVisible(),false);assert.match(await launch.locator("#loading").textContent(),/offline/i);
+ await launch.locator(".guest").click();await launch.waitForURL(origin+"/home.html");
+ assert.ok(await launch.locator("#homeQuickAccess").count());
+ await launch.close();
+ fixtureOffline=false;await context.setOffline(false);
+ const restored=await page.evaluate(async()=>{const r=await fetch("/supporter-account.html");return {status:r.status,body:await r.text()}});assert.equal(restored.status,200);assert.match(restored.body,/V49 MOBILE ACCESSIBILITY START/);assert.doesNotMatch(restored.body,/STALE_MEMBER_CONTENT/);
+ const recovered=await read();assert.deepEqual(recovered,online);
+ console.log("PASS: actual V48 to V49 installed service worker upgrade, real manifest/icon validation, offline launch through welcome guest route, fresh member page on reconnect.");
  await context.close();
 }finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 

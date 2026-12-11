@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import vm from "node:vm";
 const origin="https://wolfpack-demo.invalid";
 const source=await readFile(resolve(process.argv[2]||".","service-worker.js"),"utf8");
-const current="team-wolfpack-v48-accountsecurity2027",old="team-wolfpack-v47-performance2027";
+const current="team-wolfpack-v49-integration2027",old="team-wolfpack-v48-accountsecurity2027";
 const stores=new Map([[old,new Map() ],["unrelated-cache",new Map()]]);
 const key=request=>new URL(typeof request==="string"?request:request.url,origin+"/").href;
 const open=async name=>{if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return {put:async(r,v)=>store.set(key(r),v.clone()),match:async r=>store.get(key(r))?.clone()}};
@@ -15,7 +15,7 @@ const sandbox={self,caches,URL,Response,console,importScripts:()=>{},firebase:{i
 vm.runInNewContext(source,sandbox,{timeout:1000});
 const event=async type=>{let pending;handlers[type]({waitUntil:p=>{pending=p}});await pending};
 await event("install");assert.ok(skipped);assert.equal(peak,3);
-const pages=["home.html","pack.html","mrs-wolfie.html","greig-sloan.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
+const pages=["index.html","welcome-to-pack.html","home.html","pack.html","mrs-wolfie.html","greig-sloan.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","sponsorship-application.html","partnership-recognition.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
 for(const p of pages)assert.ok(await (await open(current)).match("./"+p),p);
 await event("activate");assert.ok(claimed);assert.equal(stores.has(old),false);assert.equal(stores.has("unrelated-cache"),true);
 async function navigate(path,headers=new Headers()){let pending;handlers.fetch({request:{url:origin+"/"+path,method:"GET",mode:"navigate",headers},respondWith:p=>{pending=p}});return pending}
@@ -55,7 +55,7 @@ const unavailable=await navigate("not-cached.html");assert.equal(unavailable.sta
 await assert.rejects(navigate("mia-serrio.jpeg"),/Synthetic offline/);
 let intercepted=false;handlers.fetch({request:{url:"https://outside.invalid/data",method:"GET",mode:"cors"},respondWith:()=>{intercepted=true}});assert.equal(intercepted,false);
 assert.ok(requests.every(r=>r.url.startsWith(origin+"/")));
-console.log("PASS: simulated worker install/activate, v48 cache, admin/shared announcement/member pages network-only, stale member and enquiry fallback denied, old-cache cleanup, 18 pages and 3 script/style assets online/offline, fight/ticket pages fail closed offline, external bypass. No browser or Firebase access.");
+console.log("PASS: simulated worker install/activate, v49 cache, admin/shared announcement/member pages network-only, stale member and enquiry fallback denied, old-cache cleanup, 20 pages and 3 script/style assets online/offline, fight/ticket pages fail closed offline, external bypass. No browser or Firebase access.");
 
 
 const profile=await readFile(resolve(process.argv[2]||".","mrs-wolfie.html"),"utf8");
