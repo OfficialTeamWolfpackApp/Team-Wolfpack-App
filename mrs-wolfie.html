@@ -1475,6 +1475,8 @@ body.menu-open{
 .wolfie-partnership-grid span{font-size:12px;line-height:1.5;color:#e1ebf2}
 .wolfie-partnership-grid a:focus-visible{outline:3px solid #ff9ed1;outline-offset:3px}
 .wolfie-partnerships .wolfie-partnership-note{font-size:12px;margin:12px 0;color:#dce7f1}
+
+.wolfie-offline-notice{padding:12px 15px;margin:0 0 16px;border:1px solid #ff9ed166;border-radius:10px;background:#291c30;color:#fff;font-size:13px;line-height:1.6}.wolfie-offline-notice[hidden]{display:none}
 </style>
 
 </head>
@@ -1691,6 +1693,13 @@ ADMIN
 ========================================= -->
 
 <main class="content">
+<p id="wolfieOfflineNotice" class="wolfie-offline-notice" role="status" hidden>YOU ARE OFFLINE — the cached public profile is available, but current fight announcements, live badges and profile updates require an internet connection. Reconnect and reload for the latest information.</p>
+<script>
+// V46 WOLFIE OFFLINE NOTICE START
+(function(){const notice=document.getElementById("wolfieOfflineNotice");function update(){notice.hidden=navigator.onLine!==false}window.addEventListener("online",update);window.addEventListener("offline",update);update()})();
+// V46 WOLFIE OFFLINE NOTICE END
+</script>
+
 
 
 <div class="profile-photo-wrap">
