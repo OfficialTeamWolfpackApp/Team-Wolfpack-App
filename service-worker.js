@@ -66,7 +66,10 @@ function resolveNotificationTarget(payload,base){
  try{
   const url=new URL(raw,base);
   if(url.origin!==fallback.origin||!["https:","http:"].includes(url.protocol)||url.username||url.password)return fallback.href;
-  if(url.pathname.endsWith("/updates.html")&&url.searchParams.has("update")&&!/^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get("update")))return fallback.href;
+  const allowed=["","index.html","home.html","updates.html","fights.html","pack.html","mrs-wolfie.html","mr-wolfie.html","greig-sloan.html","gallery.html","merch.html","sponsors.html","live.html","contact.html","socials.html","about.html","sponsorship-application.html","sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","partnership-recognition.html"];
+  if(!allowed.some(page=>new URL("./"+page,base).pathname===url.pathname))return fallback.href;
+  if(url.search&&(!url.pathname.endsWith("/updates.html")||[...url.searchParams.keys()].some(key=>key!=="update")||url.searchParams.getAll("update").length!==1||!/^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get("update"))))return fallback.href;
+  if(url.hash&&!/^#[A-Za-z0-9_-]{1,100}$/.test(url.hash))return fallback.href;
   return url.href;
  }catch{return fallback.href}
 }
