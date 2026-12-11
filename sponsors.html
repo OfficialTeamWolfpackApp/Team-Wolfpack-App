@@ -1587,6 +1587,8 @@ body.menu-open{
 @media(max-width:760px){.package-grid--five{grid-template-columns:repeat(2,minmax(0,1fr))}.package-card-heading{min-height:138px}}
 @media(max-width:490px){.package-grid--five{grid-template-columns:1fr}.package-card-heading{min-height:0}.package-grid--five .package-card{padding:24px 20px}.package-grid--five .package-card .package-card-heading h3{font-size:21px}}
 .package-grid--five .package-price--agreement{display:flex;align-items:center;justify-content:center;min-height:55px;margin-top:-6px}.package-grid--five .package-price--agreement span{display:block;margin:0;font-size:clamp(12px,1.1vw,15px);font-weight:900;letter-spacing:1.3px;color:var(--badge-light);white-space:nowrap}
+.package-finder{padding:16px;margin-bottom:22px;border:1px solid #39617a;border-radius:14px;background:#0d1822}.package-finder h2{font-size:20px;margin:0 0 8px}.package-finder p{line-height:1.5;margin:8px 0;color:#c6d7e0}.package-finder-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end}.package-finder-controls label{display:block;font-size:11px;font-weight:800;margin-bottom:6px;color:#a8e8ff}.package-finder-controls input,.package-finder-controls select,.package-finder-controls button{width:100%;min-height:44px;border:1px solid #487d96;border-radius:8px;background:#102331;color:#fff;font:inherit;padding:8px;min-width:0}.package-finder-controls :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}#sponsorshipPackages [hidden]{display:none!important}@media(max-width:700px){.package-finder-controls{grid-template-columns:minmax(0,1fr)}}
+.sponsor-showcase-controls{margin:24px 0;padding:16px;border:1px solid #4785a0;border-radius:14px;background:#0d1c28}.sponsor-showcase-controls h2{font-size:20px;color:#a8e8ff}.sponsor-showcase-controls p{color:#c8dce8;line-height:1.5;margin:8px 0}.sponsor-showcase-controls label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}.sponsor-showcase-controls input,.sponsor-showcase-controls button{font:inherit;color:#fff;background:#102b3b;border:1px solid #4785a0;border-radius:8px;padding:10px;min-height:44px}.sponsor-showcase-controls input{width:100%;max-width:480px}.sponsor-showcase-controls button{margin:6px 0}.sponsor-showcase-controls :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}.sponsor-grid [hidden],#showcaseFilters[hidden]{display:none!important}.sponsor-card{overflow-wrap:anywhere}.sponsor-card .social-button{min-height:44px}
 </style>
 
 <style>
@@ -1895,7 +1897,11 @@ to the team and fighter they proudly support.
     <p class="hub-premium-notice"><span aria-hidden="true">ⓘ</span> Online applications and payments are not yet available. Please contact Team Wolfpack with enquiries.</p>
   </div>
 </section>
-<section class="hub-section" id="sponsorshipPackages" aria-labelledby="packagesTitle"><div class="hub-eyebrow">2027 • BACK MRS WOLFIE</div><h2 id="packagesTitle">BUSINESS <span class="package-accent">SPONSORSHIP</span></h2><p>Put your brand in her corner. Four annual options for businesses.</p><div class="package-grid package-grid--2027"><article class="package-card package-card--bronze"><div class="package-tag">BUSINESS • 01</div><div class="package-card-heading"><h3>BRONZE SPONSOR</h3></div><div class="package-price">£75<span> / YEAR</span></div><ul class="package-benefits"><li>Business logo on the team app</li><li>Shared sponsor announcements</li><li>Social media mentions</li><li>Fight-night thank-you posts</li><li>Official sponsor badge</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-bronze">VIEW BRONZE SPONSOR →</a></article>
+<section class="hub-section" id="sponsorshipPackages" aria-label="2027 partnership packages"><div class="package-finder" id="packageFinder" hidden>
+<h2>FIND YOUR 2027 PACKAGE</h2><p>Explore the existing proposed annual packages by category or search their benefits. Enquiries are handled manually.</p>
+<div class="package-finder-controls"><div><label for="packageCategory">PARTNERSHIP CATEGORY</label><select id="packageCategory"><option value="all">All 16 packages</option><option value="0">Business sponsors</option><option value="1">Individual supporters</option><option value="2">Content creators</option><option value="3">Brand partners</option></select></div><div><label for="packageSearch">SEARCH PACKAGES</label><input type="search" id="packageSearch" placeholder="Name or benefit" maxlength="100"></div><button type="button" id="packageClear">CLEAR FILTERS</button></div>
+<p id="packageResults" role="status" aria-live="polite"></p>
+</div><div class="hub-eyebrow">2027 • BACK MRS WOLFIE</div><h2 id="packagesTitle">BUSINESS <span class="package-accent">SPONSORSHIP</span></h2><p>Put your brand in her corner. Four annual options for businesses.</p><div class="package-grid package-grid--2027"><article class="package-card package-card--bronze"><div class="package-tag">BUSINESS • 01</div><div class="package-card-heading"><h3>BRONZE SPONSOR</h3></div><div class="package-price">£75<span> / YEAR</span></div><ul class="package-benefits"><li>Business logo on the team app</li><li>Shared sponsor announcements</li><li>Social media mentions</li><li>Fight-night thank-you posts</li><li>Official sponsor badge</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-bronze">VIEW BRONZE SPONSOR →</a></article>
 <article class="package-card package-card--silver"><div class="package-tag">BUSINESS • 02</div><div class="package-card-heading"><h3>SILVER SPONSOR</h3></div><div class="package-price">£150<span> / YEAR</span></div><ul class="package-benefits"><li>Dedicated business profile on our app</li><li>Personal sponsor announcement</li><li>Promotional social media posts</li><li>Logo on selected promotional posters</li><li>Business website and social media links</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-silver">VIEW SILVER SPONSOR →</a></article>
 <article class="package-card package-card--pack"><div class="package-tag">BUSINESS • 03</div><div class="package-card-heading"><h3>FIGHT KIT SPONSOR</h3></div><div class="package-price">£300<span> / YEAR</span></div><ul class="package-benefits"><li>Business logo on agreed fight kit</li><li>Dedicated sponsor profile</li><li>Promotional photographs and videos</li><li>Fight build-up exposure</li><li>Fight-night sponsor recognition</li><li>Social media advertising</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-fight-kit">VIEW FIGHT KIT SPONSOR →</a></article>
 <article class="package-card package-card--gold"><div class="package-tag">BUSINESS • 04</div><div class="package-card-heading"><h3>GOLD SPONSOR</h3></div><div class="package-price">£500+<span> / YEAR</span></div><ul class="package-benefits"><li>Premium fight kit logo placement</li><li>Logo on selected team clothing</li><li>Featured sponsor profile on our app</li><li>Dedicated business promotional videos</li><li>Priority promotional exposure</li><li>Fight ticket opportunities</li><li>Personalised promotional campaigns</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-gold">VIEW GOLD SPONSOR →</a></article></div><div class="package-group-heading" id="supporterPackages"><div class="hub-eyebrow">ONE PACK • ONE PURPOSE</div><h2>INDIVIDUAL <span class="package-accent">SUPPORTERS</span></h2><p>Stand in Mrs Wolfie's corner. Four annual options for individuals.</p></div><div class="package-grid package-grid--2027"><article class="package-card package-card--bronze"><div class="package-tag">SUPPORTER • 01</div><div class="package-card-heading"><h3>PACK MEMBER</h3></div><div class="package-price">£10<span> / YEAR</span></div><ul class="package-benefits"><li>Official supporter recognition</li><li>Digital supporter badge</li><li>Personalised digital certificate</li><li>Name on the app supporter wall</li></ul><a class="package-enquire" href="sponsorship-apply.html?package=2027-pack-member">VIEW PACK MEMBER →</a></article>
@@ -1933,6 +1939,7 @@ to the team and fighter they proudly support.
 <!-- EXISTING SPONSOR GRIDS CONTINUE UNCHANGED BELOW -->
 
 <div id="existingSponsors"></div>
+<section class="sponsor-showcase-controls" aria-labelledby="showcaseTitle"><h2 id="showcaseTitle">MEET OUR SPONSORS &amp; SUPPORTERS</h2><p id="showcaseConnection" role="status">Connecting to the sponsor directory… Existing listings may be displayed while loading.</p><div id="showcaseFilters" hidden><label for="showcaseSearch">FIND A SPONSOR OR SUPPORTER</label><input id="showcaseSearch" type="search" maxlength="100" placeholder="Search names or descriptions"><button id="showcaseClear" type="button">CLEAR</button><p id="showcaseCount" role="status"></p></div></section>
 
 <!-- =========================================
      TEAM WOLFIE
@@ -2370,6 +2377,8 @@ function createPublicSponsorCard(sponsor){
     logo.src = logoFile;
     logo.alt = sponsor.name || "Sponsor logo";
     logo.loading = "lazy";
+    logo.decoding = "async";
+    logo.addEventListener('error',()=>logoBox.remove(),{once:true});
 
     logoBox.appendChild(logo);
     card.appendChild(logoBox);
@@ -2422,8 +2431,8 @@ function createPublicSponsorCard(sponsor){
       safeUrl = new URL(url);
 
       if(
-        safeUrl.protocol !== "https:" &&
-        safeUrl.protocol !== "http:"
+        (safeUrl.protocol !== "https:" &&
+        safeUrl.protocol !== "http:") || safeUrl.username || safeUrl.password
       ){
         return;
       }
@@ -2459,424 +2468,50 @@ function createPublicSponsorCard(sponsor){
   return card;
 }
 
-/* =========================================
-   LOAD SPONSORS FROM FIREBASE
-========================================= */
-
-onValue(
-
-  sponsorsRef,
-
-  function(snapshot){
-
-    if(!teamWolfieSponsorGrid){
-      console.error("Team Wolfie sponsor grid not found.");
-      return;
-    }
-
-   /* =========================================
-   HANDLE EMPTY FIREBASE DATABASE
-========================================= */
-
-if(!snapshot.exists()){
-
-  console.log("No Firebase sponsors available.");
-
-  // Remove sponsor cards that are no longer in Firebase.
-  teamWolfieSponsorGrid.replaceChildren();
-
-  // Display an empty-state message.
-  const emptyMessage =
-    document.createElement("div");
-
-  emptyMessage.className = "sponsor-info";
-
-  emptyMessage.textContent =
-    "No Team Wolfie Main Sponsors are currently listed.";
-
-  teamWolfieSponsorGrid.appendChild(emptyMessage);
-
-  // Update the sponsor counter.
-  const sponsorCount =
-    document.getElementById("teamWolfieSponsorCount");
-
-  if(sponsorCount){
-    sponsorCount.textContent = "0 MAIN SPONSORS";
+// WOLFPACK SPONSOR SHOWCASE START
+const showcaseSearch=document.getElementById("showcaseSearch"),showcaseCount=document.getElementById("showcaseCount"),showcaseConnection=document.getElementById("showcaseConnection");
+const showcaseGroups=[
+ {grid:"teamWolfieSponsorGrid",count:"teamWolfieSponsorCount",team:"wolfie",category:"main",label:"MAIN SPONSOR"},
+ {grid:"teamWolfieSupporterGrid",count:"teamWolfieSupporterCount",team:"wolfie",category:"supporter",label:"SUPPORTER"},
+ {grid:"teamSloanSponsorGrid",count:"teamSloanSponsorCount",team:"sloan",category:"main",label:"MAIN SPONSOR"}
+];
+function filterSponsorShowcase(){
+ const term=showcaseSearch.value.trim().toLowerCase();let shown=0,total=0;
+ for(const group of showcaseGroups){
+  const grid=document.getElementById(group.grid);if(!grid)continue;
+  for(const card of grid.querySelectorAll(".sponsor-card")){
+   const words=[card.querySelector(".sponsor-name")?.textContent,card.querySelector(".sponsor-info")?.textContent].join(" ").toLowerCase();
+   card.hidden=!!term&&!words.includes(term);total++;if(!card.hidden)shown++;
   }
-
-  return;
+ }
+ showcaseCount.textContent=shown+" of "+total+" listed sponsors and supporters shown"+(shown?"":" — no matching listings.");
 }
-    const sponsors = Object.values(snapshot.val());
-
-/* =========================================
-   FILTER TEAM WOLFIE SUPPORTERS
-========================================= */
-
-const wolfieSupporters = sponsors.filter(
-  function(sponsor){
-
-    return (
-      sponsor.team === "wolfie" &&
-      sponsor.category === "supporter"
-    );
-
+function renderSponsorShowcase(records){
+ const list=Object.values(records||{}).filter(s=>s&&typeof s==="object"&&typeof s.name==="string"&&s.name.trim());
+ for(const group of showcaseGroups){
+  const grid=document.getElementById(group.grid),count=document.getElementById(group.count);if(!grid)continue;
+  const matches=list.filter(s=>s.team===group.team&&s.category===group.category);
+  const fragment=document.createDocumentFragment();
+  for(const sponsor of matches){
+   const card=createPublicSponsorCard(sponsor);card.querySelector(".sponsor-type").textContent="OFFICIAL TEAM "+(group.team==="sloan"?"SLOAN":"WOLFIE")+" "+group.label;
+   if(group.team==="sloan"){card.classList.remove("wolfie");card.classList.add("sloan")}
+   fragment.append(card);
   }
-);
-    
-    const wolfieMainSponsors = sponsors.filter(
-      function(sponsor){
-
-        return (
-          sponsor.team === "wolfie" &&
-          sponsor.category === "main"
-        );
-      }
-    );
-
-   /* =========================================
-   HANDLE NO MAIN SPONSORS
-========================================= */
-
-if(wolfieMainSponsors.length === 0){
-
-  // Remove outdated sponsor cards.
-  teamWolfieSponsorGrid.replaceChildren();
-
-  // Display an informative message.
-  const emptyMessage =
-    document.createElement("div");
-
-  emptyMessage.className = "sponsor-info";
-
-  emptyMessage.textContent =
-    "No Team Wolfie Main Sponsors are currently listed.";
-
-  teamWolfieSponsorGrid.appendChild(emptyMessage);
-
-  // Update the sponsor counter.
-  const sponsorCount =
-    document.getElementById("teamWolfieSponsorCount");
-
-  if(sponsorCount){
-    sponsorCount.textContent = "0 MAIN SPONSORS";
-  }
-
-/* =========================================
-   RESET SUPPORTERS WHEN DATABASE IS EMPTY
-========================================= */
-
-const emptySupporterGrid =
-  document.getElementById("teamWolfieSupporterGrid");
-
-const emptySupporterCount =
-  document.getElementById("teamWolfieSupporterCount");
-
-if(emptySupporterGrid){
-
-  const emptyMessage =
-    document.createElement("div");
-
-  emptyMessage.className = "sponsor-info";
-
-  emptyMessage.textContent =
-    "No Team Wolfie supporters are currently listed.";
-
-  emptySupporterGrid.replaceChildren(emptyMessage);
-
+  if(!matches.length){const empty=document.createElement("p");empty.className="sponsor-info";empty.textContent="No "+group.label.toLowerCase()+"s currently listed.";fragment.append(empty)}
+  grid.replaceChildren(fragment);if(count)count.textContent=matches.length+" "+group.label+(matches.length===1?"":"S");
+ }
+ showcaseConnection.textContent="Live sponsor directory connected.";
+ filterSponsorShowcase();
 }
-
-if(emptySupporterCount){
-
-  emptySupporterCount.textContent = "0 SUPPORTERS";
-
-}
-  
-  return;
-}
-    // Build the new cards before replacing the old ones.
-    const fragment = document.createDocumentFragment();
-
-    wolfieMainSponsors.forEach(function(sponsor){
-
-      fragment.appendChild(
-        createPublicSponsorCard(sponsor)
-      );
-    });
-
-    // Replace static Team Wolfie cards only after
-    // Firebase has returned valid sponsor records.
-    teamWolfieSponsorGrid.replaceChildren(fragment);
-
-    /* =========================================
-   UPDATE LIVE SPONSOR COUNTER
-========================================= */
-
-const teamWolfieSponsorCount =
-  document.getElementById("teamWolfieSponsorCount");
-
-if(teamWolfieSponsorCount){
-
-  const count = wolfieMainSponsors.length;
-
-  teamWolfieSponsorCount.textContent =
-    count + (
-      count === 1
-        ? " MAIN SPONSOR"
-        : " MAIN SPONSORS"
-    );
-
-}
-    
-    console.log(
-      "🐺 Team Wolfie live sponsors displayed:",
-      wolfieMainSponsors.length
-    );
-
-    /* =========================================
-   DISPLAY LIVE TEAM SLOAN MAIN SPONSORS
-========================================= */
-
-const teamSloanSponsorGrid =
-  document.getElementById("teamSloanSponsorGrid");
-
-const teamSloanSponsorCount =
-  document.getElementById("teamSloanSponsorCount");
-
-// Filter Team Sloan Main Sponsors.
-const sloanMainSponsors = sponsors.filter(function(sponsor){
-
-  return (
-    sponsor.team === "sloan" &&
-    sponsor.category === "main"
-  );
-
+showcaseSearch.addEventListener("input",filterSponsorShowcase);
+document.getElementById("showcaseClear").addEventListener("click",()=>{showcaseSearch.value="";filterSponsorShowcase();showcaseSearch.focus()});
+document.getElementById("showcaseFilters").hidden=false;filterSponsorShowcase();
+onValue(sponsorsRef,snapshot=>renderSponsorShowcase(snapshot.exists()?snapshot.val():{}),()=>{
+ showcaseConnection.textContent="Live sponsor directory unavailable. Displayed listings may be outdated; check with Team Wolfpack.";
+ filterSponsorShowcase();
 });
+// WOLFPACK SPONSOR SHOWCASE END
 
-if(teamSloanSponsorGrid){
-
-  const sloanFragment =
-    document.createDocumentFragment();
-
-  if(sloanMainSponsors.length > 0){
-
-    sloanMainSponsors.forEach(function(sponsor){
-
-      // Reuse the existing sponsor card creator.
-      const card = createPublicSponsorCard(sponsor);
-
-      // Apply Team Sloan's orange styling.
-      card.classList.remove("wolfie");
-      card.classList.add("sloan");
-
-      // Correct the sponsor category label.
-      const type = card.querySelector(".sponsor-type");
-
-      if(type){
-        type.textContent =
-          "OFFICIAL TEAM SLOAN MAIN SPONSOR";
-      }
-
-      // Add Team Sloan's representation label.
-      const info = card.querySelector(".sponsor-info");
-
-      if(info){
-
-        const representing =
-          document.createElement("span");
-
-        representing.className = "representing";
-
-        representing.textContent =
-          "TEAM SLOAN • REPRESENTING TEAM WOLFPACK";
-
-        info.appendChild(representing);
-
-      }
-
-      // Correct the team name in analytics.
-      card.querySelectorAll(".social-button").forEach(
-        function(button){
-
-          button.addEventListener("click", function(){
-
-            if(typeof gtag === "function"){
-
-              gtag("event", "sponsor_click", {
-                sponsor: sponsor.name,
-                team: "Team Sloan",
-                source: "Sponsors Page"
-              });
-
-            }
-
-          });
-
-        }
-      );
-
-      sloanFragment.appendChild(card);
-
-    });
-
-  }else{
-
-    const emptyMessage =
-      document.createElement("div");
-
-    emptyMessage.className = "sponsor-info";
-
-    emptyMessage.textContent =
-      "No Team Sloan Main Sponsors are currently listed.";
-
-    sloanFragment.appendChild(emptyMessage);
-
-  }
-
-  // Replace the static cards with Firebase records.
-  teamSloanSponsorGrid.replaceChildren(sloanFragment);
-
-}
-
-// Update Team Sloan's sponsor counter.
-if(teamSloanSponsorCount){
-
-  const count = sloanMainSponsors.length;
-
-  teamSloanSponsorCount.textContent =
-    count + (
-      count === 1
-        ? " MAIN SPONSOR"
-        : " MAIN SPONSORS"
-    );
-
-}
-
-console.log(
-  "🦁 Team Sloan live sponsors displayed:",
-  sloanMainSponsors.length
-);
-    
-/* =========================================
-   DISPLAY LIVE TEAM WOLFIE SUPPORTERS
-========================================= */
-
-const supporterGrid =
-  document.getElementById("teamWolfieSupporterGrid");
-
-const supporterCount =
-  document.getElementById("teamWolfieSupporterCount");
-
-if(supporterGrid){
-
-  const supporterFragment =
-    document.createDocumentFragment();
-
-  if(wolfieSupporters.length > 0){
-
-    wolfieSupporters.forEach(function(sponsor){
-
-      const card = createPublicSponsorCard(sponsor);
-
-      // Correct the category label.
-      const type = card.querySelector(".sponsor-type");
-
-      if(type){
-        type.textContent = "OFFICIAL TEAM WOLFIE SUPPORTER";
-      }
-
-      supporterFragment.appendChild(card);
-
-    });
-
-  }else{
-
-    const emptyMessage =
-      document.createElement("div");
-
-    emptyMessage.className = "sponsor-info";
-
-    emptyMessage.textContent =
-      "No Team Wolfie supporters are currently listed.";
-
-    supporterFragment.appendChild(emptyMessage);
-
-  }
-
-  supporterGrid.replaceChildren(supporterFragment);
-
-}
-
-if(supporterCount){
-
-  const count = wolfieSupporters.length;
-
-  supporterCount.textContent =
-    count + (
-      count === 1
-        ? " SUPPORTER"
-        : " SUPPORTERS"
-    );
-
-}
-    
-  },
-
-  function(error){
-
-    console.error(
-      "Unable to load live sponsors:",
-      error
-    );
-
-    // Existing static sponsor cards remain visible
-    // if the Firebase request fails.
-  }
-
-);
-onValue(
-  sponsorsRef,
-
-  function(snapshot){
-
-    if(!snapshot.exists()){
-      console.log("🐺 No sponsors found in Firebase.");
-      return;
-    }
-
-    const sponsors = snapshot.val();
-
-    console.log(
-      "🐺 TEAM WOLFPACK — LIVE SPONSORS:",
-      sponsors
-    );
-
-    Object.entries(sponsors).forEach(
-      function([sponsorId, sponsor]){
-
-        console.log(
-          "🏆 SPONSOR:",
-          sponsor.name,
-          "| TEAM:",
-          sponsor.team,
-          "| CATEGORY:",
-          sponsor.category
-        );
-
-      }
-    );
-
-  },
-
-  function(error){
-
-    console.error(
-      "❌ Unable to load sponsors:",
-      error
-    );
-
-  }
-);
-  
 const ADMIN_UIDS =
   new Set([
     "PRGa9TsCW0QDn1QtoUXyYjEi7YB3",
@@ -2946,5 +2581,35 @@ if("serviceWorker" in navigator){
 
 </script>
 
+<script>
+// WOLFPACK PACKAGE FINDER START
+(function(){
+ const section=document.getElementById("sponsorshipPackages"),finder=document.getElementById("packageFinder");
+ const category=document.getElementById("packageCategory"),search=document.getElementById("packageSearch"),result=document.getElementById("packageResults");
+ const grids=[...section.querySelectorAll(".package-grid--2027")];
+ const headings=[...section.querySelectorAll(".package-group-heading")];
+ const firstTitle=section.querySelector("#packagesTitle"),firstEyebrow=firstTitle.previousElementSibling,firstIntro=firstTitle.nextElementSibling;
+ function render(){
+  const term=search.value.trim().toLowerCase();let count=0;
+  grids.forEach((grid,index)=>{
+   let shown=0;
+   for(const card of grid.querySelectorAll(".package-card")){
+    const match=(category.value==="all"||category.value===String(index))&&(!term||card.textContent.toLowerCase().includes(term));
+    card.hidden=!match;if(match){count++;shown++}
+   }
+   grid.hidden=!shown;
+   if(index===0){firstTitle.hidden=!shown;firstEyebrow.hidden=!shown;firstIntro.hidden=!shown}else if(headings[index-1])headings[index-1].hidden=!shown;
+  });
+  result.textContent=count+" of 16 packages shown"+(count?"":" — clear filters to see all packages.");
+ }
+ category.addEventListener("change",render);search.addEventListener("input",render);
+ document.getElementById("packageClear").addEventListener("click",()=>{category.value="all";search.value="";render();search.focus()});
+ // Category jump links restore the target even when filtered.
+ const ids=["sponsorshipPackages","supporterPackages","creatorPackages","brandPackages"];
+ document.querySelectorAll('a[href^="#"]').forEach(link=>{const index=ids.indexOf(link.getAttribute("href").slice(1));if(index>=0)link.addEventListener("click",()=>{category.value="all";search.value="";render()})});
+ finder.hidden=false;render();
+})();
+// WOLFPACK PACKAGE FINDER END
+</script>
 </body>
 </html>

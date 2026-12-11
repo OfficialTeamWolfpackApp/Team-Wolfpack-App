@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v42-tickets2027";
+  "team-wolfpack-v43-partnership2027";
 
 
 /* =========================================================
@@ -204,7 +204,6 @@ const APP_FILES = [
   "./supporter-packages.html",
   "./creator-packages.html",
   "./brand-partner-packages.html",
-  "./sponsorship-apply.html",
   "./partnership-recognition.html",
   "./gallery.html",
   "./merch.html",
@@ -425,6 +424,14 @@ self.addEventListener(
         new Response("Connect to the internet to access Team Wolfpack administration.",{
           status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}
         })
+      ));
+      return;
+    }
+
+    /* Manual enquiry forms must use current package and submission settings. */
+    if (requestURL.pathname.endsWith("/sponsorship-apply.html")) {
+      event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
+        new Response("Connect to the internet for the current Team Wolfpack partnership enquiry form.",{status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}})
       ));
       return;
     }
