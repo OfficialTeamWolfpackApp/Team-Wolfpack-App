@@ -108,24 +108,29 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
  #profilePanel .member-card-footer{justify-content:center;text-align:center}
 }
 .live-badge-list{min-width:0}.live-badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+/* V48 account overview and privacy guidance */
+.account-overview,.account-privacy-guide{margin:16px 0;padding:16px;border:1px solid #31596f;border-radius:12px;background:#10202c;min-width:0;overflow-wrap:anywhere}.account-overview h3,.account-privacy-guide h3{color:#a6e7ff;font-size:14px;line-height:1.45;margin:0 0 12px}.account-overview-grid,.account-privacy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:0 0 12px}.account-overview-grid div,.account-privacy-grid div{min-width:0;padding:12px;border:1px solid #31596f;background:#0b1721;border-radius:9px}.account-overview dt,.account-privacy-grid strong{font-size:11px;letter-spacing:.5px;color:#b9deed;font-weight:800}.account-overview dd{margin:7px 0 0;font-size:14px;font-weight:700;color:#fff;overflow-wrap:anywhere}.account-overview dd.verified{color:#8bf3b2}.account-privacy-grid p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#d4e7ef}.account-overview button{min-height:44px}.account-overview .note,.account-privacy-guide .note{line-height:1.6}
+
+.account-privacy-draft{margin:12px 0;padding:12px;border:1px solid #47788c;border-radius:9px;background:#0b1721;color:#d4e7ef;overflow-wrap:anywhere}.account-privacy-draft strong{font-size:12px;color:#a6e7ff}.account-privacy-draft p{font-size:12px;line-height:1.55;margin:7px 0}.account-privacy-draft button{min-height:44px}
 </style></head><body><main>
 <a class="back-top" href="home.html" aria-label="Back to Team Wolfpack home"><span class="back-top-arrow" aria-hidden="true">←</span><span>BACK TO TEAM WOLFPACK</span></a>
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
 <section class="panel" id="authPanel">
 <div class="row"><button type="button" id="showLogin">SIGN IN</button><button type="button" class="secondary" id="showRegister">REGISTER</button></div>
-<form id="loginForm"><label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="email" required maxlength="254"><label for="loginPassword">PASSWORD</label><div class="password-line"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" data-toggle-password="loginPassword" aria-label="Show password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="rememberMe" type="checkbox" checked style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Uncheck to sign out automatically when this browser session ends. On shared devices, leave this unchecked.</p><button class="primary" type="submit">SIGN IN</button><div class="row"><button id="resetPassword" type="button" class="secondary">FORGOT PASSWORD?</button></div></form>
-<form id="registerForm" class="hidden"><h2 class="register-heading">🐺 BECOME PART OF THE PACK</h2><p class="register-tagline">ONE PACK • ONE PURPOSE</p><label for="displayName">DISPLAY NAME</label><input id="displayName" autocomplete="nickname" required minlength="2" maxlength="40"><label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required maxlength="254"><label for="registerPassword">PASSWORD (AT LEAST 8 CHARACTERS)</label><div class="password-line"><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="registerPassword" aria-label="Show password">SHOW</button></div><label for="confirmRegisterPassword">CONFIRM PASSWORD</label><div class="password-line"><input id="confirmRegisterPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="confirmRegisterPassword" aria-label="Show confirmed password">SHOW</button></div><button class="primary" type="submit">🥊 JOIN TEAM WOLFPACK</button><p class="note">We'll email you a verification link. Your email address stays private. After verification you can like, comment and appear in MEET OUR PACK.</p></form>
+<form id="loginForm"><label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="email" required maxlength="254"><label for="loginPassword">PASSWORD</label><div class="password-line"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" data-toggle-password="loginPassword" aria-label="Show password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="rememberMe" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Leave this unchecked on shared devices. Your sign-in stays in this browser tab or window until its session ends. Only choose Remember Me on a trusted personal device.</p><button class="primary" type="submit">SIGN IN</button><div class="row"><button id="resetPassword" type="button" class="secondary">FORGOT PASSWORD?</button></div></form>
+<form id="registerForm" class="hidden"><h2 class="register-heading">🐺 BECOME PART OF THE PACK</h2><p class="register-tagline">ONE PACK • ONE PURPOSE</p><label for="displayName">DISPLAY NAME</label><input id="displayName" autocomplete="nickname" required minlength="2" maxlength="40"><label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required maxlength="254"><label for="registerPassword">PASSWORD (AT LEAST 8 CHARACTERS)</label><div class="password-line"><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="registerPassword" aria-label="Show password">SHOW</button></div><label for="confirmRegisterPassword">CONFIRM PASSWORD</label><div class="password-line"><input id="confirmRegisterPassword" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="secondary" data-toggle-password="confirmRegisterPassword" aria-label="Show confirmed password">SHOW</button></div><label style="display:flex;align-items:center;gap:9px;color:#d6eaf5;font-size:13px;margin-top:15px"><input id="registerRememberMe" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;accent-color:#41c9ff"> REMEMBER ME ON THIS DEVICE</label><p class="note">Optional — leave unchecked on shared devices.</p><button class="primary" type="submit">🥊 JOIN TEAM WOLFPACK</button><p class="note">We'll email you a verification link. Your email address stays private. After verification you can like, comment and appear in MEET OUR PACK.</p></form>
 </section>
 <section class="panel hidden" id="verificationPanel" aria-labelledby="verificationHeading"><h2 id="verificationHeading" style="color:#91dfff;text-align:center">📧 VERIFY YOUR EMAIL ADDRESS</h2><p class="note" style="text-align:center;margin-top:12px">Welcome to Team Wolfpack! We've sent a verification link to:</p><p id="verificationEmail" style="text-align:center;font-weight:bold;overflow-wrap:anywhere"></p><p class="note" style="text-align:center">Open the link in your email, then return here and press <strong>I'VE VERIFIED MY EMAIL</strong>. Check your spam folder if needed.</p><div class="row"><button type="button" id="verifyRefresh" class="primary">🔄 I'VE VERIFIED MY EMAIL</button></div><div class="row"><button type="button" id="verifyResend" class="secondary">📧 RESEND VERIFICATION EMAIL</button><button type="button" id="verifySignOut" class="secondary">🔐 RETURN TO SIGN IN</button></div><p id="verificationStatus" class="note" role="status" aria-live="polite"></p></section>
 <section class="panel hidden" id="profilePanel"><div class="profile-hero"><div class="hero-kicker" id="profileTypeHeading">🐺 TEAM WOLFPACK SUPPORTER PROFILE</div><div class="avatar-wrap"><div id="avatarDefault" class="avatar avatar-default" aria-label="Default supporter avatar">🐺</div><img id="avatarImage" class="avatar hidden" alt="Your profile picture"><div class="avatar-actions"><button id="uploadAvatar" type="button" class="secondary">📸 UPLOAD PROFILE PICTURE</button><button id="removeAvatar" type="button" class="secondary hidden">REMOVE PHOTO</button></div><input id="avatarFile" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><p class="avatar-help">JPG, PNG or WebP • Maximum 2 MB • Your photo will be publicly visible.</p></div><p id="profileName"></p><span class="member-badge" id="memberBadge">🐺 PACK MEMBER</span><p class="hero-motto">ONE PACK • ONE PURPOSE</p></div><nav class="profile-nav" role="tablist" aria-label="Profile sections"><button type="button" class="profile-tab" data-profile-tab="profile" id="profileTab-profile" role="tab" aria-controls="profilePane-profile" tabindex="0" aria-selected="true">🐺 PROFILE</button><button type="button" class="profile-tab" data-profile-tab="activity" id="profileTab-activity" role="tab" aria-controls="profilePane-activity" tabindex="-1" aria-selected="false">📊 ACTIVITY</button><button type="button" class="profile-tab" data-profile-tab="settings" id="profileTab-settings" role="tab" aria-controls="profilePane-settings" tabindex="-1" aria-selected="false">⚙️ SETTINGS</button></nav><div class="profile-pane" data-profile-pane="profile" id="profilePane-profile" role="tabpanel" aria-labelledby="profileTab-profile" tabindex="0"><h3>🐺 MY PACK PROFILE</h3><p class="settings-intro">Your Wolfpack identity, public profile and digital membership card.</p><section class="official-identity" id="officialIdentity" hidden aria-label="Linked official team profile"><img id="officialBanner" class="official-banner" alt="Official team member banner" hidden><div class="row" id="officialBannerActions"><button type="button" class="secondary" id="uploadOfficialBanner">🖼️ CHANGE PROFILE BANNER</button></div><input id="officialBannerFile" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><p class="avatar-help">JPG, PNG or WebP • Maximum 5 MB • Banner is publicly visible.</p><h3>🐺 MY OFFICIAL TEAM PROFILE</h3><div class="official-label" id="officialIdentityLabel">OFFICIAL TEAM MEMBER</div><div class="official-details"><div><strong>NAME</strong><span id="officialName"></span></div><div><strong>TEAM</strong><span id="officialTeam"></span></div><div><strong>ROLE</strong><span id="officialRole"></span></div><div><strong>REPRESENTING</strong><span id="officialRepresenting"></span></div></div><p class="official-biography" id="officialBiography" hidden></p><section id="officialPersonalDetails" hidden aria-label="Personal profile details"><h3>ABOUT ME</h3><div id="officialPersonalContent"></div></section><a id="officialFullProfile" class="official-link" href="mr-wolfie.html">VIEW FULL MEET THE PACK PROFILE →</a></section><section class="member-card" aria-labelledby="membershipCardHeading"><div class="member-card-head"><div class="member-card-brand"><img class="member-card-logo" src="icon-192.png" alt=""><div class="card-title">TEAM WOLFPACK</div></div><h3 class="member-card-label" id="membershipCardHeading">DIGITAL MEMBER CARD</h3></div><div class="member-card-body"><div><div id="cardAvatarDefault" class="member-card-photo member-card-fallback" aria-hidden="true">🐺</div><img id="cardAvatarImage" class="member-card-photo hidden" alt="Your membership card portrait"></div><div><div class="card-name" id="cardMemberName">PACK MEMBER</div><div class="card-role" id="cardMemberRole">PACK MEMBER</div><div class="card-motto">ONE PACK • ONE PURPOSE</div></div></div><div class="member-card-footer"><span id="cardFooterRole">🐺 <strong>PACK MEMBER</strong></span><span>STRENGTH IN UNITY</span></div></section><p class="member-card-note">Your digital Team Wolfpack membership card reflects your profile and management-assigned role.</p><section class="featured-badges" aria-labelledby="featuredBadgesHeading"><h3 id="featuredBadgesHeading">⭐ FEATURED BADGES</h3><p class="note">Management awards badges. Choose up to four earned badges to feature from My Rewards.</p><div id="profileBadgeStatus" class="live-badge-empty" role="status">Loading badges…</div><div id="profileFeaturedBadges" class="live-badge-list" aria-label="Featured badges"></div><h3 style="margin-top:20px">🏆 AWARDED BADGES</h3><div id="profileAwardedBadges" class="live-badge-list" aria-label="Awarded badges"></div><a class="dash-link" href="member-badges.html">🏅 VIEW ALL BADGES →</a></section><div class="row"><button type="button" id="editMyProfile" class="secondary">✏️ EDIT MY PROFILE</button></div><form id="editMyProfileForm" class="hidden"><label for="newProfileName">DISPLAY NAME</label><input id="newProfileName" type="text" minlength="2" maxlength="40" autocomplete="nickname" required>
-<div id="publicProfileEditFields"><p class="note">These optional details will be visible to everyone on your public supporter profile.</p>
+<div id="publicProfileEditFields" class="hidden"><p class="note">Optional information is public when saved. Leave fields blank to remove them from your public profile. Avoid sharing your home address, contact details, private invitation links or login information.</p><div class="account-privacy-draft" role="note"><strong>YOUR PUBLIC DETAILS</strong><p id="publicDetailsDraftStatus" role="status" aria-live="polite">Loading your optional details…</p><div class="row"><button type="button" class="secondary" id="clearOptionalPublicDetails">CLEAR OPTIONAL DETAILS (DRAFT)</button></div><p class="note">This only clears the draft. Select Save Profile to apply changes. Leaving Profile or selecting Cancel discards unsaved edits. Your display name, profile photo, official roles and badges are not removed.</p></div>
 <label for="newProfileLocation">📍 LOCATION</label><input id="newProfileLocation" type="text" maxlength="80" placeholder="e.g. Birmingham, West Midlands">
 <label for="newProfileBio">📝 ABOUT ME</label><textarea id="newProfileBio" maxlength="600" placeholder="Tell the pack a little about yourself"></textarea><p class="field-hint">Maximum 600 characters.</p>
 <label for="newProfileFacebook">FACEBOOK LINK</label><input id="newProfileFacebook" type="url" maxlength="300" placeholder="https://...">
 <label for="newProfileInstagram">INSTAGRAM LINK</label><input id="newProfileInstagram" type="url" maxlength="300" placeholder="https://...">
 <label for="newProfileTiktok">TIKTOK LINK</label><input id="newProfileTiktok" type="url" maxlength="300" placeholder="https://...">
 <label for="newProfileYoutube">YOUTUBE LINK</label><input id="newProfileYoutube" type="url" maxlength="300" placeholder="https://..."></div>
-<div class="row"><button type="submit" id="saveMyProfile">💾 SAVE PROFILE</button><button type="button" id="cancelMyProfile" class="secondary">CANCEL</button></div><p class="note">Personal details can be updated here. Official team roles, banners and badges remain management-controlled.</p></form><div class="row"><a id="myPublicProfileLink" class="dash-link hidden" href="#" style="flex:1;text-align:center;margin-top:0;border-color:#41c9ff">🐺 MY WOLFPACK PROFILE →</a></div><div class="row"><button type="button" id="activatePublicProfile" class="secondary">🐺 ACTIVATE PUBLIC PROFILE</button></div><p id="publicProfileStatus" class="note" role="status" aria-live="polite"></p><p id="verifyState"></p></div><div class="profile-pane" data-profile-pane="settings" id="profilePane-settings" role="tabpanel" aria-labelledby="profileTab-settings" tabindex="0" hidden><h3>⚙️ ACCOUNT SETTINGS</h3><p class="settings-intro">Manage your private account information. Your email address is not displayed on your public profile.</p><p id="profileEmail"></p><div class="row"><button type="button" id="sendVerification">SEND VERIFICATION EMAIL</button><button type="button" id="refreshAccount">REFRESH STATUS</button></div><section class="dash" id="securityPanel"><h3>🛡️ ACCOUNT MANAGEMENT & SECURITY</h3><p class="note">Your email verification status is shown above. Sensitive account changes require a recent sign-in.</p><button type="button" class="secondary" id="changePasswordBtn">🔑 CHANGE PASSWORD</button><form id="changePasswordForm" class="hidden"><label for="securityPassword">CURRENT PASSWORD</label><input id="securityPassword" type="password" autocomplete="current-password" required><label for="securityNewPassword">NEW PASSWORD (MINIMUM 8 CHARACTERS)</label><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" required><label for="securityConfirmPassword">CONFIRM NEW PASSWORD</label><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" required><div class="row"><button type="submit">SAVE NEW PASSWORD</button><button type="button" class="secondary" id="cancelPasswordChange">CANCEL</button></div></form><div class="row"><button type="button" class="secondary" id="changeEmailBtn">📧 CHANGE EMAIL ADDRESS</button></div><form id="changeEmailForm" class="hidden"><label for="securityEmailPassword">CURRENT PASSWORD</label><input id="securityEmailPassword" type="password" autocomplete="current-password" required><label for="securityNewEmail">NEW EMAIL ADDRESS</label><input id="securityNewEmail" type="email" autocomplete="email" maxlength="254" required><div class="row"><button type="submit">SEND CHANGE VERIFICATION</button><button type="button" class="secondary" id="cancelEmailChange">CANCEL</button></div><p class="note">Your email will only change after you approve the verification link sent to the new address.</p></form></section><div class="row"><button type="button" class="secondary" id="signOut">🚪 SIGN OUT</button></div><p class="note">Your verified account can like and comment on Team Wolfpack Live Updates.</p></div><div class="profile-pane" data-profile-pane="activity" id="profilePane-activity" role="tabpanel" aria-labelledby="profileTab-activity" tabindex="0" hidden><section id="myDashboard" class="dash hidden"><h3>📊 MY ACTIVITY</h3><p id="myActivityStatus" class="note" role="status" aria-live="polite"></p><div class="dash-stats"><div class="dash-stat"><strong id="myLikes">0</strong>MY LIKES</div><div class="dash-stat"><strong id="myComments">0</strong>MY COMMENTS</div></div><h3 style="margin-top:20px">❤️ ANNOUNCEMENTS I'VE LIKED</h3><ul id="myLikedList" class="activity-list"></ul><h3 style="margin-top:20px">💬 MY COMMENT HISTORY</h3><ul id="myCommentList" class="activity-list"></ul><a class="dash-link" href="updates.html">VIEW LIVE UPDATES →</a><a class="dash-link" href="member-badges.html">🏆 MY REWARDS &amp; RANK MILESTONES →</a><p class="dash-note">Your activity is visible only while signed in. It reflects likes and comments saved with your account's user ID.</p></section></div></section>
+<div class="row"><button type="submit" id="saveMyProfile" disabled>💾 SAVE PROFILE</button><button type="button" id="cancelMyProfile" class="secondary">CANCEL</button></div><p class="note">Personal details can be updated here. Official team roles, banners and badges remain management-controlled.</p></form><div class="row"><a id="myPublicProfileLink" class="dash-link hidden" href="#" style="flex:1;text-align:center;margin-top:0;border-color:#41c9ff">🐺 MY WOLFPACK PROFILE →</a></div><div class="row"><button type="button" id="activatePublicProfile" class="secondary">🐺 ACTIVATE PUBLIC PROFILE</button></div><p id="publicProfileStatus" class="note" role="status" aria-live="polite"></p><p id="verifyState"></p></div><div class="profile-pane" data-profile-pane="settings" id="profilePane-settings" role="tabpanel" aria-labelledby="profileTab-settings" tabindex="0" hidden><h3>⚙️ ACCOUNT SETTINGS</h3><p class="settings-intro">Manage your account, understand what other members can see and review your security controls.</p><section class="account-overview" aria-labelledby="accountOverviewTitle"><h3 id="accountOverviewTitle">ACCOUNT OVERVIEW</h3><dl class="account-overview-grid"><div><dt>PRIVATE EMAIL ADDRESS</dt><dd id="profileEmail">—</dd></div><div><dt>EMAIL VERIFICATION</dt><dd id="accountEmailStatus">Not checked</dd></div><div><dt>THIS DEVICE</dt><dd id="accountSessionState">Not signed in</dd></div></dl><p class="note">Your sign-in email is not displayed on your public supporter profile. Verification is required to use your member account features.</p><div class="row"><button type="button" id="sendVerification">SEND VERIFICATION EMAIL</button><button type="button" id="refreshAccount">REFRESH ACCOUNT STATUS</button></div></section><section class="account-privacy-guide" aria-labelledby="accountPrivacyGuideTitle"><h3 id="accountPrivacyGuideTitle">PUBLIC PROFILE &amp; PRIVACY</h3><div class="account-privacy-grid"><div><strong>PUBLIC PROFILE</strong><p>Your public identity may include your display name, profile photo, optional location, biography, social links and awarded badges. Review these in the Profile tab before sharing personal information.</p></div><div><strong>PRIVATE ACCOUNT</strong><p>Your sign-in email and password are account credentials, not public profile fields. Your personal activity history is shown in your signed-in Activity tab; comments posted publicly can be seen by others.</p></div></div><p class="note">This overview does not change your profile visibility or remove published content. Existing profile editing controls remain in the Profile tab.</p></section><section class="dash" id="securityPanel"><h3>🛡️ ACCOUNT MANAGEMENT & SECURITY</h3><p class="note">Your verification status is shown above. Sensitive account changes require your current password and recent authentication.</p><button type="button" class="secondary" id="changePasswordBtn" aria-controls="changePasswordForm" aria-expanded="false">🔑 CHANGE PASSWORD</button><form id="changePasswordForm" class="hidden"><label for="securityPassword">CURRENT PASSWORD</label><input id="securityPassword" type="password" autocomplete="current-password" required><label for="securityNewPassword">NEW PASSWORD (MINIMUM 8 CHARACTERS)</label><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" required><label for="securityConfirmPassword">CONFIRM NEW PASSWORD</label><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" required><div class="row"><button type="submit">SAVE NEW PASSWORD</button><button type="button" class="secondary" id="cancelPasswordChange">CANCEL</button></div></form><div class="row"><button type="button" class="secondary" id="changeEmailBtn" aria-controls="changeEmailForm" aria-expanded="false">📧 CHANGE EMAIL ADDRESS</button></div><form id="changeEmailForm" class="hidden"><label for="securityEmailPassword">CURRENT PASSWORD</label><input id="securityEmailPassword" type="password" autocomplete="current-password" required><label for="securityNewEmail">NEW EMAIL ADDRESS</label><input id="securityNewEmail" type="email" autocomplete="email" maxlength="254" required><label for="securityConfirmEmail">CONFIRM NEW EMAIL ADDRESS</label><input id="securityConfirmEmail" type="email" autocomplete="email" maxlength="254" required><div class="row"><button type="submit">SEND CHANGE VERIFICATION</button><button type="button" class="secondary" id="cancelEmailChange">CANCEL</button></div><p class="note">Your email will only change after you approve the verification link sent to the new address.</p></form><p id="securityStatus" class="note" role="status" aria-live="polite"></p><p class="note">For your safety, sensitive fields are cleared when submitted, closed or when you leave Settings. Once an account change request has been sent, closing the form cannot undo it.</p></section><div class="row"><button type="button" class="secondary" id="signOut">🚪 SIGN OUT</button></div><p class="note">Your verified account can like and comment on Team Wolfpack Live Updates.</p></div><div class="profile-pane" data-profile-pane="activity" id="profilePane-activity" role="tabpanel" aria-labelledby="profileTab-activity" tabindex="0" hidden><section id="myDashboard" class="dash hidden"><h3>📊 MY ACTIVITY</h3><p id="myActivityStatus" class="note" role="status" aria-live="polite"></p><div class="dash-stats"><div class="dash-stat"><strong id="myLikes">0</strong>MY LIKES</div><div class="dash-stat"><strong id="myComments">0</strong>MY COMMENTS</div></div><h3 style="margin-top:20px">❤️ ANNOUNCEMENTS I'VE LIKED</h3><ul id="myLikedList" class="activity-list"></ul><h3 style="margin-top:20px">💬 MY COMMENT HISTORY</h3><ul id="myCommentList" class="activity-list"></ul><a class="dash-link" href="updates.html">VIEW LIVE UPDATES →</a><a class="dash-link" href="member-badges.html">🏆 MY REWARDS &amp; RANK MILESTONES →</a><p class="dash-note">Your activity is visible only while signed in. It reflects likes and comments saved with your account's user ID.</p></section></div></section>
 <p id="status" role="status" aria-live="polite"></p>
 </main><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
@@ -134,7 +139,13 @@ import {getStorage,ref as storageRef,getDownloadURL,uploadBytes,deleteObject} fr
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,updateProfile,sendPasswordResetEmail,signOut,reload,setPersistence,browserLocalPersistence,browserSessionPersistence,EmailAuthProvider,reauthenticateWithCredential,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 const auth=getAuth(app),db=getDatabase(app),storage=getStorage(app),$=id=>document.getElementById(id),status=$("status");
-function message(s){status.textContent=s}function mode(register){$("registerForm").classList.toggle("hidden",!register);$("loginForm").classList.toggle("hidden",register);message("")}
+const sessionState={authBusy:false,refreshBusy:false,signOutBusy:false,resetCooldown:false,lastUser:null};
+function message(s){status.textContent=s}
+function mode(register,force=false){
+ if(sessionState.authBusy&&!force)return;
+ clearAuthPasswords();
+ $("registerForm").classList.toggle("hidden",!register);$("loginForm").classList.toggle("hidden",register);message("");
+}
 $("showLogin").onclick=()=>mode(false);$("showRegister").onclick=()=>mode(true);
 document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEventListener("click",()=>{const input=$(button.dataset.togglePassword);const visible=input.type==="text";input.type=visible?"password":"text";button.textContent=visible?"SHOW":"HIDE";button.setAttribute("aria-label",visible?"Show password":"Hide password")}));
 const entryFlow=new URLSearchParams(location.search).has("entry");
@@ -522,7 +533,7 @@ async function syncPublicProfile(user,name){
   if(cleanName.length<2||cleanName.length>40)return;
 
   // Confirm the account has not changed.
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user){
     throw new Error("Account changed during public profile synchronisation.");
   }
 
@@ -535,7 +546,7 @@ async function syncPublicProfile(user,name){
   }
 
   // Recheck the account after the asynchronous identity lookup.
-  if(auth.currentUser?.uid!==user.uid){
+  if(auth.currentUser!==user){
     throw new Error("Account changed during public profile synchronisation.");
   }
 
@@ -550,7 +561,7 @@ async function syncPublicProfile(user,name){
 
     const existing=await get(profileRef);
 
-    if(auth.currentUser?.uid!==user.uid){
+    if(auth.currentUser!==user){
       throw new Error("Account changed during public profile synchronisation.");
     }
 
@@ -558,6 +569,7 @@ async function syncPublicProfile(user,name){
     if(await isOfficialTeamAccount(user)){
       return;
     }
+    if(auth.currentUser!==user)throw Error("Account changed during public profile synchronisation.");
 
     if(existing.exists()){
       if(existing.val()?.name!==cleanName){
@@ -575,12 +587,27 @@ async function syncPublicProfile(user,name){
 
   try{
     await task;
-  }catch(error){
+  }finally{
     publicProfileSync.delete(key);
-    throw error;
   }
 }
-$("activatePublicProfile").onclick=async()=>{const user=auth.currentUser,btn=$("activatePublicProfile"),output=$("publicProfileStatus");if(!user){output.textContent="Please sign in first.";return}btn.disabled=true;output.textContent="Checking your account and activating your public profile…";try{await reload(user);await user.getIdToken(true);if(!auth.currentUser?.emailVerified)throw Error("Please verify your email first.");if(await isOfficialTeamAccount(user))throw Error("Official team members use their Meet the Pack profile, not a public supporter listing.");const profile=await get(ref(db,"supporterProfiles/"+user.uid));const name=String(profile.val()?.name||user.displayName||"").trim();if(name.length<2)throw Error("Please save a display name first.");await syncPublicProfile(user,name);output.textContent="✓ Public profile activated!";const link=document.createElement("a");link.href="supporter-profile.html?uid="+encodeURIComponent(user.uid);link.textContent=" OPEN MY PUBLIC PROFILE →";output.append(link)}catch(e){output.textContent="Unable to activate public profile: "+(e.code||e.message||String(e));console.warn("Public profile activation:",e)}finally{btn.disabled=false}};
+$("activatePublicProfile").onclick=async()=>{
+ const user=auth.currentUser,btn=$("activatePublicProfile"),output=$("publicProfileStatus");
+ if(!user?.emailVerified){output.textContent="Please sign in and verify your email first.";return}
+ if(btn.disabled)return;btn.disabled=true;output.textContent="Checking your account and activating your public profile…";
+ try{
+  await reload(user);if(auth.currentUser!==user)return;
+  await user.getIdToken(true);if(auth.currentUser!==user||!user.emailVerified)return;
+  if(await isOfficialTeamAccount(user))throw Error("Official team members use their Meet the Pack profile.");
+  if(auth.currentUser!==user)return;
+  const profile=await get(ref(db,"supporterProfiles/"+user.uid));if(auth.currentUser!==user)return;
+  const name=String(profile.val()?.name||user.displayName||"").trim();
+  if(name.length<2)throw Error("Please save a display name first.");
+  await syncPublicProfile(user,name);if(auth.currentUser!==user)return;
+  output.textContent="✓ Public profile activated!";const link=document.createElement("a");link.href="supporter-profile.html?uid="+encodeURIComponent(user.uid);link.textContent=" OPEN MY PUBLIC PROFILE →";output.append(link);
+ }catch(error){if(auth.currentUser===user){output.textContent="Unable to activate public profile: "+(error.code||error.message||"Please try again.");console.warn("Public profile activation:",error)}}
+ finally{btn.disabled=false}
+};
 let currentSavedName="";let profileUnsub=null;function watchProfile(user){if(profileUnsub){profileUnsub();profileUnsub=null}if(!user)return;profileUnsub=onValue(ref(db,"supporterProfiles/"+user.uid),snapshot=>{if(auth.currentUser?.uid!==user.uid)return;const savedName=String(snapshot.val()?.name||"").trim();if(savedName&&user.emailVerified)syncPublicProfile(user,savedName).catch(e=>console.warn("Public profile sync:",e));currentSavedName=savedName||user.displayName||"Supporter";if(!OFFICIAL_PROFILE_LINKS[user.uid])$("profileName").textContent="Name: "+(savedName||user.displayName||"Supporter")},error=>console.warn("Profile name load:",error))}let activityUnsubs=[],activityVersion=0;
 function stopActivity(){
  ++activityVersion;
@@ -627,11 +654,24 @@ function startActivity(user){
  }));
  activityUnsubs.push(()=>{for(const fn of perUpdate)fn()});
 }
-function render(user){$("verificationPanel").classList.toggle("hidden",!user||user.emailVerified);$("verificationEmail").textContent=user?.email||"";if(!user){currentSavedName="";$("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden")} $("authPanel").classList.toggle("hidden",!!user);$("profilePanel").classList.toggle("hidden",!user||!user.emailVerified);if(!user)return;if(!OFFICIAL_PROFILE_LINKS[user.uid])$("profileName").textContent="Name: "+(user.displayName||"Supporter");$("profileEmail").textContent="Email: "+(user.email||"");$("verifyState").textContent=user.emailVerified?"✓ Email verified":"⚠ Please verify your email to access future community features";$("verifyState").className=user.emailVerified?"verified":"";$("sendVerification").classList.toggle("hidden",user.emailVerified)}
+/* V48 ACCOUNT OVERVIEW START */
+function renderAccountOverview(user){
+ const verified=user?.emailVerified===true;
+ $("profileEmail").textContent=verified?(user.email||"—"):"—";
+ $("accountEmailStatus").textContent=verified?"Verified ✓":user?"Verification required":"Not checked";
+ $("accountSessionState").textContent=verified?"Signed in on this device":user?"Verification pending":"Not signed in";
+ $("accountEmailStatus").classList.toggle("verified",verified);
+}
+/* V48 ACCOUNT OVERVIEW END */
+function render(user){renderAccountOverview(user);$("verificationPanel").classList.toggle("hidden",!user||user.emailVerified);$("verificationEmail").textContent=user?.email||"";if(!user){currentSavedName="";$("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden")} $("authPanel").classList.toggle("hidden",!!user);$("profilePanel").classList.toggle("hidden",!user||!user.emailVerified);if(!user)return;if(!OFFICIAL_PROFILE_LINKS[user.uid])$("profileName").textContent="Name: "+(user.displayName||"Supporter");$("verifyState").textContent=user.emailVerified?"✓ Email verified":"⚠ Please verify your email to access future community features";$("verifyState").className=user.emailVerified?"verified":"";$("sendVerification").classList.toggle("hidden",user.emailVerified)}
 const PERSONAL_PROFILE_KEYS=["location","bio","facebook","instagram","tiktok","youtube"];
+function safeOfficialPersonalLink(value){
+ if(typeof value!=="string"||value.length>300||/[\u0000-\u0020\u007f]/.test(value))return "";
+ try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password&&!url.port?url.href:""}catch{return ""}
+}
 function renderOfficialPersonalDetails(data){
  const box=$("officialPersonalDetails"),content=$("officialPersonalContent");content.replaceChildren();
- const add=(label,value,isLink=false)=>{if(!value)return;const row=document.createElement("p");row.className="official-biography";const title=document.createElement("strong");title.textContent=label+": ";row.append(title);if(isLink){const a=document.createElement("a");a.href=value;a.target="_blank";a.rel="noopener noreferrer";a.textContent=value;row.append(a)}else row.append(document.createTextNode(value));content.append(row)};
+ const add=(label,value,isLink=false)=>{if(!value)return;const row=document.createElement("p");row.className="official-biography";const title=document.createElement("strong");title.textContent=label+": ";row.append(title);if(isLink){const safe=safeOfficialPersonalLink(value);if(!safe)return;const a=document.createElement("a");a.href=safe;a.target="_blank";a.rel="noopener noreferrer nofollow";a.textContent=label+" ↗";row.append(a)}else row.append(document.createTextNode(value));content.append(row)};
  add("Location",data.location);add("About me",data.bio);
  for(const key of ["facebook","instagram","tiktok","youtube"])add(key[0].toUpperCase()+key.slice(1),data[key],true);
  box.hidden=!content.childElementCount;
@@ -641,72 +681,137 @@ function watchOfficialPersonalDetails(user){if(personalProfileUnsub){personalPro
  if(!OFFICIAL_PROFILE_LINKS[user.uid])return;
  personalProfileUnsub=onValue(ref(db,"officialMemberPersonalProfiles/"+user.uid),snap=>{if(auth.currentUser?.uid===user.uid&&OFFICIAL_PROFILE_LINKS[user.uid])renderOfficialPersonalDetails(snap.val()||{})},error=>console.warn("Official personal details:",error));
 }
+/* V48 PUBLIC PROFILE PRIVACY START */
 const PUBLIC_EDIT_FIELDS={location:"newProfileLocation",bio:"newProfileBio",facebook:"newProfileFacebook",instagram:"newProfileInstagram",tiktok:"newProfileTiktok",youtube:"newProfileYoutube"};
+const PROFILE_SOCIAL_HOSTS={
+ facebook:["facebook.com","www.facebook.com","m.facebook.com","fb.com","www.fb.com"],
+ instagram:["instagram.com","www.instagram.com"],
+ tiktok:["tiktok.com","www.tiktok.com","vm.tiktok.com"],
+ youtube:["youtube.com","www.youtube.com","m.youtube.com","youtu.be"]
+};
+const profileEditor={generation:0,ready:false,busy:false,owner:null,official:false,name:"",original:{}};
+function normalizeProfileSocialLink(field,value){
+ const allowed=PROFILE_SOCIAL_HOSTS[field];
+ if(!allowed||typeof value!=="string"||value.length>300||/[\u0000-\u0020\u007f]/.test(value))return "";
+ try{
+  const url=new URL(value);
+  if(url.protocol!=="https:"||url.username||url.password||url.port||!allowed.includes(url.hostname.toLowerCase())||url.href.length>300)return "";
+  return url.href;
+ }catch{return ""}
+}
+function profileEditorCurrent(user,generation){return auth.currentUser===user&&user.emailVerified===true&&profileEditor.owner===user&&profileEditor.generation===generation}
+function readOptionalPublicDraft(){return Object.fromEntries(Object.entries(PUBLIC_EDIT_FIELDS).map(([key,id])=>[key,$(id).value.trim()]))}
+function publicDetailsPatch(original,draft){
+ const patch={};
+ for(const field of Object.keys(PUBLIC_EDIT_FIELDS)){
+  const value=String(draft[field]||"").trim(),previous=String(original[field]||"").trim();
+  if(value===previous)continue;
+  if(!value){patch[field]=null;continue}
+  if(field==="location"&&value.length>80||field==="bio"&&value.length>600)throw Error("Location or biography exceeds the allowed length.");
+  if(Object.hasOwn(PROFILE_SOCIAL_HOSTS,field)){
+   const valid=normalizeProfileSocialLink(field,value);
+   if(!valid)throw Error("Use a public HTTPS "+field+" link without login details or a custom port.");
+   patch[field]=valid;
+  }else patch[field]=value;
+ }
+ return patch;
+}
+function renderPublicDetailsDraft(){
+ if(!profileEditor.ready)return;
+ const draft=readOptionalPublicDraft(),count=Object.values(draft).filter(Boolean).length;
+ $("publicDetailsDraftStatus").textContent=count+" of 6 optional details included in this draft. Blank fields will be removed when you save.";
+}
+function resetProfileEditor(){
+ profileEditor.generation++;profileEditor.ready=false;profileEditor.owner=null;profileEditor.original={};profileEditor.name="";
+ for(const id of Object.values(PUBLIC_EDIT_FIELDS))$(id).value="";
+ $("newProfileName").value="";
+ $("publicProfileEditFields").classList.add("hidden");$("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden");
+ $("saveMyProfile").disabled=true;$("clearOptionalPublicDetails").disabled=true;
+ $("publicDetailsDraftStatus").textContent="Loading your optional details…";
+}
 $("editMyProfile").onclick=async()=>{
- const user=auth.currentUser;if(!user)return;
- $("newProfileName").value=currentSavedName||user.displayName||"";
- const publicFields=$("publicProfileEditFields");
- publicFields.classList.add("hidden");
+ const user=auth.currentUser;if(!user?.emailVerified||profileEditor.busy)return;
+ resetProfileEditor();
+ const generation=profileEditor.generation;profileEditor.owner=user;
+ profileEditor.name=currentSavedName||user.displayName||"";
+ $("newProfileName").value=profileEditor.name;
  $("editMyProfileForm").classList.remove("hidden");$("editMyProfile").classList.add("hidden");
  message("Loading your profile details…");
  try{
-   const official=await isOfficialTeamAccount(user);
-   if(auth.currentUser?.uid!==user.uid)return;
-   publicFields.classList.remove("hidden");
-   if(official){
-     const snap=await get(ref(db,"officialMemberPersonalProfiles/"+user.uid));
-     if(auth.currentUser?.uid!==user.uid)return;
-     const data=snap.val()||{};
-     for(const [key,id] of Object.entries(PUBLIC_EDIT_FIELDS))$(id).value=typeof data[key]==="string"?data[key]:"";
-   }else{
-     const snap=await get(ref(db,"publicSupporterProfiles/"+user.uid));
-     if(auth.currentUser?.uid!==user.uid)return;
-     const data=snap.val()||{};
-     for(const [key,id] of Object.entries(PUBLIC_EDIT_FIELDS))$(id).value=typeof data[key]==="string"?data[key]:"";
-   }
-   message(official?"You can edit your personal details. Official team roles, banners and badges remain management-controlled.":"");
- }catch(error){publicFields.classList.add("hidden");message("Unable to load public profile fields: "+(error.code||error.message))}
- $("newProfileName").focus();
+  const official=await isOfficialTeamAccount(user);
+  if(!profileEditorCurrent(user,generation))return;
+  const snap=await get(ref(db,(official?"officialMemberPersonalProfiles/":"publicSupporterProfiles/")+user.uid));
+  if(!profileEditorCurrent(user,generation))return;
+  const data=snap.val()||{};
+  if(typeof data!=="object"||Array.isArray(data))throw Error("Invalid profile details.");
+  profileEditor.official=official;profileEditor.original={};
+  for(const [key,id] of Object.entries(PUBLIC_EDIT_FIELDS)){
+   const value=typeof data[key]==="string"?data[key]:"";
+   profileEditor.original[key]=value;$(id).value=value;
+  }
+  profileEditor.ready=true;
+  $("publicProfileEditFields").classList.remove("hidden");$("saveMyProfile").disabled=false;$("clearOptionalPublicDetails").disabled=false;
+  renderPublicDetailsDraft();
+  message(official?"Edit your personal details. Official team roles, banners and badges remain management-controlled.":"");
+  $("newProfileName").focus();
+ }catch(error){
+  if(profileEditorCurrent(user,generation))message("Unable to load public details. No profile changes can be saved until loading succeeds. Close the editor and try again.");
+ }
 };
-$("cancelMyProfile").onclick=()=>{$("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden");message("")};
+for(const id of Object.values(PUBLIC_EDIT_FIELDS))$(id).addEventListener("input",renderPublicDetailsDraft);
+$("clearOptionalPublicDetails").onclick=()=>{
+ if(!profileEditor.ready||profileEditor.busy)return;
+ for(const id of Object.values(PUBLIC_EDIT_FIELDS))$(id).value="";
+ renderPublicDetailsDraft();
+ message("Optional details cleared from this draft. Save Profile to apply; Cancel keeps your saved details unchanged.");
+};
+$("cancelMyProfile").onclick=()=>{resetProfileEditor();message("")};
 $("editMyProfileForm").onsubmit=async e=>{
- e.preventDefault();const user=auth.currentUser;
- if(!user||!user.emailVerified){message("Please verify your email before editing your profile.");return}
+ e.preventDefault();const user=auth.currentUser,generation=profileEditor.generation;
+ if(!profileEditor.ready||profileEditor.busy||!user||!profileEditorCurrent(user,generation)){message("Load your profile details before saving.");return}
  const name=$("newProfileName").value.trim();
  if(name.length<2||name.length>40){message("Display name must be between 2 and 40 characters.");return}
- const save=$("saveMyProfile");save.disabled=true;message("Saving your profile…");
+ let patch;try{patch=publicDetailsPatch(profileEditor.original,readOptionalPublicDraft())}catch(error){message(error.message);return}
+ const nameChanged=name!==profileEditor.name,save=$("saveMyProfile");
+ profileEditor.busy=true;save.disabled=true;$("clearOptionalPublicDetails").disabled=true;
+ for(const id of ["newProfileName",...Object.values(PUBLIC_EDIT_FIELDS)])$(id).disabled=true;
+ message("Saving your profile…");
  try{
-   const official=await isOfficialTeamAccount(user);
-   if(auth.currentUser?.uid!==user.uid)throw Error("Account changed. Please sign in again.");
-   const nameChanged=name!==currentSavedName;
-   let publicUpdates={};
-   {
-     for(const [key,id] of Object.entries(PUBLIC_EDIT_FIELDS)){
-       const value=$(id).value.trim();
-       if(value&&["facebook","instagram","tiktok","youtube"].includes(key)&&(!value.startsWith("https://")||value.length>300))throw Error("Social links must begin with https:// and be no more than 300 characters.");
-       publicUpdates[key]=value||null;
-     }
-     if(publicUpdates.location?.length>80||publicUpdates.bio?.length>600)throw Error("Location or biography exceeds the allowed length.");
+  const official=await isOfficialTeamAccount(user);
+  if(!profileEditorCurrent(user,generation))return;
+  if(official!==profileEditor.official)throw Error("Team identity changed. Close the editor and try again.");
+  if(nameChanged){
+   await update(ref(db,"supporterProfiles/"+user.uid),{name});
+   if(!profileEditorCurrent(user,generation))return;
+   currentSavedName=name;$("profileName").textContent="Name: "+name;
+  }
+  if(official){
+   if(Object.keys(patch).length){
+    await update(ref(db,"officialMemberPersonalProfiles/"+user.uid),patch);
+    if(!profileEditorCurrent(user,generation))return;
+    renderOfficialPersonalDetails({...profileEditor.original,...patch});
    }
-   if(nameChanged){await update(ref(db,"supporterProfiles/"+user.uid),{name});currentSavedName=name;$("profileName").textContent="Name: "+name;}
-   if(official){
-     await update(ref(db,"officialMemberPersonalProfiles/"+user.uid),publicUpdates);
-     renderOfficialPersonalDetails(Object.fromEntries(Object.entries(publicUpdates).map(([k,v])=>[k,v||""])));
-   }else{
-     // Create the public profile first if it has not yet been activated.
-     await syncPublicProfile(user,name);
-     await update(ref(db,"publicSupporterProfiles/"+user.uid),publicUpdates);
-   }
-   $("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden");
-   message("✓ Profile saved successfully.");
- }catch(error){message("Unable to save profile: "+(error.code||error.message||String(error)))}
- finally{save.disabled=false}
+  }else if(nameChanged||Object.keys(patch).length){
+   await syncPublicProfile(user,name);
+   if(!profileEditorCurrent(user,generation))return;
+   if(Object.keys(patch).length)await update(ref(db,"publicSupporterProfiles/"+user.uid),patch);
+  }
+  if(!profileEditorCurrent(user,generation))return;
+  resetProfileEditor();message("✓ Profile saved successfully.");
+ }catch(error){if(profileEditorCurrent(user,generation))message("Unable to save all profile changes: "+(error.code||error.message||"Please try again."))}
+ finally{
+  profileEditor.busy=false;save.disabled=!profileEditor.ready;$("clearOptionalPublicDetails").disabled=!profileEditor.ready;
+  for(const id of ["newProfileName",...Object.values(PUBLIC_EDIT_FIELDS)])$(id).disabled=false;
+ }
 };
+/* V48 PUBLIC PROFILE PRIVACY END */
 async function syncSupporterProfile(user){
   if(!user||!user.emailVerified)return;
   await user.getIdToken(true);
+  if(auth.currentUser!==user)throw Error("Account changed during profile synchronisation.");
   const profileRef=ref(db,"supporterProfiles/"+user.uid);
   const existing=await get(profileRef);
+  if(auth.currentUser!==user)throw Error("Account changed during profile synchronisation.");
   if(existing.exists())return;
   const name=(user.displayName||"Supporter").trim().slice(0,40);
   await set(profileRef,{
@@ -825,7 +930,11 @@ async function loadProfileBadges(user){
   else{const empty=document.createElement("p");empty.className="live-badge-empty";empty.textContent="No featured badges selected yet.";featuredBox.appendChild(empty)}
  }catch(e){if(request===profileBadgeRequest){notice.textContent="Badges are temporarily unavailable.";console.warn("Profile badges:",e)}}
 }
+const securityForms={password:{form:"changePasswordForm",button:"changePasswordBtn",fields:["securityPassword","securityNewPassword","securityConfirmPassword"]},email:{form:"changeEmailForm",button:"changeEmailBtn",fields:["securityEmailPassword","securityNewEmail","securityConfirmEmail"]}};
+const securityState={busy:false,epoch:0};
 onAuthStateChanged(auth,user=>{
+  resetSecurityForms();
+  clearSessionIdentity(user);
   const link=$("myPublicProfileLink");
   const activateButton=$("activatePublicProfile");
 
@@ -867,26 +976,217 @@ onAuthStateChanged(auth,user=>{
   // Profile synchronisation performs its own membership verification.
   void trySync(user);
 });
-function readable(e){const code=e?.code||"";if(code==="auth/email-already-in-use")return"This email already has an account. Please sign in.";if(code==="auth/invalid-email")return"Enter a valid email address.";if(code==="auth/weak-password")return"Please choose a stronger password.";if(code==="auth/too-many-requests")return"Too many attempts. Please try again later.";if(code==="auth/invalid-credential")return"Email or password not recognised.";return"Unable to complete the request. "+code}
-async function run(form,fn){const b=form.querySelector('button[type="submit"]');b.disabled=true;message("Please wait...");try{await fn()}catch(e){message(readable(e))}finally{b.disabled=false}}
-$("registerForm").onsubmit=e=>{e.preventDefault();run(e.currentTarget,async()=>{const name=$("displayName").value.trim();if(name.length<2||name.length>40){message("Display name must be between 2 and 40 characters.");return}if($("registerPassword").value!==$("confirmRegisterPassword").value){message("Passwords do not match. Please check both fields.");return}const result=await createUserWithEmailAndPassword(auth,$("registerEmail").value.trim(),$("registerPassword").value);await updateProfile(result.user,{displayName:name});await sendEmailVerification(result.user);render(result.user);message("Account created! Check your inbox and spam folder for the verification email.")})};
-$("loginForm").onsubmit=e=>{e.preventDefault();run(e.currentTarget,async()=>{await setPersistence(auth,$("rememberMe").checked?browserLocalPersistence:browserSessionPersistence);const result=await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);const activated=await trySync(result.user);if(entryFlow&&result.user.emailVerified&&activated){location.replace("home.html");return}if(!status.textContent.includes("could not be saved"))message("Signed in successfully.")})};
-$("resetPassword").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){message("Enter your email address first.");return}try{await sendPasswordResetEmail(auth,email);message("If the address is registered, check your email for a reset link.")}catch(e){message(readable(e))}};
-$("sendVerification").onclick=async()=>{try{await sendEmailVerification(auth.currentUser);message("Verification email sent. Check your inbox and spam folder.")}catch(e){message(readable(e))}};
-async function checkVerification(){const user=auth.currentUser;if(!user)return;const button=$("verifyRefresh");button.disabled=true;message("Checking email verification…");try{await reload(user);await user.getIdToken(true);render(user);watchProfile(user);startActivity(user);if(!user.emailVerified){message("Not verified yet. Please click the link in your email and try again.");return}const activated=await trySync(user);if(!activated)return;message("✓ Your email is verified and your Wolfpack membership is active!");if(entryFlow){location.replace("home.html");return}}catch(e){message(readable(e))}finally{button.disabled=false}}
+function readable(e){const code=e?.code||"";if(code==="auth/email-already-in-use")return"This email already has an account. Please sign in.";if(code==="auth/invalid-email")return"Enter a valid email address.";if(code==="auth/weak-password")return"Please choose a stronger password.";if(code==="auth/too-many-requests")return"Too many attempts. Please try again later.";if(code==="auth/invalid-credential"||code==="auth/user-not-found"||code==="auth/wrong-password")return"Email or password not recognised.";return"Unable to complete the request. "+code}
+/* V48 SESSION CONTROLS START */
+function clearAuthPasswords(){
+ for(const id of ["loginPassword","registerPassword","confirmRegisterPassword"]){
+  const input=$(id);input.value="";input.type="password";
+  const toggle=document.querySelector('[data-toggle-password="'+id+'"]');
+  if(toggle){toggle.textContent="SHOW";toggle.setAttribute("aria-label",id==="confirmRegisterPassword"?"Show confirmed password":"Show password")}
+ }
+}
+function clearSessionIdentity(user){
+ const previous=sessionState.lastUser;sessionState.lastUser=user;
+ if(!user&&!previous)return;
+ clearAuthPasswords();
+ for(const id of ["loginEmail","registerEmail","displayName","newProfileName","newProfileLocation","newProfileBio","newProfileFacebook","newProfileInstagram","newProfileTiktok","newProfileYoutube","avatarFile","officialBannerFile"])$(id).value="";
+ $("rememberMe").checked=false;$("registerRememberMe").checked=false;
+ currentSavedName="";
+ $("publicProfileStatus").textContent="";
+ resetProfileEditor();
+ $("editMyProfileForm").classList.add("hidden");$("editMyProfile").classList.remove("hidden");
+ $("profileName").textContent="";$("verifyState").textContent="";
+}
+function sessionCurrent(user){return !!user&&auth.currentUser===user}
+async function runAuthOperation(control,task){
+ if(sessionState.authBusy)return;
+ sessionState.authBusy=true;control.disabled=true;
+ try{await task()}catch(error){if(!auth.currentUser)message(readable(error))}
+ finally{clearAuthPasswords();sessionState.authBusy=false;control.disabled=control.id==="resetPassword"&&sessionState.resetCooldown}
+}
+$("registerForm").onsubmit=e=>{
+ e.preventDefault();if(sessionState.authBusy||auth.currentUser)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]');
+ const name=$("displayName").value.trim(),email=$("registerEmail").value.trim(),password=$("registerPassword").value,confirmation=$("confirmRegisterPassword").value,remember=$("registerRememberMe").checked;
+ if(name.length<2||name.length>40){message("Display name must be between 2 and 40 characters.");return}
+ if(password.length<8||password!==confirmation){message("Please enter matching passwords of at least 8 characters.");return}
+ clearAuthPasswords();message("Creating your account…");
+ return runAuthOperation(button,async()=>{
+  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  if(auth.currentUser)return;
+  const result=await createUserWithEmailAndPassword(auth,email,password),user=result.user;
+  if(!sessionCurrent(user))return;
+  try{
+   await updateProfile(user,{displayName:name});if(!sessionCurrent(user))return;
+   await sendEmailVerification(user);if(!sessionCurrent(user))return;
+   render(user);message("Account created! Check your inbox and spam folder for the verification email.");
+  }catch(error){if(sessionCurrent(user))message("Account created, but profile or verification setup could not finish. You can resend the verification email. "+readable(error))}
+ });
+};
+$("loginForm").onsubmit=e=>{
+ e.preventDefault();if(sessionState.authBusy||auth.currentUser)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]'),email=$("loginEmail").value.trim(),password=$("loginPassword").value,remember=$("rememberMe").checked;
+ if(!email||!password){message("Enter your email and password.");return}
+ clearAuthPasswords();message("Signing in…");
+ return runAuthOperation(button,async()=>{
+  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  if(auth.currentUser)return;
+  const result=await signInWithEmailAndPassword(auth,email,password),user=result.user;
+  if(!sessionCurrent(user))return;
+  const activated=await trySync(user);
+  if(!sessionCurrent(user))return;
+  if(entryFlow&&user.emailVerified&&activated){location.replace("home.html");return}
+  if(!status.textContent.includes("could not be saved"))message("Signed in successfully.");
+ });
+};
+$("resetPassword").onclick=()=>{
+ if(sessionState.authBusy||sessionState.resetCooldown||auth.currentUser)return;
+ const email=$("loginEmail").value.trim(),button=$("resetPassword");
+ if(!email){message("Enter your email address first.");return}
+ clearAuthPasswords();
+ return runAuthOperation(button,async()=>{
+  try{await sendPasswordResetEmail(auth,email)}
+  catch(error){if(!["auth/user-not-found","auth/invalid-credential"].includes(error.code))throw error}
+  if(auth.currentUser)return;
+  message("If the address is registered, check your email for a reset link.");
+  sessionState.resetCooldown=true;
+  setTimeout(()=>{sessionState.resetCooldown=false;button.disabled=false},30000);
+ });
+};
+function expiredSessionError(error){return ["auth/user-token-expired","auth/invalid-user-token","auth/user-disabled"].includes(error?.code)}
+async function checkVerification(){
+ const user=auth.currentUser;if(!user||sessionState.refreshBusy)return;
+ const buttons=[$("verifyRefresh"),$("refreshAccount")];sessionState.refreshBusy=true;buttons.forEach(b=>b.disabled=true);
+ message("Checking account status…");
+ try{
+  await reload(user);if(!sessionCurrent(user))return;
+  await user.getIdToken(true);if(!sessionCurrent(user))return;
+  render(user);watchProfile(user);startActivity(user);
+  if(!user.emailVerified){message("Not verified yet. Please click the link in your email and try again.");return}
+  const activated=await trySync(user);if(!sessionCurrent(user)||!activated)return;
+  message("✓ Your email is verified and your Wolfpack membership is active!");
+  if(entryFlow)location.replace("home.html");
+ }catch(error){
+  if(!sessionCurrent(user))return;
+  if(expiredSessionError(error)){
+   resetSecurityForms();clearAuthPasswords();
+   try{await signOut(auth);if(!auth.currentUser)message("Your session is no longer valid. Please sign in again.")}
+   catch{if(sessionCurrent(user))message("Your session could not be verified. Please sign out and sign in again.")}
+  }else message(readable(error));
+ }finally{sessionState.refreshBusy=false;buttons.forEach(b=>b.disabled=false)}
+}
 $("refreshAccount").onclick=checkVerification;$("verifyRefresh").onclick=checkVerification;
-$("verifyResend").onclick=async()=>{const user=auth.currentUser;if(!user)return;const button=$("verifyResend");button.disabled=true;try{await sendEmailVerification(user);message("Verification email sent. Check your inbox and spam folder.")}catch(e){message(readable(e))}finally{setTimeout(()=>button.disabled=false,30000)}};
-$("verifySignOut").onclick=async()=>{await signOut(auth);mode(false);message("Signed out. Please sign in after verifying your email.")};
-function securityUser(){const user=auth.currentUser;if(!user?.emailVerified||!user.email)throw Error("Please sign in with a verified email account.");if(user.providerData?.every(p=>p.providerId!=="password"))throw Error("Password changes require an email/password account.");return user}
-async function securityReauth(user,password){await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password))}
-function securityError(e){if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")return "Current password is incorrect.";if(e.code==="auth/requires-recent-login")return "Please sign out and sign in again before trying.";return readable(e)}
-$("changePasswordBtn").onclick=()=>{$("changePasswordForm").classList.toggle("hidden");$("changeEmailForm").classList.add("hidden")};
-$("cancelPasswordChange").onclick=()=>{$("changePasswordForm").reset();$("changePasswordForm").classList.add("hidden")};
-$("changePasswordForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]');if($("securityNewPassword").value!==$("securityConfirmPassword").value){message("New passwords do not match.");return}button.disabled=true;try{const user=securityUser();await securityReauth(user,$("securityPassword").value);await updatePassword(user,$("securityNewPassword").value);form.reset();form.classList.add("hidden");message("✓ Password updated successfully.")}catch(err){message(securityError(err))}finally{button.disabled=false}};
-$("changeEmailBtn").onclick=()=>{$("changeEmailForm").classList.toggle("hidden");$("changePasswordForm").classList.add("hidden")};
-$("cancelEmailChange").onclick=()=>{$("changeEmailForm").reset();$("changeEmailForm").classList.add("hidden")};
-$("changeEmailForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]');button.disabled=true;try{const user=securityUser(),newEmail=$("securityNewEmail").value.trim();if(newEmail.toLowerCase()===user.email.toLowerCase())throw Error("Enter a different email address.");await securityReauth(user,$("securityEmailPassword").value);await verifyBeforeUpdateEmail(user,newEmail);form.reset();form.classList.add("hidden");message("✓ Verification link sent to your new email. Approve it there to complete the change. Your existing email remains active until then.")}catch(err){message(err.code?securityError(err):err.message)}finally{button.disabled=false}};
-$("signOut").onclick=async()=>{await signOut(auth);message("Signed out.")};
+async function sendVerificationForCurrent(button){
+ const user=auth.currentUser;if(!user||user.emailVerified||button.disabled)return;
+ button.disabled=true;
+ try{await sendEmailVerification(user);if(sessionCurrent(user))message("Verification email sent. Check your inbox and spam folder.")}
+ catch(error){if(sessionCurrent(user))message(readable(error))}
+ finally{setTimeout(()=>button.disabled=false,30000)}
+}
+$("sendVerification").onclick=()=>sendVerificationForCurrent($("sendVerification"));
+$("verifyResend").onclick=()=>sendVerificationForCurrent($("verifyResend"));
+async function signOutCurrentSession(button,verification=false){
+ if(sessionState.signOutBusy)return;
+ const user=auth.currentUser;if(!user)return;
+ sessionState.signOutBusy=true;button.disabled=true;
+ resetSecurityForms();clearAuthPasswords();
+ try{
+  await signOut(auth);
+  if(!auth.currentUser){
+   mode(false,true);
+   message(verification?"Signed out. Please sign in after verifying your email.":"Signed out.");
+  }
+ }catch(error){if(sessionCurrent(user))message("Unable to sign out. Please try again. "+readable(error))}
+ finally{sessionState.signOutBusy=false;button.disabled=false}
+}
+$("verifySignOut").onclick=()=>signOutCurrentSession($("verifySignOut"),true);
+window.addEventListener("pagehide",clearAuthPasswords);
+/* V48 SESSION CONTROLS END */
+/* V48 SENSITIVE ACCOUNT CONTROLS START */
+function securityMessage(text){$("securityStatus").textContent=text}
+function clearSecurityForm(kind){
+ const spec=securityForms[kind],form=$(spec.form);
+ form.reset();for(const id of spec.fields)$(id).value="";
+}
+function resetSecurityForms(){
+ securityState.epoch++;
+ for(const kind of Object.keys(securityForms)){
+  const spec=securityForms[kind];
+  clearSecurityForm(kind);$(spec.form).classList.add("hidden");$(spec.button).setAttribute("aria-expanded","false");
+ }
+ securityMessage("");
+}
+function toggleSecurityForm(kind){
+ if(securityState.busy){securityMessage("An account request is still being processed. Please wait.");return}
+ const spec=securityForms[kind],open=$(spec.form).classList.contains("hidden");
+ resetSecurityForms();
+ if(open){$(spec.form).classList.remove("hidden");$(spec.button).setAttribute("aria-expanded","true");$(spec.fields[0]).focus()}
+}
+function cancelSecurityForm(kind){
+ resetSecurityForms();$(securityForms[kind].button).focus();
+}
+function securityUser(){
+ const user=auth.currentUser;
+ if(!user?.emailVerified||!user.email)throw Error("Please sign in with a verified email account.");
+ if(!Array.isArray(user.providerData)||!user.providerData.some(p=>p.providerId==="password"))throw Error("This change requires an email/password account.");
+ return user;
+}
+function securityRequestCurrent(user,email,epoch){
+ return auth.currentUser===user&&user.emailVerified===true&&user.email===email&&securityState.epoch===epoch;
+}
+async function securityReauth(user,email,password){await reauthenticateWithCredential(user,EmailAuthProvider.credential(email,password))}
+function securityError(e){
+ if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")return "Current password is incorrect.";
+ if(e.code==="auth/requires-recent-login")return "Please sign out and sign in again before trying.";
+ return e.code?readable(e):e.message||"Unable to complete the account request.";
+}
+async function submitSecurityChange(event,kind){
+ event.preventDefault();
+ if(securityState.busy)return;
+ const spec=securityForms[kind],form=$(spec.form),button=form.querySelector('[type="submit"]');
+ if(form.classList.contains("hidden"))return;
+ let user;try{user=securityUser()}catch(error){clearSecurityForm(kind);securityMessage(securityError(error));return}
+ const currentPassword=$(spec.fields[0]).value;
+ const value=kind==="email"?$(spec.fields[1]).value.trim():$(spec.fields[1]).value;
+ const confirmation=kind==="email"?$(spec.fields[2]).value.trim():$(spec.fields[2]).value;
+ if(!currentPassword){securityMessage("Enter your current password.");return}
+ if(kind==="password"){
+  if(value.length<8){securityMessage("Enter a new password with at least 8 characters.");return}
+  if(value!==confirmation){securityMessage("New passwords do not match.");return}
+  if(value===currentPassword){securityMessage("Choose a different new password.");return}
+ }else{
+  if(!value||value.toLowerCase()===user.email.toLowerCase()){securityMessage("Enter a different email address.");return}
+  if(value.toLowerCase()!==confirmation.toLowerCase()){securityMessage("New email addresses do not match.");return}
+ }
+ const epoch=securityState.epoch,email=user.email;
+ securityState.busy=true;button.disabled=true;clearSecurityForm(kind);
+ for(const id of spec.fields)$(id).disabled=true;
+ securityMessage("Verifying your current password…");
+ try{
+  await securityReauth(user,email,currentPassword);
+  // Never submit a sensitive change for a stale or switched account or a closed form.
+  if(!securityRequestCurrent(user,email,epoch))return;
+  if(kind==="password")await updatePassword(user,value);
+  else await verifyBeforeUpdateEmail(user,value);
+  if(!securityRequestCurrent(user,email,epoch))return;
+  resetSecurityForms();
+  securityMessage(kind==="password"?"✓ Password updated successfully.":"✓ Verification link sent to your new email. Your existing email remains active until you approve the change.");
+ }catch(error){
+  if(securityRequestCurrent(user,email,epoch))securityMessage(securityError(error));
+ }finally{
+  securityState.busy=false;button.disabled=false;
+  for(const id of spec.fields)$(id).disabled=false;
+ }
+}
+$("changePasswordBtn").onclick=()=>toggleSecurityForm("password");
+$("changeEmailBtn").onclick=()=>toggleSecurityForm("email");
+$("cancelPasswordChange").onclick=()=>cancelSecurityForm("password");
+$("cancelEmailChange").onclick=()=>cancelSecurityForm("email");
+$("changePasswordForm").onsubmit=e=>submitSecurityChange(e,"password");
+$("changeEmailForm").onsubmit=e=>submitSecurityChange(e,"email");
+window.addEventListener("pagehide",resetSecurityForms);
+/* V48 SENSITIVE ACCOUNT CONTROLS END */
+$("signOut").onclick=()=>signOutCurrentSession($("signOut"));
 
 // WOLFPACK PROFILE TABS START
 // Presentation-only tabs: never alter Firebase permissions or profile data.
@@ -895,6 +1195,8 @@ const profilePanes=Array.from(document.querySelectorAll('[data-profile-pane]'));
 function selectProfileTab(name,moveFocus=false){
  const selected=profileTabs.find(b=>b.dataset.profileTab===name);
  if(!selected)return;
+ if(name!=="settings"&&typeof resetSecurityForms==="function")resetSecurityForms();
+ if(name!=="profile"&&typeof resetProfileEditor==="function")resetProfileEditor();
  for(const b of profileTabs){
   const active=b===selected;
   b.setAttribute('aria-selected',String(active));

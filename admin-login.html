@@ -292,6 +292,8 @@ body{
 
 }
 
+
+.admin-remember{display:flex;align-items:center;gap:9px;font-size:13px;color:#d2e7f4;line-height:1.5;margin:12px 0}.admin-remember input{width:18px;height:18px;flex:0 0 18px;accent-color:#67dcff}.admin-session-help{font-size:12px;color:#b5c8d5;line-height:1.55;margin:0 0 12px}#adminSwitchAccount{margin-bottom:10px;min-height:44px}#adminSwitchAccount[hidden]{display:none!important}
 </style>
 
 </head>
@@ -364,6 +366,9 @@ body{
 
     </div>
 
+    <label class="admin-remember"><input type="checkbox" id="adminRememberMe"> Remember me on this trusted personal device</label>
+    <p class="admin-session-help">Leave unchecked on shared devices. Sign out when finished.</p>
+    <button type="button" id="adminSwitchAccount" class="login-button" hidden> SIGN OUT / SWITCH ACCOUNT </button>
     <button
       type="submit"
       id="loginButton"
@@ -403,7 +408,10 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signOut
+  signOut,
+  setPersistence,
+  browserSessionPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 
 /* =========================================
@@ -489,98 +497,64 @@ function showMessage(message,type=""){
 
 }
 
-/* =========================================
-   EXISTING ADMIN SESSION
-========================================= */
-
-onAuthStateChanged(auth,function(user){
-
-  if(user && ADMINS[user.uid]){
-
-    window.location.replace(
-      "admin-dashboard.html"
-    );
-
-  }
-
+/* V48 ADMIN LOGIN SESSION START */
+let loginBusy=false,loginSession=0;
+const switchAccount=document.getElementById("adminSwitchAccount"),rememberAdmin=document.getElementById("adminRememberMe");
+function authorisedAdmin(user){return !!user&&Object.hasOwn(ADMINS,user.uid)}
+function currentLoginSession(user,generation){return auth.currentUser===user&&generation===loginSession}
+async function validateExistingAdmin(user,generation){
+ if(!authorisedAdmin(user)||!currentLoginSession(user,generation))return false;
+ await user.getIdToken(true);
+ return currentLoginSession(user,generation);
+}
+function showExistingAdminAccount(user){
+ switchAccount.hidden=!user;
+ loginButton.disabled=!!user||loginBusy;
+}
+onAuthStateChanged(auth,async user=>{
+ const generation=++loginSession;
+ passwordInput.value="";
+ showExistingAdminAccount(user);
+ if(!user||loginBusy)return;
+ if(!authorisedAdmin(user)){showMessage("You are signed in to a non-admin account. Sign out before using administrator login.","error");return}
+ showMessage("CHECKING ADMINISTRATOR SESSION...");
+ try{if(await validateExistingAdmin(user,generation))window.location.replace("admin-dashboard.html")}
+ catch(error){if(currentLoginSession(user,generation))showMessage("ADMIN SESSION COULD NOT BE VERIFIED. SIGN OUT AND SIGN IN AGAIN.","error")}
 });
-
-/* =========================================
-   ADMIN LOGIN
-========================================= */
-
-loginForm.addEventListener(
-  "submit",
-  async function(event){
-
-    event.preventDefault();
-
-    const email =
-      emailInput.value.trim();
-
-    const password =
-      passwordInput.value;
-
-    loginButton.disabled = true;
-
-    showMessage(
-      "VERIFYING ADMINISTRATOR..."
-    );
-
-    try{
-
-      const credential =
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-      const user =
-        credential.user;
-
-      if(!ADMINS[user.uid]){
-
-        await signOut(auth);
-
-        showMessage(
-          "ACCESS DENIED. AUTHORISED ADMINISTRATORS ONLY.",
-          "error"
-        );
-
-        return;
-
-      }
-
-      showMessage(
-        "ADMINISTRATOR VERIFIED. OPENING DASHBOARD...",
-        "success"
-      );
-
-      window.location.replace(
-        "admin-dashboard.html"
-      );
-
-    }catch(error){
-
-      console.error(
-        "Admin login failed:",
-        error.code
-      );
-
-      showMessage(
-        "LOGIN FAILED. CHECK YOUR EMAIL AND PASSWORD.",
-        "error"
-      );
-
-    }finally{
-
-      loginButton.disabled = false;
-
-    }
-
+switchAccount.addEventListener("click",async()=>{
+ if(loginBusy)return;
+ loginBusy=true;switchAccount.disabled=true;passwordInput.value="";
+ try{await signOut(auth);if(!auth.currentUser){emailInput.value="";rememberAdmin.checked=false;showMessage("SIGNED OUT. SIGN IN WITH AN AUTHORISED ADMIN ACCOUNT.")}}
+ catch{showMessage("UNABLE TO SIGN OUT. PLEASE TRY AGAIN.","error")}
+ finally{loginBusy=false;switchAccount.disabled=false;showExistingAdminAccount(auth.currentUser)}
+});
+loginForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(loginBusy||auth.currentUser)return;
+ const email=emailInput.value.trim(),password=passwordInput.value,remember=rememberAdmin.checked;
+ if(!email||!password){showMessage("ENTER YOUR EMAIL AND PASSWORD.","error");return}
+ loginBusy=true;loginButton.disabled=true;passwordInput.value="";showMessage("VERIFYING ADMINISTRATOR...");
+ try{
+  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  if(auth.currentUser)return;
+  const credential=await signInWithEmailAndPassword(auth,email,password),user=credential.user;
+  if(auth.currentUser!==user)return;
+  if(!authorisedAdmin(user)){
+   await signOut(auth);
+   if(!auth.currentUser)showMessage("ACCESS DENIED. AUTHORISED ADMINISTRATORS ONLY.","error");
+   return;
   }
-);
+  await user.getIdToken(true);
+  if(auth.currentUser===user&&authorisedAdmin(user)){
+   showMessage("ADMINISTRATOR VERIFIED. OPENING DASHBOARD...","success");
+   window.location.replace("admin-dashboard.html");
+  }
+ }catch(error){
+  showMessage(auth.currentUser?"ADMIN SESSION COULD NOT BE VERIFIED. SIGN OUT AND SIGN IN AGAIN.":"LOGIN FAILED. CHECK YOUR EMAIL AND PASSWORD.","error");
+ }finally{passwordInput.value="";loginBusy=false;showExistingAdminAccount(auth.currentUser)}
+});
+window.addEventListener("pagehide",()=>{passwordInput.value=""});
+/* V48 ADMIN LOGIN SESSION END */
 
 </script>
 

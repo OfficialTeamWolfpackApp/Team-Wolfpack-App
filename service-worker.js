@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v47-performance2027";
+  "team-wolfpack-v48-accountsecurity2027";
 
 
 /* =========================================================
@@ -448,6 +448,16 @@ self.addEventListener(
 
     }
 
+
+    /* V48: authenticated requests never use CacheStorage. */
+    if (event.request.headers?.has("Authorization")) {
+      event.respondWith(fetch(event.request,{cache:"no-store"}).catch(() =>
+        new Response("Reconnect to access this Team Wolfpack resource.",{
+          status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}
+        })
+      ));
+      return;
+    }
 
     /* Administration pages always require a fresh network response. */
     if (/\/admin(?:-[^/]+)?\.html$/i.test(requestURL.pathname)) {
