@@ -182,6 +182,7 @@ textarea{
   background:#090909;
   color:#fff;
   font-size:12px;
+  min-height:44px;
 }
 
 input:focus,
@@ -266,6 +267,7 @@ textarea{
   color:#aaa;
   font-size:12px;
   line-height:1.8;
+  overflow-wrap:anywhere;
 }
 
 .bottom-links{
@@ -379,6 +381,12 @@ CHECKING ADMIN ACCESS...
 <span class="fire">TICKETS</span>
 </h2>
 
+<p class="help" style="margin-bottom:14px">This manager edits the existing Team Wolfpack Realtime Database fight records only. Mrs Wolfie’s separately managed Firestore fights are not edited here.</p>
+<div class="form-grid" style="margin-bottom:16px">
+<div class="field"><label for="fightSearch">FIND A FIGHT</label><input id="fightSearch" type="search" placeholder="Fighter, opponent or event"></div>
+<div class="field"><label for="availabilityFilter">FILTER TICKET STATUS</label><select id="availabilityFilter"><option value="">ALL STATUSES</option><option value="coming-soon">COMING SOON</option><option value="available">AVAILABLE</option><option value="limited">LIMITED</option><option value="sold-out">SOLD OUT</option><option value="unknown">NOT SET</option></select></div>
+</div>
+<p id="fightCount" class="help" role="status">Loading fights…</p>
 <form id="ticketForm">
 
 <div class="form-grid">
@@ -480,6 +488,7 @@ TICKET INFORMATION
 
 <button
   id="saveButton"
+  disabled
   class="button"
   type="submit"
 >
@@ -604,6 +613,32 @@ const ticketSummary = document.getElementById("ticketSummary");
 
 let currentUser = null;
 let fightsCache = {};
+let stopFights = null, sessionGeneration = 0, saving = false, fightsReady = false;
+const fightSearch=document.getElementById("fightSearch"),availabilityFilter=document.getElementById("availabilityFilter"),fightCount=document.getElementById("fightCount");
+// WOLFPACK ADMIN TICKET FILTER START
+function filterTicketFights(records,search,status){
+ const term=String(search||"").trim().toLowerCase();
+ const known=["coming-soon","available","limited","sold-out"];
+ const date=f=>{const n=Number(f.dateTimestamp);return Number.isFinite(n)&&n>0?n:Number.MAX_SAFE_INTEGER};
+ return Object.entries(records).filter(([,f])=>f&&typeof f==="object"&&(!term||[f.fighterName,f.opponent,f.eventName].some(v=>String(v||"").toLowerCase().includes(term)))&&(!status||(known.includes(f.ticketStatus)?f.ticketStatus:"unknown")===status)).sort((a,b)=>date(a[1])-date(b[1]));
+}
+function refreshTicketChoices(){
+ const selected=fightSelect.value;
+ const entries=filterTicketFights(fightsCache,fightSearch.value,availabilityFilter.value);
+ fightSelect.innerHTML='<option value="">SELECT A FIGHT</option>';
+ for(const [id,data] of entries){
+  const option=document.createElement("option");option.value=id;
+  option.textContent=(data.fighterName||"FIGHTER")+" VS "+(data.opponent||"TBA")+" — "+(data.displayDate||data.fightDate||"DATE TBA");
+  fightSelect.appendChild(option);
+ }
+ if(entries.some(([id])=>id===selected))fightSelect.value=selected;
+ fightCount.textContent=fightsReady?entries.length+" of "+Object.keys(fightsCache).length+" fights shown":"Loading fights…";
+ if(fightSelect.value!==selected||!selected)loadSelectedFight();
+ saveButton.disabled=!isAdmin(currentUser)||!fightsReady||!fightSelect.value||saving;
+}
+fightSearch.addEventListener("input",refreshTicketChoices);
+availabilityFilter.addEventListener("change",refreshTicketChoices);
+// WOLFPACK ADMIN TICKET FILTER END
 
 function isAdmin(user){
   return Boolean(user && ADMINS[user.uid]);
@@ -671,6 +706,7 @@ function loadSelectedFight(){
   clearMessage();
 
   const data = fightsCache[fightSelect.value];
+  saveButton.disabled=!isAdmin(currentUser)||!fightsReady||!data||saving;
 
   if(!data){
     ticketForm.reset();
@@ -709,7 +745,7 @@ ticketForm.addEventListener(
 
     event.preventDefault();
 
-    if(!isAdmin(currentUser)){
+    if(!isAdmin(currentUser)||!fightsReady||saving){
       showMessage("ADMIN ACCESS REQUIRED","error");
       return;
     }
@@ -751,7 +787,7 @@ ticketForm.addEventListener(
       try{
         const url = new URL(bookingLink);
 
-        if(!["https:","http:"].includes(url.protocol)){
+        if(!["https:","http:"].includes(url.protocol)||url.username||url.password){
           throw new Error("Invalid protocol");
         }
       }catch(error){
@@ -760,22 +796,21 @@ ticketForm.addEventListener(
       }
     }
 
+    const changes={ticketPrice:price,ticketStatus:ticketStatus.value,ticketUrl:bookingLink,ticketInfo:ticketInfo.value.trim(),ticketUpdatedAt:Date.now(),ticketUpdatedBy:currentUser.uid};
+    const generation=sessionGeneration;
+    saving=true;
     saveButton.disabled = true;
 
     try{
 
       await update(
         ref(database,"fights/" + fightId),
-        {
-          ticketPrice:price,
-          ticketStatus:ticketStatus.value,
-          ticketUrl:bookingLink,
-          ticketInfo:ticketInfo.value.trim(),
-          ticketUpdatedAt:Date.now(),
-          ticketUpdatedBy:currentUser.uid
-        }
+        changes
       );
 
+      if(generation!==sessionGeneration)return;
+      if(fightSelect.value!==fightId)return;
+      showSummary({...fight,...changes});
       showMessage(
         "TICKET INFORMATION SAVED SUCCESSFULLY",
         "success"
@@ -783,6 +818,7 @@ ticketForm.addEventListener(
 
     }catch(error){
 
+      if(generation!==sessionGeneration)return;
       console.error("Ticket save error:",error);
 
       showMessage(
@@ -791,73 +827,32 @@ ticketForm.addEventListener(
       );
 
     }finally{
-      saveButton.disabled = false;
+      if(generation===sessionGeneration){saving=false;saveButton.disabled=!fightsReady||!fightSelect.value||!isAdmin(currentUser);}
     }
 
   }
 );
 
-onValue(
-  ref(database,"fights"),
-  function(snapshot){
-
-    const selectedId = fightSelect.value;
-
-    fightsCache = snapshot.val() || {};
-
-    const entries = Object.entries(fightsCache)
-      .sort(function(a,b){
-        return Number(a[1].dateTimestamp || 0) -
-               Number(b[1].dateTimestamp || 0);
-      });
-
-    fightSelect.innerHTML =
-      '<option value="">SELECT A FIGHT</option>';
-
-    entries.forEach(function(entry){
-
-      const id = entry[0];
-      const data = entry[1] || {};
-
-      const option = document.createElement("option");
-
-      option.value = id;
-
-      option.textContent =
-        (data.fighterName || "FIGHTER") +
-        " VS " +
-        (data.opponent || "TBA") +
-        " — " +
-        (data.displayDate || data.fightDate || "DATE TBA");
-
-      fightSelect.appendChild(option);
-
-    });
-
-    if(fightsCache[selectedId]){
-      fightSelect.value = selectedId;
-    }
-
-    loadSelectedFight();
-
-  },
-  function(error){
-
-    console.error("Fight loading error:",error);
-
-    showMessage(
-      "FIGHT DATABASE COULD NOT BE LOADED",
-      "error"
-    );
-
-  }
-);
+function subscribeTicketFights(generation){
+ return onValue(ref(database,"fights"),snapshot=>{
+  if(generation!==sessionGeneration||!isAdmin(currentUser))return;
+  fightsCache=snapshot.val()||{};fightsReady=true;refreshTicketChoices();
+ },error=>{
+  if(generation!==sessionGeneration)return;
+  fightsCache={};fightsReady=false;refreshTicketChoices();fightCount.textContent="Fight database could not be loaded.";
+  showMessage("FIGHT DATABASE COULD NOT BE LOADED","error");
+ });
+}
 
 onAuthStateChanged(
   auth,
   function(user){
 
-    currentUser = user;
+    sessionGeneration++;
+    if(stopFights){stopFights();stopFights=null}
+    currentUser=user;fightsCache={};fightsReady=false;saving=false;
+    fightSearch.value="";availabilityFilter.value="";fightSelect.value="";
+    refreshTicketChoices();clearMessage();
 
     if(isAdmin(user)){
 
@@ -868,6 +863,7 @@ onAuthStateChanged(
         ADMINS[user.uid] + " • TICKET ADMIN";
 
       managerContent.style.display = "block";
+      stopFights=subscribeTicketFights(sessionGeneration);
 
     }else{
 
