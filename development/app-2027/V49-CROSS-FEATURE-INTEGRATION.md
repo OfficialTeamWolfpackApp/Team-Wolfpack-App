@@ -1,0 +1,5 @@
+# V49 Phase 15.2 — Cross-feature integration
+
+The local-browser journey suite uses the actual runtime HTML and follows links across app pages at desktop and mobile widths. It verifies all eight local home shortcuts, guest sign-in and registration entry, Team Wolfie links, all sixteen partnership package destinations and categories with disabled submission, safe foreground/background notification targets connected to the feed, hidden drafts, and administration destination files/return anchors. The application form runs only inside a route-fulfilled fixture with every other request blocked. Other pages have scripts stripped except narrowly extracted safe guest, account mode and feed rendering logic.
+
+Greig Sloan's account fallback role is aligned with his existing official public profile: Corner Team. No identity mapping, permissions, backend records, historical fight data or other team roles changed. No production deployment. No live Firebase authentication, notifications, enquiries or external sharing.
