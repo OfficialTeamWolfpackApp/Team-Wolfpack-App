@@ -9941,7 +9941,7 @@ onValue(
     fighterStatusesLoaded = true;
 
     // Update NEXT FIGHT and NEXT UP
-    updateHomepageFights();
+    scheduleHomepageFightRender();
 
   },
 
@@ -10117,10 +10117,27 @@ function updateHomepageFights() {
     return fightTime(b) - fightTime(a);
   });
 
-  renderNextFight(visibleUpcoming[0] || null);
-  renderNextUp(visibleUpcoming);
-  renderHomePostponedFights(combinedPostponed);
+  // V47: only rebuild sections whose visible records changed.
+  renderHomepageFightSection(renderNextFight,visibleUpcoming[0] || null,visibleUpcoming[0] || null);
+  renderHomepageFightSection(renderNextUp,visibleUpcoming.slice(0,3),visibleUpcoming);
+  renderHomepageFightSection(renderHomePostponedFights,combinedPostponed,combinedPostponed);
 }
+/* V47 HOME RENDER EFFICIENCY START */
+function renderHomepageFightSection(render,visible,input){
+  const signature=JSON.stringify(visible);
+  if(render.lastWolfpackSignature===signature)return;
+  render(input);
+  render.lastWolfpackSignature=signature;
+}
+function scheduleHomepageFightRender(){
+  if(scheduleHomepageFightRender.queued)return;
+  scheduleHomepageFightRender.queued=true;
+  queueMicrotask(()=>{
+    scheduleHomepageFightRender.queued=false;
+    updateHomepageFights();
+  });
+}
+/* V47 HOME RENDER EFFICIENCY END */
 const fightsRef = ref(database,"fights");
 
 onValue(
@@ -10150,7 +10167,7 @@ onValue(
   latestFights = fights;
 fightsLoaded = true;
 
-updateHomepageFights();
+scheduleHomepageFightRender();
 
 const nextFightCard =
   document.getElementById("nextFightCard");
@@ -10272,7 +10289,7 @@ onSnapshot(firestoreQuery(collection(sharedFightFirestore, "mrsWolfieFights"), w
     latestSharedFights = fights;
     sharedFightsLoaded = true;
 
-    updateHomepageFights();
+    scheduleHomepageFightRender();
 
     console.info(
       "Mrs Wolfie homepage fight records:",
@@ -10290,9 +10307,12 @@ onSnapshot(firestoreQuery(collection(sharedFightFirestore, "mrsWolfieFights"), w
     latestSharedFights = [];
     sharedFightsLoaded = true;
 
-    updateHomepageFights();
+    scheduleHomepageFightRender();
   }
 );
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleHomepageFightRender()});
+window.addEventListener("pageshow",scheduleHomepageFightRender);
 
 /* =========================================
    HOME LIVE UPDATES
@@ -10503,6 +10523,14 @@ function renderHomeUpdates(items){
 }
 
 
+/* V47 HOME UPDATE EFFICIENCY START */
+function renderHomeUpdatesIfChanged(items){
+  const signature=JSON.stringify(items);
+  if(renderHomeUpdatesIfChanged.lastSignature===signature)return;
+  renderHomeUpdates(items);
+  renderHomeUpdatesIfChanged.lastSignature=signature;
+}
+/* V47 HOME UPDATE EFFICIENCY END */
 const updatesQuery =
   ref(
     database,
@@ -10563,7 +10591,7 @@ onValue(
     );
 
 
-    renderHomeUpdates(
+    renderHomeUpdatesIfChanged(
       items.slice(0,3)
     );
 
@@ -10584,6 +10612,7 @@ onValue(
     );
 
 
+    renderHomeUpdatesIfChanged.lastSignature=undefined;
     homeLiveStatus.textContent =
       "OFFLINE";
 

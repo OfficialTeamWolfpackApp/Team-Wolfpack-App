@@ -30,19 +30,31 @@
     const remaining=Math.max(0,target-Date.now());
     const seconds=Math.floor(remaining/1000);
     const values=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];
-    values.forEach((v,i)=>{fields[i].textContent=String(v).padStart(2,"0")});
+    values.forEach((v,i)=>{const text=String(v).padStart(2,"0");if(fields[i].textContent!==text)fields[i].textContent=text});
     if(remaining===0){
       byId("wolfpackCountdownNote").textContent="Fight date reached — check the fight details for the latest updates.";
-      clearInterval(timer);timer=null;
+      stopTimer();
     }
   }
+  /* V47 COUNTDOWN LIFECYCLE START */
+  function stopTimer(){if(timer!==null){clearInterval(timer);timer=null}}
+  function resumeTimer(){
+    stopTimer();
+    if(target===null||box.hidden||document.hidden===true)return;
+    tick();
+    if(target>Date.now())timer=setInterval(tick,1000);
+  }
+  document.addEventListener?.("visibilitychange",()=>{if(document.hidden)stopTimer();else resumeTimer()});
+  window.addEventListener?.("pagehide",stopTimer);
+  window.addEventListener?.("pageshow",resumeTimer);
+  /* V47 COUNTDOWN LIFECYCLE END */
   window.wolfpackSetCountdownFight=function(f){
-    clearInterval(timer);timer=null;target=parseDate(f);
-    if(target===null||ukDay(target)<ukDay(Date.now())){box.hidden=true;return;}
+    stopTimer();target=parseDate(f);
+    if(target===null||ukDay(target)<ukDay(Date.now())){target=null;box.hidden=true;return;}
     const opponent=String(f.opponent||f.opponentName||"TBA").trim()||"TBA";
     const fighter=String(f.fighterName||f.fighter||"MRS WOLFIE").trim()||"MRS WOLFIE";
     byId("wolfpackCountdownFight").textContent=fighter.toUpperCase()+" VS "+opponent.toUpperCase();
     byId("wolfpackCountdownNote").textContent="Counting down to the fight date (UK midnight). Exact fight time has not been confirmed.";
-    box.hidden=false;tick();if(target>Date.now())timer=setInterval(tick,1000);
+    box.hidden=false;resumeTimer();
   };
 })();
