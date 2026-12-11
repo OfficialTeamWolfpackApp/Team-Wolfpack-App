@@ -1,7 +1,7 @@
 {
   "name": "Team Wolfpack",
   "short_name": "Team Wolfpack",
-  "description": "Official Team Wolfpack Mobile App",
+  "description": "Official Team Wolfpack 2027 App • One Pack, One Purpose",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
