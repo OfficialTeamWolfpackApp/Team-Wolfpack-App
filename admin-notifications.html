@@ -832,6 +832,7 @@ select option{
 
 }
 
+.notification-send-review{margin:16px 0;padding:14px;border:1px solid #ff934866;border-radius:12px;background:#21170e;color:#f7e0cb;overflow-wrap:anywhere}.notification-send-review p{font-size:12px;line-height:1.6;margin:6px 0}.notification-send-review label{display:flex;gap:9px;align-items:center;min-height:44px;font-size:13px}.notification-send-review input{width:20px;height:20px;accent-color:#67dcff;flex:none}.notification-send-review button{min-height:44px;border:1px solid #67dcff66;border-radius:8px;background:#102938;color:#fff;padding:8px 14px;font-weight:bold}.notification-send-review :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}.preview-title,.preview-message{overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -1086,6 +1087,7 @@ Your notification message will appear here.
 </div>
 
 
+<div class="notification-send-review"><p><strong>REVIEW BEFORE SENDING</strong></p><p>This sends a real push to registered Team Wolfpack devices. Check the type, title and message first. Delivery is not guaranteed.</p><label><input id="notificationReviewed" type="checkbox"> I have reviewed the notification and intended audience.</label><p id="notificationReviewStatus" role="status"></p><button id="clearNotificationDraft" type="button">CLEAR DRAFT</button></div>
 <button
   id="sendButton"
   class="send-button"
@@ -1368,57 +1370,36 @@ const historyList =
 let currentAdmin = null;
 let notificationSending = false;
 let unsubscribeHistory = null;
+let adminSession=0;
+const reviewed=document.getElementById('notificationReviewed'),reviewStatus=document.getElementById('notificationReviewStatus');
+const allowedNotificationTypes=['ANNOUNCEMENT','NEWS','FIGHT UPDATE','FIGHT RESULT','TEAM UPDATE'];
 
 
 /* =========================
    FORM
 ========================= */
 
-function updateForm(){
-
-  const type =
-    notificationType.value;
-
-  const title =
-    notificationTitle.value.trim();
-
-  const message =
-    notificationMessage.value.trim();
-
-
-  titleCounter.textContent =
-    notificationTitle.value.length +
-    " / 80";
-
-
-  messageCounter.textContent =
-    notificationMessage.value.length +
-    " / 240";
-
-
-  previewBrand.textContent =
-    "TEAM WOLFPACK • " +
-    type;
-
-
-  previewTitle.textContent =
-    title ||
-    "Notification title";
-
-
-  previewMessage.textContent =
-    message ||
-    "Your notification message will appear here.";
-
-
-  sendButton.disabled =
-    !currentAdmin ||
-    notificationSending ||
-    !title ||
-    !message;
-
+// WOLFPACK ADMIN NOTIFICATION REVIEW START
+function validNotificationDraft(){
+ const type=notificationType.value,title=notificationTitle.value.trim(),message=notificationMessage.value.trim();
+ return allowedNotificationTypes.includes(type)&&!!title&&!!message&&title.length<=80&&message.length<=240;
 }
-
+function updateForm(){
+ const type=notificationType.value,title=notificationTitle.value.trim(),message=notificationMessage.value.trim();
+ titleCounter.textContent=notificationTitle.value.length+" / 80";
+ messageCounter.textContent=notificationMessage.value.length+" / 240";
+ previewBrand.textContent="TEAM WOLFPACK • "+type;
+ previewTitle.textContent=title||"Notification title";
+ previewMessage.textContent=message||"Your notification message will appear here.";
+ reviewed.disabled=!currentAdmin||notificationSending||!validNotificationDraft();
+ sendButton.disabled=!currentAdmin||notificationSending||!validNotificationDraft()||!reviewed.checked;
+ reviewStatus.textContent=!currentAdmin?"Administrator access required.":notificationSending?"Sending notification…":!validNotificationDraft()?"Complete a valid title and message.":!reviewed.checked?"Review and confirm the preview to enable sending.":"Ready for final send confirmation.";
+}
+function invalidateNotificationReview(){reviewed.checked=false;updateForm()}
+function clearNotificationDraft(){notificationTitle.value="";notificationMessage.value="";notificationType.selectedIndex=0;invalidateNotificationReview()}
+reviewed.addEventListener("change",updateForm);
+document.getElementById("clearNotificationDraft").addEventListener("click",()=>{if(!notificationSending)clearNotificationDraft()});
+// WOLFPACK ADMIN NOTIFICATION REVIEW END
 
 /* =========================
    HISTORY HELPERS
@@ -1989,22 +1970,13 @@ historyList.addEventListener(
    EVENTS
 ========================= */
 
-notificationType.addEventListener(
-  "change",
-  updateForm
-);
+notificationType.addEventListener('change',invalidateNotificationReview);
 
 
-notificationTitle.addEventListener(
-  "input",
-  updateForm
-);
+notificationTitle.addEventListener('input',invalidateNotificationReview);
 
 
-notificationMessage.addEventListener(
-  "input",
-  updateForm
-);
+notificationMessage.addEventListener('input',invalidateNotificationReview);
 
 
 /* =========================
@@ -2017,7 +1989,7 @@ sendButton.addEventListener(
 
     if(
       notificationSending ||
-      !currentAdmin
+      !currentAdmin || !reviewed.checked || !validNotificationDraft()
     ){
       return;
     }
@@ -2067,8 +2039,9 @@ sendButton.addEventListener(
     }
 
 
-    notificationSending =
-      true;
+    const sender=currentAdmin,session=adminSession;
+    notificationSending = true;
+    reviewed.checked=false;
 
 
     sendButton.textContent =
@@ -2082,10 +2055,10 @@ sendButton.addEventListener(
 
       const idToken =
         await getIdToken(
-          currentAdmin,
+          sender,
           true
         );
-
+      if(session!==adminSession||currentAdmin!==sender)return;
 
       const response =
         await fetch(
@@ -2155,9 +2128,10 @@ sendButton.addEventListener(
       }
 
 
+      if(session!==adminSession||currentAdmin!==sender)return;
       alert(
         "TEAM WOLFPACK NOTIFICATION SENT.\n\n" +
-        "Delivered: " +
+        "Accepted for delivery: " +
         result.delivered +
         "\n" +
         "Failed: " +
@@ -2168,16 +2142,12 @@ sendButton.addEventListener(
       );
 
 
-      notificationTitle.value =
-        "";
-
-
-      notificationMessage.value =
-        "";
+      if(notificationTitle.value.trim()===title&&notificationMessage.value.trim()===message&&notificationType.value===type)clearNotificationDraft();
 
 
     }catch(error){
 
+      if(session!==adminSession||currentAdmin!==sender)return;
       console.error(
         "Team Wolfpack notification send failed:",
         error
@@ -2224,8 +2194,8 @@ onAuthStateChanged(
       ]
     ){
 
-      currentAdmin =
-        user;
+      if(currentAdmin?.uid!==user.uid){adminSession++;clearNotificationDraft()}
+      currentAdmin = user;
 
 
       const name =
@@ -2269,8 +2239,9 @@ onAuthStateChanged(
     }
 
 
-    currentAdmin =
-      null;
+    adminSession++;
+    currentAdmin = null;
+    clearNotificationDraft();
 
 
     stopHistoryListener();
