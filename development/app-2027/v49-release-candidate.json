@@ -1,0 +1,338 @@
+{
+  "release": "V49",
+  "productionRollback": "6d4bd4a2a1734b6cebca23c092b6ceee8430ae43",
+  "developmentBaseline": "a1ba5dce7b89fdd274222f7b5a644b9780cd115d",
+  "releaseCandidate": "acce810df9c880efb36d096ae75a058d5599b60d",
+  "reviewedFiles": [
+    {
+      "path": "about.html",
+      "v48Blob": "67c19b37439ede073a4a988f9e0ab43af70b8ebf",
+      "v49Blob": "67c19b37439ede073a4a988f9e0ab43af70b8ebf",
+      "changed": false
+    },
+    {
+      "path": "admin-dashboard.html",
+      "v48Blob": "b4988f3d2feb9519c20fe7d1c601760aaf35dc6c",
+      "v49Blob": "b4988f3d2feb9519c20fe7d1c601760aaf35dc6c",
+      "changed": false
+    },
+    {
+      "path": "admin-fights.html",
+      "v48Blob": "4c5c4e5438b3b1b2d0557773031f1484cfc46e51",
+      "v49Blob": "4c5c4e5438b3b1b2d0557773031f1484cfc46e51",
+      "changed": false
+    },
+    {
+      "path": "admin-gallery.html",
+      "v48Blob": "34768810a20df811fdeae945b4fe0eef18f51f1a",
+      "v49Blob": "34768810a20df811fdeae945b4fe0eef18f51f1a",
+      "changed": false
+    },
+    {
+      "path": "admin-login.html",
+      "v48Blob": "cfa0c36a5973193d33a17d9401d19c0d1bdfb814",
+      "v49Blob": "6552a1e8ea5faeb18455ccfdec47242fc4a1f7ca",
+      "changed": true
+    },
+    {
+      "path": "admin-mrs-wolfie-profiles.html",
+      "v48Blob": "6a30cbbc211bd67cb6d650aff8450dab7b9154b3",
+      "v49Blob": "6a30cbbc211bd67cb6d650aff8450dab7b9154b3",
+      "changed": false
+    },
+    {
+      "path": "admin-notifications.html",
+      "v48Blob": "d97c0bf9d1e480df14d8e1136a373dfd31d41dae",
+      "v49Blob": "d97c0bf9d1e480df14d8e1136a373dfd31d41dae",
+      "changed": false
+    },
+    {
+      "path": "admin-supporters.html",
+      "v48Blob": "726c42e8ffade7c1cf1bfb6ebaa2aa7ff5c4c538",
+      "v49Blob": "726c42e8ffade7c1cf1bfb6ebaa2aa7ff5c4c538",
+      "changed": false
+    },
+    {
+      "path": "admin-tickets.html",
+      "v48Blob": "28b5f6c6e138c922381207d614d48e519622dea7",
+      "v49Blob": "28b5f6c6e138c922381207d614d48e519622dea7",
+      "changed": false
+    },
+    {
+      "path": "admin-updates.html",
+      "v48Blob": "3c35d8e7cead589bd8f9ae3b33df04d6734a2289",
+      "v49Blob": "3c35d8e7cead589bd8f9ae3b33df04d6734a2289",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/bry-kelly-480.webp",
+      "v48Blob": "1c5e58a9a4bade338c57fd6db4d7e3a334683c9c",
+      "v49Blob": "1c5e58a9a4bade338c57fd6db4d7e3a334683c9c",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/bry-kelly-960.webp",
+      "v48Blob": "c52256739cb3cdc0c02922ed5bec1d87748c5077",
+      "v49Blob": "c52256739cb3cdc0c02922ed5bec1d87748c5077",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/fights-banner-1672.webp",
+      "v48Blob": "fbf7e74c493432496a6d296e9d27c6175e88e2ae",
+      "v49Blob": "fbf7e74c493432496a6d296e9d27c6175e88e2ae",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/fights-banner-768.webp",
+      "v48Blob": "31119e58173c0651eea7f0aa6e8f5737b9f01520",
+      "v49Blob": "31119e58173c0651eea7f0aa6e8f5737b9f01520",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/gallery-banner-1983.webp",
+      "v48Blob": "d039f2f6c075dd75fcbbf213ef6823aa44facf65",
+      "v49Blob": "d039f2f6c075dd75fcbbf213ef6823aa44facf65",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/gallery-banner-768.webp",
+      "v48Blob": "f88695c2508ffe1e2a1949a0b8e26ea3049fb71e",
+      "v49Blob": "f88695c2508ffe1e2a1949a0b8e26ea3049fb71e",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/merch-banner-2048.webp",
+      "v48Blob": "8ae2b8094b7e2f2a91cd60c9946a446478e7e100",
+      "v49Blob": "8ae2b8094b7e2f2a91cd60c9946a446478e7e100",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/merch-banner-768.webp",
+      "v48Blob": "d88ce8ab43f805c6a04056fb984f4959553c6d6c",
+      "v49Blob": "d88ce8ab43f805c6a04056fb984f4959553c6d6c",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/mrs-wolfie-banner-1983.webp",
+      "v48Blob": "9424b6d3e13cb9003129b5bd6134952c401d2d49",
+      "v49Blob": "9424b6d3e13cb9003129b5bd6134952c401d2d49",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/mrs-wolfie-banner-768.webp",
+      "v48Blob": "3a23429c6ac48a3b388f7c260417c1af847724ac",
+      "v49Blob": "3a23429c6ac48a3b388f7c260417c1af847724ac",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/pack-banner-1440.webp",
+      "v48Blob": "5c305d8211289bb456b655679e90a592f08d2de5",
+      "v49Blob": "5c305d8211289bb456b655679e90a592f08d2de5",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/pack-banner-768.webp",
+      "v48Blob": "1a1b727d60c816247eeffbb74852b4e8e03c063f",
+      "v49Blob": "1a1b727d60c816247eeffbb74852b4e8e03c063f",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/sponsors-banner-2048.webp",
+      "v48Blob": "ecc4b6adc9c650dcf278f1f15542a6b79aff8840",
+      "v49Blob": "ecc4b6adc9c650dcf278f1f15542a6b79aff8840",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/sponsors-banner-768.webp",
+      "v48Blob": "7286c483ef54a77d281226cb231dba01f83e3dc4",
+      "v49Blob": "7286c483ef54a77d281226cb231dba01f83e3dc4",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/team-wolfpack-banner-new-2046.webp",
+      "v48Blob": "23587cd87a582eb8294796e6a08ac93930976c96",
+      "v49Blob": "23587cd87a582eb8294796e6a08ac93930976c96",
+      "changed": false
+    },
+    {
+      "path": "assets/optimized/v47/team-wolfpack-banner-new-768.webp",
+      "v48Blob": "525f7e95a79117a659ade28f6dd668ab8e8ce8d5",
+      "v49Blob": "525f7e95a79117a659ade28f6dd668ab8e8ce8d5",
+      "changed": false
+    },
+    {
+      "path": "billy-burton.html",
+      "v48Blob": "36c9ce9d4f2751373bd2b5950665420003a1149a",
+      "v49Blob": "36c9ce9d4f2751373bd2b5950665420003a1149a",
+      "changed": false
+    },
+    {
+      "path": "bry-kelly.html",
+      "v48Blob": "1fe67fb10798a23ed4b339e7cae9920377aa1fe2",
+      "v49Blob": "1fe67fb10798a23ed4b339e7cae9920377aa1fe2",
+      "changed": false
+    },
+    {
+      "path": "contact.html",
+      "v48Blob": "c6629b4c11c2fbff70ef48fc40bb400e35b44a45",
+      "v49Blob": "c6629b4c11c2fbff70ef48fc40bb400e35b44a45",
+      "changed": false
+    },
+    {
+      "path": "fights.html",
+      "v48Blob": "5b399d503af2edf71f0647a6e4af12a838af42c1",
+      "v49Blob": "5b399d503af2edf71f0647a6e4af12a838af42c1",
+      "changed": false
+    },
+    {
+      "path": "gallery.html",
+      "v48Blob": "c5bbd0375488c3d78e11a4cd7d1011d643fd368a",
+      "v49Blob": "c5bbd0375488c3d78e11a4cd7d1011d643fd368a",
+      "changed": false
+    },
+    {
+      "path": "greig-sloan.html",
+      "v48Blob": "ce7b9a815dccaf9add59a24d50b8108fbde7f9f0",
+      "v49Blob": "ce7b9a815dccaf9add59a24d50b8108fbde7f9f0",
+      "changed": false
+    },
+    {
+      "path": "home.html",
+      "v48Blob": "36324a8685c717ac089ce65b673dff00aca231c2",
+      "v49Blob": "36324a8685c717ac089ce65b673dff00aca231c2",
+      "changed": false
+    },
+    {
+      "path": "icon-192.png",
+      "v48Blob": "16796b4a12fa6e690ef9e410ee01a90d4d60ee50",
+      "v49Blob": "a33f48c9abd865aec5847beb43ba0222516c8538",
+      "changed": true
+    },
+    {
+      "path": "index.html",
+      "v48Blob": "b29db9514e369e687e83ab6a619161343eda9a8a",
+      "v49Blob": "f9e27dd6a24414db54a74b0e120dc11b55618c8f",
+      "changed": true
+    },
+    {
+      "path": "kelly-mcsporran.html",
+      "v48Blob": "53830d17407d5684791c62e2344359a6a318c2b5",
+      "v49Blob": "53830d17407d5684791c62e2344359a6a318c2b5",
+      "changed": false
+    },
+    {
+      "path": "live.html",
+      "v48Blob": "1b8e2e89cd0998361faf06a74f1ecd1afab3fc04",
+      "v49Blob": "1b8e2e89cd0998361faf06a74f1ecd1afab3fc04",
+      "changed": false
+    },
+    {
+      "path": "member-badges.html",
+      "v48Blob": "b66b1c832b9cb9c8af2c368a2297d7615bb8faf9",
+      "v49Blob": "b66b1c832b9cb9c8af2c368a2297d7615bb8faf9",
+      "changed": false
+    },
+    {
+      "path": "merch.html",
+      "v48Blob": "8918e787034beb6c47f31933d173581f6ac0b25d",
+      "v49Blob": "8918e787034beb6c47f31933d173581f6ac0b25d",
+      "changed": false
+    },
+    {
+      "path": "mr-wolfie.html",
+      "v48Blob": "09ef1350a4c6ca827b259bf9f11866f2297822d1",
+      "v49Blob": "09ef1350a4c6ca827b259bf9f11866f2297822d1",
+      "changed": false
+    },
+    {
+      "path": "mrs-wolfie.html",
+      "v48Blob": "b9b447991955555c9d6c603872eb334f177312db",
+      "v49Blob": "b9b447991955555c9d6c603872eb334f177312db",
+      "changed": false
+    },
+    {
+      "path": "notifications.js",
+      "v48Blob": "e3797024084c418ff8a77d7076d171f2bdf5c828",
+      "v49Blob": "e3797024084c418ff8a77d7076d171f2bdf5c828",
+      "changed": false
+    },
+    {
+      "path": "pack.html",
+      "v48Blob": "b11bed92d5b28bb36f318be7c4c687ed75681d01",
+      "v49Blob": "b11bed92d5b28bb36f318be7c4c687ed75681d01",
+      "changed": false
+    },
+    {
+      "path": "richard-davies.html",
+      "v48Blob": "30889d766436dd4542e18ad0004959ba6de6d1c8",
+      "v49Blob": "30889d766436dd4542e18ad0004959ba6de6d1c8",
+      "changed": false
+    },
+    {
+      "path": "service-worker.js",
+      "v48Blob": "00e8b2b8dec3deb834e75760c9189929e60bd5b4",
+      "v49Blob": "5a6106e29d67a401f2e65fa47aa76f1b5d803beb",
+      "changed": true
+    },
+    {
+      "path": "socials.html",
+      "v48Blob": "1fa84dac6b101f4465f786bac5b383bc05615821",
+      "v49Blob": "1fa84dac6b101f4465f786bac5b383bc05615821",
+      "changed": false
+    },
+    {
+      "path": "sponsors.html",
+      "v48Blob": "94fe8cdfdb05d20b4caa55885c098509d410b1e8",
+      "v49Blob": "94fe8cdfdb05d20b4caa55885c098509d410b1e8",
+      "changed": false
+    },
+    {
+      "path": "sponsorship-application.html",
+      "v48Blob": "4c3dc14544d449034fa1c48f0aebef9ff0c63d34",
+      "v49Blob": "4c3dc14544d449034fa1c48f0aebef9ff0c63d34",
+      "changed": false
+    },
+    {
+      "path": "sponsorship-apply.html",
+      "v48Blob": "de0a54449dc16c3ddad2fae24419f206db4029f0",
+      "v49Blob": "1c6474810401262758383cf2e8512feaff595b6c",
+      "changed": true
+    },
+    {
+      "path": "supporter-account.html",
+      "v48Blob": "872e151dd0816e6b545ec3d4fafa1781a86bd4a3",
+      "v49Blob": "c8e7184ed7732c02c2f207984ef3778909c1dd73",
+      "changed": true
+    },
+    {
+      "path": "supporter-profile.html",
+      "v48Blob": "b9b8b54a0307a3144c19f9c83ab5c12aec9e10c7",
+      "v49Blob": "b9b8b54a0307a3144c19f9c83ab5c12aec9e10c7",
+      "changed": false
+    },
+    {
+      "path": "updates.html",
+      "v48Blob": "91568bab4347e328cee2b86eabcdd2f4fefd6546",
+      "v49Blob": "91568bab4347e328cee2b86eabcdd2f4fefd6546",
+      "changed": false
+    },
+    {
+      "path": "welcome-to-pack.html",
+      "v48Blob": "7f14cd2fec454c435728b83cc01d29a89fb2dd42",
+      "v49Blob": "6ae88ec0787b7024e246a8584cf2976ca88576d0",
+      "changed": true
+    },
+    {
+      "path": "wolfpack-home-countdown.css",
+      "v48Blob": "91a4a4507a18079681efb5a61e50975c57cc2ed4",
+      "v49Blob": "91a4a4507a18079681efb5a61e50975c57cc2ed4",
+      "changed": false
+    },
+    {
+      "path": "wolfpack-home-countdown.js",
+      "v48Blob": "6080ae3dba3b8ef27e6e0094b8d7213f03aa25cb",
+      "v49Blob": "6080ae3dba3b8ef27e6e0094b8d7213f03aa25cb",
+      "changed": false
+    }
+  ]
+}
