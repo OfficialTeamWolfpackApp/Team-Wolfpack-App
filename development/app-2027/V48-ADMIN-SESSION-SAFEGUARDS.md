@@ -1,0 +1,5 @@
+# V48 — administrator session safeguards
+
+Development only. Login defaults to session persistence for new administrator sign-ins; persistent sign-in is opt-in. Existing administrator sessions are validated before dashboard access. Dashboard hides data and unsubscribes during session revalidation, on account changes and sign-out. Notification history deletion checks the captured session after token retrieval. General fight management starts its data listener only after its admin gate and guards stale callbacks and mutations.
+
+Existing administrator allowlists and backend rules remain unchanged. This is targeted client-side hardening, not a full Firebase authorization audit or exhaustive refactor of every management page. The dedicated Mrs Wolfie fight tool and supporter tool were reviewed but not changed. Regression fixtures use fake identities, mocked tokens, records and requests; no actual accounts, database records or notifications are changed. Production remains on V47 pending the combined V48 release review.

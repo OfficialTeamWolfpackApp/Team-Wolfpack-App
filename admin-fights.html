@@ -1550,6 +1550,8 @@ const fightList =
 
 
 let currentUser = null;
+let fightSession=0,fightDraft=0,fightSaving=false,unsubscribeFights=null;
+const fightDeleting=new Set();
 
 let fightsCache = {};
 let fightListReady=false,fightListFailed=false;
@@ -1578,7 +1580,7 @@ function previewFightImage(kind) {
     url = new URL(url.replace(/^\/+/, ""), window.location.href).href;
   }
   preview.style.display = url ? "block" : "none";
-  if (url) preview.src = url;
+  if (url) preview.src = url;else preview.removeAttribute("src");
 }
 for (const kind of ["fighter", "opponent"]) {
   imageUploads[kind].addEventListener("change", () => previewFightImage(kind));
@@ -1587,8 +1589,8 @@ for (const kind of ["fighter", "opponent"]) {
     previewFightImage(kind);
   });
 }
-async function uploadFightPhoto(kind) {
-  const file = imageUploads[kind].files[0];
+async function uploadFightPhoto(kind,file,owner,session,draft) {
+  if(!fightSessionCurrent(owner,session,draft))throw Error("Administrator session or draft changed.");
   if (!file) return null;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
     throw new Error("Only JPG, PNG and WebP photographs are supported.");
@@ -1597,10 +1599,11 @@ async function uploadFightPhoto(kind) {
     throw new Error("Photographs must be 8 MB or smaller.");
   }
   const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
-  const path = "fight-images/" + currentUser.uid + "-" + Date.now() + "-" +
+  const path = "fight-images/" + owner.uid + "-" + Date.now() + "-" +
     Math.random().toString(36).slice(2, 10) + "-" + kind + "." + extension;
   const destination = storageRef(storage, path);
   await uploadBytes(destination, file, { contentType: file.type });
+  if(!fightSessionCurrent(owner,session,draft))throw Error("Administrator session or draft changed.");
   return getDownloadURL(destination);
 }
 
@@ -1610,15 +1613,12 @@ async function uploadFightPhoto(kind) {
    SECURITY
 ========================================= */
 
-function isAdmin(user){
-
-  return Boolean(
-    user &&
-    ADMINS[user.uid]
-  );
-
+/* V48 FIGHT ADMIN SESSION START */
+function isAdmin(user){return !!user&&auth.currentUser===user&&Object.hasOwn(ADMINS,user.uid)}
+function fightSessionCurrent(owner,session,draft){
+ return isAdmin(owner)&&currentUser===owner&&fightSession===session&&(draft===undefined||fightDraft===draft);
 }
-
+/* V48 FIGHT ADMIN SESSION END */
 
 /* =========================================
    ESCAPE HTML
@@ -1754,7 +1754,7 @@ function showMessage(
 ========================================= */
 
 function resetForm(){
-
+  fightDraft++;
   fightForm.reset();
   syncFightDateTba();
   for (const kind of ["fighter", "opponent"]) {
@@ -1788,6 +1788,7 @@ fightForm.addEventListener(
 
     event.preventDefault();
 
+    if(fightSaving)return;
     if(!isAdmin(currentUser)){
 
       showMessage(
@@ -1847,6 +1848,8 @@ fightForm.addEventListener(
     }
 
 
+    const owner=currentUser,session=fightSession,draft=fightDraft,editingId=fightId.value;
+    const selectedFiles={fighter:imageUploads.fighter.files[0],opponent:imageUploads.opponent.files[0]};
     const data = {
 
       fighterId:
@@ -1917,28 +1920,34 @@ notes:
         Date.now(),
 
       updatedBy:
-        currentUser.uid
+        owner.uid
 
     };
 
 
+    fightSaving=true;
     saveButton.disabled = true;
     saveButton.textContent = "SAVING / UPLOADING...";
     try{
-      const fighterURL = await uploadFightPhoto("fighter");
-      const opponentURL = await uploadFightPhoto("opponent");
+      await owner.getIdToken();
+      if(!fightSessionCurrent(owner,session,draft))return;
+      const fighterURL = await uploadFightPhoto("fighter",selectedFiles.fighter,owner,session,draft);
+      if(!fightSessionCurrent(owner,session,draft))return;
+      const opponentURL = await uploadFightPhoto("opponent",selectedFiles.opponent,owner,session,draft);
+      if(!fightSessionCurrent(owner,session,draft))return;
       if (fighterURL) data.fighterImage = fighterURL;
       if (opponentURL) data.opponentImage = opponentURL;
 
-      if(fightId.value){
+      if(editingId){
 
         await update(
           ref(
             database,
-            "fights/" + fightId.value
+            "fights/" + editingId
           ),
           data
         );
+        if(!fightSessionCurrent(owner,session,draft))return;
 
         showMessage(
           "FIGHT UPDATED",
@@ -1959,12 +1968,13 @@ notes:
           Date.now();
 
         data.createdBy =
-          currentUser.uid;
+          owner.uid;
 
         await set(
           newFight,
           data
         );
+        if(!fightSessionCurrent(owner,session,draft))return;
 
         showMessage(
           "FIGHT ADDED",
@@ -1975,11 +1985,12 @@ notes:
 
 
       setTimeout(
-        resetForm,
+        ()=>{if(fightSessionCurrent(owner,session,draft))resetForm()},
         900
       );
 
     }catch(error){
+      if(!fightSessionCurrent(owner,session,draft))return;
 
       console.error(
         "Fight save error:",
@@ -1992,7 +2003,8 @@ notes:
       );
 
     } finally {
-      saveButton.disabled = false;
+      fightSaving=false;
+      saveButton.disabled = !isAdmin(currentUser);
       saveButton.textContent = fightId.value ? "UPDATE FIGHT" : "SAVE FIGHT";
     }
 
@@ -2016,7 +2028,8 @@ cancelEditButton.addEventListener(
 
 window.editFight =
   function(id){
-
+    if(!isAdmin(currentUser)||fightSaving||!Object.hasOwn(fightsCache,id))return;
+    fightDraft++;
     const data =
       fightsCache[id];
 
@@ -2108,11 +2121,12 @@ ticketUrl.value =
 window.deleteFight =
   async function(id){
 
-    if(!isAdmin(currentUser)){
+    if(!isAdmin(currentUser)||fightDeleting.has(id)||!Object.hasOwn(fightsCache,id)){
       return;
     }
 
 
+    const owner=currentUser,session=fightSession;
     const data =
       fightsCache[id];
 
@@ -2135,13 +2149,15 @@ window.deleteFight =
       );
 
 
-    if(!confirmed){
+    if(!confirmed||!fightSessionCurrent(owner,session)){
       return;
     }
 
 
+    fightDeleting.add(id);
     try{
-
+      await owner.getIdToken();
+      if(!fightSessionCurrent(owner,session)||!Object.hasOwn(fightsCache,id))return;
       await remove(
         ref(
           database,
@@ -2149,6 +2165,7 @@ window.deleteFight =
         )
       );
 
+      if(!fightSessionCurrent(owner,session))return;
       if(
         fightId.value === id
       ){
@@ -2156,7 +2173,7 @@ window.deleteFight =
       }
 
     }catch(error){
-
+      if(!fightSessionCurrent(owner,session))return;
       console.error(
         "Delete fight error:",
         error
@@ -2166,7 +2183,7 @@ window.deleteFight =
         "The fight could not be deleted."
       );
 
-    }
+    }finally{fightDeleting.delete(id)}
 
   };
 
@@ -2354,93 +2371,39 @@ fightList.addEventListener("click",e=>{const btn=e.target.closest("button[data-f
 });
 // WOLFPACK FIGHT LIST END
 
-/* =========================================
-   LIVE DATABASE
-========================================= */
-
-onValue(
-  ref(
-    database,
-    "fights"
-  ),
-  function(snapshot){
-
-    fightListReady=true;fightListFailed=false;
-    fightsCache =
-      snapshot.val() || {};
-
-    renderFights();
-
-  },
-  function(error){
-
-    console.error(
-      "Fight database error:",
-      error
-    );
-
-    fightListFailed=true;document.getElementById("fightFilterResults").textContent="Fight database unavailable.";
-    fightList.innerHTML =
-      `
-        <div class="empty">
-          FIGHT DATABASE COULD NOT BE LOADED
-        </div>
-      `;
-
-  }
-);
-
-
-/* =========================================
-   AUTH
-========================================= */
-
-onAuthStateChanged(
-  auth,
-  function(user){
-
-    currentUser =
-      user;
-
-
-    if(isAdmin(user)){
-
-      authStatus.className =
-        "auth-status authorised";
-
-      authStatus.textContent =
-        ADMINS[user.uid] +
-        " • FIGHT ADMIN";
-
-
-      adminName.textContent =
-        ADMINS[user.uid];
-
-
-      adminBar.style.display =
-        "flex";
-
-      managerContent.style.display =
-        "block";
-
-    }else{
-
-      authStatus.className =
-        "auth-status denied";
-
-      authStatus.textContent =
-        "ADMIN ACCESS REQUIRED";
-
-      adminBar.style.display =
-        "none";
-
-      managerContent.style.display =
-        "none";
-
-    }
-
-  }
-);
+/* V48 FIGHT ADMIN LISTENER START */
+function stopFightAdminListener(){
+ if(unsubscribeFights){unsubscribeFights();unsubscribeFights=null}
+ fightsCache={};fightListReady=false;fightListFailed=false;
+ fightList.replaceChildren();document.getElementById("fightFilterResults").textContent="Loading fights…";
+}
+function startFightAdminListener(owner,session){
+ if(!fightSessionCurrent(owner,session))return;
+ unsubscribeFights=onValue(ref(database,"fights"),snapshot=>{
+  if(!fightSessionCurrent(owner,session))return;
+  fightListReady=true;fightListFailed=false;fightsCache=snapshot.val()||{};renderFights();
+ },error=>{
+  if(!fightSessionCurrent(owner,session))return;
+  console.error("Fight database error:",error);
+  fightListFailed=true;document.getElementById("fightFilterResults").textContent="Fight database unavailable.";
+  fightList.innerHTML='<div class="empty">FIGHT DATABASE COULD NOT BE LOADED</div>';
+ });
+}
+onAuthStateChanged(auth,user=>{
+ const session=++fightSession;
+ stopFightAdminListener();resetForm();
+ currentUser=isAdmin(user)?user:null;
+ saveButton.disabled=!currentUser||fightSaving;
+ if(currentUser){
+  authStatus.className="auth-status authorised";authStatus.textContent=ADMINS[user.uid]+" • FIGHT ADMIN";
+  adminName.textContent=ADMINS[user.uid];adminBar.style.display="flex";managerContent.style.display="block";
+  startFightAdminListener(user,session);
+ }else{
+  authStatus.className="auth-status denied";authStatus.textContent="ADMIN ACCESS REQUIRED — SIGN IN AGAIN IF YOUR SESSION HAS ENDED";
+  adminName.textContent="";adminBar.style.display="none";managerContent.style.display="none";
+ }
+});
+/* V48 FIGHT ADMIN LISTENER END */
 
 </script>
 

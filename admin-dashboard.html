@@ -1160,6 +1160,8 @@ a:focus-visible{outline:3px solid var(--admin-ice);outline-offset:3px}
 .admin-partnership-notice{margin:0 0 16px;padding:15px;border:1px solid #b87942;border-radius:12px;background:#251b13;color:#f5dcc2;overflow-wrap:anywhere}.admin-partnership-notice strong{font-size:13px;color:#ffbd86}.admin-partnership-notice p{font-size:12px;line-height:1.6;margin:8px 0 12px}.admin-partnership-notice nav{display:flex;flex-wrap:wrap;gap:8px}.admin-partnership-notice a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #4e889d;border-radius:8px;background:#102d39;color:#e8faff;font-weight:800;font-size:11px;text-decoration:none;text-align:center}.admin-partnership-notice a:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:560px){.admin-partnership-notice nav a{width:100%}}
 
 .wolfie-admin-guide{margin:0 0 16px;padding:15px;border:1px solid #ff4faf55;border-radius:12px;background:#141d2b;color:#f0f5fa;overflow-wrap:anywhere}.wolfie-admin-guide strong{font-size:13px;color:#ff9ed1}.wolfie-admin-guide p{font-size:12px;line-height:1.65;margin:8px 0 12px;color:#d4e2eb}.wolfie-admin-guide nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.wolfie-admin-guide nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px;box-sizing:border-box;border:1px solid #67dcff66;border-radius:8px;background:#102936;color:#fff;text-align:center;font-size:11px;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+
+.admin-session-panel{margin:0 0 15px;padding:14px;border:1px solid #31596f;border-radius:12px;background:#10202c;overflow-wrap:anywhere}.admin-session-panel strong{font-size:12px;color:#a6e7ff}.admin-session-panel p{font-size:12px;color:#dcebf3;margin:7px 0}.admin-session-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-session-actions button{flex:1 1 130px;min-height:44px;padding:9px;border:1px solid #67dcff88;border-radius:8px;background:#142b39;color:#fff;font-weight:800;cursor:pointer}.admin-session-actions button:focus-visible{outline:3px solid #ff9ed1;outline-offset:3px}#retryAdminSession[hidden]{display:none!important}
 </style>
 
 </head>
@@ -1241,7 +1243,7 @@ ADMIN ACCESS REQUIRED
 </div>
 
 <div class="access-text">
-Please sign in using an authorised Team Wolfpack administrator account to access the Admin Dashboard.
+<span id="adminAccessMessage">Please sign in using an authorised Team Wolfpack administrator account to access the Admin Dashboard.</span>
 </div>
 
 <div class="nav-grid">
@@ -1252,7 +1254,8 @@ Please sign in using an authorised Team Wolfpack administrator account to access
 >
 HOME
 </a>
-
+<a class="nav-button" href="admin-login.html">ADMIN SIGN IN</a>
+<button class="nav-button" id="retryAdminSession" type="button" hidden>RETRY SESSION CHECK</button>
 </div>
 
 </div>
@@ -1305,6 +1308,7 @@ CONTROL CENTRE
 
 </div>
 
+<section class="admin-session-panel" aria-label="Administrator session"><strong>ADMINISTRATOR SESSION</strong><p id="adminSessionStatus" role="status">Checking your session…</p><div class="admin-session-actions"><button type="button" id="refreshAdminSession">VERIFY SESSION</button><button type="button" id="signOutAdminSession">SIGN OUT</button></div></section>
 <form id="adminToolSearchForm" class="admin-tool-search" role="search">
   <label for="adminToolSearch">FIND A MANAGEMENT TOOL</label>
   <div class="admin-tool-search-row"><input id="adminToolSearch" type="search" maxlength="100" placeholder="Search fights, profiles, badges, enquiries…"><button type="submit">SEARCH</button><button type="button" id="clearAdminToolSearch">CLEAR</button></div>
@@ -2107,7 +2111,8 @@ import {
 
 import {
   getAuth,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 
 import {
@@ -2215,6 +2220,7 @@ const liveUpdatesStatus =
 ========================= */
 
 let currentAdmin = null;
+let adminSessionGeneration=0,adminSigningOut=false;
 
 
 /* =========================
@@ -2243,7 +2249,7 @@ function stopDashboard(){
   setSystemValue(liveUpdatesStatus, "NOT CHECKED", false);
 }
 
-function startDashboard(){
+function startDashboard(user,generation){
   stopDashboard();
   setSystemValue(firebaseStatus, "CHECKING...", false);
   setSystemValue(liveUpdatesStatus, "CHECKING...", false);
@@ -2252,6 +2258,7 @@ function startDashboard(){
   unsubscribeConnection = onValue(
     ref(db, ".info/connected"),
     (snapshot) => {
+      if(!dashboardSessionCurrent(user,generation))return;
       const connected = snapshot.val() === true;
       setSystemValue(firebaseStatus,
         connected ? "CONNECTED" : "DISCONNECTED", connected);
@@ -2262,6 +2269,7 @@ function startDashboard(){
       }
     },
     (error) => {
+      if(!dashboardSessionCurrent(user,generation))return;
       console.error("Database connection monitor:", error);
       setSystemValue(firebaseStatus, "CHECK FAILED", false);
     }
@@ -2271,11 +2279,13 @@ function startDashboard(){
   unsubscribeUpdates = onValue(
     query(ref(db, "updates"), limitToLast(1)),
     () => {
+      if(!dashboardSessionCurrent(user,generation))return;
       if (firebaseStatus.textContent === "CONNECTED") {
         setSystemValue(liveUpdatesStatus, "ACCESSIBLE", true);
       }
     },
     (error) => {
+      if(!dashboardSessionCurrent(user,generation))return;
       console.error("Live Updates read check:", error);
       setSystemValue(liveUpdatesStatus, "READ ERROR", false);
     }
@@ -2286,101 +2296,51 @@ function startDashboard(){
    AUTH
 ========================= */
 
-onAuthStateChanged(
-  auth,
-  function(user){
-
-    if(
-      user &&
-      ADMINS[
-        user.uid
-      ]
-    ){
-
-      currentAdmin =
-        user;
-
-
-      const name =
-        ADMINS[
-          user.uid
-        ];
-
-
-      status.textContent =
-        "● " +
-        name +
-        " • ADMIN CONNECTED";
-
-
-      status.className =
-        "status admin";
-
-
-      adminName.textContent =
-        name;
-
-
-      systemAdmin.textContent =
-        name;
-
-
-
-      accessDenied.classList.remove(
-        "show"
-      );
-
-
-      adminBar.classList.add(
-        "show"
-      );
-
-
-      dashboard.classList.add(
-        "show"
-      );
-
-
-      startDashboard();
-
-
-      return;
-
-    }
-
-
-    currentAdmin =
-      null;
-
-
-    stopDashboard();
-    systemAdmin.textContent = "-";
-    adminName.textContent = "";
-
-    status.textContent =
-      "ADMIN ACCESS REQUIRED";
-
-
-    status.className =
-      "status error";
-
-
-    adminBar.classList.remove(
-      "show"
-    );
-
-
-    dashboard.classList.remove(
-      "show"
-    );
-
-
-    accessDenied.classList.add(
-      "show"
-    );
-
-  }
-);
+/* V48 ADMIN DASHBOARD SESSION START */
+const sessionStatus=document.getElementById("adminSessionStatus"),accessMessage=document.getElementById("adminAccessMessage"),retrySession=document.getElementById("retryAdminSession");
+function dashboardAdminAllowed(user){return !!user&&Object.hasOwn(ADMINS,user.uid)}
+function dashboardSessionCurrent(user,generation){return currentAdmin===user&&auth.currentUser===user&&generation===adminSessionGeneration}
+function lockAdminDashboard(message,retry=false){
+ currentAdmin=null;stopDashboard();systemAdmin.textContent="-";adminName.textContent="";
+ dashboard.classList.remove("show");
+ adminBar.classList.remove("show");
+ status.textContent="ADMIN ACCESS REQUIRED";status.className="status error";
+ accessMessage.textContent=message;accessDenied.classList.add("show");retrySession.hidden=!retry;
+ sessionStatus.textContent="Session not verified.";
+}
+async function reviewAdminSession(user=auth.currentUser){
+ const generation=++adminSessionGeneration;
+ if(!dashboardAdminAllowed(user)){lockAdminDashboard("Sign in using an authorised Team Wolfpack administrator account.");return}
+ lockAdminDashboard("Checking your administrator session…",false);
+ status.textContent="CHECKING ADMIN ACCESS...";status.className="status";
+ try{
+  await user.getIdToken(true);
+  if(generation!==adminSessionGeneration||auth.currentUser!==user)return;
+  currentAdmin=user;const name=ADMINS[user.uid];
+  status.textContent="● "+name+" • ADMIN CONNECTED";status.className="status admin";
+  adminName.textContent=name;systemAdmin.textContent=name;
+  accessDenied.classList.remove("show");adminBar.classList.add("show");dashboard.classList.add("show");
+  sessionStatus.textContent="Session verified. Sign out when finished on shared devices.";
+  startDashboard(user,generation);
+ }catch(error){
+  if(generation!==adminSessionGeneration||auth.currentUser!==user)return;
+  lockAdminDashboard("Administrator session could not be verified. Reconnect and retry, or sign in again.",true);
+ }
+}
+document.getElementById("refreshAdminSession").onclick=()=>reviewAdminSession();
+retrySession.onclick=()=>reviewAdminSession();
+document.getElementById("signOutAdminSession").onclick=async()=>{
+ if(adminSigningOut)return;
+ const user=auth.currentUser;if(!dashboardAdminAllowed(user))return;
+ adminSigningOut=true;++adminSessionGeneration;
+ lockAdminDashboard("Signing out…");
+ try{await signOut(auth);if(!auth.currentUser)lockAdminDashboard("Signed out. Sign in again to manage Team Wolfpack.")}
+ catch(error){if(auth.currentUser===user)lockAdminDashboard("Unable to sign out. Recheck your session and try again.",true)}
+ finally{adminSigningOut=false}
+};
+onAuthStateChanged(auth,user=>reviewAdminSession(user));
+window.addEventListener("pageshow",event=>{if(event.persisted&&!adminSigningOut)reviewAdminSession()});
+/* V48 ADMIN DASHBOARD SESSION END */
 
 </script>
 

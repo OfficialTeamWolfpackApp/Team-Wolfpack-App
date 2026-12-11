@@ -1729,6 +1729,8 @@ function stopHistoryListener(){
 function startHistoryListener(){
 
   stopHistoryListener();
+  const owner=currentAdmin,session=adminSession;
+  if(!owner||auth.currentUser!==owner)return;
 
 
   historyStatus.style.display =
@@ -1764,6 +1766,7 @@ function startHistoryListener(){
 
       function(snapshot){
 
+        if(session!==adminSession||currentAdmin!==owner||auth.currentUser!==owner)return;
         renderHistory(
           snapshot
         );
@@ -1772,6 +1775,7 @@ function startHistoryListener(){
 
       function(error){
 
+        if(session!==adminSession||currentAdmin!==owner||auth.currentUser!==owner)return;
         console.error(
           "Notification history load failed:",
           error
@@ -1802,6 +1806,7 @@ function startHistoryListener(){
    DELETE HISTORY
 ========================= */
 
+/* V48 ADMIN HISTORY DELETE START */
 historyList.addEventListener(
   "click",
   async function(event){
@@ -1812,13 +1817,14 @@ historyList.addEventListener(
       );
 
     if(
-      !deleteButton ||
-      !currentAdmin
+      !deleteButton || deleteButton.disabled ||
+      !currentAdmin || auth.currentUser!==currentAdmin || !historyList.contains(deleteButton)
     ){
       return;
     }
 
 
+    const owner=currentAdmin,session=adminSession;
     const historyId =
       deleteButton.dataset.historyId;
 
@@ -1845,7 +1851,7 @@ historyList.addEventListener(
 
 
     if(
-      !confirmed
+      !confirmed || session!==adminSession || currentAdmin!==owner || auth.currentUser!==owner
     ){
       return;
     }
@@ -1863,11 +1869,12 @@ historyList.addEventListener(
 
       const idToken =
         await getIdToken(
-          currentAdmin,
+          owner,
           true
         );
 
 
+      if(session!==adminSession||currentAdmin!==owner||auth.currentUser!==owner)return;
       const response =
         await fetch(
           DELETE_HISTORY_URL,
@@ -1940,6 +1947,7 @@ historyList.addEventListener(
 
     }catch(error){
 
+      if(session!==adminSession||currentAdmin!==owner||auth.currentUser!==owner)return;
       console.error(
         "Notification history delete failed:",
         error
@@ -1966,6 +1974,7 @@ historyList.addEventListener(
   }
 );
   
+/* V48 ADMIN HISTORY DELETE END */
 /* =========================
    EVENTS
 ========================= */
@@ -2058,7 +2067,7 @@ sendButton.addEventListener(
           sender,
           true
         );
-      if(session!==adminSession||currentAdmin!==sender)return;
+      if(session!==adminSession||currentAdmin!==sender||auth.currentUser!==sender)return;
 
       const response =
         await fetch(
@@ -2128,7 +2137,7 @@ sendButton.addEventListener(
       }
 
 
-      if(session!==adminSession||currentAdmin!==sender)return;
+      if(session!==adminSession||currentAdmin!==sender||auth.currentUser!==sender)return;
       alert(
         "TEAM WOLFPACK NOTIFICATION SENT.\n\n" +
         "Accepted for delivery: " +
@@ -2147,7 +2156,7 @@ sendButton.addEventListener(
 
     }catch(error){
 
-      if(session!==adminSession||currentAdmin!==sender)return;
+      if(session!==adminSession||currentAdmin!==sender||auth.currentUser!==sender)return;
       console.error(
         "Team Wolfpack notification send failed:",
         error
@@ -2188,13 +2197,10 @@ onAuthStateChanged(
   function(user){
 
     if(
-      user &&
-      ADMINS[
-        user.uid
-      ]
+      user && Object.hasOwn(ADMINS,user.uid)
     ){
 
-      if(currentAdmin?.uid!==user.uid){adminSession++;clearNotificationDraft()}
+      if(currentAdmin!==user){adminSession++;clearNotificationDraft()}
       currentAdmin = user;
 
 
