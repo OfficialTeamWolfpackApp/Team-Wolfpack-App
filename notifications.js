@@ -531,7 +531,7 @@ const body =
   "A new Team Wolfpack update is available.";
 
 if (
-  Notification.permission === "granted" &&
+  "Notification" in window && Notification.permission === "granted" &&
   serviceWorkerRegistration
 ) {
   serviceWorkerRegistration.showNotification(
@@ -595,12 +595,8 @@ function getTeamWolfpackNotificationStatus() {
       "unsupported";
 
 
-  const locallyRegistered =
-    Boolean(
-      localStorage.getItem(
-        LOCAL_TOKEN_KEY
-      )
-    );
+  let locallyRegistered=false;
+  try{locallyRegistered=Boolean(localStorage.getItem(LOCAL_TOKEN_KEY))}catch{}
 
 
   return {
@@ -634,4 +630,5 @@ window.TeamWolfpackNotifications = {
    START FOREGROUND LISTENER
 ========================================================= */
 
+window.dispatchEvent(new CustomEvent('teamWolfpackNotificationsReady'));
 initialiseForegroundMessages();
