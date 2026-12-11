@@ -22,7 +22,7 @@ const get=async path=>{
   if("${mode}"!=="missing")data={name:"Synthetic Wolfpack Supporter",location:"",bio:"<b>Public biography</b>",email:"PRIVATE_EMAIL",password:"PRIVATE_PASSWORD",facebook:"https://www.facebook.com/example",instagram:"https://notinstagram.com/example",tiktok:"javascript:alert(1)",youtube:"https://youtu.be/example"};
  }else if(path.startsWith("memberBadges/"))data={awarded:{loyal_supporter:true,manager:false}};
  else if(path.startsWith("memberFeaturedBadges/"))data={0:"loyal_supporter",1:"manager"};
- else if(path==="updates")data={one:{}};
+ else if(path==="updates")data={one:{},unpublished:{published:false}};
  else if(path.startsWith("updateLikes/"))data=true;
  else if(path.startsWith("updateComments/")){if("${mode}"==="partial")throw Error("no read");data={a:{uid,message:"PRIVATE_COMMENT"}}}
  return {exists:()=>data!==null,val:()=>data};
