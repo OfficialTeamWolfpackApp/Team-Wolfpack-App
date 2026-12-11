@@ -1,0 +1,46 @@
+name: V46 isolated browser regression
+on:
+  push:
+    branches:
+      - development/app-2027-improvements
+    paths:
+      - '.github/workflows/v46-isolated-browser.yml'
+      - 'development/app-2027/wolfie*.test.mjs'
+      - 'home.html'
+      - 'pack.html'
+      - 'mrs-wolfie.html'
+      - 'fights.html'
+      - 'sponsors.html'
+      - 'admin-dashboard.html'
+      - 'admin-fights.html'
+      - 'admin-mrs-wolfie-profiles.html'
+      - 'service-worker.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wolfie-test" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/wolfie-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run V46 isolated tests
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/wolfie-test/node_modules"
+          failed=0
+          for test in team-wolfie-navigation wolfie-shared-fights wolfie-fighter-profile wolfie-partnership-links wolfie-admin-integration wolfie-pwa wolfie-installed-worker wolfie-browser home-quick-access admin-dashboard-layout admin-dashboard-search sponsorship-admin-navigation; do
+            echo "::group::$test"
+            node "development/app-2027/$test.test.mjs" . || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"

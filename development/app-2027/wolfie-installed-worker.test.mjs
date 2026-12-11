@@ -11,7 +11,7 @@ const source=original.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/12\.2\.1
 assert.ok(!source.includes("https://www.gstatic.com"),"External SDK imports must be stubbed");
 const candidatePages=["home.html","pack.html","greig-sloan.html","mrs-wolfie.html","sponsors.html","updates.html","gallery.html","merch.html","live.html","contact.html","socials.html","about.html","wolfpack-home-countdown.js","wolfpack-home-countdown.css","notifications.js"];
 const memberPages=["supporter-account.html","member-badges.html","supporter-profile.html","admin-dashboard.html","admin-fights.html","admin-updates.html","admin-supporters.html","admin-gallery.html","admin-tickets.html","fights.html","admin-notifications.html"];
-const actual=Object.fromEntries(await Promise.all([...candidatePages,...memberPages,"sponsorship-application.html","sponsorship-apply.html"].map(async name=>[name,await readFile(resolve(dir,name),"utf8")])));
+const actual=Object.fromEntries(await Promise.all([...candidatePages,...memberPages,"sponsorship-packages.html","supporter-packages.html","creator-packages.html","brand-partner-packages.html","partnership-recognition.html","sponsorship-application.html","sponsorship-apply.html","admin-mrs-wolfie.html","admin-mrs-wolfie-fights.html","admin-mrs-wolfie-profiles.html","admin-mrs-wolfie-updates.html"].map(async name=>[name,await readFile(resolve(dir,name),"utf8")])));
 const server=createServer((req,res)=>{
  const name=new URL(req.url,"http://127.0.0.1").pathname.slice(1);
  const send=(type,body)=>res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store"}).end(body);
