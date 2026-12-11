@@ -128,7 +128,7 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
 <label for="newProfileInstagram">INSTAGRAM LINK</label><input id="newProfileInstagram" type="url" maxlength="300" placeholder="https://...">
 <label for="newProfileTiktok">TIKTOK LINK</label><input id="newProfileTiktok" type="url" maxlength="300" placeholder="https://...">
 <label for="newProfileYoutube">YOUTUBE LINK</label><input id="newProfileYoutube" type="url" maxlength="300" placeholder="https://..."></div>
-<div class="row"><button type="submit" id="saveMyProfile">💾 SAVE PROFILE</button><button type="button" id="cancelMyProfile" class="secondary">CANCEL</button></div><p class="note">Personal details can be updated here. Official team roles, banners and badges remain management-controlled.</p></form><div class="row"><a id="myPublicProfileLink" class="dash-link hidden" href="#" style="flex:1;text-align:center;margin-top:0;border-color:#41c9ff">🐺 MY WOLFPACK PROFILE →</a></div><div class="row"><button type="button" id="activatePublicProfile" class="secondary">🐺 ACTIVATE PUBLIC PROFILE</button></div><p id="publicProfileStatus" class="note" role="status" aria-live="polite"></p><p id="verifyState"></p></div><div class="profile-pane" data-profile-pane="settings" id="profilePane-settings" role="tabpanel" aria-labelledby="profileTab-settings" tabindex="0" hidden><h3>⚙️ ACCOUNT SETTINGS</h3><p class="settings-intro">Manage your account, understand what other members can see and review your security controls.</p><section class="account-overview" aria-labelledby="accountOverviewTitle"><h3 id="accountOverviewTitle">ACCOUNT OVERVIEW</h3><dl class="account-overview-grid"><div><dt>PRIVATE EMAIL ADDRESS</dt><dd id="profileEmail">—</dd></div><div><dt>EMAIL VERIFICATION</dt><dd id="accountEmailStatus">Not checked</dd></div><div><dt>THIS DEVICE</dt><dd id="accountSessionState">Not signed in</dd></div></dl><p class="note">Your sign-in email is not displayed on your public supporter profile. Verification is required to use your member account features.</p><div class="row"><button type="button" id="sendVerification">SEND VERIFICATION EMAIL</button><button type="button" id="refreshAccount">REFRESH ACCOUNT STATUS</button></div></section><section class="account-privacy-guide" aria-labelledby="accountPrivacyGuideTitle"><h3 id="accountPrivacyGuideTitle">PUBLIC PROFILE &amp; PRIVACY</h3><div class="account-privacy-grid"><div><strong>PUBLIC PROFILE</strong><p>Your public identity may include your display name, profile photo, optional location, biography, social links and awarded badges. Review these in the Profile tab before sharing personal information.</p></div><div><strong>PRIVATE ACCOUNT</strong><p>Your sign-in email and password are account credentials, not public profile fields. Your personal activity history is shown in your signed-in Activity tab; comments posted publicly can be seen by others.</p></div></div><p class="note">This overview does not change your profile visibility or remove published content. Existing profile editing controls remain in the Profile tab.</p></section><section class="dash" id="securityPanel"><h3>🛡️ ACCOUNT MANAGEMENT & SECURITY</h3><p class="note">Your verification status is shown above. Sensitive account changes require your current password and recent authentication.</p><button type="button" class="secondary" id="changePasswordBtn">🔑 CHANGE PASSWORD</button><form id="changePasswordForm" class="hidden"><label for="securityPassword">CURRENT PASSWORD</label><input id="securityPassword" type="password" autocomplete="current-password" required><label for="securityNewPassword">NEW PASSWORD (MINIMUM 8 CHARACTERS)</label><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" required><label for="securityConfirmPassword">CONFIRM NEW PASSWORD</label><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" required><div class="row"><button type="submit">SAVE NEW PASSWORD</button><button type="button" class="secondary" id="cancelPasswordChange">CANCEL</button></div></form><div class="row"><button type="button" class="secondary" id="changeEmailBtn">📧 CHANGE EMAIL ADDRESS</button></div><form id="changeEmailForm" class="hidden"><label for="securityEmailPassword">CURRENT PASSWORD</label><input id="securityEmailPassword" type="password" autocomplete="current-password" required><label for="securityNewEmail">NEW EMAIL ADDRESS</label><input id="securityNewEmail" type="email" autocomplete="email" maxlength="254" required><div class="row"><button type="submit">SEND CHANGE VERIFICATION</button><button type="button" class="secondary" id="cancelEmailChange">CANCEL</button></div><p class="note">Your email will only change after you approve the verification link sent to the new address.</p></form></section><div class="row"><button type="button" class="secondary" id="signOut">🚪 SIGN OUT</button></div><p class="note">Your verified account can like and comment on Team Wolfpack Live Updates.</p></div><div class="profile-pane" data-profile-pane="activity" id="profilePane-activity" role="tabpanel" aria-labelledby="profileTab-activity" tabindex="0" hidden><section id="myDashboard" class="dash hidden"><h3>📊 MY ACTIVITY</h3><p id="myActivityStatus" class="note" role="status" aria-live="polite"></p><div class="dash-stats"><div class="dash-stat"><strong id="myLikes">0</strong>MY LIKES</div><div class="dash-stat"><strong id="myComments">0</strong>MY COMMENTS</div></div><h3 style="margin-top:20px">❤️ ANNOUNCEMENTS I'VE LIKED</h3><ul id="myLikedList" class="activity-list"></ul><h3 style="margin-top:20px">💬 MY COMMENT HISTORY</h3><ul id="myCommentList" class="activity-list"></ul><a class="dash-link" href="updates.html">VIEW LIVE UPDATES →</a><a class="dash-link" href="member-badges.html">🏆 MY REWARDS &amp; RANK MILESTONES →</a><p class="dash-note">Your activity is visible only while signed in. It reflects likes and comments saved with your account's user ID.</p></section></div></section>
+<div class="row"><button type="submit" id="saveMyProfile">💾 SAVE PROFILE</button><button type="button" id="cancelMyProfile" class="secondary">CANCEL</button></div><p class="note">Personal details can be updated here. Official team roles, banners and badges remain management-controlled.</p></form><div class="row"><a id="myPublicProfileLink" class="dash-link hidden" href="#" style="flex:1;text-align:center;margin-top:0;border-color:#41c9ff">🐺 MY WOLFPACK PROFILE →</a></div><div class="row"><button type="button" id="activatePublicProfile" class="secondary">🐺 ACTIVATE PUBLIC PROFILE</button></div><p id="publicProfileStatus" class="note" role="status" aria-live="polite"></p><p id="verifyState"></p></div><div class="profile-pane" data-profile-pane="settings" id="profilePane-settings" role="tabpanel" aria-labelledby="profileTab-settings" tabindex="0" hidden><h3>⚙️ ACCOUNT SETTINGS</h3><p class="settings-intro">Manage your account, understand what other members can see and review your security controls.</p><section class="account-overview" aria-labelledby="accountOverviewTitle"><h3 id="accountOverviewTitle">ACCOUNT OVERVIEW</h3><dl class="account-overview-grid"><div><dt>PRIVATE EMAIL ADDRESS</dt><dd id="profileEmail">—</dd></div><div><dt>EMAIL VERIFICATION</dt><dd id="accountEmailStatus">Not checked</dd></div><div><dt>THIS DEVICE</dt><dd id="accountSessionState">Not signed in</dd></div></dl><p class="note">Your sign-in email is not displayed on your public supporter profile. Verification is required to use your member account features.</p><div class="row"><button type="button" id="sendVerification">SEND VERIFICATION EMAIL</button><button type="button" id="refreshAccount">REFRESH ACCOUNT STATUS</button></div></section><section class="account-privacy-guide" aria-labelledby="accountPrivacyGuideTitle"><h3 id="accountPrivacyGuideTitle">PUBLIC PROFILE &amp; PRIVACY</h3><div class="account-privacy-grid"><div><strong>PUBLIC PROFILE</strong><p>Your public identity may include your display name, profile photo, optional location, biography, social links and awarded badges. Review these in the Profile tab before sharing personal information.</p></div><div><strong>PRIVATE ACCOUNT</strong><p>Your sign-in email and password are account credentials, not public profile fields. Your personal activity history is shown in your signed-in Activity tab; comments posted publicly can be seen by others.</p></div></div><p class="note">This overview does not change your profile visibility or remove published content. Existing profile editing controls remain in the Profile tab.</p></section><section class="dash" id="securityPanel"><h3>🛡️ ACCOUNT MANAGEMENT & SECURITY</h3><p class="note">Your verification status is shown above. Sensitive account changes require your current password and recent authentication.</p><button type="button" class="secondary" id="changePasswordBtn" aria-controls="changePasswordForm" aria-expanded="false">🔑 CHANGE PASSWORD</button><form id="changePasswordForm" class="hidden"><label for="securityPassword">CURRENT PASSWORD</label><input id="securityPassword" type="password" autocomplete="current-password" required><label for="securityNewPassword">NEW PASSWORD (MINIMUM 8 CHARACTERS)</label><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" required><label for="securityConfirmPassword">CONFIRM NEW PASSWORD</label><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" required><div class="row"><button type="submit">SAVE NEW PASSWORD</button><button type="button" class="secondary" id="cancelPasswordChange">CANCEL</button></div></form><div class="row"><button type="button" class="secondary" id="changeEmailBtn" aria-controls="changeEmailForm" aria-expanded="false">📧 CHANGE EMAIL ADDRESS</button></div><form id="changeEmailForm" class="hidden"><label for="securityEmailPassword">CURRENT PASSWORD</label><input id="securityEmailPassword" type="password" autocomplete="current-password" required><label for="securityNewEmail">NEW EMAIL ADDRESS</label><input id="securityNewEmail" type="email" autocomplete="email" maxlength="254" required><label for="securityConfirmEmail">CONFIRM NEW EMAIL ADDRESS</label><input id="securityConfirmEmail" type="email" autocomplete="email" maxlength="254" required><div class="row"><button type="submit">SEND CHANGE VERIFICATION</button><button type="button" class="secondary" id="cancelEmailChange">CANCEL</button></div><p class="note">Your email will only change after you approve the verification link sent to the new address.</p></form><p id="securityStatus" class="note" role="status" aria-live="polite"></p><p class="note">For your safety, sensitive fields are cleared when submitted, closed or when you leave Settings. Once an account change request has been sent, closing the form cannot undo it.</p></section><div class="row"><button type="button" class="secondary" id="signOut">🚪 SIGN OUT</button></div><p class="note">Your verified account can like and comment on Team Wolfpack Live Updates.</p></div><div class="profile-pane" data-profile-pane="activity" id="profilePane-activity" role="tabpanel" aria-labelledby="profileTab-activity" tabindex="0" hidden><section id="myDashboard" class="dash hidden"><h3>📊 MY ACTIVITY</h3><p id="myActivityStatus" class="note" role="status" aria-live="polite"></p><div class="dash-stats"><div class="dash-stat"><strong id="myLikes">0</strong>MY LIKES</div><div class="dash-stat"><strong id="myComments">0</strong>MY COMMENTS</div></div><h3 style="margin-top:20px">❤️ ANNOUNCEMENTS I'VE LIKED</h3><ul id="myLikedList" class="activity-list"></ul><h3 style="margin-top:20px">💬 MY COMMENT HISTORY</h3><ul id="myCommentList" class="activity-list"></ul><a class="dash-link" href="updates.html">VIEW LIVE UPDATES →</a><a class="dash-link" href="member-badges.html">🏆 MY REWARDS &amp; RANK MILESTONES →</a><p class="dash-note">Your activity is visible only while signed in. It reflects likes and comments saved with your account's user ID.</p></section></div></section>
 <p id="status" role="status" aria-live="polite"></p>
 </main><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
@@ -837,7 +837,10 @@ async function loadProfileBadges(user){
   else{const empty=document.createElement("p");empty.className="live-badge-empty";empty.textContent="No featured badges selected yet.";featuredBox.appendChild(empty)}
  }catch(e){if(request===profileBadgeRequest){notice.textContent="Badges are temporarily unavailable.";console.warn("Profile badges:",e)}}
 }
+const securityForms={password:{form:"changePasswordForm",button:"changePasswordBtn",fields:["securityPassword","securityNewPassword","securityConfirmPassword"]},email:{form:"changeEmailForm",button:"changeEmailBtn",fields:["securityEmailPassword","securityNewEmail","securityConfirmEmail"]}};
+const securityState={busy:false,epoch:0};
 onAuthStateChanged(auth,user=>{
+  resetSecurityForms();
   const link=$("myPublicProfileLink");
   const activateButton=$("activatePublicProfile");
 
@@ -889,16 +892,91 @@ async function checkVerification(){const user=auth.currentUser;if(!user)return;c
 $("refreshAccount").onclick=checkVerification;$("verifyRefresh").onclick=checkVerification;
 $("verifyResend").onclick=async()=>{const user=auth.currentUser;if(!user)return;const button=$("verifyResend");button.disabled=true;try{await sendEmailVerification(user);message("Verification email sent. Check your inbox and spam folder.")}catch(e){message(readable(e))}finally{setTimeout(()=>button.disabled=false,30000)}};
 $("verifySignOut").onclick=async()=>{await signOut(auth);mode(false);message("Signed out. Please sign in after verifying your email.")};
-function securityUser(){const user=auth.currentUser;if(!user?.emailVerified||!user.email)throw Error("Please sign in with a verified email account.");if(user.providerData?.every(p=>p.providerId!=="password"))throw Error("Password changes require an email/password account.");return user}
-async function securityReauth(user,password){await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password))}
-function securityError(e){if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")return "Current password is incorrect.";if(e.code==="auth/requires-recent-login")return "Please sign out and sign in again before trying.";return readable(e)}
-$("changePasswordBtn").onclick=()=>{$("changePasswordForm").classList.toggle("hidden");$("changeEmailForm").classList.add("hidden")};
-$("cancelPasswordChange").onclick=()=>{$("changePasswordForm").reset();$("changePasswordForm").classList.add("hidden")};
-$("changePasswordForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]');if($("securityNewPassword").value!==$("securityConfirmPassword").value){message("New passwords do not match.");return}button.disabled=true;try{const user=securityUser();await securityReauth(user,$("securityPassword").value);await updatePassword(user,$("securityNewPassword").value);form.reset();form.classList.add("hidden");message("✓ Password updated successfully.")}catch(err){message(securityError(err))}finally{button.disabled=false}};
-$("changeEmailBtn").onclick=()=>{$("changeEmailForm").classList.toggle("hidden");$("changePasswordForm").classList.add("hidden")};
-$("cancelEmailChange").onclick=()=>{$("changeEmailForm").reset();$("changeEmailForm").classList.add("hidden")};
-$("changeEmailForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]');button.disabled=true;try{const user=securityUser(),newEmail=$("securityNewEmail").value.trim();if(newEmail.toLowerCase()===user.email.toLowerCase())throw Error("Enter a different email address.");await securityReauth(user,$("securityEmailPassword").value);await verifyBeforeUpdateEmail(user,newEmail);form.reset();form.classList.add("hidden");message("✓ Verification link sent to your new email. Approve it there to complete the change. Your existing email remains active until then.")}catch(err){message(err.code?securityError(err):err.message)}finally{button.disabled=false}};
-$("signOut").onclick=async()=>{await signOut(auth);message("Signed out.")};
+/* V48 SENSITIVE ACCOUNT CONTROLS START */
+function securityMessage(text){$("securityStatus").textContent=text}
+function clearSecurityForm(kind){
+ const spec=securityForms[kind],form=$(spec.form);
+ form.reset();for(const id of spec.fields)$(id).value="";
+}
+function resetSecurityForms(){
+ securityState.epoch++;
+ for(const kind of Object.keys(securityForms)){
+  const spec=securityForms[kind];
+  clearSecurityForm(kind);$(spec.form).classList.add("hidden");$(spec.button).setAttribute("aria-expanded","false");
+ }
+ securityMessage("");
+}
+function toggleSecurityForm(kind){
+ if(securityState.busy){securityMessage("An account request is still being processed. Please wait.");return}
+ const spec=securityForms[kind],open=$(spec.form).classList.contains("hidden");
+ resetSecurityForms();
+ if(open){$(spec.form).classList.remove("hidden");$(spec.button).setAttribute("aria-expanded","true");$(spec.fields[0]).focus()}
+}
+function cancelSecurityForm(kind){
+ resetSecurityForms();$(securityForms[kind].button).focus();
+}
+function securityUser(){
+ const user=auth.currentUser;
+ if(!user?.emailVerified||!user.email)throw Error("Please sign in with a verified email account.");
+ if(!Array.isArray(user.providerData)||!user.providerData.some(p=>p.providerId==="password"))throw Error("This change requires an email/password account.");
+ return user;
+}
+function securityRequestCurrent(user,email,epoch){
+ return auth.currentUser===user&&user.emailVerified===true&&user.email===email&&securityState.epoch===epoch;
+}
+async function securityReauth(user,email,password){await reauthenticateWithCredential(user,EmailAuthProvider.credential(email,password))}
+function securityError(e){
+ if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")return "Current password is incorrect.";
+ if(e.code==="auth/requires-recent-login")return "Please sign out and sign in again before trying.";
+ return e.code?readable(e):e.message||"Unable to complete the account request.";
+}
+async function submitSecurityChange(event,kind){
+ event.preventDefault();
+ if(securityState.busy)return;
+ const spec=securityForms[kind],form=$(spec.form),button=form.querySelector('[type="submit"]');
+ if(form.classList.contains("hidden"))return;
+ let user;try{user=securityUser()}catch(error){clearSecurityForm(kind);securityMessage(securityError(error));return}
+ const currentPassword=$(spec.fields[0]).value;
+ const value=kind==="email"?$(spec.fields[1]).value.trim():$(spec.fields[1]).value;
+ const confirmation=kind==="email"?$(spec.fields[2]).value.trim():$(spec.fields[2]).value;
+ if(!currentPassword){securityMessage("Enter your current password.");return}
+ if(kind==="password"){
+  if(value.length<8){securityMessage("Enter a new password with at least 8 characters.");return}
+  if(value!==confirmation){securityMessage("New passwords do not match.");return}
+  if(value===currentPassword){securityMessage("Choose a different new password.");return}
+ }else{
+  if(!value||value.toLowerCase()===user.email.toLowerCase()){securityMessage("Enter a different email address.");return}
+  if(value.toLowerCase()!==confirmation.toLowerCase()){securityMessage("New email addresses do not match.");return}
+ }
+ const epoch=securityState.epoch,email=user.email;
+ securityState.busy=true;button.disabled=true;clearSecurityForm(kind);
+ for(const id of spec.fields)$(id).disabled=true;
+ securityMessage("Verifying your current password…");
+ try{
+  await securityReauth(user,email,currentPassword);
+  // Never submit a sensitive change for a stale or switched account or a closed form.
+  if(!securityRequestCurrent(user,email,epoch))return;
+  if(kind==="password")await updatePassword(user,value);
+  else await verifyBeforeUpdateEmail(user,value);
+  if(!securityRequestCurrent(user,email,epoch))return;
+  resetSecurityForms();
+  securityMessage(kind==="password"?"✓ Password updated successfully.":"✓ Verification link sent to your new email. Your existing email remains active until you approve the change.");
+ }catch(error){
+  if(securityRequestCurrent(user,email,epoch))securityMessage(securityError(error));
+ }finally{
+  securityState.busy=false;button.disabled=false;
+  for(const id of spec.fields)$(id).disabled=false;
+ }
+}
+$("changePasswordBtn").onclick=()=>toggleSecurityForm("password");
+$("changeEmailBtn").onclick=()=>toggleSecurityForm("email");
+$("cancelPasswordChange").onclick=()=>cancelSecurityForm("password");
+$("cancelEmailChange").onclick=()=>cancelSecurityForm("email");
+$("changePasswordForm").onsubmit=e=>submitSecurityChange(e,"password");
+$("changeEmailForm").onsubmit=e=>submitSecurityChange(e,"email");
+window.addEventListener("pagehide",resetSecurityForms);
+/* V48 SENSITIVE ACCOUNT CONTROLS END */
+$("signOut").onclick=async()=>{resetSecurityForms();await signOut(auth);message("Signed out.")};
 
 // WOLFPACK PROFILE TABS START
 // Presentation-only tabs: never alter Firebase permissions or profile data.
@@ -907,6 +985,7 @@ const profilePanes=Array.from(document.querySelectorAll('[data-profile-pane]'));
 function selectProfileTab(name,moveFocus=false){
  const selected=profileTabs.find(b=>b.dataset.profileTab===name);
  if(!selected)return;
+ if(name!=="settings"&&typeof resetSecurityForms==="function")resetSecurityForms();
  for(const b of profileTabs){
   const active=b===selected;
   b.setAttribute('aria-selected',String(active));

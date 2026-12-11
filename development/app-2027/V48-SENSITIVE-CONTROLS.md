@@ -1,0 +1,4 @@
+# V48 Phase 14.2 — Sensitive account forms
+Existing Firebase email/password authentication and reauthentication methods retained. New explicit email confirmation and validation; sensitive password and email fields are cleared on submission, form switching, cancellation, Settings exit, pagehide and auth state changes. Shared in-flight guard prevents overlapping requests. Captured verified user object, email and request epoch are rechecked after reauthentication before submission and after completion before displaying messages. A request already sent cannot be cancelled by closing the form.
+
+Tests use synthetic account objects and stubbed Firebase actions; no real credentials, authentication changes or email messages. This is a client-side safety improvement, not a replacement for Firebase authentication authorization. No backend rules, permissions or records changed.
