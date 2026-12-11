@@ -1465,6 +1465,16 @@ body.menu-open{
 .wolfie-record-section .stat-number{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #wolfieHistoryTitle,#wolfieUpcomingTitle{scroll-margin-top:90px}
 @media(max-width:360px){.wolfie-profile-details .profile-box{grid-template-columns:1fr}.wolfie-record-section .stats{gap:6px}.wolfie-record-section .stat{padding:14px 5px}}
+
+/* V46 profile partnership routes */
+.wolfie-partnerships{border-color:#ff9ed166;background:linear-gradient(135deg,#112937,#201326)}
+.wolfie-partnership-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:0 0 12px}
+.wolfie-partnership-grid a{display:flex;flex-direction:column;gap:7px;min-height:88px;padding:13px;box-sizing:border-box;border:1px solid #67dcff66;border-radius:11px;text-decoration:none;background:#122331;color:#fff;overflow-wrap:anywhere}
+.wolfie-partnership-grid a:nth-child(even){border-color:#ff9ed166;background:#27192c}
+.wolfie-partnership-grid strong{font-size:13px;color:#8de4ff}.wolfie-partnership-grid a:nth-child(even) strong{color:#ff9ed1}
+.wolfie-partnership-grid span{font-size:12px;line-height:1.5;color:#e1ebf2}
+.wolfie-partnership-grid a:focus-visible{outline:3px solid #ff9ed1;outline-offset:3px}
+.wolfie-partnerships .wolfie-partnership-note{font-size:12px;margin:12px 0;color:#dce7f1}
 </style>
 
 </head>
@@ -1855,6 +1865,24 @@ LOADING UPCOMING FIGHTS...
 </div>
 </section>
 
+
+<section class="wolfie-integration wolfie-partnerships" aria-labelledby="wolfiePartnershipTitle">
+  <h2 id="wolfiePartnershipTitle">BACK MRS WOLFIE • 2027</h2>
+  <p>Join her journey with Team Wolfpack. Explore the four proposed partnership programmes and choose how you would like to support the fighter and the Pack.</p>
+  <div class="wolfie-partnership-grid">
+    <a href="sponsorship-packages.html"><strong>BUSINESS SPONSORSHIP</strong><span>Brand exposure and promotional opportunities.</span></a>
+    <a href="supporter-packages.html"><strong>INDIVIDUAL SUPPORTERS</strong><span>Support the Pack and explore supporter recognition.</span></a>
+    <a href="creator-packages.html"><strong>CONTENT CREATORS</strong><span>Content collaborations and promotional opportunities.</span></a>
+    <a href="brand-partner-packages.html"><strong>BRAND PARTNERS</strong><span>Product, service and agreed partnership opportunities.</span></a>
+  </div>
+  <p class="wolfie-partnership-note">Packages are proposed and subject to agreement. Enquiries are prepared manually; there is no online payment or submission here.</p>
+  <div class="wolfie-integration-links">
+    <a href="sponsorship-application.html">COMPARE ALL 16 PACKAGES</a>
+    <a href="sponsors.html">MEET OUR SPONSORS &amp; SUPPORTERS</a>
+    <a href="supporter-account.html">MY WOLFPACK PROFILE / SIGN IN</a>
+  </div>
+  <p class="wolfie-partnership-note">A profile account is separate from an agreed supporter or sponsorship package.</p>
+</section>
 
 <!-- Verified official member's self-managed public information -->
 <section class="section" id="wolfiePersonalSection" hidden aria-labelledby="wolfiePersonalTitle">
