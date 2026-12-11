@@ -1475,6 +1475,20 @@ body.menu-open{
 .wolfie-partnerships .wolfie-partnership-note{font-size:12px;margin:12px 0;color:#dce7f1}
 
 .wolfie-offline-notice{padding:12px 15px;margin:0 0 16px;border:1px solid #ff9ed166;border-radius:10px;background:#291c30;color:#fff;font-size:13px;line-height:1.6}.wolfie-offline-notice[hidden]{display:none}
+
+/* V47 MOBILE OPTIMISATION START */
+@media(max-width:700px){
+  .menu-button,.close-menu{width:44px;height:44px;min-width:44px;min-height:44px}
+  .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}
+  .menu-link > span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .menu-section-label{font-size:10px;color:#a8b6c2;letter-spacing:1.2px}
+  .menu-website{min-height:44px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .app-bar-title{letter-spacing:.8px}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side-menu,.menu-backdrop{transition:none}}
+/* V47 MOBILE OPTIMISATION END */
+@media(max-width:700px){.section-kicker{font-size:10px;color:#b5c5cf;letter-spacing:1.2px}.event-name,.event-date,.venue{font-size:12px;line-height:1.55}.wolfie-badge-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}.wolfie-integration-links a{line-height:1.45}}
 </style>
 
 </head>
@@ -1493,6 +1507,7 @@ body.menu-open{
   class="menu-button"
   type="button"
   aria-label="Open navigation menu"
+  aria-controls="sideMenu"
   aria-expanded="false"
 >
 ☰
@@ -1504,7 +1519,7 @@ body.menu-open{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -1525,6 +1540,7 @@ TEAM WOLFPACK
 <div
   id="menuBackdrop"
   class="menu-backdrop"
+  aria-hidden="true"
 ></div>
 
 
@@ -1535,6 +1551,7 @@ TEAM WOLFPACK
 <aside
   id="sideMenu"
   class="side-menu"
+  role="dialog" aria-modal="true" aria-hidden="true" inert
   aria-label="Team Wolfpack navigation"
 >
 
@@ -1544,7 +1561,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -1670,11 +1687,14 @@ ADMIN
 
 <div class="profile-banner">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture">
+  <source id="wolfieOptimizedBannerSource" type="image/webp" srcset="assets/optimized/v47/mrs-wolfie-banner-768.webp 768w, assets/optimized/v47/mrs-wolfie-banner-1983.webp 1983w" sizes="100vw">
+  <img
   id="publicProfileBanner"
   src="mrs-wolfie-banner.png"
   alt="Mrs Wolfie Team Wolfpack profile banner"
->
+ fetchpriority="high" loading="eager" decoding="async" width="1983" height="793">
+</picture>
 
 </div>
 
@@ -1707,7 +1727,7 @@ ADMIN
   src="zoey-james.jpg"
   alt="Zoey Mrs Wolfie James"
   class="profile-photo"
->
+ decoding="async">
 
 <div class="photo-overlay">
 
@@ -2190,88 +2210,64 @@ TEAM WOLFPACK • STRENGTH IN UNITY
 
 <script>
 
-const menuButton =
-  document.getElementById("menuButton");
-
-const closeMenuButton =
-  document.getElementById("closeMenuButton");
-
-const sideMenu =
-  document.getElementById("sideMenu");
-
-const menuBackdrop =
-  document.getElementById("menuBackdrop");
-
+/* WOLFPACK ACCESSIBLE DRAWER START */
+const menuButton = document.getElementById("menuButton");
+const closeMenuButton = document.getElementById("closeMenuButton");
+const sideMenu = document.getElementById("sideMenu");
+const menuBackdrop = document.getElementById("menuBackdrop");
+const menuBackground = () => Array.from(document.body.children).filter(el =>
+  el !== sideMenu && el !== menuBackdrop && !el.matches("script,style,link,template")
+);
+let menuIsOpen = false;
+let previousInert = [];
 
 function openMenu(){
-
+  if(menuIsOpen)return;
+  menuIsOpen=true;
+  previousInert=menuBackground().map(el=>[el,el.inert]);
+  sideMenu.inert=false;
+  sideMenu.removeAttribute("aria-hidden");
   sideMenu.classList.add("show");
-
   menuBackdrop.classList.add("show");
-
   document.body.classList.add("menu-open");
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "true"
-  );
-
+  menuButton.setAttribute("aria-expanded","true");
+  closeMenuButton.focus();
+  for(const [el] of previousInert)el.inert=true;
 }
-
 
 function closeMenu(){
-
+  if(!menuIsOpen)return;
+  menuIsOpen=false;
+  for(const [el,wasInert] of previousInert)el.inert=wasInert;
+  previousInert=[];
+  menuButton.setAttribute("aria-expanded","false");
+  menuButton.focus();
   sideMenu.classList.remove("show");
-
   menuBackdrop.classList.remove("show");
-
   document.body.classList.remove("menu-open");
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    "false"
-  );
-
+  sideMenu.inert=true;
+  sideMenu.setAttribute("aria-hidden","true");
 }
 
-
-menuButton.addEventListener(
-  "click",
-  openMenu
-);
-
-closeMenuButton.addEventListener(
-  "click",
-  closeMenu
-);
-
-menuBackdrop.addEventListener(
-  "click",
-  closeMenu
-);
-
-document.addEventListener(
-  "keydown",
-  function(event){
-
-    if(event.key === "Escape"){
-      closeMenu();
-    }
-
-  }
-);
-
-
-document
-  .querySelectorAll(".menu-link")
-  .forEach(function(link){
-
-    link.addEventListener(
-      "click",
-      closeMenu
-    );
-
-  });
+menuButton.addEventListener("click",openMenu);
+closeMenuButton.addEventListener("click",closeMenu);
+menuBackdrop.addEventListener("click",closeMenu);
+document.addEventListener("keydown",function(event){
+  if(!menuIsOpen)return;
+  if(event.key==="Escape"){event.preventDefault();closeMenu();return;}
+  if(event.key!=="Tab")return;
+  const focusable=Array.from(sideMenu.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden"&&!el.closest("[inert]"));
+  if(!focusable.length){event.preventDefault();closeMenuButton.focus();return;}
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(event.shiftKey&&(active===first||!sideMenu.contains(active))){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&(active===last||!sideMenu.contains(active))){event.preventDefault();first.focus();}
+});
+sideMenu.querySelectorAll(".menu-link").forEach(link=>{
+  if(link.getAttribute("href")==="mrs-wolfie.html")link.setAttribute("aria-current","page");
+  link.addEventListener("click",closeMenu);
+});
+/* WOLFPACK ACCESSIBLE DRAWER END */
 
 </script>
 
@@ -2546,6 +2542,19 @@ if(
    /^[a-zA-Z0-9/_-]+(?:\.(?:jpg|jpeg|png|webp))+$/i.test(bannerPath)
   ){
 
+    // Responsive derivatives are valid only for the original banner.
+    const optimizedSource = document.getElementById("wolfieOptimizedBannerSource");
+    if (optimizedSource) {
+      if (bannerPath === "mrs-wolfie-banner.png") {
+        optimizedSource.srcset = "assets/optimized/v47/mrs-wolfie-banner-768.webp 768w, assets/optimized/v47/mrs-wolfie-banner-1983.webp 1983w";
+        profileBanner.width = 1983;
+        profileBanner.height = 793;
+      } else {
+        optimizedSource.removeAttribute("srcset");
+        profileBanner.removeAttribute("width");
+        profileBanner.removeAttribute("height");
+      }
+    }
     profileBanner.src = bannerPath;
 
   }

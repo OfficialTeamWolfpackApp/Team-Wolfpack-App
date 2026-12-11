@@ -1626,6 +1626,20 @@ button{
 .photo-card:focus-visible,.video-card:focus-visible,.media-item img:focus-visible,.live-gallery-image:focus-visible{outline:3px solid #a8edff;outline-offset:-4px}
 .lightbox{flex-direction:column;gap:12px;padding:70px 14px 18px}.lightbox img{max-width:100%;max-height:min(67vh,calc(100dvh - 200px));min-height:0;object-fit:contain}.lightbox-navigation{display:flex;align-items:center;gap:12px;color:#fff}.lightbox-navigation button,.lightbox-close{min-width:44px;min-height:44px;border:1px solid #67dcff88;background:#102b3a;color:#fff;border-radius:10px;font-size:20px;cursor:pointer}.lightbox-navigation button:disabled{opacity:.35;cursor:default}.lightbox-details{position:static;max-width:100%;max-height:18vh;overflow:auto;overflow-wrap:anywhere;margin:0}.lightbox button:focus-visible{outline:3px solid #a8edff;outline-offset:2px}
 .lightbox img{touch-action:pan-y pinch-zoom;-webkit-user-drag:none;user-select:none}.lightbox-swipe-hint{display:none;color:#b8d9e5;font-size:11px;margin:0;text-align:center}@media(pointer:coarse){.lightbox-swipe-hint{display:block}}
+
+/* V47 MOBILE OPTIMISATION START */
+@media(max-width:700px){
+  .menu-button,.close-menu{width:44px;height:44px;min-width:44px;min-height:44px}
+  .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}
+  .menu-link > span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .menu-section-label{font-size:10px;color:#a8b6c2;letter-spacing:1.2px}
+  .menu-website{min-height:44px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .app-bar-title{letter-spacing:.8px}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side-menu,.menu-backdrop{transition:none}}
+/* V47 MOBILE OPTIMISATION END */
+@media(max-width:700px){.live-filter,#clearGallerySearch,#closeGallery,#lightboxClose,#lightboxPrev,#lightboxNext{min-height:44px;min-width:44px}.live-filter{font-size:11px;line-height:1.4}.section-kicker{font-size:10px;color:#b5c5cf}}
 </style>
 
 </head>
@@ -1655,7 +1669,7 @@ button{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -1697,7 +1711,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -1851,10 +1865,13 @@ ADMIN
 
 <header class="gallery-banner">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture">
+  <source type="image/webp" srcset="assets/optimized/v47/gallery-banner-768.webp 768w, assets/optimized/v47/gallery-banner-1983.webp 1983w" sizes="100vw">
+  <img
   src="gallery/gallery-banner.png.png?v=3"
   alt="Team Wolfpack Gallery"
->
+ fetchpriority="high" loading="eager" decoding="async" width="1983" height="793">
+</picture>
 
 </header>
 

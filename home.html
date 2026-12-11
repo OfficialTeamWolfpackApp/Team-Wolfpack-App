@@ -7533,7 +7533,7 @@ span:last-child{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -7576,7 +7576,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -7728,11 +7728,14 @@ ADMIN
 
 <section class="home-banner">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture">
+  <source type="image/webp" srcset="assets/optimized/v47/team-wolfpack-banner-new-768.webp 768w, assets/optimized/v47/team-wolfpack-banner-new-2046.webp 2046w" sizes="100vw">
+  <img
   src="team-wolfpack-banner-new.png"
   class="home-banner-image"
   alt="Team Wolfpack - One Pack One Purpose"
->
+ fetchpriority="high" loading="eager" decoding="async" width="2046" height="768">
+</picture>
 
 </section>
 
@@ -7835,7 +7838,7 @@ ADMIN
       src="zoey-james.jpg"
       class="fighter-photo"
       alt="Featured fighter"
-    >
+     decoding="async">
 
     <div class="fighter-name left">
 
@@ -9871,7 +9874,7 @@ function renderFighterStatuses(statuses) {
             src="${image}"
             alt="${name}"
             loading="lazy"
-          >
+           decoding="async">
 
           <div class="fighter-status-content">
 
@@ -9938,7 +9941,7 @@ onValue(
     fighterStatusesLoaded = true;
 
     // Update NEXT FIGHT and NEXT UP
-    updateHomepageFights();
+    scheduleHomepageFightRender();
 
   },
 
@@ -10114,10 +10117,27 @@ function updateHomepageFights() {
     return fightTime(b) - fightTime(a);
   });
 
-  renderNextFight(visibleUpcoming[0] || null);
-  renderNextUp(visibleUpcoming);
-  renderHomePostponedFights(combinedPostponed);
+  // V47: only rebuild sections whose visible records changed.
+  renderHomepageFightSection(renderNextFight,visibleUpcoming[0] || null,visibleUpcoming[0] || null);
+  renderHomepageFightSection(renderNextUp,visibleUpcoming.slice(0,3),visibleUpcoming);
+  renderHomepageFightSection(renderHomePostponedFights,combinedPostponed,combinedPostponed);
 }
+/* V47 HOME RENDER EFFICIENCY START */
+function renderHomepageFightSection(render,visible,input){
+  const signature=JSON.stringify(visible);
+  if(render.lastWolfpackSignature===signature)return;
+  render(input);
+  render.lastWolfpackSignature=signature;
+}
+function scheduleHomepageFightRender(){
+  if(scheduleHomepageFightRender.queued)return;
+  scheduleHomepageFightRender.queued=true;
+  queueMicrotask(()=>{
+    scheduleHomepageFightRender.queued=false;
+    updateHomepageFights();
+  });
+}
+/* V47 HOME RENDER EFFICIENCY END */
 const fightsRef = ref(database,"fights");
 
 onValue(
@@ -10147,7 +10167,7 @@ onValue(
   latestFights = fights;
 fightsLoaded = true;
 
-updateHomepageFights();
+scheduleHomepageFightRender();
 
 const nextFightCard =
   document.getElementById("nextFightCard");
@@ -10269,7 +10289,7 @@ onSnapshot(firestoreQuery(collection(sharedFightFirestore, "mrsWolfieFights"), w
     latestSharedFights = fights;
     sharedFightsLoaded = true;
 
-    updateHomepageFights();
+    scheduleHomepageFightRender();
 
     console.info(
       "Mrs Wolfie homepage fight records:",
@@ -10287,9 +10307,12 @@ onSnapshot(firestoreQuery(collection(sharedFightFirestore, "mrsWolfieFights"), w
     latestSharedFights = [];
     sharedFightsLoaded = true;
 
-    updateHomepageFights();
+    scheduleHomepageFightRender();
   }
 );
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleHomepageFightRender()});
+window.addEventListener("pageshow",scheduleHomepageFightRender);
 
 /* =========================================
    HOME LIVE UPDATES
@@ -10457,7 +10480,7 @@ function renderHomeUpdates(items){
                       src="${image}"
                       alt="${title}"
                       loading="lazy"
-                    >
+                     decoding="async">
                   </div>
                 `
               : ""
@@ -10500,6 +10523,14 @@ function renderHomeUpdates(items){
 }
 
 
+/* V47 HOME UPDATE EFFICIENCY START */
+function renderHomeUpdatesIfChanged(items){
+  const signature=JSON.stringify(items);
+  if(renderHomeUpdatesIfChanged.lastSignature===signature)return;
+  renderHomeUpdates(items);
+  renderHomeUpdatesIfChanged.lastSignature=signature;
+}
+/* V47 HOME UPDATE EFFICIENCY END */
 const updatesQuery =
   ref(
     database,
@@ -10560,7 +10591,7 @@ onValue(
     );
 
 
-    renderHomeUpdates(
+    renderHomeUpdatesIfChanged(
       items.slice(0,3)
     );
 
@@ -10581,6 +10612,7 @@ onValue(
     );
 
 
+    renderHomeUpdatesIfChanged.lastSignature=undefined;
     homeLiveStatus.textContent =
       "OFFLINE";
 
@@ -10770,6 +10802,20 @@ if("serviceWorker" in navigator){
 
 /* V45 accessible foreground banner */
 #teamWolfpackPushBanner{top:calc(12px + env(safe-area-inset-top,0px));max-height:80vh;overflow:auto}.team-wolfpack-push-content{flex-wrap:wrap}.team-wolfpack-push-text{overflow-wrap:anywhere}#teamWolfpackPushView,#teamWolfpackPushClose{min-width:44px;min-height:44px}#teamWolfpackPushView:focus-visible,#teamWolfpackPushClose:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:520px){.team-wolfpack-push-text{flex:1 1 calc(100% - 50px)}#teamWolfpackPushView{margin-left:auto}}
+
+/* V47 MOBILE OPTIMISATION START */
+@media(max-width:700px){
+  .menu-button,.close-menu{width:44px;height:44px;min-width:44px;min-height:44px}
+  .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}
+  .menu-link > span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .menu-section-label{font-size:10px;color:#a8b6c2;letter-spacing:1.2px}
+  .menu-website{min-height:44px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .app-bar-title{letter-spacing:.8px}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side-menu,.menu-backdrop{transition:none}}
+/* V47 MOBILE OPTIMISATION END */
+@media(max-width:700px){#notificationButton,#wolfpackLikeButton,#wolfpackShareButton,#teamWolfpackPushView,#teamWolfpackPushClose{min-height:44px;min-width:44px}.quick-access-link{overflow-wrap:anywhere;line-height:1.4}}
 </style> 
   
 <!-- TEAM WOLFPACK IN-APP NOTIFICATION -->

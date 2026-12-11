@@ -181,17 +181,65 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v46-wolfie2027";
+  "team-wolfpack-v47-performance2027";
 
 
 /* =========================================================
    CORE APP FILES
 ========================================================= */
 
+/* V47 OPTIMIZED ASSET CACHE START */
+// Immutable-by-release allowlist: original artwork and admin-editable images remain network-first.
+const OPTIMIZED_IMAGE_GROUPS = [
+  [
+    "./assets/optimized/v47/bry-kelly-480.webp",
+    "./assets/optimized/v47/bry-kelly-960.webp"
+  ],
+  [
+    "./assets/optimized/v47/fights-banner-768.webp",
+    "./assets/optimized/v47/fights-banner-1672.webp"
+  ],
+  [
+    "./assets/optimized/v47/gallery-banner-768.webp",
+    "./assets/optimized/v47/gallery-banner-1983.webp"
+  ],
+  [
+    "./assets/optimized/v47/merch-banner-768.webp",
+    "./assets/optimized/v47/merch-banner-2048.webp"
+  ],
+  [
+    "./assets/optimized/v47/mrs-wolfie-banner-768.webp",
+    "./assets/optimized/v47/mrs-wolfie-banner-1983.webp"
+  ],
+  [
+    "./assets/optimized/v47/pack-banner-768.webp",
+    "./assets/optimized/v47/pack-banner-1440.webp"
+  ],
+  [
+    "./assets/optimized/v47/sponsors-banner-768.webp",
+    "./assets/optimized/v47/sponsors-banner-2048.webp"
+  ],
+  [
+    "./assets/optimized/v47/team-wolfpack-banner-new-768.webp",
+    "./assets/optimized/v47/team-wolfpack-banner-new-2046.webp"
+  ]
+];
+const OPTIMIZED_IMAGE_URLS = new Map();
+for(const group of OPTIMIZED_IMAGE_GROUPS){
+ const urls=group.map(path=>new URL(path,self.registration.scope).href);
+ for(const url of urls)OPTIMIZED_IMAGE_URLS.set(url,urls);
+}
+const OPTIMIZED_IMAGE_PATHS=new Set([...OPTIMIZED_IMAGE_URLS.keys()].map(url=>new URL(url).pathname));
+function isCacheableOptimizedImage(response){
+ return response.status===200&&/^image\/webp(?:\s*;|$)/i.test(response.headers.get("Content-Type")||"");
+}
+/* V47 OPTIMIZED ASSET CACHE END */
+
 const APP_FILES = [
   "./",
   "./index.html",
   "./home.html",
+  "./assets/optimized/v47/team-wolfpack-banner-new-768.webp",
   "./wolfpack-home-countdown.js",
   "./wolfpack-home-countdown.css",
   "./team-wolfpack-welcome.png",
@@ -236,37 +284,17 @@ self.addEventListener(
         .then(
           async (cache) => {
 
-            for (const file of APP_FILES) {
-
-              try {
-
-                const response =
-                  await fetch(
-                    file,
-                    {
-                      cache: "reload"
-                    }
-                  );
-
-                if (response.ok) {
-
-                  await cache.put(
-                    file,
-                    response
-                  );
-
-                }
-
-              } catch (error) {
-
-                console.warn(
-                  "Could not cache:",
-                  file,
-                  error
-                );
-
-              }
-
+            // Limit concurrent installation downloads to three; a single failure
+            // does not prevent other public shell files from being cached.
+            async function cacheFile(file){
+              try{
+                const response=await fetch(file,{cache:"reload"});
+                const optimized=OPTIMIZED_IMAGE_URLS.has(new URL(file,self.registration.scope).href);
+                if(response.ok&&(!optimized||isCacheableOptimizedImage(response)))await cache.put(file,response);
+              }catch(error){console.warn("Could not cache:",file,error)}
+            }
+            for(let i=0;i<APP_FILES.length;i+=3){
+              await Promise.all(APP_FILES.slice(i,i+3).map(cacheFile));
             }
 
           }
@@ -472,6 +500,36 @@ self.addEventListener(
       return;
     }
 
+    /* V47: versioned WebP assets are cache-first, fetched on demand.
+       Only the small homepage banner is pre-cached; never download all variants. */
+    if(OPTIMIZED_IMAGE_PATHS.has(requestURL.pathname)){
+      if(!OPTIMIZED_IMAGE_URLS.has(requestURL.href)||event.request.headers?.get("Range")){
+        event.respondWith(fetch(event.request,{cache:"no-store"}));
+        return;
+      }
+      event.respondWith((async()=>{
+        const cache=await caches.open(CACHE_NAME);
+        const cached=await cache.match(event.request);
+        if(cached)return cached;
+        try{
+          const response=await fetch(event.request,{cache:"no-cache"});
+          if(isCacheableOptimizedImage(response)){
+            try{await cache.put(event.request,response.clone())}catch(error){console.warn("Could not cache optimised artwork:",error)}
+          }
+          return response;
+        }catch(error){
+          // If offline after a screen-size change, use a cached rendition of the same image.
+          for(const alternative of OPTIMIZED_IMAGE_URLS.get(requestURL.href)){
+            if(alternative===requestURL.href)continue;
+            const fallback=await cache.match(alternative);
+            if(fallback)return fallback;
+          }
+          return new Response("Optimised artwork unavailable offline.",{status:503,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"}});
+        }
+      })());
+      return;
+    }
+
     /* =====================================================
        HTML PAGES
        Network first.
@@ -521,9 +579,7 @@ self.addEventListener(
           } catch (error) {
 
             const cached =
-              await caches.match(
-                event.request
-              );
+              await (await caches.open(CACHE_NAME)).match(event.request);
 
             if (cached) {
 
@@ -641,9 +697,7 @@ if (
         } catch (error) {
 
           const cached =
-            await caches.match(
-              event.request
-            );
+            await (await caches.open(CACHE_NAME)).match(event.request);
 
           if (cached) {
 

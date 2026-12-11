@@ -1181,6 +1181,20 @@ a.member-card:active{
 .wolfie-integration-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
 .wolfie-integration-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;box-sizing:border-box;border:1px solid #67dcff80;border-radius:9px;color:#fff;background:#182b3a;text-decoration:none;font-size:13px;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .wolfie-integration-links a:focus-visible{outline:3px solid #ff91c9;outline-offset:3px}
+
+/* V47 MOBILE OPTIMISATION START */
+@media(max-width:700px){
+  .menu-button,.close-menu{width:44px;height:44px;min-width:44px;min-height:44px}
+  .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}
+  .menu-link > span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .menu-section-label{font-size:10px;color:#a8b6c2;letter-spacing:1.2px}
+  .menu-website{min-height:44px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .app-bar-title{letter-spacing:.8px}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side-menu,.menu-backdrop{transition:none}}
+/* V47 MOBILE OPTIMISATION END */
+@media(max-width:430px){.member-card{min-width:0}.member-name,.member-role,.member-team{overflow-wrap:anywhere}.member-role{font-size:11px;line-height:1.55}}
 </style>
 
 </head>
@@ -1213,7 +1227,7 @@ a.member-card:active{
   src="icon-192.png"
   class="app-bar-logo"
   alt=""
->
+ decoding="async">
 
 <div class="app-bar-title">
 TEAM WOLFPACK
@@ -1259,7 +1273,7 @@ TEAM WOLFPACK
   src="icon-192.png"
   class="menu-logo"
   alt="Team Wolfpack"
->
+ decoding="async" fetchpriority="low">
 
 <div class="menu-brand">
 TEAM WOLFPACK
@@ -1413,11 +1427,14 @@ ADMIN
 
 <section class="pack-banner">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture">
+  <source type="image/webp" media="(max-width: 768px)" srcset="assets/optimized/v47/pack-banner-768.webp 768w, assets/optimized/v47/pack-banner-1440.webp 1440w" sizes="100vw">
+  <img
   src="pack-banner.jpeg"
   class="pack-banner-image"
   alt="Team Wolfpack - Meet The Pack"
->
+ fetchpriority="high" loading="eager" decoding="async" width="1672" height="941">
+</picture>
 
 </section>
 
@@ -1477,7 +1494,7 @@ The people behind Team Wolfpack — united by strength, loyalty and purpose.
   class="member-photo"
   src="mr-wolfie.jpg"
   alt="Chris Mr Wolfie James"
->
+ decoding="async">
 
 <div class="member-status">
 <span class="status-dot"></span>
@@ -1527,7 +1544,7 @@ VIEW PROFILE
   class="member-photo"
   src="zoey-james.jpg"
   alt="Zoey Mrs Wolfie James"
->
+ decoding="async">
 
 <div class="member-status">
 <span class="status-dot"></span>
@@ -1578,7 +1595,7 @@ VIEW FIGHTER PROFILE
   class="member-photo"
   src="greig-sloan.jpg"
   alt="Greig Sloan"
->
+ decoding="async" loading="lazy">
 
 <div class="member-status">
 <span class="status-dot"></span>
@@ -1613,11 +1630,11 @@ VIEW PROFILE
 
 <a class="member-card wolfie" href="bry-kelly.html">
 
-<img
+<picture style="display:contents" class="v47-responsive-picture"><source type="image/webp" srcset="assets/optimized/v47/bry-kelly-480.webp 480w, assets/optimized/v47/bry-kelly-960.webp 960w" sizes="(max-width: 430px) 128px, 165px"><img
   class="member-photo"
   src="bry-kelly.jpg"
   alt="Bry Kelly"
->
+ decoding="async" loading="lazy"></picture>
 
 <div class="member-status">
 <span class="status-dot"></span>
@@ -1656,7 +1673,7 @@ Corner Team • Boxer
   class="member-photo"
   src="billy-burton.jpg"
   alt="Billy Bossman Burton"
->
+ decoding="async" loading="lazy">
 
 <div class="member-status">
 <span class="status-dot"></span>
@@ -1695,7 +1712,7 @@ Corner Team • Boxer
   src="kelly-mcsporran.jpeg"
   alt="Kelly Bossgal McSporran"
   loading="lazy"
->
+ decoding="async">
 
   <div class="member-status">
     <span class="status-dot"></span>
@@ -1743,7 +1760,7 @@ Corner Team • Boxer
   class="member-photo"
   src="richard-davies.jpeg"
   alt="Richard Davies"
->
+ decoding="async" loading="lazy">
 
 <div class="member-status">
 <span class="status-dot"></span>
