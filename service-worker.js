@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v55-gallery2027";
+  "team-wolfpack-v56-merch2027";
 
 
 /* =========================================================
@@ -214,8 +214,10 @@ const OPTIMIZED_IMAGE_GROUPS = [
     "./assets/optimized/v55/gallery-1024.webp", "./assets/optimized/v55/gallery-2048.webp"
   ],
   [
-    "./assets/optimized/v47/merch-banner-768.webp",
-    "./assets/optimized/v47/merch-banner-2048.webp"
+    "./assets/optimized/v56/merch-800.webp", "./assets/optimized/v56/merch-1600.webp"
+  ],
+  [
+    "./assets/optimized/v56/merch-1024.webp", "./assets/optimized/v56/merch-2048.webp"
   ],
   [
     "./assets/optimized/v47/mrs-wolfie-banner-768.webp",
@@ -280,6 +282,8 @@ const APP_FILES = [
   "./assets/optimized/v55/gallery-800.webp",
   "./assets/optimized/v55/gallery-1024.webp",
   "./merch.html",
+  "./assets/optimized/v56/merch-800.webp",
+  "./assets/optimized/v56/merch-1024.webp",
   "./contact.html",
   "./socials.html",
   "./about.html",
