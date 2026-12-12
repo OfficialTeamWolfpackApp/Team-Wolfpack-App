@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v51-home-banner2027";
+  "team-wolfpack-v52-fights-banner2027";
 
 
 /* =========================================================
@@ -196,8 +196,10 @@ const OPTIMIZED_IMAGE_GROUPS = [
     "./assets/optimized/v47/bry-kelly-960.webp"
   ],
   [
-    "./assets/optimized/v47/fights-banner-768.webp",
-    "./assets/optimized/v47/fights-banner-1672.webp"
+    "./assets/optimized/v52/fight-800.webp", "./assets/optimized/v52/fight-1600.webp"
+  ],
+  [
+    "./assets/optimized/v52/fight-1024.webp", "./assets/optimized/v52/fight-2048.webp"
   ],
   [
     "./assets/optimized/v47/gallery-banner-768.webp",
@@ -242,6 +244,8 @@ const APP_FILES = [
   "./index.html",
   "./welcome-to-pack.html",
   "./home.html",
+  "./assets/optimized/v52/fight-800.webp",
+  "./assets/optimized/v52/fight-1024.webp",
   "./assets/optimized/v51/pack-800.webp",
   "./assets/optimized/v51/pack-1024.webp",
   "./wolfpack-home-countdown.js",
