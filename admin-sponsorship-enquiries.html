@@ -1,11 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 Partnership Management | Team Wolfpack</title><style>
 :root{color-scheme:dark;--ice:#55d7ff;--fire:#ff761d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#07314a,transparent 45%),radial-gradient(ellipse at 95% 0%,#411604,transparent 45%),#05080a;color:white;font:15px/1.55 Arial,sans-serif}main{max-width:1060px;margin:auto;padding:34px 18px 65px}header{text-align:center}.brand{font-size:12px;letter-spacing:4px;color:var(--ice);font-weight:900}h1{font-size:clamp(27px,4.4vw,45px);margin:17px 0 8px;line-height:1.1}h1 span,h2{color:var(--ice)}h1 em{color:var(--fire);font-style:normal}.muted{color:#a8b7bf}.divider{height:3px;max-width:700px;background:linear-gradient(90deg,var(--ice),#28323a,var(--fire));margin:26px auto}.status{text-align:center;color:#ffd494;font-weight:bold;font-size:13px}.panel{border:1px solid #284453;border-radius:17px;background:linear-gradient(110deg,#0c1b23,#100e0d 70%,#281409);padding:24px;margin-top:25px}h2{font-size:22px;margin:20px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{border:1px solid #25424f;border-radius:13px;padding:24px 10px;text-align:center;background:#0e1b22}.stat .num{font-size:38px;color:var(--ice);font-weight:900}.stat:nth-child(3) .num{color:var(--fire)}.stat:nth-child(4) .num{color:#4fdda0}.stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1px;color:#b8c2c8}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}button,a.btn{padding:11px 15px;border:1px solid #2b5c72;border-radius:10px;background:#0d222c;color:#d7f7ff;font-weight:bold;text-decoration:none}button:disabled{opacity:.45}.empty{padding:55px 20px;text-align:center;border:1px dashed #315163;border-radius:14px;background:#0c161c}.empty strong{display:block;color:var(--ice);font-size:20px;margin-top:12px}.warning{color:#ffd08e;background:#291b0e;border:1px solid #80551e;padding:15px;border-radius:10px}a{color:var(--ice)}@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}}
 .preview-card{border:1px solid #315b70;border-radius:14px;padding:20px;background:#0b1d27;margin:18px 0}.preview-badge{display:inline-block;background:#48371a;border:1px solid #a88635;color:#ffe19b;padding:5px 12px;border-radius:20px;font-weight:900;letter-spacing:1px}.preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.preview-grid div{border-bottom:1px solid #29404b;padding:8px 0;overflow-wrap:anywhere}.preview-grid strong{display:block;color:#9bcfe0;font-size:12px}.preview-note{color:#ffd08e;font-size:13px}@media(max-width:650px){.preview-grid{grid-template-columns:1fr}}.manage-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.manage-row select,.filters select{background:#081820;color:#e5f9ff;border:1px solid #386075;border-radius:8px;padding:10px}.save-note{font-size:13px;color:#a8d8e9}.filters label{display:flex;align-items:center;gap:9px}.application-details{margin-top:14px;padding:14px;border:1px solid #294653;border-radius:10px;background:#08171f}.application-details[hidden]{display:none}.application-details h3{margin:0 0 12px;color:var(--ice)}.application-details .preview-grid{margin:5px 0}.details-toggle{margin-top:12px;cursor:pointer}.filters input,.draft-grid input,.draft-grid select,.draft-grid textarea{width:100%;min-width:0;background:#081820;color:#e5f9ff;border:1px solid #386075;border-radius:8px;padding:10px;font:inherit}.draft-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.draft-grid label{display:flex;flex-direction:column;gap:5px}.draft-grid .wide{grid-column:1/-1}.draft-grid textarea{min-height:90px;resize:vertical}.draft-panel[hidden]{display:none}.draft-panel .warning{font-size:13px}.category-stats .stat{padding:12px 8px}.category-stats .num{font-size:28px}.filters label{flex-wrap:wrap}.filters input{max-width:280px}@media(max-width:650px){.draft-grid{grid-template-columns:1fr}.draft-grid .wide{grid-column:auto}}a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
-</style></head><body><main><header><div class="brand">🐺 TEAM WOLFPACK</div><h1><span>2027 PARTNERSHIP</span> <em>MANAGEMENT CENTRE</em></h1><p class="muted">Review applications, prepare agreements and organise partnership benefits for Mrs Wolfie.</p><p class="warning" style="max-width:750px;margin:14px auto;text-align:left">Direct applications appear in the private inbox below. Existing records remain separate.</p><p><a class="btn" href="admin-partnership-ledger.html">PAYMENTS &amp; RENEWALS →</a></p><div class="divider"></div><p class="status" id="adminStatus">🔒 CHECKING ADMIN ACCESS…</p></header><section class="panel" id="directInbox" hidden style="overflow-wrap:anywhere"></section><section class="panel"><div class="stats"><div class="stat">📩<div class="num" id="countTotal">—</div><small>TOTAL APPLICATIONS</small></div><div class="stat">🔵<div class="num" id="countNew">—</div><small>NEW</small></div><div class="stat">🟠<div class="num" id="countProgress">—</div><small>IN PROGRESS</small></div><div class="stat">🟢<div class="num" id="countCompleted">—</div><small>COMPLETED</small></div></div><div class="stats category-stats" aria-label="Programme counts"><div class="stat"><div class="num" id="countBusiness">—</div><small>BUSINESS</small></div><div class="stat"><div class="num" id="countPersonal">—</div><small>SUPPORTERS</small></div><div class="stat"><div class="num" id="countCreator">—</div><small>CREATORS</small></div><div class="stat"><div class="num" id="countBrand">—</div><small>BRAND PARTNERS</small></div></div><p class="muted">Counts cover authorised records, including approved and declined applications. Legacy or unclassified records remain in the total.</p><hr style="border:0;border-top:1px solid #27414b;margin:30px 0"><h2>INCOMING <span style="color:var(--fire)">APPLICATIONS</span></h2><div class="filters"><label for="statusFilter">Filter by status <select id="statusFilter"><option value="all">All applications</option><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="completed">Completed</option></select></label><label for="programmeFilter">Programme <select id="programmeFilter"><option value="all">All programmes</option><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partner</option><option value="other">Unclassified</option></select></label><label for="applicationSearch">Search <input id="applicationSearch" type="search" placeholder="Name, email or package"></label></div><p id="loadStatus" class="muted" role="status">Sign in as an administrator to view applications.</p><div id="liveApplications" hidden aria-live="polite"></div><p class="muted">Status updates are restricted to authorised administrators and saved to Firebase.</p></section><section class="panel draft-panel" id="agreementPanel" hidden aria-labelledby="agreementHeading"><h2 id="agreementHeading">PREPARE AGREEMENT DRAFT</h2><p class="warning">Private preparation only. The draft is downloaded to this device; it is not a signed agreement, payment, saved database record or automatic renewal. Do not share private contact information publicly.</p><form id="agreementForm"><div class="draft-grid"><label>Application reference (optional)<input id="draftReference" maxlength="150"></label><label>Applicant / organisation name *<input id="draftName" maxlength="150" required></label><label>Contact email (optional)<input id="draftEmail" type="email" maxlength="254"></label><label>Programme *<select id="draftProgramme" required><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Proposed package *<select id="draftPackage" required></select></label><label>Agreement status<select id="draftStatus"><option value="draft">Draft / under discussion</option><option value="sent">Sent for review (manual record)</option></select></label><label>Proposed cash contribution (£)<input id="draftCash" type="number" min="0" max="100000" step="0.01"></label><label>Proposed product / service value (£)<input id="draftInKind" type="number" min="0" max="100000" step="0.01"></label><label>Proposed start date *<input id="draftStart" type="date" required></label><label>Proposed end date *<input id="draftEnd" type="date" required></label><label class="wide">Benefits to agree *<textarea id="draftBenefits" required maxlength="3000" placeholder="List only the benefits being discussed; kit placements and ticket access are subject to agreement."></textarea></label><label class="wide">Internal notes (optional)<textarea id="draftNotes" maxlength="1500"></textarea></label></div><p id="draftPackageHint" class="muted" role="status"></p><div class="manage-row"><button type="submit">DOWNLOAD AGREEMENT DRAFT ↓</button><button id="draftClear" type="reset">CLEAR DRAFT</button></div><p id="draftStatusMessage" role="status" class="muted"></p></form></section><p><a class="btn" href="javascript:history.back()">← BACK</a></p></main>
+#directInbox{color:white;text-align:left}#directInbox h2{color:white;margin-top:0}
+.reviewFilters,.reviewActions{display:flex;gap:10px;flex-wrap:wrap}
+.reviewFilters>*{flex:1 1 200px;min-width:0;color:white;background:#06121e;padding:12px;border:1px solid #42647c;border-radius:9px;font-size:16px}
+.reviewCard{border:1px solid #355065;background:#091824;border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.reviewCard summary{cursor:pointer;min-height:44px}
+.reviewCard small{display:block;color:white;margin-top:6px;font-size:14px}
+.reviewCard .badge,.reviewActions button{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:5px 10px;margin-right:8px;font-weight:700}
+.reviewActions button{cursor:pointer;min-height:46px;margin:0;flex:1 1 110px}
+.reviewActions button:disabled{opacity:.5;cursor:wait}
+.reviewCard .s0{background:#163952;color:#cbf3ff}.reviewCard .s1{background:#452a15;color:#ffd4a9}.reviewCard .s2{background:#13392c;color:#abf8d3}.reviewCard .s3{background:#441d2a;color:#ffc6cb}
+.reviewCard dl{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px}
+.reviewCard dt{font-weight:bold}.reviewCard dd{margin:0;white-space:pre-wrap}
+@media(max-width:560px){.reviewCard dl{grid-template-columns:minmax(0,1fr);gap:3px}.reviewCard dd{margin-bottom:9px}.reviewCard summary strong{display:block;margin-top:6px}main{padding-inline:10px;overflow-wrap:anywhere}}
+</style></head><body><main><header><div class="brand">🐺 TEAM WOLFPACK</div><h1><span>2027 PARTNERSHIP</span> <em>MANAGEMENT CENTRE</em></h1><p class="muted">Review applications, prepare agreements and organise partnership benefits for Mrs Wolfie.</p><p class="warning" style="max-width:750px;margin:14px auto;text-align:left">Direct applications appear in the private inbox below. Existing records remain separate.</p><p><a class="btn" href="admin-partnership-ledger.html">PAYMENTS &amp; RENEWALS →</a></p><div class="divider"></div><p class="status" id="adminStatus">🔒 CHECKING ADMIN ACCESS…</p></header><section class="panel" id="directInbox" hidden style="overflow-wrap:anywhere"></section><section class="panel"><h2>Earlier applications</h2><div class="stats"><div class="stat">📩<div class="num" id="countTotal">—</div><small>TOTAL APPLICATIONS</small></div><div class="stat">🔵<div class="num" id="countNew">—</div><small>NEW</small></div><div class="stat">🟠<div class="num" id="countProgress">—</div><small>IN PROGRESS</small></div><div class="stat">🟢<div class="num" id="countCompleted">—</div><small>COMPLETED</small></div></div><div class="stats category-stats" aria-label="Programme counts"><div class="stat"><div class="num" id="countBusiness">—</div><small>BUSINESS</small></div><div class="stat"><div class="num" id="countPersonal">—</div><small>SUPPORTERS</small></div><div class="stat"><div class="num" id="countCreator">—</div><small>CREATORS</small></div><div class="stat"><div class="num" id="countBrand">—</div><small>BRAND PARTNERS</small></div></div><p class="muted">Counts cover authorised records, including approved and declined applications. Legacy or unclassified records remain in the total.</p><hr style="border:0;border-top:1px solid #27414b;margin:30px 0"><h2>INCOMING <span style="color:var(--fire)">APPLICATIONS</span></h2><div class="filters"><label for="statusFilter">Filter by status <select id="statusFilter"><option value="all">All applications</option><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="completed">Completed</option></select></label><label for="programmeFilter">Programme <select id="programmeFilter"><option value="all">All programmes</option><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partner</option><option value="other">Unclassified</option></select></label><label for="applicationSearch">Search <input id="applicationSearch" type="search" placeholder="Name, email or package"></label></div><p id="loadStatus" class="muted" role="status">Sign in as an administrator to view applications.</p><div id="liveApplications" hidden aria-live="polite"></div><p class="muted">Status updates are restricted to authorised administrators and saved to Firebase.</p></section><section class="panel draft-panel" id="agreementPanel" hidden aria-labelledby="agreementHeading"><h2 id="agreementHeading">PREPARE AGREEMENT DRAFT</h2><p class="warning">Private preparation only. The draft is downloaded to this device; it is not a signed agreement, payment, saved database record or automatic renewal. Do not share private contact information publicly.</p><form id="agreementForm"><div class="draft-grid"><label>Application reference (optional)<input id="draftReference" maxlength="150"></label><label>Applicant / organisation name *<input id="draftName" maxlength="150" required></label><label>Contact email (optional)<input id="draftEmail" type="email" maxlength="254"></label><label>Programme *<select id="draftProgramme" required><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Proposed package *<select id="draftPackage" required></select></label><label>Agreement status<select id="draftStatus"><option value="draft">Draft / under discussion</option><option value="sent">Sent for review (manual record)</option></select></label><label>Proposed cash contribution (£)<input id="draftCash" type="number" min="0" max="100000" step="0.01"></label><label>Proposed product / service value (£)<input id="draftInKind" type="number" min="0" max="100000" step="0.01"></label><label>Proposed start date *<input id="draftStart" type="date" required></label><label>Proposed end date *<input id="draftEnd" type="date" required></label><label class="wide">Benefits to agree *<textarea id="draftBenefits" required maxlength="3000" placeholder="List only the benefits being discussed; kit placements and ticket access are subject to agreement."></textarea></label><label class="wide">Internal notes (optional)<textarea id="draftNotes" maxlength="1500"></textarea></label></div><p id="draftPackageHint" class="muted" role="status"></p><div class="manage-row"><button type="submit">DOWNLOAD AGREEMENT DRAFT ↓</button><button id="draftClear" type="reset">CLEAR DRAFT</button></div><p id="draftStatusMessage" role="status" class="muted"></p></form></section><p><a class="btn" href="javascript:history.back()">← BACK</a></p></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
-import {getDatabase,ref,onValue,set,remove} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+import {getDatabase,ref,onValue,set,remove,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js";
 initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LfYlcItAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR"),isTokenAutoRefreshEnabled:true});
@@ -194,42 +207,98 @@ function render(data){
   const prepare=document.createElement("button");prepare.type="button";prepare.textContent="PREPARE AGREEMENT DRAFT";prepare.addEventListener("click",()=>prepareFromApplication(id,item,tier.toLowerCase()));card.append(badge,grid,heading,message,toggle,details,manage,prepare);live.append(card);
  }
 }
-let stopInbox;
 const inbox=document.getElementById('directInbox');
+let stopInbox;
 function clearInbox(){
- stopInbox?.();
- stopInbox=null;
- inbox.replaceChildren();
- inbox.hidden=true;
+ stopInbox?.();stopInbox=null;inbox.replaceChildren();inbox.hidden=true;
+}
+function mountInbox(user){
+ const stops=[],expanded=new Set(),pending=new Set();
+ let active=true,online=false,applications=null,reviews=null;
+ const statuses=['New','Under review','Approved','Declined'];
+ const allowed=()=>active&&isAdmin()&&auth.currentUser.uid===user.uid;
+ stopInbox=()=>{active=false;for(const stop of stops)stop()};
+ inbox.hidden=false;
+ function add(parent,tag,text='',cls=''){
+  const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el;
+ }
+ const heading=add(inbox,'h2','Direct applications');
+ add(inbox,'p','Decisions stay private. Approval does not send an email, sign an agreement or record a payment.');
+ const filters=add(inbox,'div','','reviewFilters');
+ const search=add(filters,'input');search.type='search';search.placeholder='Name, email or package';search.setAttribute('aria-label','Search direct applications');
+ const filter=add(filters,'select');filter.setAttribute('aria-label','Filter by review status');
+ const notice=add(inbox,'p','Loading applications…');notice.setAttribute('role','status');
+ const list=add(inbox,'div');
+ const date=at=>new Date(at).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'});
+ function renderInbox(){
+  if(!allowed()||!applications||!reviews)return;
+  const entries=Object.entries(applications).sort((a,b)=>b[1].createdAt-a[1].createdAt).map(([id,data])=>{
+   const trail=Object.values(Object.hasOwn(reviews,id)?reviews[id]:{}).sort((a,b)=>b.seq-a.seq);
+   return {id,data,trail,status:trail[0]?.status||'New'};
+  });
+  const selected=filter.value,query=search.value.trim().toLowerCase();
+  filter.replaceChildren(new Option('All statuses ('+entries.length+')',''));
+  for(const s of statuses)filter.add(new Option(s+' ('+entries.filter(e=>e.status===s).length+')',s));
+  filter.value=selected;
+  heading.textContent='Direct applications ('+entries.length+')';
+  list.replaceChildren();
+  for(const {id,data:d,trail,status:s} of entries){
+   const name=tierNames[d.packageId]||d.packageId;
+   if(selected&&selected!==s)continue;
+   if(![name,d.fullName,d.businessName,d.creatorName,d.email,d.packageId].join(' ').toLowerCase().includes(query))continue;
+   const card=add(list,'details','','reviewCard');
+   card.open=expanded.has(id);
+   card.ontoggle=()=>{if(card.isConnected){if(card.open)expanded.add(id);else expanded.delete(id)}};
+   const head=add(card,'summary');
+   add(head,'span',s,'badge s'+statuses.indexOf(s));
+   add(head,'strong',d.fullName);
+   add(head,'small',name+' · '+date(d.createdAt)+' UK');
+   const fields=add(card,'dl');
+   for(const [key,label] of Object.entries({proposedAmountPence:'Proposed value',businessName:'Organisation',email:'Email',telephone:'Telephone',location:'Location',website:'Website',businessSector:'Sector',displayName:'Display name',socialHandle:'Social profile',creatorName:'Creator',portfolio:'Portfolio',contributionType:'Contribution',preferredStart:'Preferred start',bio:'Proposal',message:'Extra details',contactConsent:'Contact requested',packageId:'Package ID'})){
+    if(d[key]==null&&key!=='proposedAmountPence')continue;
+    add(fields,'dt',label);add(fields,'dd',key==='proposedAmountPence'?(d[key]==null?'To be agreed':'£'+(d[key]/100).toFixed(2)):key==='contactConsent'?(d[key]?'Yes':'No'):d[key]);
+   }
+   const actions=add(card,'div','','reviewActions');
+   for(const [next,label] of [['Under review',s==='Approved'||s==='Declined'?'Reopen review':'Start review'],['Approved','Approve'],['Declined','Decline']]){
+    if(s===next)continue;
+    const btn=add(actions,'button',label,'s'+statuses.indexOf(next));btn.type='button';btn.disabled=!online||pending.has(id);
+    btn.onclick=async()=>{
+     if(!allowed()||!online||pending.has(id))return;
+     if(!confirm(label+' for '+d.fullName+' — '+name+'? This records an internal decision only.'))return;
+     const seq=trail.length+1;
+     pending.add(id);expanded.add(id);renderInbox();notice.textContent='Saving decision…';
+     try{
+      const result=await runTransaction(ref(db,'partnerReviews2027/'+id+'/r'+seq),current=>current===null?{seq,status:next,by:user.uid,at:serverTimestamp()}:undefined,{applyLocally:false});
+      if(allowed())notice.textContent=result.committed?d.fullName+' · '+next+' saved.':'Another administrator updated this application. Check the latest decision.';
+     }catch{if(allowed())notice.textContent='Decision not confirmed. Check the latest status before retrying.'}
+     finally{pending.delete(id);renderInbox()}
+    };
+   }
+   add(card,'h3','Decision history');
+   for(const e of trail)add(card,'p',e.status+' · Admin '+([...admins].indexOf(e.by)+1)+' · '+date(e.at)+' UK');
+   add(card,'p','Received · '+date(d.createdAt)+' UK');
+  }
+  if(!list.childElementCount)add(list,'p',entries.length?'No applications match these filters.':'No direct applications yet.');
+ }
+ search.oninput=filter.onchange=renderInbox;
+ function failed(){
+  if(!active)return;
+  clearInbox();inbox.hidden=false;inbox.textContent='Direct applications unavailable. Check database permissions and reload.';
+ }
+ function listen(path,receive){
+  stops.push(onValue(ref(db,path),snap=>{
+   if(!allowed())return;
+   receive(snap.val());renderInbox();
+   if(applications&&reviews&&notice.textContent==='Loading applications…')notice.textContent=online?'Connected · newest first':'Offline · decisions paused';
+  },failed));
+ }
+ listen('.info/connected',value=>{online=value===true;if(applications&&reviews)notice.textContent=online?'Connected · newest first':'Offline · decisions paused'});
+ listen('partnerInbox2027',value=>applications=value||{});
+ listen('partnerReviews2027',value=>reviews=value||{});
 }
 onAuthStateChanged(auth,user=>{
  clearInbox();
- if(user && admins.has(user.uid)){
-  inbox.hidden=false;
-  inbox.textContent='Loading the private inbox…';
-  stopInbox=onValue(ref(db,'partnerInbox2027'),snap=>{
-   if(auth.currentUser?.uid!==user.uid)return;
-   inbox.replaceChildren();
-   const title=document.createElement('h2');
-   title.textContent='Direct applications ('+snap.size+')';
-   inbox.append(title);
-   const entries=[];
-   snap.forEach(item=>{entries.push(item.val())});
-   for(const d of entries.sort((a,b)=>b.createdAt-a.createdAt)){
-    const card=document.createElement('details'),summary=document.createElement('summary');
-    summary.textContent=d.fullName+' · '+d.packageId+' · '+new Date(d.createdAt).toLocaleDateString('en-GB');
-    card.append(summary);
-    for(const [key,v] of Object.entries(d)){
-     if(key==='createdAt')continue;
-     const row=document.createElement('p');
-     row.textContent=key==='proposedAmountPence'?'Proposed value £'+(v/100).toFixed(2):key.replace(/[A-Z]/g,c=>' '+c.toLowerCase())+' — '+v;
-     card.append(row);
-    }
-    inbox.append(card);
-   }
-  },()=>{inbox.textContent='Direct inbox unavailable. Check database access.'});
- }
-
+ if(user&&admins.has(user.uid))mountInbox(user);
  if(unsubscribe){unsubscribe();unsubscribe=null;}
  live.replaceChildren();live.hidden=true;loadStatus.hidden=false;resetCounters();latestData=null;draftPanel.hidden=true;clearAgreement();
  if(!user||!admins.has(user.uid)){adminStatus.textContent="🔒 ADMINISTRATOR SIGN-IN REQUIRED";loadStatus.textContent="Sign in as an authorised administrator to view applications.";return;}
@@ -244,4 +313,3 @@ onAuthStateChanged(auth,user=>{
  });
 },()=>{clearInbox();draftPanel.hidden=true;clearAgreement();resetCounters();live.hidden=true;loadStatus.hidden=false;loadStatus.textContent="Authentication failed. Please sign in again.";adminStatus.textContent="🔒 ADMIN AUTHENTICATION ERROR";});
 </script></body></html>
-
