@@ -8,7 +8,7 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.
 import {getDatabase,ref,onValue,set,remove} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js";
-initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LfYlcltAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR"),isTokenAutoRefreshEnabled:true});
+initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LfYlcItAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR"),isTokenAutoRefreshEnabled:true});
 const auth=getAuth(app),db=getDatabase(app);
 const admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);
 const adminStatus=document.getElementById("adminStatus"),live=document.getElementById("liveApplications"),loadStatus=document.getElementById("loadStatus");

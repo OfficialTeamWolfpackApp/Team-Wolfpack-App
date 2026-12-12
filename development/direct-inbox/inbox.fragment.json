@@ -50,7 +50,7 @@
         ".validate": "newData.isString() && newData.val().length <= 10 && newData.val().length >= 1"
       },
       "contributionType": {
-        ".validate": "newData.val() === 'financial' || newData.val() === 'product' || newData.val() === 'service' || newData.val() === 'combined' && (newData.parent().child('programme').val() === 'brand')"
+        ".validate": "(newData.val() === 'financial' || newData.val() === 'product' || newData.val() === 'service' || newData.val() === 'combined') && (newData.parent().child('programme').val() === 'brand')"
       },
       "programme": {
         ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().length >= 1"

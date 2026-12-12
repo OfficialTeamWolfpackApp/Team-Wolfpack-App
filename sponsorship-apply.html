@@ -74,7 +74,7 @@ body.tw-menu-open{overflow:hidden}
 .package-poster-links a{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 19px;border-radius:10px;border:1px solid #67dcff99;background:linear-gradient(100deg,#073e59,#2c1c16);color:white;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.35px}
 .package-poster-links a:nth-child(2){border-color:#ff9a5b;background:linear-gradient(100deg,#342011,#07354a)}
 .package-poster-links a:hover,.form-navigation a:hover{filter:brightness(1.2)}
-/* CLEAN FORM ACTIONS — SUBMISSIONS REMAIN DISABLED */
+/* Form actions */
 .form-action-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-top:22px}
 .form-action-row button{width:100%;min-width:0;min-height:54px;white-space:normal}
 .form-action-row #submitButton:disabled{opacity:.6;filter:grayscale(.25)}
@@ -128,9 +128,9 @@ main input:not([type=checkbox]),main select,main textarea{min-height:49px;font-s
 main textarea::placeholder,main input::placeholder{color:#bbc7d4}
 #contactConsent{width:18px!important;height:18px;vertical-align:middle}
 main .form-action-row{grid-template-columns:1fr auto}
-main #downloadEnquiry{grid-column:auto;background:#ff984e;color:#130d08;border:none;font-size:16px;text-transform:none}
-main #downloadEnquiry:hover{background:#ffb67e}
-main button[type=reset]{background:transparent;border:1px solid #526477;color:white;text-transform:none}
+main #submitButton{grid-column:1/-1;grid-row:1;background:#ff984e;color:#130d08;border:none;font-size:16px;text-transform:none}
+main #submitButton:enabled:hover{background:#ffb67e}
+main #downloadEnquiry,main button[type=reset]{grid-column:auto;background:transparent;border:1px solid #526477;color:white;text-transform:none}
 @media(max-width:800px){.routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.routes a{padding:13px 9px;font-size:14px;gap:6px}.routes svg{width:18px}}
 @media(max-width:640px){main{padding:10px}.art{border-radius:10px}main .grid,main .form-action-row{grid-template-columns:minmax(0,1fr)}.intro+p{margin-top:0}.routes span{display:none}main .panel{margin:10px auto}main .panel h2{gap:8px}}
 </style></head>
@@ -146,7 +146,7 @@ main button[type=reset]{background:transparent;border:1px solid #526477;color:wh
 <section class="panel">
 <div class="intro"><h2>2027 partnerships</h2><a href="sponsorship-application.html">Compare all packages →</a></div>
 <p>Explore ways to support Mrs Wolfie. Choose a package below, then submit online with a verified account or download and email your enquiry. No payment is taken and your enquiry doesn’t confirm a sponsorship.</p>
-<nav class="routes" aria-label="View package benefits">
+<p id="accountNote" role="status">Checking sign-in…</p><a href="supporter-account.html" id="signInLink" style="color:white">Sign in before filling out the form →</a><nav style="margin-top:18px" class="routes" aria-label="View package benefits">
 <a href="supporter-packages.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z"/></svg>Supporters<span aria-hidden="true">↗</span></a><a href="sponsorship-packages.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7H22V21H2ZM8 7V3H16V7M2 12Q12 16 22 12M12 12V16"/></svg>Business<span aria-hidden="true">↗</span></a><a href="creator-packages.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5H16V19H2ZM16 10L22 6V18L16 14"/></svg>Creators<span aria-hidden="true">↗</span></a><a href="brand-partner-packages.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12 12 2 22 12 12 22ZM7 12 12 7 17 12 12 17Z"/></svg>Brands<span aria-hidden="true">↗</span></a></nav>
 <form id="applicationForm" novalidate>
 <h2><b>01</b>Choose your package</h2>
@@ -174,7 +174,7 @@ main button[type=reset]{background:transparent;border:1px solid #526477;color:wh
 <div class="hidden" aria-hidden="true"><label for="websiteTrap">Leave blank</label><input id="websiteTrap" tabindex="-1" autocomplete="off"></div>
 </div>
 <div class="full"><label><input id="contactConsent" type="checkbox" required style="width:auto;min-height:auto;margin-right:8px"> I request contact from Team Wolfpack about this enquiry. *</label></div><h2><b>03</b>Review &amp; send</h2><p class="notice">We use your details to review and respond to your sponsorship enquiry. Please do not include payment card details or sensitive personal information. <strong>Online submissions are stored privately for team review. One application per verified account for 2027.</strong> To apply by email instead, attach your downloaded file to an email and send it to <a href="mailto:teamwolfpack2026@hotmail.com">teamwolfpack2026@hotmail.com</a> or <a href="mailto:mrwolfie2410@hotmail.com">mrwolfie2410@hotmail.com</a>. Downloading alone sends nothing.</p>
-<div class="manual-journey" aria-labelledby="manualReviewTitle"><h3 id="manualReviewTitle">Your contribution</h3><p id="manualReview" role="status">Choose your package to review its contribution.</p><p class="hint">Your download includes the contact details you enter. It stays on your device until you send it yourself.</p></div><p id="accountNote" role="status">Checking sign-in…</p><a href="supporter-account.html" target="_blank" rel="noopener">Sign in or manage your account ↗</a><div class="form-action-row"><button id="downloadEnquiry" type="button" class="reset-button">Download completed enquiry ↓</button><button id="submitButton" type="button" disabled>Submit application →</button><button class="reset-button" type="reset">Clear form</button></div><div class="form-action-status"><span id="status" role="status" aria-live="polite">You can download and email your enquiry.</span></div>
+<div class="manual-journey" aria-labelledby="manualReviewTitle"><h3 id="manualReviewTitle">Your contribution</h3><p id="manualReview" role="status">Choose your package to review its contribution.</p><p class="hint">Your download includes the contact details you enter. It stays on your device until you send it yourself.</p></div><div class="form-action-row"><button id="downloadEnquiry" type="button" class="reset-button">Download completed enquiry ↓</button><button id="submitButton" type="button" disabled>Submit application →</button><button class="reset-button" type="reset">Clear form</button></div><div class="form-action-status"><span id="status" role="status" aria-live="polite">You can download and email your enquiry.</span></div>
 </form><p class="form-navigation"><a href="sponsors.html">← BACK TO SPONSORS &amp; PARTNERS</a><a href="contact.html">✉ CONTACT THE TEAM ↗</a></p></section></main><footer>© 2027 TEAM WOLFPACK • STRENGTH IN UNITY</footer>
 <script>
 (function(){
@@ -188,7 +188,7 @@ main button[type=reset]{background:transparent;border:1px solid #526477;color:wh
 <script type="module">
 const FIREBASE_CONFIG={apiKey:'AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY',authDomain:'team-wolfpack-app.firebaseapp.com',projectId:'team-wolfpack-app',appId:'1:1070414578856:web:df14e7d387e658eeae2e9d'};
 // Public reCAPTCHA Enterprise site key from Firebase App Check; verify against console before release.
-const APP_CHECK_SITE_KEY='6LfYlcltAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR';
+const APP_CHECK_SITE_KEY='6LfYlcItAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR';
 let readyUser=null,busy=false;
 const PACKAGE_OPTIONS={"business":[["2027-bronze","Bronze Sponsor — £75/year",75,75],["2027-silver","Silver Sponsor — £150/year",150,150],["2027-fight-kit","Fight Kit Sponsor — £300/year",300,300],["2027-gold","Gold Sponsor — £500+/year",null,500]],"personal":[["2027-pack-member","Pack Member — £10/year",10,10],["2027-loyal-supporter","Loyal Supporter — £25/year",25,25],["2027-super-supporter","Super Supporter — £50/year",50,50],["2027-wolfpack-legend","Wolfpack Legend — £100/year",100,100]],"creator":[["2027-creator-connect","Creator Connect — £20 / year",20,20,"annual contribution"],["2027-creator-spotlight","Creator Spotlight — £50 / year",50,50,"annual contribution"],["2027-creator-partner","Creator Partner — £100 / year",100,100,"annual contribution"],["2027-media-partner","Media Partner — bespoke agreement",null,null,"bespoke agreement"]],"brand":[["2027-product-partner","Product Partner — £50+ in product value",null,50,"product value"],["2027-service-partner","Service Partner — £100+ in service value",null,100,"service value"],["2027-official-brand-partner","Official Brand Partner — £250+ in annual value",null,250,"annual value"],["2027-elite-brand-partner","Elite Brand Partner — £500+ in annual value",null,500,"annual value"]]};
 const form=document.getElementById('applicationForm'),status=document.getElementById('status'),button=document.getElementById('submitButton');
@@ -272,7 +272,8 @@ try {
  onAuthStateChanged(auth,user=>{
   readyUser=user?.emailVerified && user.email ? user : null;
   button.disabled=busy||!readyUser;
-  note.textContent=readyUser?'Use your verified account email for online submission.':'Sign in with a verified email to submit online, or download and email the file.';
+  document.getElementById('signInLink').hidden=!!readyUser;
+  note.textContent=readyUser?'Use your verified account email for online submission.':'To apply online, sign in with a verified email and return to this page. You can also download and email your enquiry.';
  });
  button.addEventListener('click',async()=>{
   const user=readyUser;

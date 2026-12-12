@@ -1,5 +1,5 @@
 import json,re,time,base64,requests,pathlib
-def read(name):return pathlib.Path(name).read_text()
+def read(name):return (pathlib.Path(__file__).resolve().parents[2]/name).read_text()
 plans=json.loads(re.search('const PACKAGE_OPTIONS=(.*);',read('sponsorship-apply.html'))[1])
 admins=json.loads(re.search('const admins=new Set[(](.*?)\\);',read('admin-sponsorship-enquiries.html'))[1])
 def field(n):return "newData.child('%s').val()"%n
@@ -19,13 +19,13 @@ rules['email']['.validate']+=' && newData.val() === auth.token.email'
 rule('contactConsent','newData.val() === true')
 rule('createdAt','newData.isNumber() && newData.val() === now')
 rule('proposedAmountPence','newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000 && newData.val() % 1 === 0')
-rule('contributionType',"newData.val() === 'financial' || newData.val() === 'product' || newData.val() === 'service' || newData.val() === 'combined'")
+rule('contributionType',"(newData.val() === 'financial' || newData.val() === 'product' || newData.val() === 'service' || newData.val() === 'combined')")
 for kind,keys in dict(business=['businessName','businessSector'],creator=['creatorName','portfolio'],brand=['businessName','contributionType']).items():
  rules['.validate']+=f" && ({p} !== '{kind}' || newData.hasChildren({keys}))"
 for k,kinds in dict(businessName=['brand','business'],businessSector=['business'],displayName=['personal'],socialHandle=['personal'],creatorName=['creator'],portfolio=['creator'],contributionType=['brand']).items():
  rules[k]['.validate']+=" && ("+" || ".join("newData.parent().child('programme').val() === '%s'"%x for x in kinds)+")"
 fragment={'partnerInbox2027':{'.read':"auth != null && ("+' || '.join("auth.uid === '%s'"%x for x in admins)+")",'$uid':rules}}
-pathlib.Path('inbox.fragment.json').write_text(json.dumps(fragment,indent=2)+'\n')
+pathlib.Path(__file__).with_name('inbox.fragment.json').write_text(json.dumps(fragment,indent=2)+'\n')
 s=requests.Session()
 s.trust_env=False
 def enc(x):return base64.urlsafe_b64encode(json.dumps(x).encode()).decode().rstrip('=')

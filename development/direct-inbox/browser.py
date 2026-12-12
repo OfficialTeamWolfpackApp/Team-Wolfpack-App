@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import re,json,os
+os.chdir(Path(__file__).resolve().parents[2])
 admin=json.loads(re.search('const admins=new Set[(](.*?)\\);',Path('admin-sponsorship-enquiries.html').read_text())[1])[0]
 mock="""
 export function initializeApp(){return {}}
