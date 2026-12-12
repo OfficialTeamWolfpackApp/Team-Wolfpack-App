@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v50-ui-polish2027";
+  "team-wolfpack-v51-home-banner2027";
 
 
 /* =========================================================
@@ -220,8 +220,10 @@ const OPTIMIZED_IMAGE_GROUPS = [
     "./assets/optimized/v47/sponsors-banner-2048.webp"
   ],
   [
-    "./assets/optimized/v47/team-wolfpack-banner-new-768.webp",
-    "./assets/optimized/v47/team-wolfpack-banner-new-2046.webp"
+    "./assets/optimized/v51/pack-800.webp", "./assets/optimized/v51/pack-1600.webp"
+  ],
+  [
+    "./assets/optimized/v51/pack-1024.webp", "./assets/optimized/v51/pack-2048.webp"
   ]
 ];
 const OPTIMIZED_IMAGE_URLS = new Map();
@@ -240,7 +242,8 @@ const APP_FILES = [
   "./index.html",
   "./welcome-to-pack.html",
   "./home.html",
-  "./assets/optimized/v47/team-wolfpack-banner-new-768.webp",
+  "./assets/optimized/v51/pack-800.webp",
+  "./assets/optimized/v51/pack-1024.webp",
   "./wolfpack-home-countdown.js",
   "./wolfpack-home-countdown.css",
   "./team-wolfpack-welcome.png",
