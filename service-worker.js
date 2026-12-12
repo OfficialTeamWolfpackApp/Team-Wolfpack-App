@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v60-about2027";
+  "team-wolfpack-v61-enquiry2027";
 
 
 /* =========================================================
@@ -191,6 +191,8 @@ const CACHE_NAME =
 /* V47 OPTIMIZED ASSET CACHE START */
 // Immutable-by-release allowlist: original artwork and admin-editable images remain network-first.
 const OPTIMIZED_IMAGE_GROUPS = [
+  ["./assets/optimized/v61/enquiry-800.webp", "./assets/optimized/v61/enquiry-1600.webp"],
+  ["./assets/optimized/v61/enquiry-1024.webp", "./assets/optimized/v61/enquiry-2048.webp"],
   ["./assets/optimized/v60/about-800.webp", "./assets/optimized/v60/about-1600.webp"],
   ["./assets/optimized/v60/about-1024.webp", "./assets/optimized/v60/about-2048.webp"],
   ["./assets/optimized/v59/socials-800.webp", "./assets/optimized/v59/socials-1600.webp"],
@@ -301,6 +303,8 @@ const APP_FILES = [
   "./assets/optimized/v59/socials-800.webp",
   "./assets/optimized/v59/socials-1024.webp",
   "./about.html",
+  "./assets/optimized/v61/enquiry-800.webp",
+  "./assets/optimized/v61/enquiry-1024.webp",
   "./assets/optimized/v60/about-800.webp",
   "./assets/optimized/v60/about-1024.webp",
   "./updates.html",
@@ -769,4 +773,3 @@ if (
 
   }
 );
-
