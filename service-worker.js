@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v53-live-updates2027";
+  "team-wolfpack-v54-meet-the-pack2027";
 
 
 /* =========================================================
@@ -220,8 +220,10 @@ const OPTIMIZED_IMAGE_GROUPS = [
     "./assets/optimized/v47/mrs-wolfie-banner-1983.webp"
   ],
   [
-    "./assets/optimized/v47/pack-banner-768.webp",
-    "./assets/optimized/v47/pack-banner-1440.webp"
+    "./assets/optimized/v54/team-800.webp", "./assets/optimized/v54/team-1600.webp"
+  ],
+  [
+    "./assets/optimized/v54/team-1024.webp", "./assets/optimized/v54/team-2048.webp"
   ],
   [
     "./assets/optimized/v47/sponsors-banner-768.webp",
@@ -263,6 +265,8 @@ const APP_FILES = [
   "./mr-wolfie.html",
   "./greig-sloan.html",
   "./pack.html",
+  "./assets/optimized/v54/team-800.webp",
+  "./assets/optimized/v54/team-1024.webp",
   "./sponsors.html",
   "./sponsorship-application.html",
   "./sponsorship-packages.html",
