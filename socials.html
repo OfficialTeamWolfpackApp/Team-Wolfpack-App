@@ -466,16 +466,12 @@ body.menu-open{
   box-shadow:0 12px 35px rgba(0,0,0,.38);
 }
 
+.socials-banner picture,
 .socials-banner img{
   display:block;
-
   width:100%;
   height:auto;
-
-  max-height:430px;
-
-  object-fit:cover;
-  object-position:center;
+  object-fit:contain;
 }
 
 
@@ -905,13 +901,7 @@ body.menu-open{
 
 @media(max-width:430px){
 
-  .socials-banner img{
-    min-height:155px;
-    max-height:205px;
-
-    object-fit:cover;
-    object-position:center;
-  }
+  
 
   .content{
     padding:
@@ -1268,10 +1258,14 @@ ADMIN
 
 <section class="socials-banner">
 
-<img
-  src="socials-banner.png"
-  alt="Team Wolfpack Follow The Pack"
->
+<picture>
+  <source media="(max-width: 600px)" width="1600" height="800"
+    srcset="assets/optimized/v59/socials-800.webp 800w, assets/optimized/v59/socials-1600.webp 1600w" sizes="100vw">
+  <img alt="Team Wolfpack Follow The Pack"
+    src="assets/optimized/v59/socials-1024.webp" width="2048" height="768"
+    srcset="assets/optimized/v59/socials-1024.webp 1024w, assets/optimized/v59/socials-2048.webp 2048w"
+    sizes="100vw" fetchpriority="high" loading="eager" decoding="async">
+</picture>
 
 </section>
 

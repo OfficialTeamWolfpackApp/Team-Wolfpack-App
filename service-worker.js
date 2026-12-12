@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v58-contact2027";
+  "team-wolfpack-v59-socials2027";
 
 
 /* =========================================================
@@ -191,6 +191,8 @@ const CACHE_NAME =
 /* V47 OPTIMIZED ASSET CACHE START */
 // Immutable-by-release allowlist: original artwork and admin-editable images remain network-first.
 const OPTIMIZED_IMAGE_GROUPS = [
+  ["./assets/optimized/v59/socials-800.webp", "./assets/optimized/v59/socials-1600.webp"],
+  ["./assets/optimized/v59/socials-1024.webp", "./assets/optimized/v59/socials-2048.webp"],
   ["./assets/optimized/v58/contact-800.webp", "./assets/optimized/v58/contact-1600.webp"],
   ["./assets/optimized/v58/contact-1024.webp", "./assets/optimized/v58/contact-2048.webp"],
   [
@@ -294,6 +296,8 @@ const APP_FILES = [
   "./assets/optimized/v58/contact-800.webp",
   "./assets/optimized/v58/contact-1024.webp",
   "./socials.html",
+  "./assets/optimized/v59/socials-800.webp",
+  "./assets/optimized/v59/socials-1024.webp",
   "./about.html",
   "./updates.html",
   "./assets/optimized/v53/updates-800.webp",
