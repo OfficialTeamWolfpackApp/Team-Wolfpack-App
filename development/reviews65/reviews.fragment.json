@@ -1,0 +1,26 @@
+{
+  "partnerReviews2027": {
+    ".read": "auth != null && (auth.uid === 'PRGa9TsCW0QDn1QtoUXyYjEi7YB3' || auth.uid === 'SlpEQYl94DaH6j42QUyl8Kv2ujJ3')",
+    "$app": {
+      "$key": {
+        ".write": "auth != null && (auth.uid === 'PRGa9TsCW0QDn1QtoUXyYjEi7YB3' || auth.uid === 'SlpEQYl94DaH6j42QUyl8Kv2ujJ3') && root.child('partnerInbox2027').child($app).exists() && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['seq','by','at','status']) && $key === 'r' + newData.child('seq').val() && (newData.child('seq').val() === 1 || data.parent().child('r' + (newData.child('seq').val() - 1)).exists())",
+        "seq": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0"
+        },
+        "by": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "at": {
+          ".validate": "newData.val() === now"
+        },
+        "status": {
+          ".validate": "newData.val() === 'Under review' || newData.val() === 'Approved' || newData.val() === 'Declined'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
