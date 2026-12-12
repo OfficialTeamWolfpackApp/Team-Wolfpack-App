@@ -17,7 +17,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <section class="panel"><h2>Agreement / renewal record</h2><p class="muted">Use the reference from the agreed record. Editing uses the same reference; use a new reference for a renewed term to preserve history. Do not overwrite another agreement.</p><form id="agreementForm"><div class="grid"><label>Agreement reference *<input id="aId" maxlength="100" required></label><label>Applicant / organisation *<input id="aName" maxlength="150" required></label><label>Programme *<select id="aProgramme"><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Package *<select id="aPackage" required></select></label><label>Agreed cash (£) *<input id="aCash" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Agreed product/service value (£) *<input id="aInKind" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Start date *<input id="aStart" type="date" required></label><label>End date *<input id="aEnd" type="date" required></label><label>Agreement status<select id="aStatus"><option value="draft">Draft</option><option value="signed">Signed</option><option value="ended">Ended</option><option value="cancelled">Cancelled</option></select></label><label>Renewal status<select id="aRenew"><option value="not_contacted">Not contacted</option><option value="contacted">Contacted</option><option value="renewed">Renewed</option><option value="not_renewing">Not renewing</option></select></label></div><div class="actions"><button type="submit">Save agreement</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel"><h2>Record receipt or refund</h2><p class="muted">Numbers follow the latest shared records for the transaction year. Use positive amounts for receipts and negative amounts for refunds. Only mark Verified after checking the actual transaction independently. No money moves here.</p><form id="paymentForm"><p id="numberNote" role="status"></p><div class="grid"><label>Agreement *<select id="pAgreement" required></select></label><label>Transaction ID *<input id="pId" readonly placeholder="Generated automatically"></label><label>Transaction reference *<input id="pRef" readonly placeholder="Generated automatically"></label><label>Transaction date *<input id="pDate" type="date" required></label><label>Amount (£) *<input id="pAmount" type="number" min="-100000" max="100000" step=".01" required></label><label>Verification<select id="pStatus"><option value="pending">Pending</option><option value="verified">Verified manually</option><option value="rejected">Rejected</option></select></label></div><div class="actions"><button type="submit">Save transaction</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel"><h2>Agreements and renewal queue</h2><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><div class="table-wrap"><table><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="2">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
-<section class="panel"><h2>Transaction history</h2><p class="muted">Download a receipt for a verified entry. Open the HTML file and choose Print to save a PDF. </p><div class="table-wrap"><table><thead><tr><th>Transaction ID</th><th>Agreement</th><th>Date</th><th>Reference</th><th>Amount</th><th>Verification</th><th>Action</th><th>Receipt</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section></div></main>
+<section class="panel"><h2>Transaction history</h2><p class="muted">Download a PDF for a manually verified payment or refund. The summary uses the latest synced figures for that agreement. </p><div class="table-wrap"><table><thead><tr><th>Transaction ID</th><th>Agreement</th><th>Date</th><th>Reference</th><th>Amount</th><th>Verification</th><th>Action</th><th>Receipt</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section></div></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
@@ -71,32 +71,111 @@ function resetPayment(){
 $("paymentForm").addEventListener("reset",()=>{editing=null;setTimeout(resetPayment,0)});
 for(const id of ["pAgreement","pDate","pAmount"])$(id).addEventListener("input",numberPayment);
 $("pAgreement").addEventListener("change",numberPayment);
-function receipt(t){
- if(!permitted()||t.status!=="verified"||!ledger.transactions.includes(t))return;
+// Standalone A4 PDF. Only fixed PDF instructions and a locally rendered JPEG enter the stream.
+async function pdfPage(canvas){
+ const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.97));
+ if(!jpeg)throw Error("Rendering failed");
+ const parts=[],offsets=[0],encoder=new TextEncoder();
+ let size=0;
+ function write(value){
+  const bytes=typeof value==="string"?encoder.encode(value):value;
+  parts.push(bytes);size+=bytes.size??bytes.length;
+ }
+ function start(id){offsets.push(size);write(id+" 0 obj\n")}
+ write("%PDF-1.4\n");
+ start(1);write("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+ start(2);write("<< /Type /Pages /Count 1 /Kids [3 0 R] >>\nendobj\n");
+ start(3);write("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PageImage 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+ start(4);write("<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.size+" >>\nstream\n");
+ write(jpeg);write("\nendstream\nendobj\n");
+ const ops="q 595 0 0 842 0 0 cm /PageImage Do Q\n";
+ start(5);write("<< /Length "+ops.length+" >>\nstream\n"+ops+"endstream\nendobj\n");
+ const xref=size;
+ write("xref\n0 6\n0000000000 65535 f \n");
+ for(const offset of offsets.slice(1))write(String(offset).padStart(10,"0")+" 00000 n \n");
+ write("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+ return new Blob(parts,{type:"application/pdf"});
+}
+async function receipt(t){
+ if(!permitted()||dirty||t.status!=="verified"||!ledger.transactions.includes(t))return;
+ const current=session,revision=version;
  const a=ledger.agreements.find(x=>x.id===t.agreementId);
  const refund=t.amountPence<0;
- const title=refund?"Refund receipt":"Payment receipt";
- const doc=document.implementation.createHTMLDocument(title+" | Team Wolfpack");
- const add=(parent,tag,text)=>{const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node};
- const charset=doc.createElement("meta");charset.setAttribute("charset","utf-8");doc.head.prepend(charset);
- const viewport=doc.createElement("meta");viewport.name="viewport";viewport.content="width=device-width, initial-scale=1";doc.head.append(viewport);
- add(doc.head,"style",`*{box-sizing:border-box}body{font:16px/1.55 Arial,sans-serif;background:#edf3f8;color:#132337;margin:0;padding:4vw}main{max-width:710px;margin:auto;background:white;border-top:6px solid #088cc1;padding:clamp(18px,5vw,48px);overflow-wrap:anywhere}header{letter-spacing:3px;font-weight:900;color:#075b85;border-bottom:2px solid #f58639;padding-bottom:18px}h1{margin:28px 0 0;font-size:27px}strong{font-size:36px}dl{margin:24px 0}div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #dae3ed;padding:10px 0}dt{color:#425672}dd{margin:0;text-align:right;font-weight:bold}footer{font-weight:bold;color:#075b85;letter-spacing:2px;font-size:12px;margin-top:36px}@media(max-width:520px){div{display:block}dd{text-align:left}}@media print{body{padding:0;background:white}div{break-inside:avoid}}`);
- const main=add(doc.body,"main","");
- add(main,"header","TEAM WOLFPACK");
- add(main,"h1",title);
- add(main,"strong",money(Math.abs(t.amountPence)));
- const list=add(main,"dl","");
- for(const [key,val] of [[refund?"Refunded to":"Received from",a.name],["Transaction date",t.date.split("-").reverse().join("/")],["Reference",t.reference],["Transaction ID",t.id],["Agreement",a.id],["Package",PACKAGES[a.packageId].name],["Verification","Manually verified"]]){
-  const row=add(list,"div","");add(row,"dt",key);add(row,"dd",val);
- }
- add(main,"p","This receipt records a "+(refund?"refund":"payment")+" checked by Team Wolfpack. No money was transferred by the app.");
- add(main,"footer","ONE PACK • ONE PURPOSE");
- download("Team-Wolfpack-"+(refund?"refund-":"receipt-")+t.id.replace(/[^a-z0-9_-]/gi,"_")+".html","<!doctype html>"+doc.documentElement.outerHTML,"text/html;charset=utf-8");
+ const records=ledger.transactions.filter(x=>x.agreementId===a.id&&x.status==="verified");
+ const paid=records.reduce((n,x)=>n+Math.max(0,x.amountPence),0);
+ const refunded=records.reduce((n,x)=>n-Math.min(0,x.amountPence),0);
+ const balance=a.cashPence-paid+refunded;
+ try{
+  const logo=new Image();logo.src="assets/v67/wolfpack.webp";await logo.decode();
+  const canvas=document.createElement("canvas");canvas.width=2380;canvas.height=3368;
+  const ctx=canvas.getContext("2d");ctx.scale(4,4);
+  const ink="#102439",muted="#455d72",blue="#00699b",orange="#b9470a";
+  function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+  function text(s,x,y,size,color=ink,bold=false,right=false,max=510){
+   ctx.font=(bold?"700 ":"400 ")+size+"px Arial,sans-serif";
+   ctx.fillStyle=color;ctx.textAlign=right?"right":"left";ctx.fillText(s,x,y,max);
+  }
+  rect(0,0,595,842,"#fff");rect(0,0,595,121,"#08192a");
+  rect(0,121,298,4,"#00baff");rect(298,121,297,4,"#ff7826");
+  ctx.drawImage(logo,36,14,82,92.5);
+  text("TEAM WOLFPACK",136,54,23,"#ffffff",true);
+  text("ONE PACK   /   ONE PURPOSE",137,77,10,"#92ddff",true);
+  text("PARTNERSHIPS",555,52,10,"#ffad75",true,true);
+  text("UNITED KINGDOM",555,72,9,"#dae8f5",false,true);
+  text(refund?"Refund receipt":"Payment receipt",40,176,29,ink,true);
+  text("MANUALLY VERIFIED",555,174,10,"#09644b",true,true);
+  rect(40,199,515,84,"#edf5fa");rect(40,199,4,84,refund?orange:blue);
+  text(refund?"AMOUNT REFUNDED":"AMOUNT RECEIVED",57,224,10,muted,true);
+  text(money(Math.abs(t.amountPence)),56,264,30,refund?orange:blue,true);
+  text("TRANSACTION DATE",538,224,10,muted,true,true);
+  text(t.date.split("-").reverse().join("/"),538,259,18,ink,true,true);
+  let y=318;
+  function row(label,value){
+   text(label,40,y,11,muted);
+   const chars=Array.from(String(value).replace(/\s+/g," "));
+   ctx.font="700 11px Arial,sans-serif";
+   const lines=[];let line="";
+   for(const c of chars){
+    if(ctx.measureText(line+c).width>355){lines.push(line);line=""}
+    line+=c;
+   }
+   lines.push(line);
+   const limit=label==="Received from"||label==="Refunded to"?4:3;
+   const step=Math.min(14,((limit-1)*14)/Math.max(1,lines.length-1));
+   const font=Math.min(11,step*.8);
+   for(const part of lines){text(part,555,y,font,ink,true,true,355);y+=step}
+   y+=12;rect(40,y-17,515,.55,"#cfdee8");
+  }
+  row(refund?"Refunded to":"Received from",a.name);
+  row("Package",PACKAGES[a.packageId].name);
+  row("Agreement",a.id);row("Transaction ID",t.id);row("Reference",t.reference);
+  y=Math.max(504,y+22);
+  text("Agreement summary",40,y,16,ink,true);
+  text("LEDGER VERSION "+revision,555,y,9,muted,true,true);
+  y+=24;
+  text("All manually verified entries for this agreement at download, including this transaction.",40,y,10,muted);
+  y+=25;
+  for(const [label,n] of [["Cash agreed",a.cashPence],["Payments received",paid],["Refunds issued",refunded],["Net payments",paid-refunded]]){
+   text(label,40,y,11,muted);text(money(n),555,y,11,ink,true,true);y+=20;
+  }
+  rect(40,y-9,515,33,"#edf5fa");
+  text(balance<0?"Credit balance":"Outstanding cash",51,y+12,12,ink,true);
+  text(money(Math.abs(balance)),544,y+12,12,blue,true,true);
+  text("Team Wolfpack checked this transaction manually. The app does not move money.",40,772,10,muted);
+  rect(40,791,515,1,"#c5d5e0");
+  text("TEAM WOLFPACK",40,815,10,blue,true);
+  text("app.officialteamwolfpack.com",555,815,10,muted,false,true);
+  const pdf=await pdfPage(canvas);
+  if(!permitted()||current!==session)return;
+  if(revision!==version||dirty||!ledger.transactions.includes(t)){msg("Ledger changed. Download the latest receipt again.");return}
+  download("Team-Wolfpack-"+(refund?"refund-":"receipt-")+t.id.replace(/[^a-z0-9_-]/gi,"_")+".pdf",pdf,"application/pdf");
+  msg("PDF download requested. Keep this receipt private.");
+ }catch{if(permitted()&&current===session)msg("Unable to prepare the PDF. Check your connection and try again.")}
 }
 function selectPayments(){const s=$("pAgreement"),old=s.value;s.replaceChildren(new Option("Choose agreement",""));for(const a of ledger.agreements)s.add(new Option(a.id+" — "+a.name,a.id));if(ledger.agreements.some(a=>a.id===old))s.value=old}
 function render(){if(!permitted())return;const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Cash agreed",money(s.cashAgreed)],["Verified receipts",money(s.cashReceived)],["Outstanding",money(s.outstanding)],["In-kind agreed",money(s.inKindAgreed)],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
  selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,a.end+" / "+f.renewal+" ("+a.renewalStatus.replaceAll("_"," ")+")",["Expired","Due within 30 days"].includes(f.renewal));action(r,"Edit",()=>editAgreement(a));action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
- $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Download refund receipt":"Download receipt",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
+ $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Refund PDF ↓":"Receipt PDF ↓",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
 function editAgreement(a){agreementDraft=a;for(const [id,v] of Object.entries({aId:a.id,aName:a.name,aProgramme:a.programme,aCash:a.cashPence/100,aInKind:a.inKindPence/100,aStart:a.start,aEnd:a.end,aStatus:a.agreementStatus,aRenew:a.renewalStatus}))$(id).value=String(v);packages(a.packageId);$("agreementForm").scrollIntoView({behavior:"smooth"})}
 function editPayment(t){editing=t;$("pAgreement").disabled=true;$("pDate").readOnly=true;$("pAmount").min=t.amountPence<0?"-100000":"0.01";$("pAmount").max=t.amountPence<0?"-0.01":"100000";for(const [id,v] of Object.entries({pAgreement:t.agreementId,pId:t.id,pRef:t.reference,pDate:t.date,pAmount:t.amountPence/100,pStatus:t.status}))$(id).value=String(v);numberPayment();$("paymentForm").scrollIntoView({behavior:"smooth"})}
 const db=getDatabase(app),journal=ref(db,"privateLedger2027");
