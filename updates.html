@@ -948,6 +948,12 @@ body.menu-open{
 .community-button{min-height:44px}.community-comment,.community-comment p,.community-comment-info{overflow-wrap:anywhere;min-width:0}.community-form input,.community-form textarea{min-width:0;max-width:100%;font-size:16px}.community-note[role=status]{overflow-wrap:anywhere}
 .announcement-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.announcement-share a,.announcement-share button,.shared-update-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border:1px solid #47859e;border-radius:9px;background:#102b3a;color:#eafbff;font-size:11px;font-weight:900;text-decoration:none;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
 .announcement-share span{flex-basis:100%;font-size:12px;color:#bceaff}.announcement-share span:empty{display:none}.shared-update-back{justify-self:start;margin-bottom:6px}
+
+.updates-banner{display:block;padding-top:calc(66px + env(safe-area-inset-top))}
+.updates-banner-image{display:block;width:100%;height:auto}
+.updates-banner + .content{padding-top:0}
+.content-intro .updates-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.content-intro p{color:#fff}
 </style>
 
 </head>
@@ -1175,26 +1181,21 @@ ADMIN
      PAGE CONTENT
 ========================================= -->
 
+<picture class="updates-banner">
+  <source media="(max-width: 600px)" width="1600" height="800"
+    srcset="assets/optimized/v53/updates-800.webp 800w, assets/optimized/v53/updates-1600.webp 1600w" sizes="100vw">
+  <img class="updates-banner-image" alt=""
+    src="assets/optimized/v53/updates-1024.webp" width="2048" height="768"
+    srcset="assets/optimized/v53/updates-1024.webp 1024w, assets/optimized/v53/updates-2048.webp 2048w"
+    sizes="100vw" fetchpriority="high" loading="eager" decoding="async">
+</picture>
+
 <main class="content">
 
 
 <section class="content-intro">
 
-<div class="content-label">
-TEAM WOLFPACK
-</div>
-
-<h1>
-
-<span class="ice">
-LIVE
-</span>
-
-<span class="fire">
-UPDATES
-</span>
-
-</h1>
+<h1 class="updates-title">Team Wolfpack Live Updates</h1>
 
 <p>
 News • Fight Results • Announcements • Pack Updates

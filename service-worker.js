@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v52-fights-banner2027";
+  "team-wolfpack-v53-live-updates2027";
 
 
 /* =========================================================
@@ -194,6 +194,12 @@ const OPTIMIZED_IMAGE_GROUPS = [
   [
     "./assets/optimized/v47/bry-kelly-480.webp",
     "./assets/optimized/v47/bry-kelly-960.webp"
+  ],
+  [
+    "./assets/optimized/v53/updates-800.webp", "./assets/optimized/v53/updates-1600.webp"
+  ],
+  [
+    "./assets/optimized/v53/updates-1024.webp", "./assets/optimized/v53/updates-2048.webp"
   ],
   [
     "./assets/optimized/v52/fight-800.webp", "./assets/optimized/v52/fight-1600.webp"
@@ -270,6 +276,8 @@ const APP_FILES = [
   "./socials.html",
   "./about.html",
   "./updates.html",
+  "./assets/optimized/v53/updates-800.webp",
+  "./assets/optimized/v53/updates-1024.webp",
   "./live.html",
   "./icon-192.png",
   "./icon-512.png",
