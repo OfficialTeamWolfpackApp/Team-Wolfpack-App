@@ -139,7 +139,7 @@ async function certificate(a){
     fade.addColorStop(.68,"white");fade.addColorStop(1,"transparent");
     ctx.fillStyle=fade;ctx.fillRect(0,0,840,1200)
    }
-   c.drawImage(layer,0,148,210,300);
+   c.drawImage(layer,0,135,202,306);
    for(const bottom of [0,1]){
     c.save();if(bottom){c.translate(0,595);c.scale(1,-1)}
     for(const d of [13,20]){
@@ -151,18 +151,27 @@ async function certificate(a){
     }
     diamond(31,31,5,gold);diamond(31,31,3,navy);diamond(31,31,1.6,color);c.restore()
    }
-   line(200,92,358,92,gold,.5);diamond(358,92,2,gold);
-   line(268,342,411,342,color);diamond(411,342,1.7,color);
-   line(167,502,270,502,gold,.5);diamond(270,502,2,gold);
-   c.restore()
+   for(let n=0;n<3;n++){
+    const x=201+n*6;
+    line(x,86,354,86,gold,.6);line(x,86,x-7,94,color,1.4)
+   }
+   diamond(354,86,2,gold);
+   line(243,340,409,340,color);diamond(409,340,2,color);
+   line(103,466,421,466,gold,.5);diamond(103,466,2,gold);
+   line(255,488,255,529,"#75654e");c.restore()
   }
-  c.drawImage(logo,376,39,90,102);
-  centre("T E A M   W O L F P A C K",161,12,gold);
-  centre("Certificate of "+category,213,39,white,"normal","Georgia, serif",500);
-  centre("P R E S E N T E D   T O",250,10,gold);
+  const chrome=c.createLinearGradient(0,179,0,213);
+  ["#afc5dd","#ffffff","#eef6ff","#8ba4bb","#eaf5ff"].forEach((v,i)=>chrome.addColorStop([0,.36,.49,.54,1][i],v));
+  for(const [r,col] of [[54,gold],[51,"#465463"],[49,"#09121e"]]){
+   c.beginPath();c.arc(421,86,r,0,Math.PI*2);c.fillStyle=col;c.fill()
+  }
+  c.drawImage(logo,384,44,74,84);
+  centre("T E A M   W O L F P A C K",163,13,gold);
+  centre("CERTIFICATE OF "+category.toUpperCase(),209,36,chrome,"bold","Georgia, serif",465);
+  centre("P R E S E N T E D   T O",244,10,white);
   const name=a.name.replace(/\s+/g," ").trim();
   let lines=[];
-  for(let size=43;size>=11;size--){
+  for(let size=51;size>=8;size--){
    c.font="bold "+size+"px Georgia, serif";
    lines=[];let part="";
    for(const ch of Array.from(name)){
@@ -175,16 +184,22 @@ async function certificate(a){
    }
    lines.push(part);
    if(lines.length*size<=60){
-    lines.forEach((s,i)=>centre(s,297+size*.34+(i-(lines.length-1)/2)*size*1.13,size,foil(309,38),"bold","Georgia, serif",454));
+    lines.forEach((s,i)=>centre(s,293+size*.34+(i-(lines.length-1)/2)*size*1.13,size,foil(312,43),"bold","Georgia, serif",454));
     break;
    }
   }
-  diamond(421,342,3,gold);
-  centre("In recognition of your support for Mrs Wolfie and Team Wolfpack",378,16,white,"italic","Georgia, serif");
-  centre(PACKAGES[a.packageId].name,414,22,gold);
-  centre(date(a.start)+"   –   "+date(a.end),443,14,white,"normal");
-  centre("O N E   P A C K     /     O N E   P U R P O S E",506,11,gold);
-  centre(serial,542,10,white,"normal","monospace");
+  diamond(421,340,3,gold);
+  centre("With gratitude for your support of",375,18,white,"italic","Georgia, serif");
+  centre("Mrs Wolfie and Team Wolfpack",401,21,white,"bold","Georgia, serif");
+  centre("O N E   P A C K     /     O N E   P U R P O S E",440,11,gold);
+  function field(x,label,value,width){
+   c.font="bold 10px Arial, sans-serif";c.fillStyle=gold;c.fillText(label,x,498,width);
+   c.fillStyle=white;c.font="bold 15px Arial, sans-serif";c.fillText(value,x,523,width)
+  }
+  field(143,"P A C K A G E",PACKAGES[a.packageId].name,197);
+  field(421,"A G R E E M E N T   D A T E S",date(a.start)+" – "+date(a.end),306);
+  field(699,"P R O G R A M M E",category,170);
+  centre(serial,557,10,white,"normal","monospace");
   const pdf=await pdfPage(canvas,true);
   if(session!==original)return;
   if(!eligible()){msg("The ledger changed. Please check the agreement and try again.");return}
