@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v56-merch2027";
+  "team-wolfpack-v57-sponsors2027";
 
 
 /* =========================================================
@@ -230,8 +230,10 @@ const OPTIMIZED_IMAGE_GROUPS = [
     "./assets/optimized/v54/team-1024.webp", "./assets/optimized/v54/team-2048.webp"
   ],
   [
-    "./assets/optimized/v47/sponsors-banner-768.webp",
-    "./assets/optimized/v47/sponsors-banner-2048.webp"
+    "./assets/optimized/v57/sponsors-800.webp", "./assets/optimized/v57/sponsors-1600.webp"
+  ],
+  [
+    "./assets/optimized/v57/sponsors-1024.webp", "./assets/optimized/v57/sponsors-2048.webp"
   ],
   [
     "./assets/optimized/v51/pack-800.webp", "./assets/optimized/v51/pack-1600.webp"
@@ -272,6 +274,8 @@ const APP_FILES = [
   "./assets/optimized/v54/team-800.webp",
   "./assets/optimized/v54/team-1024.webp",
   "./sponsors.html",
+  "./assets/optimized/v57/sponsors-800.webp",
+  "./assets/optimized/v57/sponsors-1024.webp",
   "./sponsorship-application.html",
   "./sponsorship-packages.html",
   "./supporter-packages.html",
