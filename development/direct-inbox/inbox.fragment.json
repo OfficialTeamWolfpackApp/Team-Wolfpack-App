@@ -1,0 +1,72 @@
+{
+  "partnerInbox2027": {
+    ".read": "auth != null && (auth.uid === 'PRGa9TsCW0QDn1QtoUXyYjEi7YB3' || auth.uid === 'SlpEQYl94DaH6j42QUyl8Kv2ujJ3')",
+    "$uid": {
+      ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && !data.exists() && newData.exists()",
+      ".validate": "newData.hasChildren(['contactConsent', 'createdAt', 'programme', 'packageId', 'email', 'fullName', 'location', 'bio']) && ((newData.child('programme').val() === 'business' && newData.child('packageId').val() === '2027-bronze' && newData.child('proposedAmountPence').val() === 7500) || (newData.child('programme').val() === 'business' && newData.child('packageId').val() === '2027-silver' && newData.child('proposedAmountPence').val() === 15000) || (newData.child('programme').val() === 'business' && newData.child('packageId').val() === '2027-fight-kit' && newData.child('proposedAmountPence').val() === 30000) || (newData.child('programme').val() === 'business' && newData.child('packageId').val() === '2027-gold' && newData.child('proposedAmountPence').val() >= 50000) || (newData.child('programme').val() === 'personal' && newData.child('packageId').val() === '2027-pack-member' && newData.child('proposedAmountPence').val() === 1000) || (newData.child('programme').val() === 'personal' && newData.child('packageId').val() === '2027-loyal-supporter' && newData.child('proposedAmountPence').val() === 2500) || (newData.child('programme').val() === 'personal' && newData.child('packageId').val() === '2027-super-supporter' && newData.child('proposedAmountPence').val() === 5000) || (newData.child('programme').val() === 'personal' && newData.child('packageId').val() === '2027-wolfpack-legend' && newData.child('proposedAmountPence').val() === 10000) || (newData.child('programme').val() === 'creator' && newData.child('packageId').val() === '2027-creator-connect' && newData.child('proposedAmountPence').val() === 2000) || (newData.child('programme').val() === 'creator' && newData.child('packageId').val() === '2027-creator-spotlight' && newData.child('proposedAmountPence').val() === 5000) || (newData.child('programme').val() === 'creator' && newData.child('packageId').val() === '2027-creator-partner' && newData.child('proposedAmountPence').val() === 10000) || (newData.child('programme').val() === 'creator' && newData.child('packageId').val() === '2027-media-partner') || (newData.child('programme').val() === 'brand' && newData.child('packageId').val() === '2027-product-partner' && newData.child('proposedAmountPence').val() >= 5000) || (newData.child('programme').val() === 'brand' && newData.child('packageId').val() === '2027-service-partner' && newData.child('proposedAmountPence').val() >= 10000) || (newData.child('programme').val() === 'brand' && newData.child('packageId').val() === '2027-official-brand-partner' && newData.child('proposedAmountPence').val() >= 25000) || (newData.child('programme').val() === 'brand' && newData.child('packageId').val() === '2027-elite-brand-partner' && newData.child('proposedAmountPence').val() >= 50000)) && (newData.child('programme').val() !== 'business' || newData.hasChildren(['businessName', 'businessSector'])) && (newData.child('programme').val() !== 'creator' || newData.hasChildren(['creatorName', 'portfolio'])) && (newData.child('programme').val() !== 'brand' || newData.hasChildren(['businessName', 'contributionType']))",
+      "$other": {
+        ".validate": false
+      },
+      "fullName": {
+        ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().length >= 2"
+      },
+      "email": {
+        ".validate": "newData.isString() && newData.val().length <= 254 && newData.val().length >= 1 && newData.val() === auth.token.email"
+      },
+      "telephone": {
+        ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().length >= 1"
+      },
+      "website": {
+        ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().length >= 1"
+      },
+      "location": {
+        ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().length >= 1"
+      },
+      "bio": {
+        ".validate": "newData.isString() && newData.val().length <= 1500 && newData.val().length >= 1"
+      },
+      "message": {
+        ".validate": "newData.isString() && newData.val().length <= 1500 && newData.val().length >= 1"
+      },
+      "businessName": {
+        ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'brand' || newData.parent().child('programme').val() === 'business')"
+      },
+      "businessSector": {
+        ".validate": "newData.isString() && newData.val().length <= 150 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'business')"
+      },
+      "displayName": {
+        ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'personal')"
+      },
+      "socialHandle": {
+        ".validate": "newData.isString() && newData.val().length <= 150 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'personal')"
+      },
+      "creatorName": {
+        ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'creator')"
+      },
+      "portfolio": {
+        ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().length >= 1 && (newData.parent().child('programme').val() === 'creator')"
+      },
+      "preferredStart": {
+        ".validate": "newData.isString() && newData.val().length <= 10 && newData.val().length >= 1"
+      },
+      "contributionType": {
+        ".validate": "newData.val() === 'financial' || newData.val() === 'product' || newData.val() === 'service' || newData.val() === 'combined' && (newData.parent().child('programme').val() === 'brand')"
+      },
+      "programme": {
+        ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().length >= 1"
+      },
+      "packageId": {
+        ".validate": "newData.isString() && newData.val().length <= 60 && newData.val().length >= 1"
+      },
+      "contactConsent": {
+        ".validate": "newData.val() === true"
+      },
+      "createdAt": {
+        ".validate": "newData.isNumber() && newData.val() === now"
+      },
+      "proposedAmountPence": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000 && newData.val() % 1 === 0"
+      }
+    }
+  }
+}
