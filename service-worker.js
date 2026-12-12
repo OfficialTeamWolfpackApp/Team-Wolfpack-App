@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", (event) => {
 ========================================================= */
 
 const CACHE_NAME =
-  "team-wolfpack-v57-sponsors2027";
+  "team-wolfpack-v58-contact2027";
 
 
 /* =========================================================
@@ -191,6 +191,8 @@ const CACHE_NAME =
 /* V47 OPTIMIZED ASSET CACHE START */
 // Immutable-by-release allowlist: original artwork and admin-editable images remain network-first.
 const OPTIMIZED_IMAGE_GROUPS = [
+  ["./assets/optimized/v58/contact-800.webp", "./assets/optimized/v58/contact-1600.webp"],
+  ["./assets/optimized/v58/contact-1024.webp", "./assets/optimized/v58/contact-2048.webp"],
   [
     "./assets/optimized/v47/bry-kelly-480.webp",
     "./assets/optimized/v47/bry-kelly-960.webp"
@@ -289,6 +291,8 @@ const APP_FILES = [
   "./assets/optimized/v56/merch-800.webp",
   "./assets/optimized/v56/merch-1024.webp",
   "./contact.html",
+  "./assets/optimized/v58/contact-800.webp",
+  "./assets/optimized/v58/contact-1024.webp",
   "./socials.html",
   "./about.html",
   "./updates.html",

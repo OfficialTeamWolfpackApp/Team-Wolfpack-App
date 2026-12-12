@@ -536,16 +536,12 @@ body.menu-open{
     0 12px 35px rgba(0,0,0,.38);
 }
 
+.contact-banner picture,
 .contact-banner img{
   display:block;
-
   width:100%;
   height:auto;
-
-  max-height:430px;
-
-  object-fit:cover;
-  object-position:center;
+  object-fit:contain;
 }
 
 
@@ -1025,13 +1021,7 @@ body.menu-open{
 
 @media(max-width:430px){
 
-  .contact-banner img{
-    min-height:155px;
-    max-height:205px;
-
-    object-fit:cover;
-    object-position:center;
-  }
+  
 
   .content{
     padding:
@@ -1529,10 +1519,14 @@ ADMIN
 
 <section class="contact-banner">
 
-<img
-  src="contact-banner.png"
-  alt="Team Wolfpack Contact Us"
->
+<picture>
+  <source media="(max-width: 600px)" width="1600" height="800"
+    srcset="assets/optimized/v58/contact-800.webp 800w, assets/optimized/v58/contact-1600.webp 1600w" sizes="100vw">
+  <img alt="Team Wolfpack Contact Us"
+    src="assets/optimized/v58/contact-1024.webp" width="2048" height="768"
+    srcset="assets/optimized/v58/contact-1024.webp 1024w, assets/optimized/v58/contact-2048.webp 2048w"
+    sizes="100vw" fetchpriority="high" loading="eager" decoding="async">
+</picture>
 
 </section>
 
