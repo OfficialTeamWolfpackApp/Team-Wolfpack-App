@@ -48,7 +48,9 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .packageSuggestions summary{color:#ffbf85}.packageSuggestions label{display:flex;flex-direction:row;text-align:left;justify-content:flex-start;align-items:center;gap:12px;min-height:44px;border-top:1px solid #203648;color:white;cursor:pointer}
 .packageSuggestions input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;accent-color:#63deff;margin:0}
 .packageSuggestions button{background:#ffa764;color:#091928;font-weight:bold;margin-top:14px}.packageSuggestions p:empty{display:none}
-</style></head>
+#contract fieldset{min-width:0;border:1px solid #45647b;border-radius:12px}#contract #pdfItems label{display:flex;flex-direction:row;align-items:center;gap:12px;margin:0;min-height:44px;border-top:1px solid #315265}
+#contract #pdfItems input{flex:none;width:20px;height:20px;margin:0;accent-color:#67dfff}#pdfItems p{color:#ffc281}
+#contractPreview canvas,#dView canvas{margin-bottom:12px}</style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Demo &amp; Testing Mode</button> Try the benefits tracker, sample certificates, receipts and reminders without saving anything.</div>
@@ -84,7 +86,8 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <form id="contractForm" autocomplete="off">
 <label>Full name or organisation representing Team Wolfpack<input required maxlength="120" id="teamParty"></label>
 <label>Payment schedule and any goods or services due<textarea required maxlength="250" id="schedule" rows="3"></textarea></label>
-<label>Benefits, quantities and delivery dates<textarea required maxlength="250" id="benefits" rows="3"></textarea></label>
+<fieldset><legend>Benefits to include</legend><p>Tracked benefits are preselected, including completed items. Untick anything that does not belong in the agreement. These choices only affect this PDF.</p><div id="pdfItems"></div></fieldset>
+<label>Additional benefits, quantities or delivery instructions<textarea maxlength="250" id="benefits" rows="3"></textarea></label>
 <label>Other terms including branding approval, cancellation and renewal<textarea required maxlength="250" id="conditions" rows="3"></textarea></label>
 <div class="dhead"><button type="submit">Preview agreement</button><button type="button" disabled id="contractSave">Download PDF</button></div>
 </form><p role="status" id="contractNote"></p><div id="contractPreview"></div></dialog>
@@ -147,8 +150,7 @@ $("pAgreement").addEventListener("change",numberPayment);
 // Standalone A4 PDF. Only fixed PDF instructions and a locally rendered JPEG enter the stream.
 async function pdfPage(canvas,landscape=false){
  const box=landscape?"842 595":"595 842";
- const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.97));
- if(!jpeg)throw Error("Rendering failed");
+ const pages=Array.isArray(canvas)?canvas:[canvas],sizeRef=3+3*pages.length;
  const parts=[],offsets=[0],encoder=new TextEncoder();
  let size=0;
  function write(value){
@@ -158,16 +160,21 @@ async function pdfPage(canvas,landscape=false){
  function start(id){offsets.push(size);write(id+" 0 obj\n")}
  write("%PDF-1.4\n");
  start(1);write("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
- start(2);write("<< /Type /Pages /Count 1 /Kids [3 0 R] >>\nendobj\n");
- start(3);write("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+box+"] /Resources << /XObject << /PageImage 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
- start(4);write("<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.size+" >>\nstream\n");
+ start(2);write("<< /Type /Pages /Count "+pages.length+" /Kids ["+pages.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>\nendobj\n");
+ for(const [i,canvas] of pages.entries()){
+ const id=3+i*3;
+ const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.97));
+ if(!jpeg)throw Error("Rendering failed");
+ start(id);write("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+box+"] /Resources << /XObject << /PageImage "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>\nendobj\n");
+ start(id+1);write("<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.size+" >>\nstream\n");
  write(jpeg);write("\nendstream\nendobj\n");
  const ops=landscape?"q 842 0 0 595 0 0 cm /PageImage Do Q\n":"q 595 0 0 842 0 0 cm /PageImage Do Q\n";
- start(5);write("<< /Length "+ops.length+" >>\nstream\n"+ops+"endstream\nendobj\n");
+ start(id+2);write("<< /Length "+ops.length+" >>\nstream\n"+ops+"endstream\nendobj\n");
+ }
  const xref=size;
- write("xref\n0 6\n0000000000 65535 f \n");
+ write("xref\n0 "+sizeRef+"\n0000000000 65535 f \n");
  for(const offset of offsets.slice(1))write(String(offset).padStart(10,"0")+" 00000 n \n");
- write("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+ write("trailer\n<< /Size "+sizeRef+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
  return new Blob(parts,{type:"application/pdf"});
 }
 let book=new Map(),paint=0;
@@ -242,34 +249,55 @@ async function register(){
 $("cq").oninput=register;$("cf").onchange=register;
 let registerDay=ukToday();setInterval(()=>{if(loaded&&permitted()&&registerDay!==ukToday()){registerDay=ukToday();register();render()}},60000);
 
+function agreementChoices(a){
+ const host=$("pdfItems");host.replaceChildren();
+ const rows=Array.from(benefitLog.get(a.id)?.values()||[]);
+ const existing=new Set(rows.flatMap(b=>[b.title,b.initialTitle]).map(s=>s.trim().toLowerCase()));
+ function choice(title,due,checked){
+  const line=node(host,"label",""),input=node(line,"input","");
+  input.type="checkbox";input.checked=checked;input.value=title;input.dataset.due=due;
+  node(line,"span",title+(due?" · Due "+ukDate(due+"T12:00Z"):""))
+ }
+ for(const b of rows)if(b.state!=="Cancelled")choice(b.title,b.due,true);
+ const suggestions=templates[a.packageId].filter(title=>!existing.has(title.toLowerCase()));
+ if(suggestions.length){
+  node(host,"p","Optional package items · Tick only those agreed with the partner.");
+  for(const title of suggestions)choice(title,"",false)
+ }
+}
+function pdfBenefits(){
+ return Array.from($("pdfItems").querySelectorAll("input:checked"),input=>({title:input.value,due:input.dataset.due}))
+}
+
 const contract=$("contract"),fields=["teamParty","schedule","benefits","conditions"];
 let selected=null,runId=0;
 function invalidatePDF(){
  runId++;$("contractPreview").replaceChildren();$("contractSave").disabled=true;$("contractSave").onclick=null;$("contractNote").textContent=""
 }
 function closeContract(){
- invalidatePDF();selected=null;contract.close();$("contractForm").reset();$("contractWho").textContent=""
+ invalidatePDF();selected=null;$("pdfItems").replaceChildren();contract.close();$("contractForm").reset();$("contractWho").textContent=""
 }
 function canPrepare(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&["draft","signed"].includes(a.agreementStatus)}
 function openContract(a){
  if(!canPrepare(a)){msg("Connect and reload the agreement before preparing a PDF.");return}
  closeContract();selected=a;
  $("contractWho").textContent=a.name+" · "+PACKAGES[a.packageId].name+" · "+a.id+" · Ledger status: "+a.agreementStatus;
- contract.showModal();contract.scrollTop=0
+ agreementChoices(a);contract.showModal();contract.scrollTop=0
 }
 $("contractClose").onclick=closeContract;contract.oncancel=closeContract;
 $("contractForm").oninput=invalidatePDF;
 $("contractForm").onsubmit=async e=>{
  e.preventDefault();invalidatePDF();
  const a=selected,token=runId,terms=fields.map(value),note=$("contractNote");
- if(!canPrepare(a)||terms.some(s=>!s)){note.textContent="Check your connection and complete all four fields.";return}
+ const items=pdfBenefits();
+ if(!canPrepare(a)||terms.some((s,i)=>!s&&(i!==2||!items.length))){note.textContent="Check your connection and enter the representative, payment schedule and conditions, then select or describe benefits.";return}
  note.textContent="Preparing agreement…";
  try{
-  const canvas=await drawAgreement(a,terms);
+  const canvas=await drawAgreement(a,terms,false,items);
   const pdf=await pdfPage(canvas);
   if(token!==runId)return;
   if(!canPrepare(a)){note.textContent="Reconnect and preview again.";return}
-  $("contractPreview").replaceChildren(canvas);note.textContent="Review the unsigned PDF below. Keep a copy of the signed document separately.";
+  $("contractPreview").replaceChildren(...canvas);note.textContent="Review the unsigned PDF below. Keep a copy of the signed document separately.";
   const b=$("contractSave");b.disabled=false;
   b.onclick=()=>{
    if(token!==runId||!canPrepare(a)){note.textContent="Reload the agreement before downloading.";return}
@@ -278,9 +306,9 @@ $("contractForm").onsubmit=async e=>{
   note.scrollIntoView({block:"start"})
  }catch(err){if(token===runId)note.textContent=err instanceof RangeError?err.message:"Could not render the agreement. Check your connection and retry."}
 };
-async function drawAgreement(a,terms,sample=false){
+async function drawAgreement(a,terms,sample=false,items=[]){
  const canvas=document.createElement("canvas");canvas.width=2380;canvas.height=3368;
- const c=canvas.getContext("2d");c.scale(4,4);
+ let c=canvas.getContext("2d");c.scale(4,4);
  const navy="#091c30",blue="#006f96",amber="#ffad66",ink="#14283c";
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function put(s,x,y,n,col=ink,bold=false,max=520,align="left"){
@@ -322,11 +350,12 @@ async function drawAgreement(a,terms,sample=false){
  for(const [x,y,label,v] of [[48,339,"PACKAGE",PACKAGES[a.packageId].name],[298,339,"AGREEMENT PERIOD",date(a.start)+" – "+date(a.end)],[48,377,"CASH CONTRIBUTION",money(a.cashPence)],[298,377,"GOODS OR SERVICES · AGREED VALUE",money(a.inKindPence)]]){
   put(label,x,y,9,blue,true);put(v,x,y+16,12,ink,true,245)
  }
+ if(items.length)terms[2]="See the attached schedule for "+items.length+" benefit"+(items.length===1?"":"s")+". "+terms[2];
  for(const [i,label] of ["Contribution and payment schedule","Benefits and delivery","Additional terms"].entries()){
   const y=430+i*78;box(40,y-11,3,13,i===2?"#f27821":blue);
   put(label,51,y,13,navy,true);paragraph(terms[i+1],y+18,label.toLowerCase(),4)
  }
- put("By signing below, both parties agree to the terms set out above.",40,662,11,ink,true);
+ put(items.length?"Both parties agree to these terms and the attached benefit schedule.":"By signing below, both parties agree to the terms set out above.",40,662,11,ink,true);
  for(const [x,label] of [[40,"FOR TEAM WOLFPACK"],[310,"FOR THE PARTNER"]]){
   put(label,x,690,10,blue,true);
   for(const [y,l] of [[730,"Signature"],[757,"Print name and role"],[784,"Date"]]){
@@ -336,7 +365,50 @@ async function drawAgreement(a,terms,sample=false){
  box(0,809,595,33,navy);
  put(sample?"DEMO — NOT VALID":"TEAM WOLFPACK",40,830,10,amber,true);
  put("ONE PACK   /   ONE PURPOSE",555,830,9,"white",true,230,"right");
- return canvas
+ const pages=[canvas];
+ if(!items.length)return pages;
+ const total=1+Math.ceil(items.length/15);
+ put("1 / "+total,298,830,10,"white",true,100,"center");
+ for(let start=0;start<items.length;start+=15){
+  const page=document.createElement("canvas");page.width=1785;page.height=2526;
+  c=page.getContext("2d");c.scale(3,3);
+  box(0,0,595,842,"white");
+  c.drawImage(art,0,art.height*.18,art.width,art.height*.40,0,0,595,106);
+  box(0,0,595,106,"#040f2066");
+  put("T E A M   W O L F P A C K",297,28,10,"#ffe4ae",true,300,"center");
+  put("Benefit schedule",297,61,24,"white",true,330,"center");
+  put(sample?"DEMO — NOT VALID":"UNSIGNED  /  FOR REVIEW",297,85,11,amber,true,300,"center");
+  box(0,106,297.5,3,"#1ebfea");box(297.5,106,297.5,3,"#ff7929");
+  put(PACKAGES[a.packageId].name,40,136,14,navy,true);
+  put("Agreement "+a.id,40,155,10,ink,true,514);
+  paragraph(a.name,175,"partner name",3);
+  box(36,218,523,26,navy);
+  put("BENEFIT",50,235,10,"white",true);put("DUE DATE",545,235,10,"white",true,95,"right");
+  items.slice(start,start+15).forEach((b,i)=>{
+   const y=244+i*36;
+   if(i%2===0)box(36,y,523,36,"#eff5fa");
+   put(String(start+i+1).padStart(2,"0"),48,y+22,10,blue,true,24);
+   const line=b.title.trim().replace(/\s+/g," ");
+   c.font="11px Arial, sans-serif";
+   const parts=Array.from(line);let cut=parts.length;
+   while(cut>1&&c.measureText(parts.slice(0,cut).join("")).width>362)cut--;
+   if(cut===parts.length)put(line,78,y+22,11,ink,false,362);
+   else{
+    const space=parts.lastIndexOf(" ",cut);
+    cut=space>cut*.8?space:cut;
+    put(parts.slice(0,cut).join(""),78,y+15,10.5,ink,false,362);
+    put(parts.slice(cut).join("").trim(),78,y+28,10.5,ink,false,362)
+   }
+   put(b.due?date(b.due):"Not specified",545,y+22,10,ink,false,96,"right")
+  });
+  box(0,809,595,33,navy);
+  put(sample?"DEMO — NOT VALID":"TEAM WOLFPACK",40,830,10,amber,true);
+  put((pages.length+1)+" / "+total,298,830,10,"white",true,100,"center");
+  put("ONE PACK   /   ONE PURPOSE",555,830,9,"white",true,230,"right");
+  pages.push(page)
+ }
+ return pages
+
 }
 
 const templates={
@@ -551,6 +623,7 @@ function makeTracker(host,sample){
    if(active!==session||!permitted()||pick.value!==a.id)return;
    if(!ok){response.textContent="Save not confirmed. Review the checklist before retrying.";return}
   }
+  if(sample&&value("dType")==="agreement")previewDemo();
   filter.value="All";renderList();
   response.textContent="Added "+names.length+" to the tracker. Edit individual entries to set due dates.";
   suggestions.open=true
@@ -590,6 +663,7 @@ function makeTracker(host,sample){
    if(sessionAtSave!==session||!permitted()||pick.value!==a.id)return;
    if(!ok){hint.textContent="Save not confirmed. Check the shared ledger and retry.";return}
   }
+  if(sample&&value("dType")==="agreement")previewDemo();
   if(fromForm||editing?.b.id===b.id)resetForm();
   filter.value="All";renderList();hint.textContent=sample?"Demo updated on this device only.":"Benefit saved in the shared ledger."
  }
@@ -643,7 +717,7 @@ function makeTracker(host,sample){
   refresh()
  }
  pick.onchange=()=>{resetForm();renderList()};filter.onchange=renderList;
- return {refresh,reset,seed,lock}
+ return {refresh,reset,seed,lock,gold:()=>Array.from(log.get(example.id)?.values()||[]).filter(b=>b.state!=="Cancelled")}
 }
 const benefits=makeTracker("liveBenefits",false),sampleBenefits=makeTracker("sampleBenefits",true);
 
@@ -671,13 +745,13 @@ async function previewDemo(){
   const canvas=type==="agreement"?await drawAgreement(sample,[
    "Example team representative, trading as Team Wolfpack",
    "Wolfpack Demo Company will pay £500 by bank transfer on 2 January 2027. No goods or services are included.",
-   "Team Wolfpack will display the sponsor’s logo on the app’s sponsor page for 2027 and publish one sponsor introduction by 31 January 2027.",
+   sampleBenefits.gold().length?"The parties will confirm any outstanding delivery dates in writing.":"No demo benefits selected.",
    "The sponsor will approve artwork before publication. Both parties will agree any changes, cancellation or refund in writing. Renewal requires a new agreement."
-  ],true):cert?await drawCertificate(sample,"DEMO-CERT-2027","demo-"+state,true):await drawReceipt(records.at(-1),sample,records,0,true);
+  ],true,sampleBenefits.gold()):cert?await drawCertificate(sample,"DEMO-CERT-2027","demo-"+state,true):await drawReceipt(records.at(-1),sample,records,0,true);
   if(!active())return;
   const pdf=await pdfPage(canvas,cert);
   if(!active())return;
-  canvas.classList.toggle("portrait",!cert);$("dView").replaceChildren(canvas);
+  const pages=Array.isArray(canvas)?canvas:[canvas];for(const page of pages)page.classList.toggle("portrait",!cert);$("dView").replaceChildren(...pages);
   note.textContent=type==="agreement"?"Illustrative terms only. These are not official Gold Sponsor benefits.":cert?"Scan this sample QR or ":"Fictional transaction · No money moved.";
   if(cert){const link=node(note,"a","open the demo result");link.href="verify.html#demo-"+state;link.target="_blank";link.rel="noopener"}
   save.onclick=()=>{if(active())download("DEMO-NOT-VALID-"+type+".pdf",pdf,"application/pdf")};save.disabled=false
@@ -996,7 +1070,7 @@ function applyHistory(snapshot){
  if(selected){
   const fresh=ledger.agreements.find(x=>x.id===selected.id);
   invalidatePDF();
-  if(!same(selected,fresh)){closeContract();msg("Agreement changed. Reopen it to prepare a new PDF.")}
+  if(!same(selected,fresh)||!same([...(benefitLog.get(selected.id)?.values()||[])],[...(tasks.get(selected.id)?.values()||[])])){closeContract();msg("Agreement or benefits changed. Reopen it to prepare a new PDF.")}
   else{selected=fresh;$("contractNote").textContent="Ledger updated. Preview again before downloading."}
  }
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
