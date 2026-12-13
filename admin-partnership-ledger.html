@@ -75,7 +75,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 @container(max-width:670px){.finTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.finCharts{grid-template-columns:1fr}.finTiles>div,.finBox{padding:10px}}
 @container(max-width:370px){.finLine,.finBars button small{font-size:10px}.finBars button small{letter-spacing:-.5px}.fin form button{flex:auto;font-size:13px}.finTiles span{font-size:13px}}
 .fin .finHead select{width:108px}.fin button{width:auto}.finBars button{width:0}
-</style></head>
+.finReports{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.finReports label{flex:1 1 160px;min-width:0}.finReports button{background:#ffad65;color:#081826;flex:1 1 190px}.finReports span:not(:empty){width:100%}</style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Demo &amp; Testing Mode</button> Try the benefits tracker, sample certificates, receipts and reminders without saving anything.</div>
@@ -813,6 +813,87 @@ function makeTracker(host,sample){
 }
 const benefits=makeTracker("liveBenefits",false),sampleBenefits=makeTracker("sampleBenefits",true);
 
+function reportData(data,year,month){
+ const period=month?year+"-"+month:year;
+ const tx=data.transactions.filter(t=>t.date.startsWith(period+"-"));
+ const f=annualFigures({agreements:data.agreements,transactions:tx},year);
+ const rows=[];
+ if(month){
+  const last=Number(month)===2?(Number(year)%4===0&&(Number(year)%100!==0||Number(year)%400===0)?29:28):[4,6,9,11].includes(+month)?30:31;
+  for(let first=1;first<=last;first+=7){
+   const end=Math.min(first+6,last);
+   const week=tx.filter(t=>+t.date.slice(-2)>=first&&+t.date.slice(-2)<=end&&t.status==="verified");
+   rows.push({label:first===end?"Day "+first:"Days "+first+"–"+end,paid:week.reduce((n,t)=>n+Math.max(t.amountPence,0),0),refund:week.reduce((n,t)=>n-Math.min(t.amountPence,0),0)})
+  }
+ }else f.months.forEach((m,i)=>rows.push({...m,label:reportMonths[i]}));
+ return {...f,rows,entries:tx.filter(t=>t.status==="verified").length,period}
+}
+const reportMonths="January February March April May June July August September October November December".split(" ");
+async function financialPDF(data,year,month,target,sample,revision){
+ const f=reportData(data,year,month);
+ const [art,logo]=await Promise.all(["assets/v68/scene.png","assets/v67/wolfpack.webp"].map(async path=>{const img=new Image();img.src=path;await img.decode();return img}));
+ const canvas=document.createElement("canvas");canvas.width=1785;canvas.height=2526;
+ const c=canvas.getContext("2d");c.scale(3,3);
+ const navy="#091e31",blue="#006895",rust="#af450f",pale="#edf5fa";
+ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function text(s,x,y,size=11,color=navy,bold=false,width=510,align="left"){
+  c.fillStyle=color;c.font=(bold?"bold ":"")+size+"px Arial,sans-serif";c.textAlign=align;c.fillText(s,x,y,width)
+ }
+ function heading(t,y){box(35,y-12,3,14,blue);text(t,46,y,14,navy,true)}
+ box(0,0,595,842,"white");
+ c.drawImage(art,0,art.height*.18,art.width,art.height*.4,0,0,595,125);
+ box(0,0,595,125,"#020c1d66");c.drawImage(logo,277,7,41,46);
+ text("T E A M   W O L F P A C K",297,66,10,"#ffe3ad",true,300,"center");
+ text(month?"Monthly sponsorship report":"Annual sponsorship report",297,91,21,"white",true,330,"center");
+ text((month?reportMonths[+month-1]+" ":"")+year+"   /   "+(sample?"DEMO — NOT VALID":"PRIVATE • ADMIN ONLY"),297,112,11,"#ffc380",true,340,"center");
+ box(0,125,298,3,"#00bcfa");box(298,125,297,3,"#ff7626");
+ for(const [i,label,v,col] of [[0,"RECEIPTS",f.paid,blue],[1,"REFUNDS",f.refund,rust],[2,"NET CASH",f.net,"white"]]){
+  const x=35+178*i;box(x,145,169,60,i===2?navy:pale);
+  text(label,x+12,165,10,col,true);text(money(v),x+12,192,19,col,true,145)
+ }
+ text(f.entries+" verified entries   /   "+f.pending+" pending",35,224,10,navy,true);
+ text(sample?"Illustrative figures":"Ledger version "+revision+"   /   "+ukDate(Date.now()),560,224,10,navy,false,270,"right");
+ heading(month?"Cash flow by day range":"Cash flow by month",254);
+ function row(y,label,v1,v2,v3,style){
+  if(style)box(35,y-14,525,19,style===2?navy:pale);
+  const col=style===2?"white":navy;
+  text(label,44,y,10.5,col,style===2,125);
+  for(const [i,v] of [v1,v2,v3].entries())text(v,294+128*i,y,10.5,style===2?col:i===1?rust:col,i===2||style===2,119,"right")
+ }
+ row(279,month?"Period":"Month","Receipts","Refunds","Net cash",2);
+ f.rows.forEach((m,i)=>row(298+i*19,m.label,money(m.paid),money(m.refund),money(m.paid-m.refund),i%2?0:1));
+ const end=298+f.rows.length*19;
+ row(end,"Total",money(f.paid),money(f.refund),money(f.net),2);
+ if(month){
+  heading("Monthly net cash compared with the year",end+36);
+  const history=annualFigures(data,year).months.map(v=>v.paid-v.refund),max=Math.max(1,...history.map(Math.abs));
+  box(35,480,525,1,"#bdcdd8");
+  history.forEach((v,i)=>{
+   const x=57+i*43.6,h=Math.abs(v)*39/max;
+   box(x-11,v<0?481:480-h,22,h,v<0?rust:blue);
+   text(reportMonths[i].slice(0,3),x,535,10,i===+month-1?rust:navy,i===+month-1,36,"center")
+  })
+ }
+ heading("Net cash by programme",565);
+ const peak=Math.max(1,...Array.from(f.groups.values(),Math.abs));let y=590;
+ for(const [kind,amount] of f.groups){
+  text(PROGRAMMES[kind],36,y,11,navy,false,162);box(206,y-8,220,8,pale);box(206,y-8,220*Math.abs(amount)/peak,8,amount<0?rust:blue);
+  text(money(amount),556,y,11,amount<0?rust:navy,true,125,"right");y+=23
+ }
+ box(35,682,525,54,pale);
+ const annual=annualFigures(data,year);
+ text("Annual net cash · "+year,46,703,11,navy,true);
+ text(money(annual.net)+(target?" of "+money(target)+"  ("+(annual.net/target*100).toFixed(1)+"%)":" · No target set"),548,703,11,blue,true,330,"right");
+ text("Outstanding now · all years",46,724,11,navy,true);
+ text(money(annual.outstanding),548,724,11,navy,true,250,"right");
+ text("Cash totals use verified transactions by date, including ended agreements. Goods and services are excluded.",35,758,10);
+ text("Outstanding balances cover signed agreements across all years and include verified refunds.",35,774,10);
+ text(sample?"Fictional data for demonstration only.":target?"The annual target is personal to this browser and admin account.":"No personal annual target was set when this report was generated.",35,790,10,blue,true);
+ box(0,808,595,34,navy);text(sample?"DEMO — NOT VALID":"PRIVATE • TEAM WOLFPACK",35,830,10,"#ffb46e",true);
+ text("ONE PACK   /   ONE PURPOSE",560,830,9,"white",true,225,"right");
+ return pdfPage(canvas)
+}
+
 function annualFigures(data,year){
  const months=Array.from({length:12},()=>({paid:0,refund:0}));
  const groups=new Map(Object.keys(PROGRAMMES).map(id=>[id,0]));
@@ -861,6 +942,33 @@ function dashboard(root,sample=false){
  const note=node(goal,"small","");note.setAttribute("role","status");
  const charts=node(host,"div","");charts.className="finCharts";
  const monthly=node(charts,"div",""),programmes=node(charts,"div","");monthly.className=programmes.className="finBox";
+ const reports=node(host,"div","");reports.className="finBox finReports";
+ const period=node(node(reports,"label","Report period"),"select","");period.id=root+"Period";
+ period.add(new Option("Full year",""));
+ reportMonths.forEach((m,i)=>period.add(new Option(m,String(i+1).padStart(2,"0"))));
+ const exportBtn=node(reports,"button","Download annual PDF");exportBtn.type="button";exportBtn.id=root+"PDF";
+ const state=node(reports,"span","");state.setAttribute("role","status");
+ let request=0;
+ function resetReport(){
+  request++;exportBtn.disabled=false;state.textContent="";
+  exportBtn.textContent="Download "+(period.value?"monthly":"annual")+" PDF"
+ }
+ period.onchange=resetReport;
+ exportBtn.onclick=async()=>{
+  const allowed=()=>permitted()&&loaded&&(sample?demo.open:online&&!dirty);
+  if(!allowed()){state.textContent="Reconnect and finish saving before downloading.";return}
+  const id=++request,s=session,v=version,y=year.value,m=period.value,goalAtClick=target;
+  exportBtn.disabled=true;state.textContent="Preparing PDF…";
+  try{
+   const pdf=await financialPDF(sample?illustrativeYear():ledger,y,m,goalAtClick,sample,v);
+   if(id!==request||s!==session)return;
+   if(!allowed()||(!sample&&v!==version)||y!==year.value||m!==period.value||target!==goalAtClick){state.textContent="Figures changed. Download again.";return}
+   download((sample?"DEMO-":"")+"Wolfpack-Finances-"+y+(m?"-"+m:"")+".pdf",pdf,"application/pdf");
+   state.textContent="Download requested."
+  }catch{if(id===request)state.textContent="Report unavailable. Check your connection and try again."}
+  finally{if(id===request)exportBtn.disabled=false}
+ };
+
  const detail=node(host,"details","");node(detail,"summary","Monthly cash breakdown");const table=node(detail,"div","");
  const debt=node(host,"details",""),debtTitle=node(debt,"summary",""),debtList=node(debt,"div","");
  function updateTarget(amount){
@@ -874,7 +982,7 @@ function dashboard(root,sample=false){
  }
  form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())updateTarget(Math.round(input.valueAsNumber*100))};
  remove.onclick=()=>updateTarget(0);
- year.onchange=()=>render();
+ year.onchange=()=>{resetReport();render()};
  function render(){
   if(!permitted()||!loaded||(sample&&!demo.open))return;
   const data=sample?illustrativeYear():ledger,old=year.value||"2027";
@@ -926,7 +1034,7 @@ function dashboard(root,sample=false){
   if(!f.open.length)node(debtList,"p","No outstanding balances.");
   for(const a of f.open){const line=node(debtList,"div","");line.className="finHead";node(line,"span",a.name+" · "+a.id);node(line,"strong",money(a.due))}
  }
- function reset(){scope="";demoTarget=200000;target=0;input.value="";year.replaceChildren();detail.open=debt.open=false;for(const x of [tiles,monthly,programmes,table,debtList,goalText,note,debtTitle])x.replaceChildren();bar.value=0;bar.max=1}
+ function reset(){period.value="";resetReport();scope="";demoTarget=200000;target=0;input.value="";year.replaceChildren();detail.open=debt.open=false;for(const x of [tiles,monthly,programmes,table,debtList,goalText,note,debtTitle])x.replaceChildren();bar.value=0;bar.max=1}
  return {render,reset}
 }
 const finance=dashboard("finance"),demoFinance=dashboard("demoFinance",true);
