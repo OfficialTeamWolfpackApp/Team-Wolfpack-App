@@ -23,1151 +23,96 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+body{padding-top:64px}.tw-admin-nav-bar{position:fixed;z-index:1500;top:0;left:0;right:0;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#03090eef;border-bottom:1px solid #67dcff55;box-shadow:0 6px 24px #000a}.tw-admin-nav-bar>a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-size:12px;font-weight:900;letter-spacing:1.3px}.tw-admin-nav-bar img{width:30px;height:30px;border-radius:6px}.tw-admin-nav-bar>span{color:#67dcff;font-size:10px;font-weight:800;letter-spacing:1px}.tw-admin-nav-bar button,.tw-admin-menu-head button{cursor:pointer;border:1px solid #67dcff77;border-radius:9px;background:#082334;color:#67dcff;font-size:22px;padding:6px 12px}.tw-admin-menu-backdrop{position:fixed;inset:0;z-index:1600;background:#000b}.tw-admin-menu-backdrop[hidden]{display:none}.tw-admin-menu{position:fixed;z-index:1601;inset:0 auto 0 0;width:min(400px,90vw);padding:24px 17px;overflow-y:auto;background:linear-gradient(145deg,#061823,#080b0e 60%,#201007);border-right:1px solid #67dcff66;box-shadow:10px 0 40px #000c;transform:translateX(-105%);transition:transform .2s}.tw-admin-menu.open{transform:translateX(0)}.tw-admin-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.tw-admin-menu-head strong{letter-spacing:1.5px;font-size:14px}.tw-admin-menu-group{margin:19px 9px 8px;color:#80a5b7;letter-spacing:2px;font-size:10px;font-weight:900}.tw-admin-menu nav{display:grid;gap:5px}.tw-admin-menu nav a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:47px;padding:11px 13px;border-radius:10px;color:#f4f8ff;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.3px}.tw-admin-menu nav a:hover{background:#67dcff17}.tw-admin-menu nav a[aria-current]{color:#ff9b54;border:1px solid #ff751c55;background:#ff751c15}.tw-admin-menu nav a span{color:#7b96a5}.tw-admin-nav-bar button:focus-visible,.tw-admin-menu a:focus-visible,.tw-admin-menu button:focus-visible{outline:3px solid #67dcff;outline-offset:3px}@media(max-width:520px){.tw-admin-nav-bar>span{display:none}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#284056;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#092337,transparent 50%),#060c14;background-attachment:fixed;color:#fff;font:16px/1.45 system-ui,sans-serif}
+[hidden],.dashboard,.access-denied,.admin-session-panel,.status.admin,.status.error{display:none!important}
+.dashboard.show,.access-denied.show,.admin-session-panel:has(.admin-bar.show){display:block!important}
+a{color:inherit;text-decoration:none}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+main{width:min(1160px,94%);margin:22px auto 64px;overflow-wrap:anywhere}
+header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;background:linear-gradient(110deg,#0e1e31,#0c1420);border:1px solid var(--edge);border-radius:18px;overflow:hidden;margin-bottom:24px}
+header:not(:has(.admin-bar.show)),.access-denied,.status{max-width:640px;margin-inline:auto;grid-template-columns:1fr;text-align:center}
+h1 img{display:block;width:100%;height:auto}
+.admin-session-panel{padding:16px 22px 16px 0}
+.admin-name{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:22px;font-weight:750}
+.admin-badge,.sections strong,.sections label,.system-label{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.2px;text-transform:uppercase}
+.admin-badge:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#61e7ad;margin-right:7px}
+.admin-session-panel p,.access-text{margin:10px 0 18px;font-size:15px}
+.admin-session-actions,.nav-grid,.admin-tool-search-row,[role=note] nav{display:flex;gap:10px;flex-wrap:wrap}
+main button,.nav-button,[role=note] a,select,input{background:#101f30;border:1px solid #39556e;border-radius:9px;padding:10px 16px;min-height:46px}
+main button,.nav-button,[role=note] a{display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;text-align:center}
+#signOutAdminSession{color:#ffbb91;border-color:#985c3b;background:#281d1b}
+.admin-tool-search button[type=submit],.nav-button[href="admin-login.html"]{background:var(--fire);color:#1e1008;border-color:transparent}
+.workspace{display:grid;grid-template-columns:248px 1fr;gap:28px}
+.sections{align-self:start;position:sticky;top:80px;max-height:calc(100dvh - 100px);overflow:auto;padding:12px;background:#0a1421;border:1px solid var(--edge);border-radius:15px}
+.sections strong{display:block;margin:8px 10px 14px}
+.sections button{justify-content:space-between;text-align:left;width:100%;background:transparent;border-color:transparent;padding:10px;gap:8px;margin:2px 0}
+.sections span{color:#c2d6ea;font-size:13px}
+.sections [aria-pressed=true]{color:white;background:#11354b;border-color:#3181a1}
+.sections [aria-pressed=true] span{color:var(--ice)}
+.sections select,.sections label{display:none}
+.directory,.workspace>*{min-width:0}
+form,section{scroll-margin-top:84px}
+.admin-tool-search{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.admin-tool-search label,.access-title,.section-title{font-size:22px;font-weight:750}
+#adminToolResults{grid-area:1/2;text-align:right;font-size:14px;color:#fff}
+.admin-tool-search-row{grid-column:1/-1}
+input{flex:1;background:#070f1b}
+input::placeholder{color:#b3cadd}
+.control-section{margin-top:28px}
+h2{display:flex;align-items:center;gap:12px;font-size:19px;letter-spacing:-.3px;margin-bottom:12px}
+h2:before{content:"";height:20px;width:4px;background:var(--ice);border-radius:4px}
+h2:after{content:"";flex:1;height:1px;background:var(--edge)}
+#admin-sponsors h2:before{background:var(--fire)}
+#admin-mrs-wolfie h2:before{background:#ff65b7}
+.control-grid,.system-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.control-card,.system-row,.access-denied,[role=note]{border:1px solid var(--edge);background:linear-gradient(115deg,#112235,#0d1928);border-radius:13px;padding:18px}
+.control-card{position:relative;padding-right:60px}
+.control-card:only-child{grid-column:1/-1}
+.control-card-name{font-weight:700;font-size:17px}
+.control-card-description,[role=note] p{font-size:14px;line-height:1.55;margin-top:6px;color:#f3f7ff}
+.control-card span{position:absolute;right:16px;top:18px;background:#183549;color:var(--ice);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+main button:hover,.control-card:hover,.nav-button:hover,[role=note] a:hover{border-color:var(--ice);box-shadow:inset 0 0 0 1px var(--ice)}
+.control-card:hover span{background:var(--ice);color:#07111e}
+[role=note]{margin-top:12px;background:#0a1320}
+[role=note] strong{color:var(--fire)}
+[role=note] nav{margin-top:12px}
+.section-title{margin:32px 0 12px}
+.system-panel{grid-template-columns:repeat(3,minmax(0,1fr))}
+.system-value{font-weight:700;margin-top:6px}
+.nav-grid{margin-top:18px;justify-content:center}
+@media(max-width:960px){
+.workspace{display:block}
+.sections{position:static;max-height:none;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sections strong,.sections button{display:none}
+.sections select,.sections label{display:block}
+.sections select{flex:1;width:100%}
+}
+@media(max-width:760px){
+header,.control-grid,.system-panel{grid-template-columns:1fr}
+header{gap:0;margin-bottom:14px}
+.admin-session-panel{padding:16px}
+.admin-session-actions button,.admin-tool-search button,.nav-button,[role=note] a{flex:1 1 110px}
+main{margin-top:12px}
+.admin-tool-search input{flex-basis:100%;width:100%}
+.control-section{margin-top:22px}
+.control-card{padding:14px 52px 14px 14px}
+.control-card span{right:12px;top:13px}
+.sections{padding:8px}
+.sections label{letter-spacing:0}
+.sections select{padding-inline:6px;font-size:14px}
+.admin-tool-search label{font-size:18px}
+#adminToolResults{font-size:13px}
 }
-
-html{
-  scroll-behavior:smooth;
-}
-
-body{
-  min-height:100vh;
-  min-height:100dvh;
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  color:#fff;
-
-  background:
-    radial-gradient(
-      circle at 0% 15%,
-      rgba(0,190,255,.22),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 100% 35%,
-      rgba(255,85,0,.22),
-      transparent 30%
-    ),
-    linear-gradient(
-      115deg,
-      #02090d 0%,
-      #050505 50%,
-      #150802 100%
-    );
-}
-
-/* =========================================
-   ADMIN DASHBOARD BANNER
-========================================= */
-
-.admin-dashboard-banner{
-  width:100%;
-  max-width:700px;
-
-  margin:20px auto 0;
-
-  overflow:hidden;
-
-  border-radius:14px;
-
-  border:1px solid rgba(103,220,255,.25);
-
-  box-shadow:0 8px 30px rgba(0,0,0,.45);
-}
-
-.admin-dashboard-banner img{
-  display:block;
-
-  width:100%;
-  height:auto;
-
-  object-fit:contain;
-}
-
-/* MOBILE */
-
-@media(max-width:600px){
-
-  .admin-dashboard-banner{
-    width:100%;
-    margin:15px auto 0;
-    border-radius:10px;
-  }
-
-}  
-
-/* =========================
-   HEADER
-========================= */
-
-.header{
-  text-align:center;
-  padding:25px 18px 18px;
-}
-
-.logo{
-  width:95px;
-  height:95px;
-  object-fit:contain;
-}
-
-.brand{
-  margin-top:5px;
-
-  color:#67dcff;
-
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:4px;
-}
-
-.title{
-  margin-top:18px;
-
-  font-size:29px;
-  font-weight:900;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.subtitle{
-  margin-top:8px;
-
-  color:#999;
-
-  font-size:11px;
-  line-height:1.5;
-}
-
-.line{
-  width:100%;
-  max-width:520px;
-  height:2px;
-
-  margin:20px auto 0;
-
-  background:
-    linear-gradient(
-      90deg,
-      #4bd8ff,
-      transparent,
-      #ff6200
-    );
-}
-
-
-/* =========================
-   CONTENT
-========================= */
-
-.content{
-  width:100%;
-  max-width:700px;
-
-  margin:auto;
-
-  padding:
-    8px
-    16px
-    70px;
-}
-
-
-/* =========================
-   STATUS
-========================= */
-
-.status{
-  margin-bottom:15px;
-
-  padding:10px;
-
-  text-align:center;
-
-  color:#aaa;
-
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.status.admin{
-  color:#ff751c;
-}
-
-.status.error{
-  color:#ff7957;
-}
-
-
-/* =========================
-   ACCESS DENIED
-========================= */
-
-.access-denied{
-  display:none;
-
-  padding:25px 18px;
-
-  border-radius:14px;
-
-  text-align:center;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    rgba(50,10,0,.35);
-}
-
-.access-denied.show{
-  display:block;
-}
-
-.access-title{
-  color:#ff751c;
-
-  font-size:18px;
-  font-weight:900;
-}
-
-.access-text{
-  margin-top:10px;
-
-  color:#aaa;
-
-  font-size:11px;
-  line-height:1.6;
-}
-
-
-/* =========================
-   ADMIN BAR
-========================= */
-
-.admin-bar{
-  display:none;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:10px;
-
-  margin-bottom:16px;
-
-  padding:
-    14px
-    16px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,150,210,.12),
-      rgba(255,90,0,.16)
-    );
-}
-
-.admin-bar.show{
-  display:flex;
-}
-
-.admin-name{
-  font-size:11px;
-  font-weight:900;
-}
-
-.admin-badge{
-  display:inline-block;
-
-  margin-left:6px;
-
-  padding:
-    4px
-    7px;
-
-  border-radius:20px;
-
-  background:#ff751c;
-
-  color:#050505;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.admin-label{
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-
-/* =========================
-   SECTION
-========================= */
-
-.dashboard{
-  display:none;
-}
-
-.dashboard.show{
-  display:block;
-}
-
-.section-title{
-  margin:
-    23px
-    0
-    11px;
-
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.section-title .ice{
-  margin-right:4px;
-}
-
-
-/* =========================
-   PRIMARY STATS
-========================= */
-
-.stats{
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:8px;
-}
-
-.stat-card{
-  min-height:94px;
-
-  display:flex;
-
-  flex-direction:column;
-
-  align-items:center;
-
-  justify-content:center;
-
-  padding:12px 6px;
-
-  text-align:center;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,255,255,.10);
-
-  background:
-    rgba(8,8,8,.80);
-}
-
-.stat-number{
-  font-size:27px;
-  font-weight:900;
-
-  color:#ff751c;
-}
-
-.stat-card.blue .stat-number{
-  color:#67dcff;
-}
-
-.stat-card.warning .stat-number{
-  color:#ffb347;
-}
-
-.stat-card.danger .stat-number{
-  color:#ff6540;
-}
-
-.stat-label{
-  margin-top:5px;
-
-  color:#aaa;
-
-  font-size:8px;
-  font-weight:900;
-
-  letter-spacing:.5px;
-
-  line-height:1.3;
-}
-
-
-/* =========================
-   ALERT PANEL
-========================= */
-
-.alert-panel{
-  display:none;
-
-  margin-top:14px;
-
-  padding:
-    15px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,117,28,.32);
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(255,80,0,.10),
-      rgba(0,150,210,.07)
-    );
-}
-
-.alert-panel.show{
-  display:block;
-}
-
-.alert-title{
-  color:#ff751c;
-
-  font-size:10px;
-  font-weight:900;
-}
-
-.alert-text{
-  margin-top:5px;
-
-  color:#aaa;
-
-  font-size:10px;
-  line-height:1.5;
-}
-
-/* =========================
-   ADMIN CONTROL SECTIONS
-========================= */
-
-.control-section{
-  margin-top:18px;
-  padding:16px;
-  border-radius:16px;
-
-  border:
-    1px solid rgba(255,255,255,.10);
-
-  background:
-    rgba(5,5,5,.65);
-}
-
-.control-section-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-
-  gap:12px;
-
-  margin-bottom:14px;
-}
-
-.control-section-title{
-  display:flex;
-  align-items:center;
-
-  gap:9px;
-
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:.7px;
-}
-
-.control-section-icon{
-  width:31px;
-  height:31px;
-
-  display:flex;
-  align-items:center;
-  justify-content:center;
-
-  flex-shrink:0;
-
-  border-radius:9px;
-
-  font-size:15px;
-
-  background:
-    rgba(103,220,255,.10);
-
-  border:
-    1px solid rgba(103,220,255,.22);
-}
-
-.control-section-subtitle{
-  margin-top:3px;
-
-  color:#777;
-
-  font-size:8px;
-  line-height:1.4;
-}
-
-/* NOTIFICATIONS */
-
-.control-section.notifications{
-  border-color:
-    rgba(255,117,28,.22);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(255,90,0,.08),
-      rgba(5,5,5,.82)
-    );
-}
-
-.control-section.notifications
-.control-section-title{
-  color:#ff751c;
-}
-
-
-/* TEAM WOLFPACK */
-
-.control-section.wolfpack{
-  border-color:
-    rgba(103,220,255,.20);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,191,255,.08),
-      rgba(5,5,5,.88) 50%,
-      rgba(255,90,0,.08)
-    );
-}
-
-.control-section.wolfpack
-.control-section-title{
-  color:#fff;
-}
-
-
-/* MRS WOLFIE */
-
-.control-section.mrs-wolfie{
-  border-color:
-    rgba(255,0,128,.35);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,191,255,.10),
-      rgba(5,5,5,.88) 48%,
-      rgba(255,0,128,.13)
-    );
-}
-
-.control-section.mrs-wolfie
-.control-section-title{
-  color:#ff4faf;
-}
-
-.control-section.mrs-wolfie
-.control-section-icon{
-  border-color:
-    rgba(255,0,128,.30);
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba(0,191,255,.14),
-      rgba(255,0,128,.18)
-    );
-}
-
-
-/* SYSTEM */
-
-.control-section.system{
-  border-color:
-    rgba(255,255,255,.10);
-
-  background:
-    rgba(8,8,8,.78);
-}
-
-.control-section.system
-.control-section-title{
-  color:#aaa;
-}
-
-
-/* SECTION GRID */
-
-.control-grid{
-  display:grid;
-
-  grid-template-columns:
-    repeat(2,1fr);
-
-  gap:9px;
-}
-
-
-/* SMALL CONTROL CARDS */
-
-.control-card{
-  position:relative;
-
-  min-height:96px;
-
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-
-  padding:
-    15px
-    14px;
-
-  overflow:hidden;
-
-  border-radius:12px;
-
-  text-decoration:none;
-
-  color:#fff;
-
-  border:
-    1px solid rgba(255,255,255,.09);
-
-  background:
-    rgba(5,5,5,.72);
-
-  transition:
-    transform .15s ease,
-    border-color .15s ease,
-    background .15s ease;
-}
-
-.control-card:hover{
-  border-color:
-    rgba(103,220,255,.35);
-
-  background:
-    rgba(15,15,15,.90);
-}
-
-.control-card:active{
-  transform:
-    scale(.985);
-}
-
-.control-card-name{
-  padding-right:45px;
-
-  font-size:11px;
-  font-weight:900;
-  line-height:1.25;
-}
-
-.control-card-description{
-  margin-top:6px;
-
-  color:#777;
-
-  font-size:8px;
-  line-height:1.45;
-}
-
-.control-card-badge{
-  position:absolute;
-
-  top:11px;
-  right:11px;
-
-  min-width:25px;
-
-  padding:
-    4px
-    7px;
-
-  border-radius:20px;
-
-  text-align:center;
-
-  color:#050505;
-
-  background:#67dcff;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.control-card-badge.orange{
-  background:#ff751c;
-}
-
-.control-card-badge.pink{
-  background:#ff4faf;
-}
-
-.control-card-badge.live{
-  background:#67dcff;
-}
-
-
-/* MRS WOLFIE CARDS */
-
-.mrs-wolfie .control-card{
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,191,255,.08),
-      rgba(8,8,8,.92) 50%,
-      rgba(255,0,128,.10)
-    );
-}
-
-.mrs-wolfie .control-card:hover{
-  border-color:
-    rgba(255,79,175,.40);
-}
-
-
-/* MOBILE */
-
-@media(max-width:520px){
-
-  .control-section{
-    padding:13px;
-  }
-
-  .control-grid{
-    grid-template-columns:
-      1fr;
-  }
-
-  .control-card{
-    min-height:88px;
-  }
-
-}
-  
-/* =========================
-   ADMIN ACTION CARDS
-========================= */
-
-.action-grid{
-  display:grid;
-
-  grid-template-columns:
-    repeat(2,1fr);
-
-  gap:10px;
-}
-
-.action-card{
-  position:relative;
-
-  overflow:hidden;
-
-  min-height:115px;
-
-  display:flex;
-
-  flex-direction:column;
-
-  justify-content:center;
-
-  padding:
-    17px
-    15px;
-
-  border-radius:14px;
-
-  text-decoration:none;
-
-  color:#fff;
-
-  border:
-    1px solid rgba(255,255,255,.12);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,150,210,.10),
-      rgba(8,8,8,.95) 50%,
-      rgba(255,90,0,.12)
-    );
-}
-
-.action-card::before{
-  content:"";
-
-  position:absolute;
-
-  left:0;
-  top:0;
-  bottom:0;
-
-  width:3px;
-
-  background:#4bd8ff;
-}
-
-.action-card::after{
-  content:"";
-
-  position:absolute;
-
-  right:0;
-  top:0;
-  bottom:0;
-
-  width:3px;
-
-  background:#ff6500;
-}
-
-.action-card:active{
-  transform:scale(.985);
-}
-
-.action-name{
-  position:relative;
-
-  z-index:2;
-
-  color:#fff;
-
-  font-size:12px;
-  font-weight:900;
-}
-
-.action-description{
-  position:relative;
-
-  z-index:2;
-
-  margin-top:7px;
-
-  color:#888;
-
-  font-size:9px;
-
-  line-height:1.45;
-}
-
-.action-count{
-  position:absolute;
-
-  top:12px;
-  right:12px;
-
-  z-index:3;
-
-  min-width:27px;
-
-  padding:
-    5px
-    7px;
-
-  text-align:center;
-
-  border-radius:20px;
-
-  background:#ff751c;
-
-  color:#050505;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.action-count.blue{
-  background:#67dcff;
-}
-
-
-/* =========================
-   LIVE UPDATES CARD
-========================= */
-
-.action-card.live-updates{
-  border:
-    1px solid rgba(103,220,255,.24);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,191,255,.16),
-      rgba(8,8,8,.95) 50%,
-      rgba(255,90,0,.17)
-    );
-}
-
-.live-badge{
-  position:absolute;
-
-  top:12px;
-  right:12px;
-
-  padding:
-    5px
-    8px;
-
-  border-radius:20px;
-
-  background:#67dcff;
-
-  color:#050505;
-
-  font-size:8px;
-  font-weight:900;
-  letter-spacing:.5px;
-}
-
-
-/* =========================
-   SYSTEM INFORMATION
-========================= */
-
-.system-panel{
-  padding:15px;
-
-  border-radius:13px;
-
-  border:
-    1px solid rgba(255,255,255,.10);
-
-  background:
-    rgba(8,8,8,.75);
-}
-
-.system-row{
-  display:flex;
-
-  align-items:center;
-
-  justify-content:space-between;
-
-  gap:10px;
-
-  padding:
-    10px
-    0;
-
-  border-bottom:
-    1px solid rgba(255,255,255,.06);
-}
-
-.system-row:last-child{
-  border-bottom:none;
-}
-
-.system-label{
-  color:#888;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.system-value{
-  text-align:right;
-
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.system-value.online{
-  color:#67dcff;
-}
-
-.system-value.admin{
-  color:#ff751c;
-}
-
-
-/* =========================
-   NAVIGATION
-========================= */
-
-.nav-grid{
-  display:grid;
-
-  grid-template-columns:
-    repeat(2,1fr);
-
-  gap:8px;
-
-  margin-top:20px;
-}
-
-.nav-button{
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  min-height:48px;
-
-  padding:
-    12px
-    8px;
-
-  text-align:center;
-
-  text-decoration:none;
-
-  color:#fff;
-
-  border:
-    1px solid #59d9ff;
-
-  border-radius:11px;
-
-  font-size:9px;
-  font-weight:900;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,160,220,.10),
-      rgba(255,90,0,.10)
-    );
-}
-
-
-/* =========================
-   LOADING
-========================= */
-
-.loading{
-  padding:
-    30px
-    20px;
-
-  text-align:center;
-
-  color:#777;
-
-  font-size:11px;
-}
-
-
-/* =========================
-   MOBILE
-========================= */
-
-@media(max-width:520px){
-
-  .stats{
-    grid-template-columns:
-      repeat(2,1fr);
-  }
-
-  .action-grid{
-    grid-template-columns:
-      1fr;
-  }
-
-}
-
-
-/* ADMIN DASHBOARD 2026 — RESPONSIVE CONTROL CENTRE */
-:root{--admin-ice:#67dcff;--admin-fire:#ff751c;--admin-surface:#09121a}
-body{background:radial-gradient(ellipse at 7% 8%,#06344b 0,transparent 36%),radial-gradient(ellipse at 95% 25%,#351606 0,transparent 40%),#04090e;color:#f2f8fc}
-.header{max-width:1240px;margin:0 auto;padding:30px 24px 18px}
-.logo{width:76px;height:76px;filter:drop-shadow(0 0 18px #23c8ff44)}
-.brand{letter-spacing:3px;font-size:11px}
-.title{font-size:clamp(29px,4.2vw,52px);letter-spacing:1px;margin-top:12px}
-.subtitle{font-size:clamp(12px,1.1vw,15px);color:#b4c8d2;max-width:680px;margin:10px auto 0}
-.line{max-width:840px;margin-top:20px}
-.admin-dashboard-banner{max-width:1050px;margin-top:22px;border-radius:20px;border:1px solid #67dcff55;box-shadow:0 16px 60px #0009,0 0 36px #00bfff12}
-.content{max-width:1240px;padding:12px 24px 90px}
-.status{font-size:12px;margin-bottom:18px}
-.admin-bar{padding:19px 23px;border-radius:16px;border:1px solid #ff8c3d66;background:linear-gradient(100deg,#082534,#101016 52%,#2d1408);box-shadow:0 12px 32px #0007;margin-bottom:24px}
-.admin-name{font-size:14px}.admin-label{font-size:11px;letter-spacing:1.5px}
-.section-title{font-size:clamp(16px,2vw,22px);margin:26px 0 14px;letter-spacing:1.4px}
-.admin-jump-nav{display:flex;flex-wrap:wrap;gap:9px;padding:15px;margin-bottom:22px;border-radius:16px;border:1px solid #67dcff36;background:linear-gradient(105deg,#071b27,#101015 58%,#241209)}
-.admin-jump-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 14px;color:#e8f7ff;text-decoration:none;border:1px solid #67dcff50;border-radius:9px;background:#0b1d28;font-size:12px;font-weight:800;transition:background .15s,border-color .15s}
-.admin-jump-nav a:hover{background:#12384b;border-color:var(--admin-ice)}
-.control-section{scroll-margin-top:18px;margin-top:20px;padding:24px;border-radius:19px;border:1px solid #67dcff2b;background:linear-gradient(125deg,#0b1d27 0%,#090d13 55%,#20130d 100%);box-shadow:0 10px 34px #0006;position:relative;overflow:hidden}
-.control-section::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--admin-ice),var(--admin-fire));opacity:.85}
-.control-section.notifications{background:linear-gradient(115deg,#10222b,#100e10 60%,#27160d)}
-.control-section.system{background:linear-gradient(115deg,#0b1922,#0c0d11)}
-.control-section-header{margin-bottom:19px}
-.control-section-title{font-size:clamp(14px,1.4vw,18px);letter-spacing:.5px;line-height:1.4}
-.control-section-icon{width:43px;height:43px;border-radius:12px;font-size:21px;background:#67dcff14}
-.control-section-subtitle{font-size:12px;color:#a8bdc9;line-height:1.55;margin-top:6px}
-.control-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.control-card{min-width:0;min-height:144px;padding:24px 18px 19px;border:1px solid #67dcff29;border-radius:13px;background:linear-gradient(135deg,#0b1b26,#0a0d12 72%,#20140f);box-shadow:inset 0 1px #ffffff0b;justify-content:flex-start}
-.control-card::after{content:"↗";position:absolute;right:17px;bottom:13px;color:#67dcff99;font-size:18px}
-.control-card:hover{transform:translateY(-3px);border-color:#67dcff9c;background:linear-gradient(135deg,#0e2c3d,#0d121a 65%,#2b180e);box-shadow:0 8px 26px #0008}
-.control-card-name{padding-right:70px;font-size:clamp(12px,1vw,14px);line-height:1.4;overflow-wrap:anywhere}
-.control-card-description{font-size:11px;line-height:1.65;color:#a5b5c0;margin-top:10px;padding-right:8px}
-.control-card-badge{font-size:9px;max-width:50%;overflow-wrap:anywhere;line-height:1.25;padding:5px 9px;top:13px;right:13px}
-.control-section.mrs-wolfie{border-color:#ff4faf55;background:linear-gradient(110deg,#102330,#100f18 55%,#2c1124)}
-.control-section.mrs-wolfie::before{background:linear-gradient(#00bfff,#ff4faf)}
-.control-section.mrs-wolfie .control-card{background:linear-gradient(115deg,#09212c,#12101a 60%,#281322)}
-.nav-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.nav-button{font-size:12px;min-height:52px;border-color:#67dcff88}
-.action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.action-card{min-height:135px}
-.action-name{font-size:13px}.action-description{font-size:11px;color:#b1c0ca}
-.system-panel{border-radius:15px;padding:20px;background:#091722}
-.system-label,.system-value{font-size:11px}
-a:focus-visible{outline:3px solid var(--admin-ice);outline-offset:3px}
-@media(max-width:950px){.control-grid,.action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding-inline:20px}}
-@media(max-width:620px){.header{padding:24px 15px 10px}.content{padding:12px 14px 65px}.admin-dashboard-banner{border-radius:12px}.control-section{padding:17px;margin-top:15px}.control-grid,.action-grid{grid-template-columns:1fr}.control-card{min-height:112px;padding:18px 16px}.control-card-name{font-size:13px}.control-card-description{font-size:11px}.admin-jump-nav{gap:7px;padding:12px}.admin-jump-nav a{font-size:11px;flex:1 1 auto}.admin-bar{padding:15px}.admin-label{font-size:9px}.nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.control-card,.admin-jump-nav a{transition:none}.control-card:hover{transform:none}}
-
-/* Consistent Team Wolfpack page navigation */body{padding-top:64px}.tw-admin-nav-bar{position:fixed;z-index:1500;top:0;left:0;right:0;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#03090eef;border-bottom:1px solid #67dcff55;box-shadow:0 6px 24px #000a}.tw-admin-nav-bar>a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-size:12px;font-weight:900;letter-spacing:1.3px}.tw-admin-nav-bar img{width:30px;height:30px;border-radius:6px}.tw-admin-nav-bar>span{color:#67dcff;font-size:10px;font-weight:800;letter-spacing:1px}.tw-admin-nav-bar button,.tw-admin-menu-head button{cursor:pointer;border:1px solid #67dcff77;border-radius:9px;background:#082334;color:#67dcff;font-size:22px;padding:6px 12px}.tw-admin-menu-backdrop{position:fixed;inset:0;z-index:1600;background:#000b}.tw-admin-menu-backdrop[hidden]{display:none}.tw-admin-menu{position:fixed;z-index:1601;inset:0 auto 0 0;width:min(400px,90vw);padding:24px 17px;overflow-y:auto;background:linear-gradient(145deg,#061823,#080b0e 60%,#201007);border-right:1px solid #67dcff66;box-shadow:10px 0 40px #000c;transform:translateX(-105%);transition:transform .2s}.tw-admin-menu.open{transform:translateX(0)}.tw-admin-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.tw-admin-menu-head strong{letter-spacing:1.5px;font-size:14px}.tw-admin-menu-group{margin:19px 9px 8px;color:#80a5b7;letter-spacing:2px;font-size:10px;font-weight:900}.tw-admin-menu nav{display:grid;gap:5px}.tw-admin-menu nav a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:47px;padding:11px 13px;border-radius:10px;color:#f4f8ff;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.3px}.tw-admin-menu nav a:hover{background:#67dcff17}.tw-admin-menu nav a[aria-current]{color:#ff9b54;border:1px solid #ff751c55;background:#ff751c15}.tw-admin-menu nav a span{color:#7b96a5}.tw-admin-nav-bar button:focus-visible,.tw-admin-menu a:focus-visible,.tw-admin-menu button:focus-visible{outline:3px solid #67dcff;outline-offset:3px}@media(max-width:520px){.tw-admin-nav-bar>span{display:none}}.admin-tool-search{padding:16px;margin:16px 0 12px;border:1px solid #67dcff45;border-radius:14px;background:linear-gradient(125deg,#0c202b,#18120e)}
-.admin-tool-search label{display:block;color:#a5e8ff;font-size:12px;font-weight:900;letter-spacing:.7px;margin-bottom:9px}
-.admin-tool-search-row{display:flex;flex-wrap:wrap;gap:8px}.admin-tool-search input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;padding:10px;border:1px solid #4e91a9;border-radius:9px;background:#091923;color:white;font:inherit;font-size:16px}
-.admin-tool-search button{min-height:44px;padding:10px 14px;border:1px solid #46869c;border-radius:9px;background:#123043;color:#dff7ff;font-weight:800;cursor:pointer}.admin-tool-search p{color:#b8d9e7;font-size:12px;margin:10px 0 0}
-.admin-tool-search :focus-visible,.admin-jump-nav a:focus-visible{outline:3px solid #a8edff;outline-offset:2px}.admin-jump-nav a{min-height:44px}
-#dashboard .control-section[hidden],#dashboard .control-card[hidden]{display:none!important}
-.control-section{scroll-margin-top:84px}.control-card-name,.control-card-description,.control-section-title{overflow-wrap:anywhere;min-width:0}
-.control-card:focus-visible,.tw-admin-menu a:focus-visible,.tw-admin-nav-bar button:focus-visible,.tw-admin-menu-head button:focus-visible{outline:3px solid #a8edff;outline-offset:3px}
-.tw-admin-nav-bar button,.tw-admin-menu-head button{min-width:44px;min-height:44px}.tw-admin-menu a{min-height:44px}
-@media(max-width:380px){.tw-admin-nav-bar{gap:8px;padding-inline:10px}.tw-admin-nav-bar>a{letter-spacing:.5px;font-size:11px}.tw-admin-nav-bar>span{font-size:8px;letter-spacing:.2px}}
 @media(prefers-reduced-motion:reduce){.tw-admin-menu{transition:none}}
-.admin-partnership-notice{margin:0 0 16px;padding:15px;border:1px solid #b87942;border-radius:12px;background:#251b13;color:#f5dcc2;overflow-wrap:anywhere}.admin-partnership-notice strong{font-size:13px;color:#ffbd86}.admin-partnership-notice p{font-size:12px;line-height:1.6;margin:8px 0 12px}.admin-partnership-notice nav{display:flex;flex-wrap:wrap;gap:8px}.admin-partnership-notice a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #4e889d;border-radius:8px;background:#102d39;color:#e8faff;font-weight:800;font-size:11px;text-decoration:none;text-align:center}.admin-partnership-notice a:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}@media(max-width:560px){.admin-partnership-notice nav a{width:100%}}
-
-.wolfie-admin-guide{margin:0 0 16px;padding:15px;border:1px solid #ff4faf55;border-radius:12px;background:#141d2b;color:#f0f5fa;overflow-wrap:anywhere}.wolfie-admin-guide strong{font-size:13px;color:#ff9ed1}.wolfie-admin-guide p{font-size:12px;line-height:1.65;margin:8px 0 12px;color:#d4e2eb}.wolfie-admin-guide nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.wolfie-admin-guide nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px;box-sizing:border-box;border:1px solid #67dcff66;border-radius:8px;background:#102936;color:#fff;text-align:center;font-size:11px;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
-
-.admin-session-panel{margin:0 0 15px;padding:14px;border:1px solid #31596f;border-radius:12px;background:#10202c;overflow-wrap:anywhere}.admin-session-panel strong{font-size:12px;color:#a6e7ff}.admin-session-panel p{font-size:12px;color:#dcebf3;margin:7px 0}.admin-session-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-session-actions button{flex:1 1 130px;min-height:44px;padding:9px;border:1px solid #67dcff88;border-radius:8px;background:#142b39;color:#fff;font-weight:800;cursor:pointer}.admin-session-actions button:focus-visible{outline:3px solid #ff9ed1;outline-offset:3px}#retryAdminSession[hidden]{display:none!important}
-
-/* POST-LAUNCH UI READABILITY START */
-.nav-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
-
-.tw-admin-nav-bar>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4}
+.tw-admin-nav-bar>a,.tw-admin-nav-bar button,.tw-admin-menu-head button,.tw-admin-menu nav a{min-height:44px}
+.tw-admin-nav-bar>a{display:inline-flex}
+@media(max-width:380px){.tw-admin-nav-bar{gap:8px;padding-inline:10px}.tw-admin-nav-bar>a{font-size:11px}}
 </style>
 
 </head>
@@ -1177,936 +122,310 @@ a:focus-visible{outline:3px solid var(--admin-ice);outline-offset:3px}
 <div class="tw-admin-nav-bar"><button type="button" id="twAdminMenuOpen" aria-controls="twAdminMenu" aria-expanded="false" aria-label="Open Team Wolfpack menu">☰</button><a href="home.html"><img src="icon-192.png" alt=""> TEAM WOLFPACK</a><span>ADMIN CONTROL CENTRE</span></div><div id="twAdminMenuBackdrop" class="tw-admin-menu-backdrop" hidden></div><aside id="twAdminMenu" class="tw-admin-menu" role="dialog" aria-modal="true" aria-label="Team Wolfpack navigation" aria-hidden="true" inert><div class="tw-admin-menu-head"><strong>TEAM WOLFPACK</strong><button type="button" id="twAdminMenuClose" aria-label="Close menu">×</button></div><div class="tw-admin-menu-group">MAIN</div><nav><a href="home.html">⌂ HOME <span>›</span></a><a href="fights.html">♜ FIGHTS <span>›</span></a><a href="updates.html">● LIVE UPDATES <span>›</span></a><a href="live.html">🔴 WOLFPACK LIVE <span>›</span></a><a href="pack.html">◆ MEET THE PACK <span>›</span></a><a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">♥ MRS WOLFIE APP <span>›</span></a></nav><div class="tw-admin-menu-group">EXPLORE</div><nav><a href="sponsors.html">★ SPONSORS &amp; PARTNERS <span>›</span></a><a href="sponsorship-apply.html">✎ SPONSORSHIP ENQUIRY FORM <span>›</span></a><a href="gallery.html">▣ GALLERY <span>›</span></a><a href="merch.html">◇ MERCH <span>›</span></a><a href="contact.html">✉ CONTACT <span>›</span></a><a href="socials.html">◎ SOCIALS <span>›</span></a><a href="about.html">ⓘ ABOUT <span>›</span></a><a href="supporter-account.html">♟ MY PROFILE / SIGN IN <span>›</span></a></nav><div class="tw-admin-menu-group">ADMIN</div><nav><a href="admin-dashboard.html" aria-current="page">⚙ ADMIN DASHBOARD <span>›</span></a></nav></aside>
 
 
-<header class="header">
 
-<a href="home.html">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-</a>
-
-<div class="brand">
-TEAM WOLFPACK
+<main class="content"><header><h1><img alt="Team Wolfpack admin dashboard" src="admin-dashboard-banner.jpeg"/></h1><section aria-label="Administrator session" class="admin-session-panel"><div class="admin-bar" id="adminBar">
+<div class="admin-name">
+<span id="adminName"></span>
+<span class="admin-badge">Administrator</span>
 </div>
 
-<h1 class="title">
-
-<span class="ice">
-ADMIN
-</span>
-
-<span class="fire">
-DASHBOARD
-</span>
-
-</h1>
-
-<p class="subtitle">
-Team Wolfpack administration, moderation and live updates control centre.
-</p>
-
-<div class="line"></div>
-
-<!-- ADMIN DASHBOARD BANNER -->
-
-<div class="admin-dashboard-banner">
-
-  <img
-    src="admin-dashboard-banner.jpeg"
-    alt="Team Wolfpack Admin Dashboard"
-    loading="eager"
-  >
-
-</div>
-
-</header>
-
-
-<main class="content">
-
-
-<div
-  id="status"
-  class="status"
->
+</div><p id="adminSessionStatus" role="status">Checking your session…</p><div class="admin-session-actions"><button id="refreshAdminSession" type="button">Verify session</button><button id="signOutAdminSession" type="button">Sign out</button></div></section></header>
+<div class="status" id="status" role="status">
 CHECKING ADMIN ACCESS...
 </div>
-
-
 <!-- ACCESS DENIED -->
-
-<div
-  id="accessDenied"
-  class="access-denied"
->
-
-<div class="access-title">
-ADMIN ACCESS REQUIRED
-</div>
-
+<div class="access-denied" id="accessDenied">
+<div class="access-title">Administrator sign-in</div>
 <div class="access-text">
 <span id="adminAccessMessage">Please sign in using an authorised Team Wolfpack administrator account to access the Admin Dashboard.</span>
 </div>
-
 <div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="home.html"
->
+<a class="nav-button" href="home.html">
 HOME
 </a>
 <a class="nav-button" href="admin-login.html">ADMIN SIGN IN</a>
-<button class="nav-button" id="retryAdminSession" type="button" hidden>RETRY SESSION CHECK</button>
+<button class="nav-button" hidden="" id="retryAdminSession" type="button">RETRY SESSION CHECK</button>
 </div>
-
 </div>
-
-
 <!-- ADMIN BAR -->
 
-<div
-  id="adminBar"
-  class="admin-bar"
->
-
-<div class="admin-name">
-
-<span id="adminName"></span>
-
-<span class="admin-badge">
-ADMIN
-</span>
-
-</div>
-
-<div class="admin-label">
-CONTROL CENTRE
-</div>
-
-</div>
-
-
 <!-- DASHBOARD -->
+<div class="dashboard" id="dashboard"><div class="workspace"><nav aria-label="Filter tools" class="sections"><strong>Categories</strong><button aria-pressed="true" data-category="all" type="button">All tools<span>27</span></button><button aria-pressed="false" data-category="admin-notifications" type="button">Updates &amp; notifications<span>3</span></button><button aria-pressed="false" data-category="admin-wolfpack-app" type="button">Fights &amp; gallery<span>3</span></button><button aria-pressed="false" data-category="admin-merchandise" type="button">Merchandise<span>2</span></button><button aria-pressed="false" data-category="admin-tickets" type="button">Tickets<span>1</span></button><button aria-pressed="false" data-category="admin-profiles" type="button">Team profiles<span>3</span></button><button aria-pressed="false" data-category="admin-badges" type="button">Member badges<span>1</span></button><button aria-pressed="false" data-category="admin-community" type="button">Community<span>4</span></button><button aria-pressed="false" data-category="admin-sponsors" type="button">Sponsorship<span>5</span></button><button aria-pressed="false" data-category="admin-enquiries" type="button">Enquiries<span>1</span></button><button aria-pressed="false" data-category="admin-mrs-wolfie" type="button">Mrs Wolfie<span>4</span></button><label for="category">Category</label><select id="category"><option value="all">All tools (27)</option><option value="admin-notifications">Updates &amp; notifications (3)</option><option value="admin-wolfpack-app">Fights &amp; gallery (3)</option><option value="admin-merchandise">Merchandise (2)</option><option value="admin-tickets">Tickets (1)</option><option value="admin-profiles">Team profiles (3)</option><option value="admin-badges">Member badges (1)</option><option value="admin-community">Community (4)</option><option value="admin-sponsors">Sponsorship (5)</option><option value="admin-enquiries">Enquiries (1)</option><option value="admin-mrs-wolfie">Mrs Wolfie (4)</option></select></nav><div class="directory"><form class="admin-tool-search" id="adminToolSearchForm" role="search">
+<label for="adminToolSearch">Find a tool</label>
+<div class="admin-tool-search-row"><input id="adminToolSearch" maxlength="100" placeholder="Search fights, profiles, badges, enquiries…" type="search"/><button type="submit">Search</button><button id="clearAdminToolSearch" type="button">Clear</button></div>
+<p aria-live="polite" id="adminToolResults" role="status"></p>
+</form><section aria-labelledby="admin-notifications-title" class="control-section notifications" id="admin-notifications">
+<h2 class="control-section-title" id="admin-notifications-title">Updates &amp; notifications</h2>
+<div class="control-grid">
+<!-- NOTIFICATION MANAGER -->
+<a class="control-card" href="./admin-notifications.html?source=admin-dashboard&amp;v=2">
+<div class="control-card-name">Notifications</div>
+<div class="control-card-description">Send Team Wolfpack push notifications to registered devices.</div>
 
-<div
-  id="dashboard"
-  class="dashboard"
->
+<span aria-hidden="true">→</span></a>
+<!-- LIVE UPDATES -->
+<a class="control-card" href="admin-updates.html">
+<div class="control-card-name">Live updates</div>
+<div class="control-card-description">Create and manage news, results, fight updates and announcements.</div>
 
+<span aria-hidden="true">→</span></a>
+<!-- VIEW LIVE FEED -->
+<a class="control-card" href="updates.html">
+<div class="control-card-name">Public live feed</div>
+<div class="control-card-description">Preview the public Live Updates feed.</div>
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-wolfpack-app-title" class="control-section wolfpack" id="admin-wolfpack-app">
+<h2 class="control-section-title" id="admin-wolfpack-app-title">Fights &amp; gallery</h2>
+<div class="control-grid">
+<!-- FIGHT MANAGEMENT -->
+<a class="control-card" href="admin-fights.html">
+<div class="control-card-name">Fight management</div>
+<div class="control-card-description">Manage fights, opponents, dates, venues, tickets and results.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- FIGHTER STATUS MANAGER -->
+<a class="control-card" href="admin-fighter-status.html">
+<div class="control-card-name">Fighter status</div>
+<div class="control-card-description">Manage fighter statuses, upcoming announcements and The Hunt Continues promotional cards.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- GALLERY MANAGER -->
+<a class="control-card" href="admin-gallery.html">
+<div class="control-card-name">Gallery</div>
+<div class="control-card-description">Upload and manage Team Wolfpack gallery photos.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-merchandise-title" class="control-section wolfpack" id="admin-merchandise">
+<h2 class="control-section-title" id="admin-merchandise-title">Merchandise</h2>
+
+<div class="control-grid"><a class="control-card" href="merch.html"><div class="control-card-name">Public catalogue</div><div class="control-card-description">Preview the public collections, colour editions, personalisation and sizing enquiry planner.</div><span aria-hidden="true">→</span></a><a class="control-card" href="admin-contact.html"><div class="control-card-name">Merchandise enquiries</div><div class="control-card-description">Review clothing enquiries in the shared contact inbox.</div><span aria-hidden="true">→</span></a></div>
+<div class="admin-partnership-notice" role="note"><strong>Manual merchandise enquiries</strong><p>There is no live shop, stock system, order database or payment processing. Confirm garment sizes, supplier costs, artwork permission, delivery and final pricing directly with the customer before agreeing an order.</p></div></section><section aria-labelledby="admin-tickets-title" class="control-section wolfpack" id="admin-tickets">
+<h2 class="control-section-title" id="admin-tickets-title">Tickets</h2>
+<div class="control-grid">
+<!-- TICKET MANAGER -->
+<a class="control-card" href="admin-tickets.html">
+<div class="control-card-name">Ticket manager</div>
+<div class="control-card-description">Manage ticket prices, booking links, availability and ticket statuses for upcoming fights.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-profiles-title" class="control-section wolfpack" id="admin-profiles">
+<h2 class="control-section-title" id="admin-profiles-title">Team profiles</h2>
+<div class="control-grid">
+<!-- OFFICIAL TEAM ACCOUNT LINKING -->
+<a aria-label="Official team account linking" class="control-card" href="admin-team-account-links.html">
+<div class="control-card-name">Team account linking</div>
+<div class="control-card-description">Link registered accounts to official Meet the Pack profiles.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- TEAM MEMBER PROFILES -->
+<a class="control-card" href="admin-profiles.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Team member profiles</div>
+<div class="control-card-description">Manage team member names, photographs, roles and biographies.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- FIGHTER PROFILES -->
+<a class="control-card" href="admin-profiles.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Fighter profiles</div>
+<div class="control-card-description">Manage fighter information, photographs, team affiliations and profiles.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-badges-title" class="control-section wolfpack" id="admin-badges">
+<h2 class="control-section-title" id="admin-badges-title">Member badges</h2>
+<div class="control-grid">
+<!-- BADGE MANAGEMENT CARD -->
+<a aria-label="Open Badge Management" class="control-card" href="admin-badges.html">
+<div class="control-card-name">Badges &amp; achievements</div>
+<div class="control-card-description">Manage official team badges, achievements and featured member badges.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-community-title" class="control-section wolfpack" id="admin-community">
+<h2 class="control-section-title" id="admin-community-title">Community</h2>
+<div class="control-grid">
+<a aria-label="Registered supporters" class="control-card" href="admin-supporters.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Registered supporters</div>
+<div class="control-card-description">Member accounts, verification and registration details.</div>
+
+<span aria-hidden="true">→</span></a>
+<a aria-label="Comments management" class="control-card" href="admin-comments.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Comments</div>
+<div class="control-card-description">Review and moderate comments on Live Updates.</div>
+
+<span aria-hidden="true">→</span></a>
+<a aria-label="Likes and engagement" class="control-card" href="admin-engagement.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Likes &amp; engagement</div>
+<div class="control-card-description">Engagement totals for each Live Update.</div>
+
+<span aria-hidden="true">→</span></a>
+<a aria-label="Supporter activity" class="control-card" href="admin-supporter-activity.html" style="text-decoration:none;color:inherit;">
+<div class="control-card-name">Supporter activity</div>
+<div class="control-card-description">View each supporter's likes and comments on Live Updates.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-sponsors-title" class="control-section wolfpack" id="admin-sponsors">
+<h2 class="control-section-title" id="admin-sponsors-title">Sponsorship</h2>
+<!-- WOLFPACK PARTNERSHIP ADMIN START -->
+
+<!-- WOLFPACK PARTNERSHIP ADMIN END -->
+<div class="control-grid">
+<!-- MAIN SPONSORS -->
+<a class="control-card" href="admin-sponsors.html">
+<div class="control-card-name">Main sponsors</div>
+<div class="control-card-description">Manage main sponsor logos, company details, website links and sponsorship information.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- SPONSORSHIP APPLICATIONS -->
+<a class="control-card" href="admin-sponsorship-enquiries.html">
+<div class="control-card-name">Partnership applications</div>
+<div class="control-card-description">Review online applications in the 2027 sponsorship inbox and prepare agreement drafts for enquiries.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- 2027 PAYMENTS & RENEWALS -->
+<a class="control-card" href="admin-partnership-ledger.html"><div class="control-card-name">Partnership ledger</div><div class="control-card-description">Track 2027 agreements, payments, renewals, certificates and performance in the shared ledger.</div><span aria-hidden="true">→</span></a>
+<a class="control-card" href="admin-partnership-recognition.html"><div class="control-card-name">Partnership recognition</div><div class="control-card-description">Prepare private certificate drafts and package badge recognition proposals. No automatic awards.</div><span aria-hidden="true">→</span></a>
+<!-- SUPPORTERS -->
+<a class="control-card" href="admin-sponsors.html#supporters">
+<div class="control-card-name">Supporter listings</div>
+<div class="control-card-description">Add, edit and organise supporter logos, business information and website links.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+<div class="admin-partnership-notice" role="note"><strong>2027 partnerships</strong><p>Use the applications inbox for online enquiries. Verify payments independently before recording them in the ledger. No money moves here.</p><nav aria-label="Partnership public previews"><a href="sponsors.html">Public sponsor showcase ↗</a><a href="sponsorship-application.html">Compare packages ↗</a><a href="sponsorship-apply.html">Manual enquiry page ↗</a></nav></div></section><section aria-labelledby="admin-enquiries-title" class="control-section wolfpack" id="admin-enquiries">
+<h2 class="control-section-title" id="admin-enquiries-title">Enquiries</h2>
+<div class="control-grid">
+<!-- CONTACT ENQUIRIES MANAGER -->
+<a class="control-card" href="admin-contact.html">
+<div class="control-card-name">Contact enquiries</div>
+<div class="control-card-description">View and manage general enquiries, sponsorship requests, fight enquiries, ticket questions and messages from Team Wolfpack supporters.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+</section><section aria-labelledby="admin-mrs-wolfie-title" class="control-section mrs-wolfie" id="admin-mrs-wolfie">
+<h2 class="control-section-title" id="admin-mrs-wolfie-title">Mrs Wolfie</h2>
+
+<div class="control-grid">
+<!-- V46 dedicated published fight controls -->
+<a class="control-card" href="admin-mrs-wolfie-fights.html">
+<div class="control-card-name">Published fights</div>
+<div class="control-card-description">Manage upcoming and postponed fights across the homepage, Fight Centre and fighter profile.</div>
+
+<span aria-hidden="true">→</span></a>
+<a class="control-card" href="admin-mrs-wolfie-updates.html">
+<div class="control-card-name">App updates</div>
+<div class="control-card-description">Manage dedicated app news and announcements. Publishing an update does not automatically send a notification.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- MRS WOLFIE CONTROL -->
+<a class="control-card" href="admin-mrs-wolfie.html">
+<div class="control-card-name">Mrs Wolfie control</div>
+<div class="control-card-description">Manage Mrs Wolfie fights, results and app updates.</div>
+
+<span aria-hidden="true">→</span></a>
+<!-- MRS WOLFIE TEAM MEMBER PROFILES -->
+<a class="control-card" href="admin-mrs-wolfie-profiles.html">
+<div class="control-card-name">Team profiles</div>
+<div class="control-card-description">Independently edit Mrs Wolfie team member profiles, photographs, banners and biographies.</div>
+
+<span aria-hidden="true">→</span></a>
+</div>
+<div class="wolfie-admin-guide" role="note">
+<strong>Team Wolfie • management guide</strong>
+<p>Use Mrs Wolfie Published Fights for upcoming and postponed fight announcements. Use Team Wolfpack Fight Management for existing historical results. The Team Wolfpack public fighter profile and dedicated Mrs Wolfie team member profiles are separate editors.</p>
+<nav aria-label="Team Wolfie related management tools">
+<a href="admin-profiles.html">Public fighter profile editor</a>
+<a href="admin-fights.html">Historical results</a>
+<a href="admin-fighter-status.html">Fighter status</a>
+<a href="#admin-sponsors">Sponsor &amp; supporter tools</a>
+<a href="#admin-notifications">Announcements &amp; notifications</a>
+<a href="mrs-wolfie.html">View public fighter profile</a>
+<a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" rel="noopener noreferrer" target="_blank">View dedicated app (new tab) ↗</a>
+</nav>
+<p>Each management tool retains its existing administrator checks. No notification is sent by opening these links.</p>
+</div></section></div></div>
 <!-- =========================================
      ADMIN CONTROL CENTRE
 ========================================= -->
 
-<div class="section-title">
 
-  <span class="ice">
-    ADMIN
-  </span>
 
-  <span class="fire">
-    CONTROL CENTRE
-  </span>
-
-</div>
-
-<section class="admin-session-panel" aria-label="Administrator session"><strong>ADMINISTRATOR SESSION</strong><p id="adminSessionStatus" role="status">Checking your session…</p><div class="admin-session-actions"><button type="button" id="refreshAdminSession">VERIFY SESSION</button><button type="button" id="signOutAdminSession">SIGN OUT</button></div></section>
-<form id="adminToolSearchForm" class="admin-tool-search" role="search">
-  <label for="adminToolSearch">FIND A MANAGEMENT TOOL</label>
-  <div class="admin-tool-search-row"><input id="adminToolSearch" type="search" maxlength="100" placeholder="Search fights, profiles, badges, enquiries…"><button type="submit">SEARCH</button><button type="button" id="clearAdminToolSearch">CLEAR</button></div>
-  <p id="adminToolResults" role="status" aria-live="polite"></p>
-</form>
-<nav class="admin-jump-nav" aria-label="Admin dashboard sections"><a href="#admin-notifications">Updates</a><a href="#admin-wolfpack-app">App</a><a href="#admin-tickets">Tickets</a><a href="#admin-merchandise">Merchandise</a><a href="#admin-profiles">Profiles</a><a href="#admin-badges">Badges</a><a href="#admin-community">Community</a><a href="#admin-sponsors">Sponsors</a><a href="#admin-enquiries">Enquiries</a><a href="#admin-mrs-wolfie">Mrs Wolfie</a></nav>
 
 <!-- =========================================
      NOTIFICATIONS & UPDATES
 ========================================= -->
 
-<section id="admin-notifications" class="control-section notifications">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          🔔
-        </div>
-
-        NOTIFICATIONS & UPDATES
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Publish app updates and communicate with registered devices.
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="control-grid">
-
-
-    <!-- NOTIFICATION MANAGER -->
-
-    <a
-      class="control-card"
-      href="./admin-notifications.html?source=admin-dashboard&v=2"
-    >
-
-      <div class="control-card-name">
-        NOTIFICATION MANAGER
-      </div>
-
-      <div class="control-card-description">
-        Send Team Wolfpack push notifications to registered devices.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-
-    <!-- LIVE UPDATES -->
-
-    <a
-      class="control-card"
-      href="admin-updates.html"
-    >
-
-      <div class="control-card-name">
-        LIVE UPDATES
-      </div>
-
-      <div class="control-card-description">
-        Create and manage news, results, fight updates and announcements.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-
-    <!-- VIEW LIVE FEED -->
-
-    <a
-      class="control-card"
-      href="updates.html"
-    >
-
-      <div class="control-card-name">
-        VIEW LIVE FEED
-      </div>
-
-      <div class="control-card-description">
-        Preview the public Live Updates feed.
-      </div>
-
-    </a>
-
-
-  </div>
-
-</section>
-
-
-
 <!-- =========================================
      TEAM WOLFPACK APP
 ========================================= -->
 
-<section id="admin-wolfpack-app" class="control-section wolfpack">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          🐺
-        </div>
-
-        TEAM WOLFPACK APP
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage Team Wolfpack fights, media and app content.
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="control-grid">
-
-
-    <!-- FIGHT MANAGEMENT -->
-
-    <a
-      class="control-card"
-      href="admin-fights.html"
-    >
-
-      <div class="control-card-name">
-        FIGHT MANAGEMENT
-      </div>
-
-      <div class="control-card-description">
-        Manage fights, opponents, dates, venues, tickets and results.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-<!-- FIGHTER STATUS MANAGER -->
-
-<a
-  class="control-card"
-  href="admin-fighter-status.html"
->
-
-  <div class="control-card-name">
-    🐺 FIGHTER STATUS MANAGER
-  </div>
-
-  <div class="control-card-description">
-    Manage fighter statuses, upcoming announcements
-    and The Hunt Continues promotional cards.
-  </div>
-
-  <div class="control-card-badge live">
-    LIVE
-  </div>
-
-</a>
-    
-    <!-- GALLERY MANAGER -->
-
-    <a
-      class="control-card"
-      href="admin-gallery.html"
-    >
-
-      <div class="control-card-name">
-        GALLERY MANAGER
-      </div>
-
-      <div class="control-card-description">
-        Upload and manage Team Wolfpack gallery photos.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-
-  </div>
-
-</section>
-
 <!-- WOLFPACK MERCH ADMIN START -->
-<section id="admin-merchandise" class="control-section wolfpack">
-<div class="control-section-header"><div><div class="control-section-title"><div class="control-section-icon" aria-hidden="true">◇</div> MERCHANDISE &amp; TEAM CLOTHING</div><div class="control-section-subtitle">Review the public catalogue and manage existing contact enquiries manually.</div></div></div>
-<div class="admin-partnership-notice" role="note"><strong>MANUAL MERCHANDISE ENQUIRIES</strong><p>There is no live shop, stock system, order database or payment processing. Confirm garment sizes, supplier costs, artwork permission, delivery and final pricing directly with the customer before agreeing an order.</p></div>
-<div class="control-grid"><a class="control-card" href="merch.html"><div class="control-card-name">VIEW MERCHANDISE CATALOGUE</div><div class="control-card-description">Preview the public collections, colour editions, personalisation and sizing enquiry planner.</div><div class="control-card-badge">PUBLIC PREVIEW →</div></a><a class="control-card" href="admin-contact.html"><div class="control-card-name">MERCHANDISE ENQUIRY REVIEW</div><div class="control-card-description">Use the existing general Contact Enquiries Manager to review messages about clothing and merchandise. No separate order records are created.</div><div class="control-card-badge">EXISTING CONTACT MANAGER →</div></a></div>
-</section>
-<!-- WOLFPACK MERCH ADMIN END -->
 
+<!-- WOLFPACK MERCH ADMIN END -->
 <!-- =========================================
      TICKET MANAGEMENT
 ========================================= -->
-
-<section id="admin-tickets" class="control-section wolfpack">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          🎟️
-        </div>
-
-        TICKET MANAGEMENT
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage fight tickets, booking links and ticket availability.
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="control-grid">
-
-    <!-- TICKET MANAGER -->
-
-    <a
-      class="control-card"
-      href="admin-tickets.html"
-    >
-
-      <div class="control-card-name">
-        TICKET MANAGER
-      </div>
-
-      <div class="control-card-description">
-        Manage ticket prices, booking links,
-        availability and ticket statuses
-        for upcoming fights.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-  </div>
-
-</section>
 
 <!-- =========================================
      PROFILE MANAGEMENT
 ========================================= -->
 
-<section id="admin-profiles" class="control-section wolfpack">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          👥
-        </div>
-
-        PROFILE MANAGEMENT
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage Team Wolfpack members, fighters and profile information.
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="control-grid">
-
-    <!-- OFFICIAL TEAM ACCOUNT LINKING -->
-    <a href="admin-team-account-links.html" class="control-card" aria-label="Official team account linking">
-      <div class="control-card-name">🔗 OFFICIAL TEAM ACCOUNT LINKING</div>
-      <div class="control-card-description">Securely connect registered accounts to the seven official Meet the Pack identities.</div>
-      <div class="control-card-badge orange">NEW</div>
-    </a>
-
-    <!-- TEAM MEMBER PROFILES -->
-
-    <a
-      href="admin-profiles.html"
-      class="control-card"
-      style="text-decoration:none;color:inherit;"
-    >
-
-      <div class="control-card-name">
-        TEAM MEMBER PROFILES
-      </div>
-
-      <div class="control-card-description">
-        Manage team member names, photographs, roles and biographies.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-    <!-- FIGHTER PROFILES -->
-
-    <a
-      href="admin-profiles.html"
-      class="control-card"
-      style="text-decoration:none;color:inherit;"
-    >
-
-      <div class="control-card-name">
-        FIGHTER PROFILES
-      </div>
-
-      <div class="control-card-description">
-        Manage fighter information, photographs, team affiliations and profiles.
-      </div>
-
-      <div class="control-card-badge live">
-        LIVE
-      </div>
-
-    </a>
-
-  </div>
-
-</section>
-
 <!-- =========================================
      BADGE MANAGEMENT
 ========================================= -->
 
-<section id="admin-badges"
-  class="control-section wolfpack"
-  aria-labelledby="badgeManagementHeading"
->
-
-  <div class="control-section-header">
-    <div>
-
-      <div
-        class="control-section-title"
-        id="badgeManagementHeading"
-      >
-        <div
-          class="control-section-icon"
-          aria-hidden="true"
-        >
-          🏆
-        </div>
-
-        BADGE MANAGEMENT
-      </div>
-
-      <div class="control-section-subtitle">
-        Official team badges and achievement awards
-        for Wolfpack members.
-      </div>
-
-    </div>
-  </div>
-
-  <div class="control-grid">
-
-    <!-- BADGE MANAGEMENT CARD -->
-
-    <a
-      href="admin-badges.html"
-      class="control-card"
-      aria-label="Open Badge Management"
-    >
-
-      <div class="control-card-name">
-        🏆 MEMBER BADGES &amp; ACHIEVEMENTS
-      </div>
-
-      <div class="control-card-description">
-        Manage official team badges, achievements
-        and featured member badges.
-      </div>
-
-      <div class="control-card-badge live">
-        OPEN →
-      </div>
-
-    </a>
-
-
-
-  </div>
-
-</section>
 <!-- =========================================
      SUPPORTERS & COMMUNITY MANAGEMENT
 ========================================= -->
-
-<section id="admin-community" class="control-section wolfpack">
-  <div class="control-section-header">
-    <div>
-      <div class="control-section-title">
-        <div class="control-section-icon">👑</div>
-        SUPPORTERS &amp; COMMUNITY MANAGEMENT
-      </div>
-      <div class="control-section-subtitle">
-        Registered app members, community moderation and engagement insights.
-      </div>
-    </div>
-  </div>
-  <div class="control-grid">
-    <a href="admin-supporters.html" class="control-card" style="text-decoration:none;color:inherit;" aria-label="Registered supporters">
-      <div class="control-card-name">👥 REGISTERED SUPPORTERS</div>
-      <div class="control-card-description">Member accounts, verification and registration details.</div>
-      <div class="control-card-badge live">LIVE</div>
-    </a>
-    <a href="admin-comments.html" class="control-card" style="text-decoration:none;color:inherit;" aria-label="Comments management">
-      <div class="control-card-name">💬 COMMENTS MANAGEMENT</div>
-      <div class="control-card-description">Review and moderate comments on Live Updates.</div>
-      <div class="control-card-badge live">LIVE</div>
-    </a>
-    <a href="admin-engagement.html" class="control-card" style="text-decoration:none;color:inherit;" aria-label="Likes and engagement">
-      <div class="control-card-name">❤️ LIKES &amp; ENGAGEMENT</div>
-      <div class="control-card-description">Engagement totals for each Live Update.</div>
-      <div class="control-card-badge live">LIVE</div>
-    </a>
-    <a href="admin-supporter-activity.html" class="control-card" style="text-decoration:none;color:inherit;" aria-label="Supporter activity">
-      <div class="control-card-name">📊 SUPPORTER ACTIVITY</div>
-      <div class="control-card-description">View each supporter's likes and comments on Live Updates.</div>
-      <div class="control-card-badge live">LIVE</div>
-    </a>
-  </div>
-</section>
 
 <!-- =========================================
      SPONSOR MANAGEMENT
 ========================================= -->
 
-<section id="admin-sponsors" class="control-section wolfpack">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          🤝
-        </div>
-
-        SPONSOR &amp; PARTNERSHIP MANAGEMENT
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage existing sponsor listings and prepare 2027 partnership records manually.
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- WOLFPACK PARTNERSHIP ADMIN START -->
-  <div class="admin-partnership-notice" role="note"><strong>2027 PARTNERSHIP • MANUAL PREPARATION</strong><p>Online applications, automated payments, renewals and badge awards are not enabled. Use existing sponsor management for public listings, or the preparation tools for private drafts and local records.</p><nav aria-label="Partnership public previews"><a href="sponsors.html">PUBLIC SPONSOR SHOWCASE ↗</a><a href="sponsorship-application.html">COMPARE PACKAGES ↗</a><a href="sponsorship-apply.html">MANUAL ENQUIRY PAGE ↗</a></nav></div>
-  <!-- WOLFPACK PARTNERSHIP ADMIN END -->
-  <div class="control-grid">
-
-    <!-- MAIN SPONSORS -->
-
-    <a
-      href="admin-sponsors.html"
-      class="control-card"
-    >
-
-      <div class="control-card-name">
-        🏆 MAIN SPONSORS
-      </div>
-
-      <div class="control-card-description">
-        Manage main sponsor logos, company details,
-        website links and sponsorship information.
-      </div>
-
-      <div class="control-card-badge">
-        OPEN MANAGEMENT →
-      </div>
-
-    </a>
-
-    <!-- SPONSORSHIP APPLICATIONS -->
-
-    <a href="admin-sponsorship-enquiries.html" class="control-card">
-      <div class="control-card-name">📋 2027 PARTNERSHIP MANAGEMENT</div>
-      <div class="control-card-description">
-        Review existing enquiry records and prepare private agreement drafts. New online applications remain closed.
-      </div>
-      <div class="control-card-badge">MANUAL PREPARATION →</div>
-    </a>
-
-   <!-- 2027 PAYMENTS & RENEWALS -->
-<a href="admin-partnership-ledger.html" class="control-card"><div class="control-card-name">💷 2027 PAYMENTS &amp; RENEWALS</div><div class="control-card-description">Manually record contributions, review outstanding balances and renewal dates. Private local ledger only; no payments or reminders are sent.</div><div class="control-card-badge">OPEN LEDGER →</div></a>
-<a href="admin-partnership-recognition.html" class="control-card"><div class="control-card-name">🏅 2027 PARTNERSHIP RECOGNITION</div><div class="control-card-description">Prepare private certificate drafts and package badge recognition proposals. No automatic awards.</div><div class="control-card-badge">OPEN PREPARATION →</div></a>
-<!-- SUPPORTERS -->
-
-<a
-  href="admin-sponsors.html#supporters"
-  class="control-card"
->
-
-      <div class="control-card-name">
-        🤝 SUPPORTERS
-      </div>
-
-      <div class="control-card-description">
-        Add, edit and organise supporter logos,
-        business information and website links.
-      </div>
-
-      <div class="control-card-badge">
-        OPEN MANAGEMENT →
-      </div>
-
-    </a>
-
-  </div>
-
-</section>
-
 <!-- =========================================
      CONTACT ENQUIRIES MANAGEMENT
 ========================================= -->
 
-<section id="admin-enquiries" class="control-section wolfpack">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          📩
-        </div>
-
-        CONTACT ENQUIRIES
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage Team Wolfpack messages, enquiries
-        and contact form submissions.
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="control-grid">
-
-    <!-- CONTACT ENQUIRIES MANAGER -->
-
-    <a
-      href="admin-contact.html"
-      class="control-card"
-    >
-
-      <div class="control-card-name">
-        📬 CONTACT ENQUIRIES MANAGER
-      </div>
-
-      <div class="control-card-description">
-        View and manage general enquiries,
-        sponsorship requests, fight enquiries,
-        ticket questions and messages from
-        Team Wolfpack supporters.
-      </div>
-
-      <div class="control-card-badge">
-        OPEN MANAGEMENT →
-      </div>
-
-    </a>
-
-  </div>
-
-</section>
-  
 <!-- =========================================
      MRS WOLFIE APP
 ========================================= -->
 
-<section id="admin-mrs-wolfie" class="control-section mrs-wolfie">
-
-  <div class="control-section-header">
-
-    <div>
-
-      <div class="control-section-title">
-
-        <div class="control-section-icon">
-          🩷
-        </div>
-
-        MRS WOLFIE APP
-
-      </div>
-
-      <div class="control-section-subtitle">
-        Manage Team Wolfie and Mrs Wolfie across the dedicated app and Team Wolfpack.
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="wolfie-admin-guide" role="note">
-    <strong>TEAM WOLFIE • MANAGEMENT GUIDE</strong>
-    <p>Use Mrs Wolfie Published Fights for upcoming and postponed fight announcements. Use Team Wolfpack Fight Management for existing historical results. The Team Wolfpack public fighter profile and dedicated Mrs Wolfie team member profiles are separate editors.</p>
-    <nav aria-label="Team Wolfie related management tools">
-      <a href="admin-profiles.html">PUBLIC FIGHTER PROFILE EDITOR</a>
-      <a href="admin-fights.html">HISTORICAL RESULTS</a>
-      <a href="admin-fighter-status.html">FIGHTER STATUS</a>
-      <a href="#admin-sponsors">SPONSOR &amp; SUPPORTER TOOLS</a>
-      <a href="#admin-notifications">ANNOUNCEMENTS &amp; NOTIFICATIONS</a>
-      <a href="mrs-wolfie.html">VIEW PUBLIC FIGHTER PROFILE</a>
-      <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">VIEW DEDICATED APP (NEW TAB) ↗</a>
-    </nav>
-    <p>Each management tool retains its existing administrator checks. No notification is sent by opening these links.</p>
-  </div>
-
-  <div class="control-grid">
-
-
-    <!-- V46 dedicated published fight controls -->
-    <a class="control-card" href="admin-mrs-wolfie-fights.html">
-      <div class="control-card-name">MRS WOLFIE PUBLISHED FIGHTS</div>
-      <div class="control-card-description">Manage announced and postponed fights from the shared Firestore source used by the homepage, Fight Centre and V46 fighter profile.</div>
-      <div class="control-card-badge pink">MANAGE →</div>
-    </a>
-    <a class="control-card" href="admin-mrs-wolfie-updates.html">
-      <div class="control-card-name">MRS WOLFIE APP UPDATES</div>
-      <div class="control-card-description">Manage dedicated app news and announcements. Publishing an update does not automatically send a notification.</div>
-      <div class="control-card-badge pink">MANAGE →</div>
-    </a>
-    <!-- MRS WOLFIE CONTROL -->
-
-    <a
-      class="control-card"
-      href="admin-mrs-wolfie.html"
-    >
-
-      <div class="control-card-name">
-        MRS WOLFIE CONTROL
-      </div>
-
-      <div class="control-card-description">
-        Manage Mrs Wolfie fights, results and app updates.
-      </div>
-
-      <div class="control-card-badge pink">
-        LIVE
-      </div>
-
-    </a>
-
-    <!-- MRS WOLFIE TEAM MEMBER PROFILES -->
-    <a class="control-card" href="admin-mrs-wolfie-profiles.html">
-      <div class="control-card-name">
-        🩷 TEAM MEMBERS PROFILES
-      </div>
-      <div class="control-card-description">
-        Independently edit Mrs Wolfie team member profiles, photographs, banners and biographies.
-      </div>
-      <div class="control-card-badge pink">
-        NEW
-      </div>
-    </a>
-
-  </div>
-
-</section>
-
-
 <!-- SYSTEM -->
-
-<div class="section-title">
-
-<span class="ice">
-SYSTEM
-</span>
-
-<span class="fire">
-STATUS
-</span>
-
-</div>
-
-
+<div class="section-title">System status</div>
 <div class="system-panel">
-
-
 <div class="system-row">
-
 <div class="system-label">
 FIREBASE
 </div>
-
-<div
-  id="firebaseStatus"
-  class="system-value online"
->
+<div class="system-value online" id="firebaseStatus">
 CONNECTED
 </div>
-
 </div>
-
-
 <div class="system-row">
-
 <div class="system-label">
 ADMIN ACCOUNT
 </div>
-
-<div
-  id="systemAdmin"
-  class="system-value admin"
->
+<div class="system-value admin" id="systemAdmin">
 -
 </div>
-
 </div>
-
 <div class="system-row">
-
 <div class="system-label">
 LIVE UPDATES
 </div>
-
-<div id="liveUpdatesStatus" class="system-value">CHECKING...</div>
-
+<div class="system-value" id="liveUpdatesStatus">CHECKING...</div>
 </div>
-
-
 </div>
-
-
 <div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="home.html"
->
+<a class="nav-button" href="home.html">
 HOME
 </a>
-
+<a class="nav-button" href="#adminToolSearchForm">Back to tools ↑</a></div>
 </div>
-
-
-</div>
-
-
 </main>
-
 
 <script type="module">
 
@@ -2421,6 +740,29 @@ if(
  const dashboard=document.getElementById("dashboard"),form=document.getElementById("adminToolSearchForm"),input=document.getElementById("adminToolSearch"),status=document.getElementById("adminToolResults");
  const sections=[...dashboard.querySelectorAll(".control-section")].filter(s=>s.querySelector(".control-card"));
  const cards=sections.flatMap(s=>[...s.querySelectorAll(".control-card")]);
+ const picker=document.getElementById("category");
+ const filters=[...dashboard.querySelectorAll("[data-category]")];
+ let category="all";
+ function choose(value){
+  category=picker.value=value;
+  input.placeholder=value==="all"?"Search fights, profiles, badges, enquiries…":"Search this category…";
+  filters.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.category===value)));
+  input.value="";
+  applySearch();
+ }
+ function jump(){
+  const target=sections.find(section=>location.hash==="#"+section.id);
+  if(target){choose(target.id);target.scrollIntoView({block:"start"})}
+ }
+ filters.forEach(button=>button.addEventListener("click",()=>{
+  choose(button.dataset.category);
+  form.scrollIntoView({block:"start"});
+ }));
+ picker.addEventListener("change",()=>choose(picker.value));
+ dashboard.querySelectorAll('a[href^="#admin-"]').forEach(link=>link.addEventListener("click",()=>choose(link.hash.slice(1))));
+ window.addEventListener("hashchange",jump);
+ new MutationObserver(()=>{if(dashboard.classList.contains("show"))jump()}).observe(dashboard,{attributes:true,attributeFilter:["class"]});
+ input.addEventListener("input",applySearch);
  function applySearch(){
   const terms=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown=0;
@@ -2429,15 +771,15 @@ if(
    const heading=section.querySelector(".control-section-title")?.textContent||"";
    for(const card of section.querySelectorAll(".control-card")){
     const haystack=(heading+" "+card.textContent).toLowerCase().replace(/\s+/g," ");
-    const match=terms.every(t=>haystack.includes(t));card.hidden=!match;if(match){count++;shown++}
+    const match=(category==="all"||category===section.id)&&terms.every(t=>haystack.includes(t));card.hidden=!match;if(match){count++;shown++}
    }
    section.hidden=count===0;
   }
   status.textContent=shown+" of "+cards.length+" tools shown"+(shown?"":". Try another search or clear the filter.");
  }
  form.addEventListener("submit",event=>{event.preventDefault();applySearch()});
- document.getElementById("clearAdminToolSearch").addEventListener("click",()=>{input.value="";applySearch();input.focus()});
- for(const link of dashboard.querySelectorAll(".admin-jump-nav a"))link.addEventListener("click",()=>{input.value="";applySearch()});
+ document.getElementById("clearAdminToolSearch").addEventListener("click",()=>{choose("all");input.focus()});
+
  applySearch();
 })();
 // WOLFPACK ADMIN TOOL SEARCH END
@@ -2445,3 +787,4 @@ if(
 </body>
 
 </html>
+
