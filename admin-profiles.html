@@ -15,1098 +15,113 @@
 <title>Profile Manager | Team Wolfpack</title>
 
 <style>
-
-/* =========================================
-   GLOBAL
-========================================= */
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body{
-  min-height:100vh;
-  background:#050505;
-  color:#ffffff;
-  font-family:Arial,Helvetica,sans-serif;
-}
-
-/* =========================================
-   HEADER
-========================================= */
-
-.admin-header{
-  padding:25px 16px;
-  text-align:center;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,191,255,.15),
-      #050505 50%,
-      rgba(255,90,0,.15)
-    );
-
-  border-bottom:1px solid rgba(255,255,255,.12);
-}
-
-.admin-header h1{
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.ice{
-  color:#00bfff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.admin-subtitle{
-  margin-top:10px;
-  color:#aaaaaa;
-  font-size:11px;
-  letter-spacing:1px;
-}
-
-/* =========================================
-   MAIN CONTENT
-========================================= */
-
-.admin-container{
-  width:100%;
-  max-width:900px;
-  margin:0 auto;
-  padding:25px 15px 50px;
-}
-
-/* =========================================
-   SECTION
-========================================= */
-
-.admin-section{
-  margin-bottom:25px;
-  padding:22px 18px;
-
-  border-radius:16px;
-  border:1px solid rgba(0,191,255,.22);
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba(0,35,50,.55),
-      rgba(10,10,10,.95) 55%,
-      rgba(50,20,0,.35)
-    );
-}
-
-.section-title{
-  font-size:16px;
-  font-weight:900;
-  margin-bottom:12px;
-}
-
-.section-description{
-  color:#aaaaaa;
-  font-size:12px;
-  line-height:1.6;
-}
-
-/* =========================================
-   FIREBASE ADMIN ACCESS STATUS
-========================================= */
-
-.auth-status{
-  margin-bottom:22px;
-  padding:15px;
-
-  text-align:center;
-
-  border-radius:12px;
-
-  border:1px solid rgba(103,220,255,.25);
-
-  background:rgba(0,0,0,.65);
-
-  color:#aaaaaa;
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.auth-status.authorised{
-  color:#43f27b;
-
-  border-color:rgba(67,242,123,.35);
-
-  background:rgba(0,80,35,.15);
-
-  box-shadow:0 0 15px rgba(67,242,123,.08);
-}
-
-.auth-status.denied{
-  color:#ff755f;
-
-  border-color:rgba(255,80,60,.35);
-
-  background:rgba(100,15,10,.15);
-}
-
-/* =========================================
-   FIGHTER PROFILE EDITOR
-========================================= */
-
-#fighterEditor label{
-  display:block;
-
-  margin-top:18px;
-  margin-bottom:8px;
-
-  color:#67dcff;
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-#fighterEditor input{
-  display:block;
-
-  width:100%;
-  min-height:46px;
-
-  padding:13px 15px;
-
-  border-radius:10px;
-
-  border:1px solid rgba(103,220,255,.3);
-
-  background:#090909;
-
-  color:#ffffff;
-
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;
-
-  outline:none;
-}
-
-#fighterEditor input:focus{
-  border-color:#00bfff;
-
-  box-shadow:
-    0 0 12px rgba(0,191,255,.15);
-}
-
-#fighterEditor input:hover{
-  border-color:rgba(103,220,255,.5);
-}
-
-@media(max-width:600px){
-
-  #fighterEditor label{
-    font-size:10px;
-  }
-
-  #fighterEditor input{
-    font-size:12px;
-  }
-
-}
-
- /* =========================================
-   FIGHTER BIOGRAPHY EDITOR
-========================================= */
-
-#fighterEditor textarea{
-  display:block;
-  width:100%;
-  min-width:0;
-  min-height:250px;
-
-  margin-top:8px;
-  padding:15px;
-
-  border-radius:10px;
-  border:1px solid rgba(103,220,255,.3);
-
-  background:#090909;
-  color:#ffffff;
-
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;
-  line-height:1.7;
-
-  resize:vertical;
-  outline:none;
-  box-sizing:border-box;
-}
-
-#fighterEditor textarea::placeholder{
-  color:#777777;
-}
-
-#fighterEditor textarea:focus{
-  border-color:#00bfff;
-
-  box-shadow:
-    0 0 12px rgba(0,191,255,.15);
-}
-
-/* =========================================
-   TEAM MEMBER PROFILE EDITOR
-========================================= */
-
-#teamMemberEditor .team-member-fields{
-  margin-top:20px;
-}
-
-#teamMemberEditor label{
-  display:block;
-  margin-top:18px;
-  margin-bottom:8px;
-
-  color:#67dcff;
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-#teamMemberEditor input,
-#teamMemberEditor textarea{
-  display:block;
-
-  width:100%;
-  min-width:0;
-
-  padding:13px 15px;
-
-  border-radius:10px;
-  border:1px solid rgba(103,220,255,.3);
-
-  background:#090909;
-  color:#ffffff;
-
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;
-
-  outline:none;
-  box-sizing:border-box;
-}
-
-#teamMemberEditor input{
-  min-height:46px;
-}
-
-#teamMemberEditor textarea{
-  min-height:250px;
-  line-height:1.7;
-  resize:vertical;
-}
-
-#teamMemberEditor input:focus,
-#teamMemberEditor textarea:focus{
-  border-color:#00bfff;
-
-  box-shadow:
-    0 0 12px rgba(0,191,255,.15);
-}
-
-#teamMemberEditor input::placeholder,
-#teamMemberEditor textarea::placeholder{
-  color:#777777;
-}
-
-@media(max-width:600px){
-
-  #teamMemberEditor label{
-    font-size:10px;
-  }
-
-  #teamMemberEditor input,
-  #teamMemberEditor textarea{
-    font-size:12px;
-  }
-
-}
-  
-/* =========================================
-   BUTTONS
-========================================= */
-
-.admin-button{
-  display:block;
-  width:100%;
-  margin-top:15px;
-  padding:15px;
-
-  border-radius:10px;
-  border:1px solid rgba(0,191,255,.4);
-
-  background:rgba(0,191,255,.10);
-
-  color:#ffffff;
-  text-align:center;
-  text-decoration:none;
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.admin-button:hover{
-  background:rgba(0,191,255,.20);
-}
-
-/* =========================================
-   STATUS BADGE
-========================================= */
-
-.status-badge{
-  display:inline-block;
-  margin-top:12px;
-  padding:7px 12px;
-
-  border-radius:20px;
-  background:rgba(255,117,28,.12);
-  border:1px solid rgba(255,117,28,.35);
-
-  color:#ff751c;
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-/* =========================================
-   MOBILE
-========================================= */
-
-@media(max-width:600px){
-
-  .admin-header h1{
-    font-size:20px;
-  }
-
-  .admin-container{
-    padding:18px 12px 40px;
-  }
-
-  .admin-section{
-    padding:18px 15px;
-  }
-
-}
-
-/* =========================================
-   SAVE FIGHTER PROFILE
-========================================= */
-
-.profile-save-section{
-  margin-top:25px;
-  padding-top:20px;
-  border-top:1px solid rgba(255,255,255,.15);
-}
-
-.profile-save-button{
-  display:block;
-  width:100%;
-  padding:16px 20px;
-
-  background:linear-gradient(
-    135deg,
-    #00BFFF,
-    #0077CC
-  );
-
-  color:#fff;
-  border:1px solid rgba(255,255,255,.25);
-  border-radius:12px;
-
-  font-size:15px;
-  font-weight:900;
-  letter-spacing:1px;
-
-  cursor:pointer;
-  transition:.2s ease;
-}
-
-.profile-save-button:hover{
-  background:linear-gradient(
-    135deg,
-    #FF7A00,
-    #FF4500
-  );
-  transform:translateY(-2px);
-}
-
-.profile-save-status{
-  margin-top:12px;
-  text-align:center;
-  color:#aaa;
-  font-size:12px;
-}
-
-
-/* POST-LAUNCH UI READABILITY START */
-.admin-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#30485e;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+a{color:white;text-decoration:none}
+h1,h2,h3,p,fieldset{margin:0}
+header,header a,.row,.actions,.btn,.identity{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1120px)/2))}
+header a{min-height:44px;font-weight:650;font-size:14px}
+a:hover{text-decoration:underline}
+main{width:min(1120px,94%);margin:22px auto}
+.hero,#editor,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.hero,.panel,dialog{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px}
+.hero{align-items:center;gap:0;overflow:hidden}
+h1 img{display:block;width:100%;height:auto}
+.intro,.panel{padding:clamp(16px,2vw,24px)}
+.kicker,footer{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.25px;text-transform:uppercase}
+h2{font-size:21px;letter-spacing:-.4px}
+.intro h2{font-size:24px;margin:5px 0}
+p,.counter{font-size:14px;color:#f4f8ff}
+#editor,#state:not(:empty),#retry{margin-top:16px}
+#state:not(:empty){padding:12px 16px;background:#0d2030;border-left:3px solid var(--ice);border-radius:6px}
+#state.warn{border-color:var(--fire)}
+fieldset{padding:0;border:0;min-width:0}
+label{display:block;font-size:14px;font-weight:650;margin-top:14px}
+button,input,select,textarea,.btn{font:inherit;color:white;min-width:0;background:#07111e;border:1px solid #425d76;border-radius:9px;padding:10px 12px;min-height:46px}
+input,textarea,select{margin-top:5px;width:100%;font-size:16px}
+button,.btn{justify-content:center;font-size:14px;font-weight:700;background:#153149}
+input::placeholder{color:#b8c9d9}
+button,select{cursor:pointer}
+#save,#login{background:var(--fire);border-color:transparent;color:#211107}
+#save{flex:1}
+#login{display:inline-flex;margin-top:12px}
+button:enabled:hover,.btn:hover{filter:brightness(1.14);border-color:var(--ice)}
+button:disabled{opacity:.65;cursor:default}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+textarea{min-height:164px;resize:vertical;line-height:1.55}
+.hint{margin-top:8px}
+#count{float:right;font-weight:450}
+.actions{margin-top:16px;flex-wrap:wrap}
+.actions button{flex:1 1 120px}
+#draft{color:var(--fire);font-size:13px}
+#feedback{margin-top:10px;color:#ffceaa}
+.zoom{position:relative;border:1px solid var(--edge);padding:0;display:block;overflow:hidden;background:#06111a;cursor:zoom-in}
+.zoom img{display:block;width:100%;height:100%;object-fit:contain}
+.zoom:after{content:"⤢";position:absolute;right:5px;bottom:5px;background:#060c14dd;border-radius:6px;padding:2px 7px;font-size:18px}
+#wide{width:100%;aspect-ratio:2.5;margin:16px 0}
+.identity{margin:18px 0;gap:16px}
+#portrait{width:112px;aspect-ratio:4/5;flex:none}
+#portrait img{object-fit:cover;object-position:50% 20%}
+h3{font-size:22px;line-height:1.2;margin:6px 0}
+#bioText{white-space:pre-wrap;max-height:280px;overflow:auto;padding-top:14px;border-top:1px solid var(--edge);line-height:1.6;font-size:15px}
+#scope{color:#ffd2ac;margin-top:12px}
+dialog{width:min(96vw,1050px);padding:14px;text-align:right}
+dialog::backdrop{background:#02060eea}
+dialog img{width:100%;height:72vh;object-fit:contain;display:block;margin-top:10px}
+footer{text-align:center;margin:22px;color:#e6edf6}
+@media(max-width:980px){.pair{grid-template-columns:1fr;gap:0}}
+@media(max-width:790px){main{max-width:640px;margin-top:14px}.hero,#editor{grid-template-columns:1fr;gap:0}.panel+.panel{margin-top:14px}.intro h2{font-size:21px}}
+@media(max-width:480px){header a{font-size:13px;gap:5px}#portrait{width:80px}h3{font-size:18px}.identity{gap:10px}}
 </style>
-
 </head>
-
 <body>
-
-<!-- HEADER -->
-
-<header class="admin-header">
-
-  <h1>
-    <span class="ice">TEAM WOLFPACK</span>
-    <span class="fire">PROFILE MANAGER</span>
-  </h1>
-
-  <div class="admin-subtitle">
-    ADMIN CONTROL CENTRE
-  </div>
-
-</header>
-
-<!-- =========================================
-     TEAM MEMBER PROFILES BANNER
-========================================= -->
-
-<div
-  class="team-members-banner"
-  style="
-    width:100%;
-    max-width:750px;
-    margin:25px auto;
-    text-align:center;
-  "
->
-  <img
-    src="admin-team-members-fighters-banner.png"
-    alt="Team Wolfpack Team Member Profiles"
-    style="
-      display:block;
-      width:100%;
-      height:auto;
-      border-radius:14px;
-      border:1px solid rgba(0,191,255,.25);
-      box-shadow:0 12px 35px rgba(0,0,0,.45);
-    "
-  >
-</div>
-
-<!-- MAIN -->
-
-<main class="admin-container">
-
-<!-- FIREBASE ADMIN ACCESS STATUS -->
-
-<div
-  id="authStatus"
-  class="auth-status"
-  role="status"
-  aria-live="polite"
->
-  CHECKING ADMIN ACCESS...
-</div>
-
-<!-- PROTECTED PROFILE MANAGEMENT -->
-
-<div
-  id="managerContent"
-  style="display:none;"
->
-  
-  <!-- PROFILE MANAGEMENT -->
-
-  <section class="admin-section">
-
-    <h2 class="section-title">
-      🐺 PROFILE MANAGEMENT
-    </h2>
-
-    <p class="section-description">
-      Manage Team Wolfpack fighter and team member profiles.
-    </p>
-
-    <span class="status-badge">
-      SETUP IN PROGRESS
-    </span>
-
-  </section>
-
- <!-- =========================================
-     FIGHTER PROFILES
-========================================= -->
-
-<section class="admin-section">
-
-  <h2 class="section-title">
-    🥊 FIGHTER PROFILES
-  </h2>
-
-  <p class="section-description">
-    Select a fighter to manage their profile information,
-    photographs, team details and biography.
-  </p>
-
-  <div style="margin-top:20px;">
-
-    <label
-      for="fighterSelect"
-      style="
-        display:block;
-        margin-bottom:10px;
-        color:#67dcff;
-        font-size:11px;
-        font-weight:900;
-      "
-    >
-      SELECT FIGHTER
-    </label>
-
-    <select
-      id="fighterSelect"
-      style="
-        width:100%;
-        padding:14px;
-        border-radius:10px;
-        border:1px solid rgba(103,220,255,.3);
-        background:#090909;
-        color:#ffffff;
-        font-size:12px;
-      "
-    >
-
-      <option value="">
-        SELECT A FIGHTER
-      </option>
-
-      <option value="mrs-wolfie">
-        MRS WOLFIE
-      </option>
-
-      <option value="greig-sloan">
-  GREIG SLOAN
-</option>
-      
-    </select>
-
-  </div>
-
-  <span class="status-badge">
-    EDITOR SETUP IN PROGRESS
-  </span>
-
-</section>
-
-<!-- =========================================
-     FIGHTER PROFILE EDITOR
-========================================= -->
-
-<section
-  id="fighterEditor"
-  class="admin-section"
-  style="display:none;"
->
-
-  <h2 class="section-title">
-    🥊 EDIT FIGHTER PROFILE
-  </h2>
-
-  <p class="section-description">
-    Manage the selected fighter's profile information.
-  </p>
-
-  <div style="margin-top:20px;">
-
-    <label for="profileName">
-      FIGHTER NAME
-    </label>
-
-    <input
-      id="profileName"
-      type="text"
-      value="Zoey “Mrs Wolfie” James"
-    >
-
-    <label for="profileTeam">
-      TEAM
-    </label>
-
-    <input
-      id="profileTeam"
-      type="text"
-      value="Team Wolfie"
-    >
-
-    <label for="profileRole">
-      ROLE
-    </label>
-
-    <input
-      id="profileRole"
-      type="text"
-      value="Boxer"
-    >
-
-    <label for="profileRepresenting">
-      REPRESENTING
-    </label>
-
-    <input
-      id="profileRepresenting"
-      type="text"
-      value="Team Wolfpack"
-    >
-
- <!-- =========================================
-     FIGHTER PROFILE IMAGES
-========================================= -->
-
-<label for="profilePhoto">
-  FIGHTER PROFILE PHOTOGRAPH
-</label>
-
-<input
-  id="profilePhoto"
-  type="text"
-  value="zoey-james.jpg"
-  placeholder="Enter fighter photograph filename"
->
-
-<!-- =========================================
-     FIGHTER PHOTOGRAPH PREVIEW
-========================================= -->
-
-<div
-  id="fighterPhotoPreview"
-  style="
-    margin-top:15px;
-    padding:15px;
-    text-align:center;
-    border-radius:12px;
-    border:1px solid rgba(103,220,255,.25);
-    background:#080808;
-  "
->
-
-  <img
-    id="profilePhotoImage"
-    src="zoey-james.jpg"
-    alt="Fighter Profile Photograph"
-    style="
-      display:block;
-      width:100%;
-      max-width:250px;
-      max-height:300px;
-      object-fit:contain;
-      margin:0 auto;
-      border-radius:10px;
-    "
-  >
-
-  <p
-    class="section-description"
-    style="margin-top:12px;"
-  >
-    FIGHTER PHOTOGRAPH PREVIEW
-  </p>
-
-</div>
-    
-<p class="section-description" style="margin-top:8px;">
-  Enter the filename or image path for the fighter's
-  profile photograph.
-</p>
-
-
-<label for="profileBanner">
-  FIGHTER PROFILE BANNER
-</label>
-
-<input
-  id="profileBanner"
-  type="text"
-  value="mrs-wolfie-banner.png"
-  placeholder="Enter fighter banner filename"
->
-
-<!-- =========================================
-     FIGHTER BANNER PREVIEW
-========================================= -->
-
-<div
-  id="fighterBannerPreview"
-  style="
-    margin-top:15px;
-    padding:15px;
-    text-align:center;
-    border-radius:12px;
-    border:1px solid rgba(103,220,255,.25);
-    background:#080808;
-  "
->
-
-  <img
-    id="profileBannerImage"
-    src="mrs-wolfie-banner.png"
-    alt="Fighter Profile Banner"
-    style="
-      display:block;
-      width:100%;
-      max-width:600px;
-      max-height:250px;
-      object-fit:contain;
-      margin:0 auto;
-      border-radius:10px;
-    "
-  >
-
-  <p
-    class="section-description"
-    style="margin-top:12px;"
-  >
-    FIGHTER BANNER PREVIEW
-  </p>
-
-</div>
-    
-<p class="section-description" style="margin-top:8px;">
-  Enter the filename or image path for the fighter's
-  profile banner.
-</p>
-    
-  <!-- =========================================
-     FIGHTER BIOGRAPHY
-========================================= -->
-
-<label for="profileBiography">
-  FIGHTER BIOGRAPHY
-</label>
-
-<textarea
-  id="profileBiography"
-  rows="14"
-  placeholder="Mrs Wolfie's existing biography will be loaded here..."
-></textarea>
-
-<p class="section-description" style="margin-top:10px;">
-  Edit the fighter's biography and personal story.
-  Changes will not appear publicly until the
-  profile saving system is connected.
-</p>
-    
-<!-- =========================================
-     SAVE FIGHTER PROFILE
-========================================= -->
-
-<div class="profile-save-section">
-
-  <button
-    type="button"
-    id="saveFighterProfile"
-    class="profile-save-button"
-  >
-    💾 SAVE FIGHTER PROFILE
-  </button>
-
-  <div
-    id="profileSaveStatus"
-    class="profile-save-status"
-    role="status"
-    aria-live="polite"
-  >
-    Profile changes have not been saved.
-  </div>
-
-</div>
-    
-  </div>
-
-  <span class="status-badge">
-    EDITOR SETUP IN PROGRESS
-  </span>
-
-</section>
- 
-<!-- =========================================
-     TEAM MEMBER PROFILES
-========================================= -->
-
-<section class="admin-section">
-
-  <h2 class="section-title">
-    🐺 TEAM MEMBER PROFILES
-  </h2>
-
-  <p class="section-description">
-    Manage Team Wolfpack managers, corner teams
-    and other team members.
-  </p>
-
-  <div style="margin-top:20px;">
-
-    <label
-      for="teamMemberSelect"
-      style="
-        display:block;
-        margin-bottom:10px;
-        color:#67dcff;
-        font-size:11px;
-        font-weight:900;
-      "
-    >
-      SELECT TEAM MEMBER
-    </label>
-
-    <select
-      id="teamMemberSelect"
-      style="
-        width:100%;
-        padding:14px;
-        border-radius:10px;
-        border:1px solid rgba(103,220,255,.3);
-        background:#090909;
-        color:#ffffff;
-        font-size:12px;
-      "
-    >
-
-      <option value="">
-        SELECT A TEAM MEMBER
-      </option>
-
-      <option value="mr-wolfie">
-        MR WOLFIE
-      </option>
-
-      <option value="bry-kelly">
-        BRY KELLY
-      </option>
-
-      <option value="billy-burton">
-        BILLY "BOSSMAN" BURTON
-      </option>
-
-      <option value="kelly-mcsporran">
-        KELLY "BOSSGAL" MCSPORRAN
-      </option>
-
-<option value="richard-davies">
-  RICHARD DAVIES
-</option>
-    </select>
-
-  </div>
-
-  <span class="status-badge">
-    TEAM MEMBER EDITOR SETUP IN PROGRESS
-  </span>
-
-</section>
-
-<!-- =========================================
-     TEAM MEMBER PROFILE EDITOR
-========================================= -->
-
-<section
-  id="teamMemberEditor"
-  class="admin-section"
-  style="display:none;"
->
-
-  <h2 class="section-title">
-    🐺 EDIT TEAM MEMBER PROFILE
-  </h2>
-
-  <p class="section-description">
-    Manage the selected Team Wolfpack member's
-    profile information, photographs and biography.
-  </p>
-
-  <div class="team-member-fields">
-
-    <label for="memberName">
-      MEMBER NAME
-    </label>
-
-    <input
-      id="memberName"
-      type="text"
-      placeholder="Enter team member name"
-    >
-
-    <label for="memberTeam">
-      TEAM
-    </label>
-
-    <input
-      id="memberTeam"
-      type="text"
-      placeholder="Enter team name"
-    >
-
-    <label for="memberRole">
-      ROLE
-    </label>
-
-    <input
-      id="memberRole"
-      type="text"
-      placeholder="Enter team member role"
-    >
-
-    <label for="memberRepresenting">
-      REPRESENTING
-    </label>
-
-    <input
-      id="memberRepresenting"
-      type="text"
-      placeholder="Enter representing team"
-    >
-
-    <label for="memberPhoto">
-      PROFILE PHOTOGRAPH
-    </label>
-
-    <input
-      id="memberPhoto"
-      type="text"
-      placeholder="Enter photograph filename"
-    >
-
-    <label for="memberBanner">
-      PROFILE BANNER
-    </label>
-
-    <input
-      id="memberBanner"
-      type="text"
-      placeholder="Enter banner filename"
-    >
-
-    <label for="memberBiography">
-      MEMBER BIOGRAPHY
-    </label>
-
-    <textarea
-      id="memberBiography"
-      rows="14"
-      placeholder="Enter team member biography"
-    ></textarea>
-
-<!-- =========================================
-     TEAM MEMBER PHOTOGRAPH PREVIEW
-========================================= -->
-
-<div class="profile-field">
-
-  <label>PHOTOGRAPH PREVIEW</label>
-
-  <div class="member-photo-preview-box">
-
-   <img
-  id="memberPhotoPreview"
-  src=""
-  alt="Team member photograph preview"
-  style="
-    display:none;
-    width:100%;
-    max-width:280px;
-    height:auto;
-    max-height:400px;
-    object-fit:contain;
-    object-position:center top;
-    border-radius:12px;
-    border:1px solid rgba(0,191,255,.35);
-  "
->
-
-  </div>
-
-</div>    
-    
-    <!-- =========================================
-     TEAM MEMBER BANNER PREVIEW
-========================================= -->
-
-<div class="profile-field">
-
-  <label>BANNER PREVIEW</label>
-
-  <div class="member-banner-preview-box">
-
-    <img
-      id="memberBannerPreview"
-      src=""
-      alt="Team member banner preview"
-      style="
-        display:none;
-        width:100%;
-        max-width:600px;
-        height:auto;
-        aspect-ratio:16/9;
-        object-fit:contain;
-        border-radius:12px;
-        border:1px solid rgba(255,106,0,.35);
-      "
-    >
-
-  </div>
-
-</div>
-
-  <div class="profile-save-section">
-
-   <button
-  type="button"
-  id="saveTeamMemberProfile"
-  class="profile-save-button"
->
-  💾 SAVE TEAM MEMBER PROFILE
-</button>
-
-    <div
-      id="memberSaveStatus"
-      class="profile-save-status"
-      role="status"
-      aria-live="polite"
-    >
-      Saving will be enabled after Firebase
-      is connected.
-    </div>
-
-  </div>
-
-</section>  
-
-  <!-- BACK BUTTON -->
-
-  <a
-    href="admin-dashboard.html"
-    class="admin-button"
-  >
-    ← BACK TO ADMIN DASHBOARD
-  </a>
-
-</div>
-
+<header><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt="">Admin dashboard</a><a href="meet-our-pack.html">Meet the pack →</a></header>
+<main>
+<div class="hero">
+<h1><img src="admin-team-members-fighters-banner.png" alt="Team Wolfpack team members and fighters"></h1>
+<div class="intro"><div class="kicker">Team Wolfpack</div><h2>Profile Manager</h2>
+<p id="authStatus" role="status">Checking administrator access…</p>
+<a class="btn" id="login" href="admin-login.html" hidden>Admin sign-in →</a>
+<label id="choose" hidden>Team member or fighter<select id="person">
+<option value="">Choose a profile</option>
+<option value="mrs-wolfie">Mrs Wolfie · Fighter</option>
+<option value="mr-wolfie">Mr Wolfie · Manager</option>
+<option value="billy-burton">Billy Burton · Corner Team</option>
+<option value="bry-kelly">Bry Kelly · Corner Team</option>
+<option value="greig-sloan">Greig Sloan · Corner Team</option>
+<option value="kelly-mcsporran">Kelly McSporran · Corner Team</option>
+<option value="richard-davies">Richard Davies · Sponsor</option>
+</select></label></div></div>
+<p id="state" role="status"></p><button id="retry" hidden>Retry loading</button>
+<div id="editor" hidden>
+<form class="panel" id="profile">
+<div class="row"><h2>Edit profile</h2><span id="draft"></span></div>
+<fieldset id="fields">
+<div class="pair"><label>Display name *<input id="name" required></label><label>Team *<input id="team" required></label></div>
+<div class="pair"><label>Role *<input id="role" required></label><label>Representing *<input id="representing" required></label></div>
+<label>Profile photo<input id="photo" placeholder="Photo filename" spellcheck="false" autocapitalize="none"></label>
+<label>Profile banner<input id="banner" placeholder="Banner filename" spellcheck="false" autocapitalize="none"></label>
+<p class="hint">Use an existing JPG, PNG or WebP file in the app. Tap either preview to see the full image.</p>
+<label>Biography * <span id="count"></span><textarea id="biography" required maxlength="10000"></textarea></label>
+<p class="hint">* Required fields</p>
+<div class="actions"><button id="save" type="submit">Save profile</button><button id="undo" type="button">Undo changes</button></div>
+</fieldset>
+<p id="feedback" role="status"></p>
+</form>
+<section class="panel"><div class="row"><h2>Profile preview</h2><a class="btn" id="publicLink" target="_blank" rel="noopener">Public profile ↗</a></div>
+<p id="scope"></p>
+<button class="zoom" id="wide" aria-label="Enlarge banner"><img id="bannerImg" alt="Profile banner"></button>
+<p id="bannerNote" class="hint"></p>
+<div class="identity"><button id="portrait" class="zoom" aria-label="Enlarge photograph"><img id="photoImg" alt="Profile photograph"></button>
+<div><div class="kicker" id="teamText"></div><h3 id="nameText"></h3><p id="roleText"></p><p id="repText"></p></div></div>
+<p id="photoNote"></p><div id="bioText" tabindex="0"></div></section>
+</div><footer>One pack • One purpose</footer>
 </main>
-<!-- =========================================
-     FIREBASE ADMIN AUTHENTICATION
-========================================= -->
-
+<dialog id="viewer" aria-label="Full image"><form method="dialog"><button>Close ×</button></form><img id="full" alt="Full profile image"></dialog>
 <script type="module">
 
 import {
@@ -1178,1076 +193,135 @@ const ADMINS = {
 };
 
 
-/* =========================================
-   PAGE ELEMENTS
-========================================= */
-
-const authStatus =
-  document.getElementById("authStatus");
-
-const managerContent =
-  document.getElementById("managerContent");
-
-
-/* =========================================
-   CHECK ADMIN ACCESS
-========================================= */
-
-onAuthStateChanged(
-  auth,
-  function(user){
-
-    if(user && ADMINS[user.uid]){
-
-      authStatus.textContent =
-        ADMINS[user.uid] +
-        " • PROFILE ADMIN";
-
-      authStatus.className =
-        "auth-status authorised";
-
-      managerContent.style.display =
-        "block";
-
-    }else{
-
-      authStatus.textContent =
-        "ADMIN ACCESS REQUIRED";
-
-      authStatus.className =
-        "auth-status denied";
-
-      managerContent.style.display =
-        "none";
-
-    }
-
-  }
-);
-
-/* =========================================
-   LOAD ORIGINAL MRS WOLFIE BIOGRAPHY
-========================================= */
-
-async function loadOriginalMrsWolfieBiography(){
-
-  const biographyField =
-    document.getElementById("profileBiography");
-
-  if(!biographyField){
-    return;
-  }
-
-  try{
-
-    const response = await fetch(
-      "mrs-wolfie.html",
-      {cache:"no-store"}
-    );
-
-    if(!response.ok){
-      throw new Error("Unable to retrieve public profile");
-    }
-
-    const html = await response.text();
-
-    const documentCopy =
-      new DOMParser().parseFromString(
-        html,
-        "text/html"
-      );
-
-    const aboutCard =
-      documentCopy.querySelector(".about-card");
-
-    if(!aboutCard){
-      throw new Error("Original biography not found");
-    }
-
-    biographyField.value =
-      aboutCard.innerText ||
-      aboutCard.textContent.trim();
-
-    console.log(
-      "Original Mrs Wolfie biography retrieved"
-    );
-
-  }catch(error){
-
-    console.error(
-      "Unable to retrieve original biography:",
-      error
-    );
-
-  }
-
+const $=id=>document.getElementById(id);
+const picker=$('person'), keys=['name','team','role','representing','photo','banner','biography'];
+const people=new Set(Array.from(picker.options,o=>o.value).filter(Boolean));
+const path=id=>(['mrs-wolfie','greig-sloan'].includes(id)?'profiles/':'teamMembers/')+id;
+let owner=null, generation=0, selected='', baseline=null, busy=false, defaults={};
+function authorised(){return owner&&owner===auth.currentUser&&Object.hasOwn(ADMINS,owner.uid)}
+function read(){return Object.fromEntries(keys.map(k=>[k,$(k).value]))}
+function dirty(){return baseline&&keys.some(k=>baseline[k]!==$(k).value)}
+function display(data){
+ for(const k of keys)$(k).value=data[k]??'';
+ baseline=read();preview();
 }
-
-/* =========================================
-   LOAD ORIGINAL GREIG SLOAN BIOGRAPHY
-========================================= */
-
-async function loadOriginalGreigSloanBiography(){
-
-  const biographyField =
-    document.getElementById("profileBiography");
-
-  if(!biographyField){
-    return;
-  }
-
-  try{
-
-    const response = await fetch(
-      "greig-sloan.html",
-      {cache:"no-store"}
-    );
-
-    if(!response.ok){
-      throw new Error("Unable to retrieve Greig Sloan profile");
-    }
-
-    const html = await response.text();
-
-    const documentCopy =
-      new DOMParser().parseFromString(
-        html,
-        "text/html"
-      );
-
-    const aboutCard =
-      documentCopy.querySelector(".about-card");
-
-    if(!aboutCard){
-      throw new Error("Greig Sloan biography not found");
-    }
-
-    // Convert the existing biography into editable text.
-    // Preserve paragraph breaks from the original HTML.
-    const biographyCopy = aboutCard.cloneNode(true);
-
-    biographyCopy.querySelectorAll("br").forEach(function(br){
-      br.replaceWith("\n");
-    });
-
-    biographyField.value =
-      biographyCopy.textContent
-        .replace(/[ \t]+/g, " ")
-        .replace(/\n[ \t]*\n[ \t]*\n+/g, "\n\n")
-        .trim();
-
-    console.log(
-      "Original Greig Sloan biography retrieved"
-    );
-
-  }catch(error){
-
-    console.error(
-      "Unable to retrieve Greig Sloan biography:",
-      error
-    );
-
-  }
-
+function clear(){
+ baseline=null;defaults={};$('editor').hidden=true;$('retry').hidden=true;
+ $('feedback').textContent='';$('state').textContent='';$('viewer').close();
+ for(const k of keys)$(k).value='';
+ preview();
 }
-  
- /* =========================================
-   VALIDATE FIGHTER PROFILE BEFORE SAVING
-========================================= */
-
-function validateFighterProfile(){
-
-  const name =
-    document.getElementById("profileName").value.trim();
-
-  const team =
-    document.getElementById("profileTeam").value.trim();
-
-  const role =
-    document.getElementById("profileRole").value.trim();
-
-  const representing =
-    document.getElementById("profileRepresenting").value.trim();
-
-  const biography =
-    document.getElementById("profileBiography").value.trim();
-
-  const status =
-    document.getElementById("profileSaveStatus");
-
-  if(!name || !team || !role || !representing){
-
-    status.textContent =
-      "❌ Please complete all required fighter details.";
-
-    status.style.color = "#ff755f";
-
-    return false;
-  }
-
-  if(!biography){
-
-    status.textContent =
-      "❌ Biography cannot be empty. Original biography must be preserved.";
-
-    status.style.color = "#ff755f";
-
-    return false;
-  }
-
-  if(biography.length > 10000){
-
-    status.textContent =
-      "❌ Biography exceeds the 10,000 character limit.";
-
-    status.style.color = "#ff755f";
-
-    return false;
-  }
-
-  return true;
+function safe(file){
+ return /^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:jpe?g|png|webp|gif)$/i.test(file)&&!(selected==='mrs-wolfie'&&/\.gif$/i.test(file));
 }
-
-/* =========================================
-   SAVE FIGHTER PROFILE TO FIREBASE
-========================================= */
-
-const saveFighterProfileButton =
-  document.getElementById("saveFighterProfile");
-
-saveFighterProfileButton.addEventListener(
-  "click",
-  async function(){
-
-    const status =
-      document.getElementById("profileSaveStatus");
-
-    const selectedFighter =
-      document.getElementById("fighterSelect").value;
-
-    // Only authorised administrators can save.
-    if(
-      !auth.currentUser ||
-      !ADMINS[auth.currentUser.uid]
-    ){
-
-      status.textContent =
-        "❌ Administrator access required.";
-
-      status.style.color = "#ff755f";
-
-      return;
-    }
-
-  // Only allow configured fighters.
-const allowedFighters = [
-  "mrs-wolfie",
-  "greig-sloan"
-];
-
-if(!allowedFighters.includes(selectedFighter)){
-
-  status.textContent =
-    "❌ Please select a valid fighter.";
-
-  status.style.color = "#ff755f";
-
+function picture(k){
+ const field=$(k),img=$(k+'Img'),note=$(k+'Note'),box=img.parentElement;
+ const file=field.value.trim()||defaults[k]||'';
+ if(img.dataset.file===file)return;
+ img.dataset.file=file;box.hidden=true;img.removeAttribute('src');
+ field.setCustomValidity('');
+ if(!file){note.textContent='No '+k+' selected.';return}
+ if(!safe(file)){
+  note.textContent='Use an app image filename for the '+k+'.';
+  if(field.value!==baseline?.[k])field.setCustomValidity(note.textContent);
   return;
+ }
+ note.textContent='Loading '+k+'…';
+ img.onload=()=>{if(img.dataset.file!==file)return;box.hidden=false;note.textContent=field.value.trim()?'':'Showing the original '+k+'.'};
+ img.onerror=()=>{if(img.dataset.file!==file)return;box.hidden=true;note.textContent='Cannot display '+file+'. Check the filename.'};
+ img.src=file;
 }
-    
-    // Check required fields and biography.
-    if(!validateFighterProfile()){
-      return;
-    }
-
-    const profile = {
-
-      name:
-        document.getElementById("profileName")
-          .value.trim(),
-
-      team:
-        document.getElementById("profileTeam")
-          .value.trim(),
-
-      role:
-        document.getElementById("profileRole")
-          .value.trim(),
-
-      representing:
-        document.getElementById("profileRepresenting")
-          .value.trim(),
-
-      biography:
-        document.getElementById("profileBiography")
-          .value.trim(),
-
-      photo:
-        document.getElementById("profilePhoto")
-          .value.trim(),
-
-      banner:
-        document.getElementById("profileBanner")
-          .value.trim()
-
-    };
-
-    saveFighterProfileButton.disabled = true;
-
-    status.textContent =
-      "⏳ Saving fighter profile...";
-
-    status.style.color = "#67dcff";
-
-    try{
-
-      await set(
-        ref(database, "profiles/" + selectedFighter),
-        profile
-      );
-
-     const fighterName =
-  selectedFighter === "mrs-wolfie"
-    ? "Mrs Wolfie"
-    : "Greig Sloan";
-
-status.textContent =
-  "✅ " + fighterName + "'s profile saved successfully!";
-
-      status.style.color = "#43f27b";
-
-    }catch(error){
-
-      console.error(
-        "Unable to save fighter profile:",
-        error
-      );
-
-      status.textContent =
-        "❌ Unable to save profile. Check Firebase permissions.";
-
-      status.style.color = "#ff755f";
-
-    }finally{
-
-      saveFighterProfileButton.disabled = false;
-
-    }
-
-  }
-);
-  
-/* =========================================
-   LOAD FIGHTER PROFILE FROM FIREBASE
-========================================= */
-
-async function loadFighterProfile(profileId){
-
-  if(!auth.currentUser || !ADMINS[auth.currentUser.uid]){
-    return;
-  }
-
-  try{
-
-    const profileRef = ref(
-      database,
-      "profiles/" + profileId
-    );
-
-    const snapshot = await get(profileRef);
-
-    if(!snapshot.exists()){
-      console.log("No saved profile found:", profileId);
-      return;
-    }
-
-    const profile = snapshot.val();
-
-    document.getElementById("profileName").value =
-      profile.name ?? "";
-
-    document.getElementById("profileTeam").value =
-      profile.team ?? "";
-
-    document.getElementById("profileRole").value =
-      profile.role ?? "";
-
-    document.getElementById("profileRepresenting").value =
-      profile.representing ?? "";
-
-    document.getElementById("profileBiography").value =
-      profile.biography ?? "";
-
-    document.getElementById("profilePhoto").value =
-      profile.photo ?? "";
-
-    document.getElementById("profileBanner").value =
-      profile.banner ?? "";
-
-    const photoImage =
-      document.getElementById("profilePhotoImage");
-
-    const bannerImage =
-      document.getElementById("profileBannerImage");
-
-    if(photoImage){
-      if(profile.photo){
-        photoImage.src = profile.photo;
-      }else{
-        photoImage.removeAttribute("src");
-      }
-    }
-
-    if(bannerImage){
-      if(profile.banner){
-        bannerImage.src = profile.banner;
-      }else{
-        bannerImage.removeAttribute("src");
-      }
-    }
-
-    console.log("Fighter profile loaded:", profileId);
-
-  }catch(error){
-
-    console.error(
-      "Unable to load fighter profile:",
-      error
-    );
-
-  }
-
+function preview(){
+ $('nameText').textContent=$('name').value.trim()||'Display name';
+ $('teamText').textContent=$('team').value;
+ $('roleText').textContent=$('role').value;
+ $('repText').textContent=$('representing').value?'Representing '+$('representing').value:'';
+ $('bioText').textContent=$('biography').value;
+ $('count').textContent=$('biography').value.length.toLocaleString('en-GB')+' / 10,000';
+ $('draft').textContent=dirty()?'Unsaved changes':'';
+ $('undo').disabled=!dirty();
+ $('save').disabled=!dirty()||busy;
+ picture('photo');picture('banner');
 }
-  
-/* =========================================
-   FIGHTER PROFILE SELECTION
-========================================= */
-
-const fighterSelect =
-  document.getElementById("fighterSelect");
-
-const fighterEditor =
-  document.getElementById("fighterEditor");
-
-
-/* =========================================
-   SHOW SELECTED FIGHTER
-========================================= */
-
-fighterSelect.addEventListener("change", async function(){
-
-  const selectedFighter = fighterSelect.value;
-
-  // Hide the editor when no fighter is selected.
-  if(!selectedFighter){
-
-    fighterEditor.style.display = "none";
-    return;
-
-  }
-
-  // Show the editor for the selected fighter.
-  fighterEditor.style.display = "block";
-
-  // Clear the previous fighter's information.
-  [
-    "profileName",
-    "profileTeam",
-    "profileRole",
-    "profileRepresenting",
-    "profilePhoto",
-    "profileBanner",
-    "profileBiography"
-  ].forEach(function(id){
-
-    document.getElementById(id).value = "";
-
-  });
-
-  // Clear previous image previews.
-  document.getElementById("profilePhotoImage")
-    .removeAttribute("src");
-
-  document.getElementById("profileBannerImage")
-    .removeAttribute("src");
-
-/* =========================================
-   LOAD ORIGINAL FIGHTER BIOGRAPHY
-========================================= */
-
-if(selectedFighter === "mrs-wolfie"){
-
-  await loadOriginalMrsWolfieBiography();
-
-}else if(selectedFighter === "greig-sloan"){
-
-  await loadOriginalGreigSloanBiography();
-
+async function original(id){
+ const response=await fetch(id+'.html',{cache:'no-store'});
+ if(!response.ok)throw Error();
+ const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+ const fields=Array.from(doc.querySelectorAll('.profile-box .value'),v=>v.textContent.replace(/\s+/g,' ').trim());
+ const about=doc.querySelector('.about-card');
+ if(fields.length<4||!about)throw Error();
+ const paras=[...about.querySelectorAll('p')];
+ const biography=(paras.length?paras:[about]).map(p=>{
+  p.querySelectorAll('br').forEach(br=>br.replaceWith('\u0001'));
+  return p.textContent.replace(/\s+/g,' ').replaceAll('\u0001','\n').trim();
+ }).filter(Boolean).join('\n\n');
+ const [name,team,role,representing]=fields;
+ const image=selector=>doc.querySelector(selector)?.getAttribute('src')||'';
+ return {name,team,role,representing,biography,photo:image('.profile-photo'),banner:image('.profile-banner img,.richard-profile-banner img')};
 }
-
-  // Load the selected fighter's saved Firebase profile.
-  await loadFighterProfile(selectedFighter);
-
-});
-
-/* =========================================
-   LIVE FIGHTER IMAGE PREVIEWS
-========================================= */
-
-const profilePhoto =
-  document.getElementById("profilePhoto");
-
-const profileBanner =
-  document.getElementById("profileBanner");
-
-const profilePhotoImage =
-  document.getElementById("profilePhotoImage");
-
-const profileBannerImage =
-  document.getElementById("profileBannerImage");
-
-
-/* =========================================
-   UPDATE PHOTOGRAPH PREVIEW
-========================================= */
-
-profilePhoto.addEventListener("input", function(){
-
-  const imagePath = profilePhoto.value.trim();
-
-  if(imagePath){
-
-    profilePhotoImage.src = imagePath;
-
-  }else{
-
-    profilePhotoImage.removeAttribute("src");
-
-  }
-
-});
-
-
-/* =========================================
-   UPDATE BANNER PREVIEW
-========================================= */
-
-profileBanner.addEventListener("input", function(){
-
-  const imagePath = profileBanner.value.trim();
-
-  if(imagePath){
-
-    profileBannerImage.src = imagePath;
-
-  }else{
-
-    profileBannerImage.removeAttribute("src");
-
-  }
-
-});
-
-/* =========================================
-   SAVE TEAM MEMBER PROFILE TO FIREBASE
-========================================= */
-
-const saveTeamMemberButton =
-  document.getElementById("saveTeamMemberProfile");
-
-/* =========================================
-   APPROVED TEAM WOLFPACK MEMBERS
-========================================= */
-
-const allowedTeamMembers = [
-  "mr-wolfie",
-  "bry-kelly",
-  "billy-burton",
-  "kelly-mcsporran",
-  "richard-davies"
-];
-
-saveTeamMemberButton.addEventListener("click", async function(){
-
-  const selectedMember =
-    document.getElementById("teamMemberSelect").value;
-
-  const status =
-    document.getElementById("memberSaveStatus");
-
-  // Check administrator access.
-  if(!auth.currentUser || !ADMINS[auth.currentUser.uid]){
-
-    status.textContent =
-      "❌ Administrator access required.";
-
-    status.style.color = "#ff755f";
-    return;
-
-  }
-
-  // Validate selected team member.
-  if(!allowedTeamMembers.includes(selectedMember)){
-
-    status.textContent =
-      "❌ Please select a valid team member.";
-
-    status.style.color = "#ff755f";
-    return;
-
-  }
-
-  const profile = {
-
-    name:
-      document.getElementById("memberName").value.trim(),
-
-    team:
-      document.getElementById("memberTeam").value.trim(),
-
-    role:
-      document.getElementById("memberRole").value.trim(),
-
-    representing:
-      document.getElementById("memberRepresenting").value.trim(),
-
-    photo:
-      document.getElementById("memberPhoto").value.trim(),
-
-    banner:
-      document.getElementById("memberBanner").value.trim(),
-
-    biography:
-      document.getElementById("memberBiography").value.trim()
-
-  };
-
-  // Check required fields.
-  if(
-    !profile.name ||
-    !profile.team ||
-    !profile.role ||
-    !profile.representing ||
-    !profile.biography
-  ){
-
-    status.textContent =
-      "❌ Please complete all required profile fields.";
-
-    status.style.color = "#ff755f";
-    return;
-
-  }
-
-  if(profile.biography.length > 10000){
-
-    status.textContent =
-      "❌ Biography exceeds the 10,000 character limit.";
-
-    status.style.color = "#ff755f";
-    return;
-
-  }
-
-  saveTeamMemberButton.disabled = true;
-
-  status.textContent =
-    "⏳ Saving team member profile...";
-
-  status.style.color = "#67dcff";
-
-  try{
-
-    await set(
-      ref(database, "teamMembers/" + selectedMember),
-      profile
-    );
-
-    status.textContent =
-      "✅ " + profile.name + "'s profile saved successfully!";
-
-    status.style.color = "#43f27b";
-
-  }catch(error){
-
-    console.error("Team member save failed:", error);
-
-    status.textContent =
-      "❌ Unable to save team member profile. Check Firebase permissions.";
-
-    status.style.color = "#ff755f";
-
-  }finally{
-
-    saveTeamMemberButton.disabled = false;
-
-  }
-
-});  
-
-/* =========================================
-   LOAD ORIGINAL MR WOLFIE PROFILE
-========================================= */
-
-async function loadOriginalTeamMemberProfile(){
-
-  const selectedMember =
-    document.getElementById("teamMemberSelect").value;
-
- if(!allowedTeamMembers.includes(selectedMember)){
-  return;
+async function load(){
+ if(!authorised()||busy)return;
+ const id=picker.value,t=++generation;
+ clear();selected=id;
+ if(!people.has(id))return;
+ $('state').textContent='Loading profile…';
+ try{
+  const [snap,source]=await Promise.all([get(ref(database,path(id))),original(id).catch(()=>null)]);
+  if(t!==generation||!authorised())return;
+  if(!source&&!snap.exists())throw Error();
+  defaults=source||{};
+  const data={...defaults,...(snap.val()||{})};
+  $('publicLink').href=id+'.html';
+  $('scope').textContent=id==='richard-davies'?'Only the banner updates automatically on Richard’s public page.':id==='kelly-mcsporran'?'Kelly’s public page uses its original banner.':'';
+  $('state').textContent=snap.exists()?'':'Original public details loaded. Changes will create a saved profile.';
+  $('editor').hidden=false;display(data);
+ }catch{
+  if(t!==generation||!authorised())return;
+  $('state').textContent='Could not load this profile. Check your connection and try again.';
+  $('retry').hidden=false;
+ }
 }
-
-  try{
-
-    const response = await fetch(
-  selectedMember + ".html",
-  {cache:"no-store"}
-);
-
-    if(!response.ok){
-      throw new Error("Unable to retrieve Mr Wolfie's profile");
-    }
-
-    const html = await response.text();
-
-    const documentCopy =
-      new DOMParser().parseFromString(
-        html,
-        "text/html"
-      );
-
-    // Stop if another member has been selected.
- if(
-  document.getElementById("teamMemberSelect").value
-  !== selectedMember
-){
-  return;
-}
-
-    // Retrieve existing profile details.
-    const values =
-      documentCopy.querySelectorAll(".profile-box .value");
-
-    if(values.length >= 4){
-
-      document.getElementById("memberName").value =
-        values[0].textContent.trim();
-
-      document.getElementById("memberTeam").value =
-        values[1].textContent.trim();
-
-      document.getElementById("memberRole").value =
-        values[2].textContent.replace(/\s+/g, " ").trim();
-
-      document.getElementById("memberRepresenting").value =
-        values[3].textContent.trim();
-
-    }
-
-    // Retrieve existing photograph and banner.
-    const photo =
-      documentCopy.querySelector(".profile-photo");
-
-    const banner =
-      documentCopy.querySelector(".profile-banner img");
-
-    document.getElementById("memberPhoto").value =
-      photo?.getAttribute("src") || "";
-
-    document.getElementById("memberBanner").value =
-      banner?.getAttribute("src") || "";
-
-// Display the original photograph and banner.
-updateTeamMemberPreviews();
-    
-    // Retrieve the original biography.
-    const aboutCard =
-      documentCopy.querySelector(".about-card");
-
-    if(aboutCard){
-
-  const paragraphs =
-  Array.from(aboutCard.querySelectorAll("p"));
-
-const biographyText = paragraphs.map(function(p){
-
-  const paragraphCopy = p.cloneNode(true);
-
-  // Preserve intentional line breaks.
-  paragraphCopy.querySelectorAll("br").forEach(function(br){
-    br.replaceWith("\n");
-  });
-
-  // Remove formatting whitespace from the original HTML.
-  return paragraphCopy.textContent
-    .replace(/[ \t]*\n[ \t]*/g, " ")
-    .replace(/[ \t]+/g, " ")
-    .trim();
-
-}).filter(Boolean).join("\n\n");
-
-document.getElementById("memberBiography").value =
-  biographyText;
-
-    }
-
-    console.log(
-      "Original Mr Wolfie profile retrieved successfully"
-    );
-
-  }catch(error){
-
-    console.error(
-      "Unable to retrieve original Mr Wolfie profile:",
-      error
-    );
-
-  }
-
-}
-
-/* =========================================
-   TEAM MEMBER IMAGE PREVIEWS
-========================================= */
-
-function updateTeamMemberPreviews(){
-
-  const photoInput =
-    document.getElementById("memberPhoto");
-
-  const bannerInput =
-    document.getElementById("memberBanner");
-
-  const photoPreview =
-    document.getElementById("memberPhotoPreview");
-
-  const bannerPreview =
-    document.getElementById("memberBannerPreview");
-
-  // Only allow image filenames from the app.
-  const safeImage =
-    /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp|gif)$/i;
-
-  function updatePreview(input, preview){
-
-    if(!input || !preview){
-      return;
-    }
-
-    const filename = input.value.trim();
-
-    if(!filename || !safeImage.test(filename)){
-
-      preview.removeAttribute("src");
-      preview.style.display = "none";
-      return;
-
-    }
-
-  // Load images from the Team Wolfpack app root.
-const imagePath = new URL(
-  filename,
-  window.location.origin + "/"
-);
-
-preview.src = imagePath.href;
-preview.style.display = "block";
-
-  } // Close updatePreview function
-
-  updatePreview(photoInput, photoPreview);
-  updatePreview(bannerInput, bannerPreview);
-
-} // Close updateTeamMemberPreviews function
-/* Update previews when image filenames change. */
-
-document.getElementById("memberPhoto")
-  ?.addEventListener("input", updateTeamMemberPreviews);
-
-document.getElementById("memberBanner")
-  ?.addEventListener("input", updateTeamMemberPreviews);
-  
-/* =========================================
-   LOAD TEAM MEMBER PROFILE FROM FIREBASE
-========================================= */
-
-async function loadTeamMemberProfile(memberId){
-
-  const status =
-    document.getElementById("memberSaveStatus");
-
-  // Only authorised administrators can load profiles.
-  if(
-    !auth.currentUser ||
-    !ADMINS[auth.currentUser.uid]
-  ){
-    return;
-  }
-
-  try{
-
-    const memberRef = ref(
-      database,
-      "teamMembers/" + memberId
-    );
-
-    const snapshot = await get(memberRef);
-
-    // Prevent an older request from filling
-    // the editor after another member is selected.
-    if(
-      document.getElementById("teamMemberSelect").value
-      !== memberId
-    ){
-      return;
-    }
-
-    if(!snapshot.exists()){
-
-      status.textContent =
-        "No saved profile found. Enter this member's details.";
-
-      status.style.color = "#67dcff";
-
-      return;
-    }
-
-    const profile = snapshot.val();
-
-    document.getElementById("memberName").value =
-      profile.name ?? "";
-
-    document.getElementById("memberTeam").value =
-      profile.team ?? "";
-
-    document.getElementById("memberRole").value =
-      profile.role ?? "";
-
-    document.getElementById("memberRepresenting").value =
-      profile.representing ?? "";
-
-    document.getElementById("memberPhoto").value =
-      profile.photo ?? "";
-
-    document.getElementById("memberBanner").value =
-      profile.banner ?? "";
-
-    // Display the saved photograph and banner.
-updateTeamMemberPreviews();
-    
-    document.getElementById("memberBiography").value =
-      profile.biography ?? "";
-
-    status.textContent =
-      "✅ Saved team member profile loaded successfully.";
-
-    status.style.color = "#43f27b";
-
-  }catch(error){
-
-    console.error(
-      "Unable to load team member profile:",
-      error
-    );
-
-    status.textContent =
-      "❌ Unable to load profile. Check Firebase permissions.";
-
-    status.style.color = "#ff755f";
-
-  }
-
-}
-  
-  /* =========================================
-   TEAM MEMBER PROFILE SELECTION
-========================================= */
-
-const teamMemberSelect =
-  document.getElementById("teamMemberSelect");
-
-const teamMemberEditor =
-  document.getElementById("teamMemberEditor");
-
-/* =========================================
-   SHOW SELECTED TEAM MEMBER
-========================================= */
-
-teamMemberSelect.addEventListener("change", async function(){
-
-  const selectedMember = teamMemberSelect.value;
-
-  // Hide the editor if no member is selected.
-  if(!selectedMember){
-
-    teamMemberEditor.style.display = "none";
-    return;
-
-  }
-
-  // Display the Team Member Editor.
-  teamMemberEditor.style.display = "block";
-
-  // Clear information from the previous member.
-  [
-    "memberName",
-    "memberTeam",
-    "memberRole",
-    "memberRepresenting",
-    "memberPhoto",
-    "memberBanner",
-    "memberBiography"
-  ].forEach(function(id){
-
-    document.getElementById(id).value = "";
-
-  });
-
-  // Set the selected member's name.
-/* =========================================
-   TEAM WOLFPACK MEMBER NAMES
-========================================= */
-
-const memberNames = {
-
-  "mr-wolfie": "Mr Wolfie",
-
-  "bry-kelly": "Bry Kelly",
-
-  "billy-burton": "Billy \"Bossman\" Burton",
-
-  "kelly-mcsporran": "Kelly \"Bossgal\" McSporran",
-
-  "richard-davies": "Richard Davies"
-
+picker.onchange=()=>{
+ if(busy||(dirty()&&!confirm('Discard unsaved changes and switch profiles?'))){picker.value=selected;return}
+ load();
 };
-
-  document.getElementById("memberName").value =
-    memberNames[selectedMember] || "";
-
-  /* =========================================
-   LOAD SELECTED TEAM MEMBER FROM FIREBASE
-========================================= */
-
-const status =
-  document.getElementById("memberSaveStatus");
-
-status.textContent =
-  "⏳ Loading team member profile...";
-
-status.style.color = "#67dcff";
-
-// Load the selected team member's profile.
-// Retrieve the selected member's original public profile.
-await loadOriginalTeamMemberProfile();
-
-// Then retrieve any previously saved Firebase information.
-await loadTeamMemberProfile(selectedMember);
-
+$('retry').onclick=load;
+$('undo').onclick=()=>{display(baseline);$('feedback').textContent='Changes undone.'};
+$('profile').oninput=()=>{$('feedback').textContent='';preview()};
+for(const k of ['photo','banner']){
+ const img=$(k+'Img');
+ img.parentElement.onclick=()=>{$('full').src=img.src;$('viewer').showModal()};
+}
+$('viewer').onclose=()=>$('full').removeAttribute('src');
+window.addEventListener('beforeunload',e=>{if(dirty()||busy){e.preventDefault();e.returnValue=''}});
+$('profile').onsubmit=async e=>{
+ e.preventDefault();
+ if(!authorised()||busy||!dirty()||selected!==picker.value||!people.has(selected))return;
+ const t=generation,id=selected,data=read();
+ for(const k of keys){
+  data[k]=data[k].trim();
+  if($(k).required&&!data[k]){$('feedback').textContent='Complete the required fields using more than spaces.';$(k).focus();return}
+  if(['photo','banner'].includes(k)&&data[k]&&data[k]!==baseline[k]){
+   const img=$(k+'Img');
+   if(!safe(data[k])||!img.complete||!img.naturalWidth){$('feedback').textContent='Check the '+k+' preview before saving.';$(k).focus();return}
+  }
+ }
+ if(data.biography.length>10000){$('feedback').textContent='Shorten the biography to 10,000 characters.';return}
+ busy=true;picker.disabled=$('fields').disabled=true;$('feedback').textContent='Saving…';
+ try{
+  await set(ref(database,path(id)),data);
+  if(t!==generation||!authorised())return;
+  $('state').textContent='';display(data);$('feedback').textContent='Saved changes for '+data.name+'.';
+ }catch{
+  if(t===generation)$('feedback').textContent='Save failed. Your edits are still here. Check your connection and retry.';
+ }finally{
+  if(t===generation){busy=false;picker.disabled=$('fields').disabled=false;preview()}
+ }
+};
+onAuthStateChanged(auth,user=>{
+ ++generation;owner=user;selected=picker.value='';busy=picker.disabled=$('fields').disabled=false;clear();
+ $('choose').hidden=!authorised();$('login').hidden=!!authorised();
+ $('authStatus').textContent=authorised()?'Choose a profile to edit its details and images.':'Sign in with an administrator account to manage profiles.';
 });
-  
 </script>
-  
-</body>
-</html>
+</body></html>
