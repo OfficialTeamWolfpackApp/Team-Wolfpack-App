@@ -1294,7 +1294,7 @@ function planner84(host,root,sample,brands){
   }
   node(host,"p","Select a position to see its status. Plans cover overlapping agreement dates. Changing dates, sponsor name or signed status releases positions. Removing a logo or unticking a placement also releases its positions. Mock-ups are for planning only.");
  }
- hide();return {draw,clear,hide}
+ hide();return {draw,clear,hide,plans:()=>sample?examples:planLog}
 }
 
 function brandPanel(host,root,sample){
@@ -1369,7 +1369,88 @@ function brandPanel(host,root,sample){
    else status.textContent="Save unconfirmed. Check your connection and retry."
   }
  }
- clear();return {show,clear,dirty:()=>draft,hide(){planner.hide();serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
+ clear();return {show,clear,plans:planner.plans,saved:id=>log().get(id)?.data,dirty:()=>draft,hide(){planner.hide();serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
+}
+
+async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample){
+ const cash=figures(a,transactions,day);
+ const date=s=>new Date(s+"T12:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"});
+ const tasks=Array.from(benefits?.values()||[]).filter(t=>t.state!=="Cancelled").map(t=>t.title+"  ·  "+t.state+(t.due?"  ·  Due "+date(t.due):""));
+ const positions=[];
+ for(const [key,rows] of plans){
+  const own=rows.find(x=>x.id===a.id);
+  if(own)positions.push((key<20?"Team shirt":"Fight shorts")+"  /  "+slots84[Math.floor(key/10)][key%10][0]+"  ·  "+own.state)
+ }
+ const [art,logo]=await Promise.all(["assets/v68/scene.png","assets/v67/wolfpack.webp"].map(async path=>{const img=new Image();img.src=path;await img.decode();return img}));
+ const pages=[],navy="#091e31",blue="#006895",rust="#a6440b",pale="#edf5fa";
+ let c,y;
+ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function text(s,x,y,size=11,color=navy,bold=false,width=515,align="left"){
+  c.fillStyle=color;c.font=(bold?"bold ":"")+size+"px Arial,sans-serif";c.textAlign=align;c.fillText(s,x,y,width)
+ }
+ function page(){
+  if(pages.length>=16)throw Error("limit");
+  const canvas=document.createElement("canvas");canvas.width=1488;canvas.height=2105;pages.push(canvas);
+  c=canvas.getContext("2d");c.scale(2.5,2.5);
+  box(0,0,595,842,"white");
+  c.drawImage(art,0,art.height*.18,art.width,art.height*.4,0,0,595,132);
+  box(0,0,595,132,"#020c1d66");c.drawImage(logo,275,6,45,50);
+  text("T E A M   W O L F P A C K",297,70,10,"#ffe3ad",true,305,"center");
+  text(pages.length===1?"Welcome to the Pack":"Partnership details",297,96,23,"white",true,340,"center");
+  text(sample?"DEMO — NOT VALID":"ONE PACK   /   ONE PURPOSE",297,118,10,"#ffc380",true,330,"center");
+  box(0,132,298,3,"#00bcfa");box(298,132,297,3,"#ff7626");
+  box(0,737,595,74,pale);
+  text("YOUR TEAM CONTACT",38,756,9,blue,true);
+  text("Chris James  ·  Team Manager",38,775,12,navy,true);
+  text("teamwolfpack2026@hotmail.com",38,793,11);
+  text("app.officialteamwolfpack.com",557,793,11,blue,true,220,"right");
+  box(0,811,595,31,navy);
+  text(sample?"DEMO — NOT VALID":"TEAM WOLFPACK",38,831,9,"#ffc380",true);
+  text(date(day)+"    /    "+pages.length,557,831,9,"white",true,260,"right");
+  y=160
+ }
+ function room(h){if(y+h>726)page()}
+ function line(s,size=11,bold=false,col=navy,indent=0){
+  c.font=(bold?"bold ":"")+size+"px Arial,sans-serif";
+  let part="";
+  function flush(){room(size+6);text(part,38+indent,y,size,col,bold,518-indent);y+=size+6;part=""}
+  for(const word of String(s).split(/\s+/)){
+   if(part&&c.measureText(part+" "+word).width>518-indent)flush();
+   if(part)part+=" ";
+   for(const ch of word){if(c.measureText(part+ch).width>518-indent)flush();part+=ch}
+  }
+  if(part)flush()
+ }
+ function section(label){
+  room(64);y+=13;box(38,y-11,3,14,blue);text(label,48,y,14,navy,true);y+=22
+ }
+ page();
+ line(a.name,18,true);
+ line(PACKAGES[a.packageId].name+"   /   "+date(a.start)+" – "+date(a.end),11,true,blue);
+ line("Agreement "+a.id,10,false,navy);
+ y+=10;
+ line("Hello "+(contact||a.name)+",",12,true);
+ line("Thank you for backing Team Wolfpack. Your support helps Mrs Wolfie prepare for fight nights. We’re delighted to have you with us.");
+ line("This pack summarises your signed agreement. Please contact me if anything looks different from what we agreed.");
+ y+=3;line("Chris James  ·  Team Manager",11,true);
+ section("Your contribution");
+ room(76);
+ for(const [i,title,n] of [[0,"AGREED CASH",a.cashPence],[1,"VERIFIED NET",cash.received],[2,"OUTSTANDING",cash.outstanding]]){
+  const x=38+175*i;box(x,y-6,168,49,i===2?navy:pale);text(title,x+10,y+10,9,i===2?"#ffbf88":blue,true);text(money(n),x+10,y+31,15,i===2?"white":navy,true,147)
+ }
+ y+=60;
+ if(a.inKindPence)line("Agreed goods or services  ·  "+money(a.inKindPence),11,true);
+ line("Ledger updated to "+date(day)+". Verified net includes receipts less refunds. Pending payments are excluded.",10);
+ line("Please follow the payment schedule in your agreement.",10);
+ section("Your benefits");
+ for(const task of tasks.length?tasks:["Please see your signed agreement for the full list of benefits."]){room(20);line("•  "+task)}
+ section("Branding & placements");
+ if(brand?.places?.length)line(brand.places.join("  ·  "),11,true,blue);
+ for(const position of positions)line(position);
+ if(!positions.length)line("No specific clothing positions are recorded for this agreement.");
+ y+=7;
+ line("For artwork updates or questions, email Chris with your agreement reference.",10,true,rust);
+ return pdfPage(pages)
 }
 
 function profilePanel(root,sample=false){
@@ -1413,6 +1494,28 @@ function profilePanel(root,sample=false){
   const tiles=node(info,"div","");tiles.className="finTiles";
   for(const [k,n] of [["Agreements",related.length],["Verified net",money(verified)],["Outstanding",money(due)],["Pending",tx.filter(t=>t.status==="pending").length]]){
    const tile=node(tiles,"div","");node(tile,"span",k);node(tile,"strong",String(n))
+  }
+  const pack=node(info,"div","");pack.className="profileBlock";
+  node(pack,"h3","Sponsor welcome pack");
+  if(a.agreementStatus!=="signed")node(pack,"p","Choose a signed agreement to prepare a welcome pack.");
+  else{
+   node(pack,"p","Includes saved details for "+a.id+" only. Review benefit titles and payment figures before sharing. Private notes stay in the ledger.");
+   const btn=node(pack,"button",sample?"Download demo welcome PDF":"Download welcome PDF");btn.type="button";btn.id=root+"Welcome";
+   btn.style.cssText="background:#ffab65;color:#061523";
+   const status=node(pack,"div","");status.setAttribute("role","status");
+   btn.onclick=async()=>{
+    const start=session,revision=version;
+    const ready=()=>btn.isConnected&&selectedId===a.id&&start===session&&permitted()&&loaded&&!changed&&!branding.dirty()&&(sample?demo.open:online&&!dirty&&revision===version);
+    if(!ready()){status.textContent="Save or discard edits and check your connection first.";return}
+    btn.disabled=true;status.textContent="Preparing welcome pack…";
+    try{
+     const pdf=await welcome85(a,v.contact,data.transactions,(sample?example.benefits:benefitLog).get(a.id),branding.saved(a.id),branding.plans(),today,sample);
+     if(!ready()){status.textContent="Details changed. Please try again.";return}
+     download((sample?"DEMO-":"")+"Wolfpack-Welcome-"+a.id.replace(/[^a-z0-9_-]/gi,"-")+".pdf",pdf,"application/pdf");
+     status.textContent="Download requested. Review the PDF before sharing."
+    }catch(err){status.textContent=err.message==="limit"?"Too many benefit pages. Review the list first.":"Unable to prepare the pack. Check your connection and try again."}
+    finally{btn.disabled=false}
+   }
   }
   if(force||!changed){
    editor.inert=false;token++;changed=false;base=seq;editor.replaceChildren();fields82={};
