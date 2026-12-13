@@ -22,7 +22,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <section class="panel"><h2>Agreement / renewal record</h2><p class="muted">Use the reference from the agreed record. Editing uses the same reference; use a new reference for a renewed term to preserve history. Do not overwrite another agreement.</p><form id="agreementForm"><div class="grid"><label>Agreement reference *<input id="aId" maxlength="100" required></label><label>Applicant / organisation *<input id="aName" maxlength="150" required></label><label>Programme *<select id="aProgramme"><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Package *<select id="aPackage" required></select></label><label>Agreed cash (£) *<input id="aCash" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Agreed product/service value (£) *<input id="aInKind" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Start date *<input id="aStart" type="date" required></label><label>End date *<input id="aEnd" type="date" required></label><label>Agreement status<select id="aStatus"><option value="draft">Draft</option><option value="signed">Signed</option><option value="ended">Ended</option><option value="cancelled">Cancelled</option></select></label><label>Renewal status<select id="aRenew"><option value="not_contacted">Not contacted</option><option value="contacted">Contacted</option><option value="renewed">Renewed</option><option value="not_renewing">Not renewing</option></select></label></div><div class="actions"><button type="submit">Save agreement</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel"><h2>Record receipt or refund</h2><p class="muted">Numbers follow the latest shared records for the transaction year. Use positive amounts for receipts and negative amounts for refunds. Only mark Verified after checking the actual transaction independently. No money moves here.</p><form id="paymentForm"><p id="numberNote" role="status"></p><div class="grid"><label>Agreement *<select id="pAgreement" required></select></label><label>Transaction ID *<input id="pId" readonly placeholder="Generated automatically"></label><label>Transaction reference *<input id="pRef" readonly placeholder="Generated automatically"></label><label>Transaction date *<input id="pDate" type="date" required></label><label>Amount (£) *<input id="pAmount" type="number" min="-100000" max="100000" step=".01" required></label><label>Verification<select id="pStatus"><option value="pending">Pending</option><option value="verified">Verified manually</option><option value="rejected">Rejected</option></select></label></div><div class="actions"><button type="submit">Save transaction</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel" id="certificates"><h2>Certificate register</h2>
-<p>Tracking starts with V69. Earlier PDF downloads have no recorded issue date. Revocation blocks new copies here. It cannot recall existing PDFs.</p>
+<p>Tracking starts with V69. Earlier PDF downloads have no recorded issue date. Revocation blocks new copies here. Scanning an issued V70 code checks its current register status. Reissue older certificates to add a QR code.</p>
 <div class="grid"><label>Find a certificate<input id="cq" type="search" placeholder="Name, agreement or certificate ID"></label>
 <label>Show<select id="cf"><option>All</option><option>No issue recorded</option><option>Scheduled</option><option>Active</option><option>Expires within 30 days</option><option>Expired</option><option>Revoked</option><option>Replaced</option></select></label></div>
 <p id="counts" role="status"></p><div id="cards"></div>
@@ -30,6 +30,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <section class="panel"><h2>Agreements and renewal queue</h2><p class="muted">Signed agreements include a printable certificate for the dates shown. A certificate recognises the partnership and does not confirm payment.</p><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><div class="table-wrap"><table><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="3">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
 <section class="panel"><h2>Transaction history</h2><p class="muted">Download a PDF for a manually verified payment or refund. The summary uses the latest synced figures for that agreement. </p><div class="table-wrap"><table><thead><tr><th>Transaction ID</th><th>Agreement</th><th>Date</th><th>Reference</th><th>Amount</th><th>Verification</th><th>Action</th><th>Receipt</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section></div></main>
 <script type="module">
+import qr from "./assets-code/qr.mjs";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import {PACKAGES,PROGRAMMES,agreement,transaction,validateLedger,ukToday,figures,summary} from "./development/partnership-2027/ledger.mjs";
@@ -188,6 +189,7 @@ async function certificate(a){
   const item=current(a),list=book.get(a.id)||[];
   if(list.at(-1)?.revoked||a.end<ukToday()){msg("This certificate is revoked or expired.");return}
   const serial=await reference(a,item?.index??list.length);
+  const scanKey=item?.history.find(h=>/^[0-9a-f]{32}$/.test(h.key)&&["issue","reissue"].includes(h.op))?.key??crypto.randomUUID().replaceAll("-","");
   const logo=new Image();logo.src="assets/v67/wolfpack.webp";await logo.decode();
   const canvas=document.createElement("canvas");canvas.width=3368;canvas.height=2380;
   const c=canvas.getContext("2d");c.scale(4,4);
@@ -273,8 +275,8 @@ async function certificate(a){
   centre(date(a.start)+"   –   "+date(a.end),405,14,white,"normal");
   centre("O N E   P A C K     /     O N E   P U R P O S E",433,10,gold);
   c.shadowBlur=0;
-  for(const [x,n] of [[218,"MR WOLFIE"],[624,"MRS WOLFIE"]]){
-   line(x-101,508,x+101,508,gold,1);
+  for(const [x,n] of [[218,"MR WOLFIE"],[596,"MRS WOLFIE"]]){
+   line(x-92,508,x+92,508,gold,1);
    c.fillStyle=white;c.font="bold 13px Arial";c.fillText(n,x,529)
   }
   c.save();c.translate(421,496);
@@ -302,6 +304,15 @@ async function certificate(a){
   ink.putImageData(mask,0,0);
   c.shadowColor="#fff4b4";c.shadowOffsetY=3;
   c.drawImage(stamp,-30,-30,60,60);c.restore();
+  const code=qr(0,"M");
+  code.addData("https://app.officialteamwolfpack.com/verify.html#"+scanKey);
+  code.make();
+  const n=code.getModuleCount(),unit=Math.floor(400/(n+8))/4,side=(n+8)*unit;
+  const left=755-side/2,top=488-side/2;
+  rect(left,top,side,side,"white");
+  for(let row=0;row<n;row++)for(let col=0;col<n;col++)
+   if(code.isDark(row,col))rect(left+(col+4)*unit,top+(row+4)*unit,unit,unit,"black");
+  c.font="bold 10px Arial";c.fillStyle=white;c.fillText("SCAN TO VERIFY",755,551);
   centre(serial,557,10,white,"normal","monospace");
   const pdf=await pdfPage(canvas,true);
   if(session!==original)return;
@@ -315,7 +326,7 @@ async function certificate(a){
   button.onclick=async()=>{
    if(!valid(a)||a.end<ukToday()||original!==session){dismiss();msg("Check the agreement and connection before issuing.");return}
    dismiss();
-   const saved=await commit("agreement",{...a,certAction:item?"reissue":"issue"});
+   const saved=await commit("agreement",{...a,scanKey,certAction:item?"reissue":"issue"});
    if(saved&&permitted()&&original===session&&online){
     download(serial+".pdf",pdf,"application/pdf");msg("Issue recorded · Download requested · "+serial)
    }
@@ -439,7 +450,7 @@ function applyHistory(snapshot){
    const isTx=e.kind==="transaction",record=isTx?transaction(data):agreement(data);
    const target=isTx?transactions:agreements;
    label=(target.has(record.id)?"Updated ":"Added ")+e.kind+" · "+record.id;
-   if(!isTx&&replay(record,target.get(record.id),{op:data.certAction,at:e.at,by:e.by},records))label="Certificate "+data.certAction+" · "+record.id;
+   if(!isTx&&replay(record,target.get(record.id),{op:data.certAction,key:data.scanKey,at:e.at,by:e.by},records))label="Certificate "+data.certAction+" · "+record.id;
    target.set(record.id,record);
   }
   log.push("#"+i+" · "+new Date(e.at).toLocaleString("en-GB",{timeZone:"Europe/London"})+" UK · Admin "+([...admins].indexOf(e.by)+1)+" · "+label);
