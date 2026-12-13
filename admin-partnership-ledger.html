@@ -50,7 +50,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .packageSuggestions button{background:#ffa764;color:#091928;font-weight:bold;margin-top:14px}.packageSuggestions p:empty{display:none}
 #contract fieldset{min-width:0;border:1px solid #45647b;border-radius:12px}#contract #pdfItems label{display:flex;flex-direction:row;align-items:center;gap:12px;margin:0;min-height:44px;border-top:1px solid #315265}
 #contract #pdfItems input{flex:none;width:20px;height:20px;margin:0;accent-color:#67dfff}#pdfItems p{color:#ffc281}
-#contractPreview canvas,#dView canvas{margin-bottom:12px}</style></head>
+#contractPreview canvas,#dView canvas{margin-bottom:12px}#saveBar{position:sticky;top:0;z-index:2;background:#102e41;border-left:3px solid #69d9ff;padding:9px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;color:white;font-size:14px}#saveTerms{flex:none}</style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Demo &amp; Testing Mode</button> Try the benefits tracker, sample certificates, receipts and reminders without saving anything.</div>
@@ -67,7 +67,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <div class="dhead"><button id="dSave" disabled>Download demo PDF</button><button id="dReset">Reset demo data</button></div>
 <p id="dNote" role="status"></p>
 <div id="dView"></div></dialog>
-<section class="panel"><h2>Shared ledger</h2><p class="muted">Each save adds a permanent history entry. The JSON backup contains agreements and payments only. Certificate and benefit history stays in the shared ledger.</p><div class="actions"><label>Initial import<input id="ledgerFile" type="file" accept=".json,application/json"></label><button id="exportLedger" type="button">Download backup ↓</button></div><details style="margin-top:14px"><summary style="cursor:pointer">Change history</summary><ul style="max-height:260px;overflow:auto" id="history"></ul></details></section>
+<section class="panel"><h2>Shared ledger</h2><p class="muted">Each save adds a permanent history entry. The JSON backup contains agreements and payments only. Agreement PDF terms, certificate history and benefits stay in the shared ledger.</p><div class="actions"><label>Initial import<input id="ledgerFile" type="file" accept=".json,application/json"></label><button id="exportLedger" type="button">Download backup ↓</button></div><details style="margin-top:14px"><summary style="cursor:pointer">Change history</summary><ul style="max-height:260px;overflow:auto" id="history"></ul></details></section>
 <aside style="position:sticky;top:0;z-index:2;background:#081820;padding:10px 14px;border:1px solid #386075;border-radius:10px" role="status"><strong id="sync"></strong> <span id="message"></span></aside>
 <section class="panel" id="benefitTracker"><h2>Sponsorship benefits</h2><p>Track commitments from signed agreements. Add a separate entry for each delivery. Notes and history are shared with authorised admins.</p><div id="liveBenefits" class="benefitBox"></div></section>
 <section class="panel"><h2>Programme totals</h2><p class="muted">Signed agreements and verified payments only. Dates use UK time.</p><div class="stats" id="stats"></div></section>
@@ -82,11 +82,12 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <dialog id="contract" aria-labelledby="contractTitle">
 <div class="dhead"><h2 id="contractTitle">Agreement PDF</h2><button id="contractClose">Close</button></div>
 <p id="contractWho"></p>
-<p>Check the party names, amounts and dates before signing. Terms entered here appear only in the PDF. Closing this window clears them. Downloading leaves the ledger status unchanged.</p>
+<p>Check the party names, amounts and dates before signing. Terms and benefit selections save automatically to the shared admin history. Avoid sensitive information. Keep signed documents separately. Downloading leaves the ledger status unchanged.</p>
+<div id="saveBar"><span role="status" id="termsState"></span><button id="saveTerms" type="button">Save now</button></div>
 <form id="contractForm" autocomplete="off">
 <label>Full name or organisation representing Team Wolfpack<input required maxlength="120" id="teamParty"></label>
 <label>Payment schedule and any goods or services due<textarea required maxlength="250" id="schedule" rows="3"></textarea></label>
-<fieldset><legend>Benefits to include</legend><p>Tracked benefits are preselected, including completed items. Untick anything that does not belong in the agreement. These choices only affect this PDF.</p><div id="pdfItems"></div></fieldset>
+<fieldset><legend>Benefits to include</legend><p>Tracked benefits are preselected, including completed items. Untick anything that does not belong in the agreement. Your PDF choices are saved separately from the tracker. New tracked benefits are included by default.</p><div id="pdfItems"></div></fieldset>
 <label>Additional benefits, quantities or delivery instructions<textarea maxlength="250" id="benefits" rows="3"></textarea></label>
 <label>Other terms including branding approval, cancellation and renewal<textarea required maxlength="250" id="conditions" rows="3"></textarea></label>
 <div class="dhead"><button type="submit">Preview agreement</button><button type="button" disabled id="contractSave">Download PDF</button></div>
@@ -253,16 +254,16 @@ function agreementChoices(a){
  const host=$("pdfItems");host.replaceChildren();
  const rows=Array.from(benefitLog.get(a.id)?.values()||[]);
  const existing=new Set(rows.flatMap(b=>[b.title,b.initialTitle]).map(s=>s.trim().toLowerCase()));
- function choice(title,due,checked){
+ function choice(title,due,checked,key){
   const line=node(host,"label",""),input=node(line,"input","");
-  input.type="checkbox";input.checked=checked;input.value=title;input.dataset.due=due;
+  input.type="checkbox";input.dataset.key=key;input.defaultChecked=checked;input.checked=checked;input.value=title;input.dataset.due=due;
   node(line,"span",title+(due?" · Due "+ukDate(due+"T12:00Z"):""))
  }
- for(const b of rows)if(b.state!=="Cancelled")choice(b.title,b.due,true);
+ for(const b of rows)if(b.state!=="Cancelled")choice(b.title,b.due,true,"task:"+b.id);
  const suggestions=templates[a.packageId].filter(title=>!existing.has(title.toLowerCase()));
  if(suggestions.length){
   node(host,"p","Optional package items · Tick only those agreed with the partner.");
-  for(const title of suggestions)choice(title,"",false)
+  for(const title of suggestions)choice(title,"",false,"option:"+a.packageId+":"+title)
  }
 }
 function pdfBenefits(){
@@ -274,7 +275,71 @@ let selected=null,runId=0;
 function invalidatePDF(){
  runId++;$("contractPreview").replaceChildren();$("contractSave").disabled=true;$("contractSave").onclick=null;$("contractNote").textContent=""
 }
+let savedTerms=new Map(),editor=null;
+function validTerms(t){
+ return t&&Array.isArray(t.values)&&t.values.length===4&&t.values.every((v,i)=>typeof v==="string"&&v.length<=(i?250:120))&&Array.isArray(t.choices)&&t.choices.every(k=>typeof k==="string"&&k.length<=160)
+}
+function draftData(){
+ return {values:fields.map(id=>$(id).value),choices:Array.from($("pdfItems").querySelectorAll("input")).filter(el=>el.checked!==el.defaultChecked).map(el=>el.dataset.key)}
+}
+function draftMessage(text){$("termsState").textContent=text}
+function restoreDraft(a){
+ const entry=savedTerms.get(a.id);
+ editor={base:entry?.seq||0,pending:false,blocked:false,busy:null,timer:null,sending:null};
+ if(!entry){draftMessage("New terms · Changes save automatically.");return}
+ fields.forEach((id,i)=>$(id).value=entry.data.values[i]);
+ for(const box of $("pdfItems").querySelectorAll("input")){
+  if(entry.data.choices.includes(box.dataset.key))box.checked=!box.defaultChecked
+ }
+ draftMessage("Restored · "+entry.label+" · Review current benefits and dates.")
+}
+function conflict(){
+ clearTimeout(editor.timer);editor.blocked=true;invalidatePDF();
+ draftMessage("Another update affects this agreement. Saving paused. Copy any unsaved text before closing and reopening.")
+}
+function queueDraft(){
+ invalidatePDF();
+ if(!editor)return;
+ editor.pending=true;
+ if(editor.blocked)return;
+ clearTimeout(editor.timer);
+ draftMessage("Unsaved changes · Saving shortly…");
+ editor.timer=setTimeout(()=>saveDraft(),2500)
+}
+async function saveDraft(){
+ const ed=editor;
+ if(!ed||ed.blocked)return false;
+ clearTimeout(ed.timer);
+ if(ed.busy){await ed.busy;return ed===editor&&!ed.blocked&&!ed.pending}
+ if(!ed.pending)return true;
+ if(!canPrepare(selected)){draftMessage("Not saved. Reconnect and choose Save now.");return false}
+ const data=draftData(),record={...selected,pdfTerms:data};
+ if(!validTerms(data)||JSON.stringify(record).length>4096){
+  draftMessage("Not saved. Shorten the text or reduce the number of customised selections.");return false
+ }
+ ed.sending=data;ed.pending=false;
+ draftMessage("Saving terms…");
+ ed.busy=commit("agreement",record);
+ const ok=await ed.busy;
+ if(editor!==ed)return false;
+ ed.busy=null;
+ if(!ok)ed.pending=true;
+ if(ed.blocked)return false;
+ if(!ok){ed.sending=null;draftMessage("Save not confirmed. Your entries are still here. Check the connection and retry.");return false}
+ if(ed.pending)return saveDraft();
+ draftMessage("Saved to shared ledger · "+new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London"})+" UK");
+ return true
+}
+async function finishContract(){
+ const ed=editor;
+ if(!ed)return;
+ if(!ed.blocked&&await saveDraft()&&ed===editor&&!ed.pending){closeContract();return}
+ if(ed===editor&&(!ed.pending||confirm("Discard unsaved edits and close?")))closeContract()
+}
+$("saveTerms").onclick=()=>saveDraft();
+
 function closeContract(){
+ clearTimeout(editor?.timer);editor=null;draftMessage("");
  invalidatePDF();selected=null;$("pdfItems").replaceChildren();contract.close();$("contractForm").reset();$("contractWho").textContent=""
 }
 function canPrepare(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&["draft","signed"].includes(a.agreementStatus)}
@@ -282,12 +347,13 @@ function openContract(a){
  if(!canPrepare(a)){msg("Connect and reload the agreement before preparing a PDF.");return}
  closeContract();selected=a;
  $("contractWho").textContent=a.name+" · "+PACKAGES[a.packageId].name+" · "+a.id+" · Ledger status: "+a.agreementStatus;
- agreementChoices(a);contract.showModal();contract.scrollTop=0
+ agreementChoices(a);restoreDraft(a);contract.showModal();contract.scrollTop=0
 }
-$("contractClose").onclick=closeContract;contract.oncancel=closeContract;
-$("contractForm").oninput=invalidatePDF;
+$("contractClose").onclick=finishContract;contract.oncancel=e=>{e.preventDefault();finishContract()};
+$("contractForm").oninput=queueDraft;
 $("contractForm").onsubmit=async e=>{
  e.preventDefault();invalidatePDF();
+ if(!await saveDraft()||!editor||editor.pending||editor.blocked)return;
  const a=selected,token=runId,terms=fields.map(value),note=$("contractNote");
  const items=pdfBenefits();
  if(!canPrepare(a)||terms.some((s,i)=>!s&&(i!==2||!items.length))){note.textContent="Check your connection and enter the representative, payment schedule and conditions, then select or describe benefits.";return}
@@ -296,11 +362,11 @@ $("contractForm").onsubmit=async e=>{
   const canvas=await drawAgreement(a,terms,false,items);
   const pdf=await pdfPage(canvas);
   if(token!==runId)return;
-  if(!canPrepare(a)){note.textContent="Reconnect and preview again.";return}
+  if(!canPrepare(selected)){note.textContent="Reconnect and preview again.";return}
   $("contractPreview").replaceChildren(...canvas);note.textContent="Review the unsigned PDF below. Keep a copy of the signed document separately.";
   const b=$("contractSave");b.disabled=false;
   b.onclick=()=>{
-   if(token!==runId||!canPrepare(a)){note.textContent="Reload the agreement before downloading.";return}
+   if(token!==runId||!canPrepare(selected)){note.textContent="Reload the agreement before downloading.";return}
    download("Wolfpack-agreement-"+a.id.replace(/[^a-z0-9_-]/gi,"_")+".pdf",pdf,"application/pdf")
   };
   note.scrollIntoView({block:"start"})
@@ -1037,7 +1103,7 @@ function controls(){
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
- const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),log=[];
+ const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),termsLog=new Map(),log=[];
  for(let i=1;i<=count;i++){
   const e=entries["r"+i];
   if(!e||e.seq!==i||!admins.has(e.by))throw Error("Invalid revision");
@@ -1062,6 +1128,15 @@ function applyHistory(snapshot){
     }
     if(count)label="Added "+count+" package benefits · "+record.id;
    }
+   if(!isTx&&target.has(record.id)){
+    const prev=target.get(record.id);
+    if(prev.packageId!==record.packageId||prev.name!==record.name||prev.start!==record.start||prev.end!==record.end)termsLog.delete(record.id);
+    if(validTerms(data.pdfTerms)&&same(prev,record)){
+     const stamp=new Date(e.at).toLocaleString("en-GB",{timeZone:"Europe/London",dateStyle:"medium",timeStyle:"short"});
+     termsLog.set(record.id,{data:data.pdfTerms,seq:i,label:stamp+" UK · Admin "+([...admins].indexOf(e.by)+1)});
+     label="Saved PDF terms · "+record.id
+    }
+   }
    target.set(record.id,record);
   }
   log.push("#"+i+" · "+new Date(e.at).toLocaleString("en-GB",{timeZone:"Europe/London"})+" UK · Admin "+([...admins].indexOf(e.by)+1)+" · "+label);
@@ -1069,16 +1144,21 @@ function applyHistory(snapshot){
  ledger=validateLedger({schemaVersion:1,agreements:[...agreements.values()],transactions:[...transactions.values()]});
  if(selected){
   const fresh=ledger.agreements.find(x=>x.id===selected.id);
-  invalidatePDF();
-  if(!same(selected,fresh)||!same([...(benefitLog.get(selected.id)?.values()||[])],[...(tasks.get(selected.id)?.values()||[])])){closeContract();msg("Agreement or benefits changed. Reopen it to prepare a new PDF.")}
-  else{selected=fresh;$("contractNote").textContent="Ledger updated. Preview again before downloading."}
+  const id=selected.id,latest=termsLog.get(id);
+  if(!same(selected,fresh)||!same([...(benefitLog.get(id)?.values()||[])],[...(tasks.get(id)?.values()||[])]))conflict();
+  else if((latest?.seq||0)!==editor.base){
+   if(editor.sending&&same(latest?.data,editor.sending)){editor.base=latest.seq;editor.sending=null}
+   else conflict()
+  }
+  if(fresh)selected=fresh
  }
+ savedTerms=termsLog;
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- closeContract();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
+ closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
  $("history").replaceChildren();
@@ -1132,10 +1212,10 @@ $("ledgerFile").addEventListener("change",async e=>{
  finally{e.target.value=""}
 });
 $("aProgramme").addEventListener("change",()=>packages());$("renewalFilter").addEventListener("change",render);
-$("agreementForm").addEventListener("reset",()=>{agreementDraft=null;setTimeout(()=>packages(),0)});$("agreementForm").addEventListener("submit",e=>{e.preventDefault();if(!permitted()||!e.currentTarget.reportValidity())return;try{const a=agreement({id:value("aId"),name:value("aName"),programme:value("aProgramme"),packageId:value("aPackage"),cashPence:cents("aCash"),inKindPence:cents("aInKind"),start:value("aStart"),end:value("aEnd"),agreementStatus:value("aStatus"),renewalStatus:value("aRenew")});const existing=ledger.agreements.find(x=>x.id===a.id);if(existing&&agreementDraft?.id!==a.id)throw Error("Agreement reference already exists. Use Edit in the agreement list.");if(agreementDraft?.id===a.id&&!same(existing,agreementDraft))throw Error("Agreement changed elsewhere. Reopen it before editing.");if(existing&&!confirm("Update existing agreement "+a.id+"?"))return;validateLedger({...ledger,agreements:[...ledger.agreements.filter(x=>x.id!==a.id),a]});commit("agreement",a,e.currentTarget)}catch(err){msg(err.message)}});
+$("agreementForm").addEventListener("reset",()=>{agreementDraft=null;setTimeout(()=>packages(),0)});$("agreementForm").addEventListener("submit",e=>{e.preventDefault();if(!permitted()||!e.currentTarget.reportValidity())return;try{const a=agreement({id:value("aId"),name:value("aName"),programme:value("aProgramme"),packageId:value("aPackage"),cashPence:cents("aCash"),inKindPence:cents("aInKind"),start:value("aStart"),end:value("aEnd"),agreementStatus:value("aStatus"),renewalStatus:value("aRenew")});const existing=ledger.agreements.find(x=>x.id===a.id);if(existing&&agreementDraft?.id!==a.id)throw Error("Agreement reference already exists. Use Edit in the agreement list.");if(agreementDraft?.id===a.id&&!same(existing,agreementDraft))throw Error("Agreement changed elsewhere. Reopen it before editing.");if(existing&&!confirm("Update existing agreement "+a.id+"?"+(savedTerms.has(a.id)&&["packageId","start","end","name"].some(k=>a[k]!==existing[k])?" Changing the partner, package or dates starts a fresh PDF draft. Download your current terms first if you need them.":"")))return;validateLedger({...ledger,agreements:[...ledger.agreements.filter(x=>x.id!==a.id),a]});commit("agreement",a,e.currentTarget)}catch(err){msg(err.message)}});
 $("paymentForm").addEventListener("submit",e=>{e.preventDefault();if(!permitted()||!e.currentTarget.reportValidity())return;try{numberPayment();const t=transaction({id:value("pId"),agreementId:value("pAgreement"),date:value("pDate"),reference:value("pRef"),amountPence:cents("pAmount"),status:value("pStatus")});const existing=ledger.transactions.find(x=>x.id===t.id);if(existing?.id!==editing?.id)throw Error("Duplicate transaction ID");if(existing&&!same(existing,editing))throw Error("Transaction changed elsewhere. Reopen it before editing.");if(existing&&!confirm("Update transaction "+t.id+"?"))return;validateLedger({...ledger,transactions:[...ledger.transactions.filter(x=>x.id!==t.id),t]});commit("transaction",t,e.currentTarget)}catch(err){msg(err.message)}});
 $("exportLedger").addEventListener("click",()=>{download("team-wolfpack-2027-ledger.json",JSON.stringify(ledger,null,2),"application/json");if(permitted()){msg("Download requested. Keep the file private.")}});
-window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue=""}});
+window.addEventListener("beforeunload",event=>{if(dirty||editor?.pending||editor?.busy){event.preventDefault();event.returnValue=""}});
 function clear(){demo.close();wipeDemo();stopSync();ledger=empty();dirty=false;owner=null;$("pAgreement").replaceChildren(new Option("Choose agreement",""));$("workspace").hidden=true;$("agreementRows").replaceChildren();$("paymentRows").replaceChildren();$("stats").replaceChildren();$("agreementForm").reset();$("paymentForm").reset();$("ledgerFile").value="";msg("");}
 onAuthStateChanged(auth,user=>{if(user?.uid===owner&&permitted())return;clear();if(!user||!admins.has(user.uid)){$("authStatus").textContent="Administrator sign-in required.";return}owner=user.uid;$("authStatus").textContent="Loading private ledger…";packages();connect()},()=>{clear();$("authStatus").textContent="Authentication unavailable."});
 </script></body></html>
