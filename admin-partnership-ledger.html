@@ -186,8 +186,11 @@ header a{color:white;display:inline-flex;align-items:center;min-height:44px;font
  .notice{font-size:13px}.short88 button{font-size:13px;flex-basis:120px}
 }
 @media(max-height:520px){#bar88{position:static}}
+header .ledgerHero{flex:0 0 100%;width:100%;min-width:0;margin:0 0 5px;border-radius:clamp(10px,1.5vw,20px);border:1px solid #48758e;overflow:hidden;box-shadow:0 12px 32px #0006}
+.ledgerHero img{display:block;height:auto;width:100%;object-fit:contain}
+@media(max-width:550px){header .muted{font-size:10px}#authStatus{font-size:12px}header nav{order:3;width:100%;justify-content:space-between}#demoLaunch button{font-size:13px;padding:7px}main>.notice{margin-top:3px!important}}
 </style></head>
-<body><main><header><div><div class="muted">TEAM WOLFPACK / 2027</div><h1>Partnership <span>Ledger</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
+<body><main><header><h1 class="ledgerHero"><img src="ledger-v89.webp" width="2172" height="724" alt="Team Wolfpack Partnership Ledger" fetchpriority="high"></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
 <section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Try demo</button></div>
 <dialog id="demo" aria-labelledby="demoTitle">
