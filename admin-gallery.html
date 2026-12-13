@@ -1,1997 +1,337 @@
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1.0, viewport-fit=cover"
->
-
-<meta name="theme-color" content="#050505">
-
-<meta
-  name="apple-mobile-web-app-capable"
-  content="yes"
->
-
-<meta
-  name="mobile-web-app-capable"
-  content="yes"
->
-
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta content="#050505" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="yes" name="mobile-web-app-capable"/>
 <title>Gallery Manager | Team Wolfpack</title>
-
-<style>
-
-* {
-  box-sizing: border-box;
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#30485e;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+[hidden],#composer:not(:has(.preview.visible)),.multi-upload-editor,.multi-thumbnail-strip,.multi-reorder-controls,.multi-remove-row,.apply-all-row,.bulk-toolbar,.status,.upload-results,.edit-modal,.upload-review-overlay{display:none}
+[hidden]{display:none!important}
+.visible{display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+header,header a,.option,.recent-select-row,.select-visible-row,.bulk-toolbar-head,.bulk-actions,.edit-panel-header,.edit-actions,.upload-review-actions,.multi-upload-nav,.multi-reorder-controls.visible,.multi-thumbnail-strip.visible,.upload-result-item,.recent-badges{display:flex;align-items:center;gap:10px}
+header,.edit-panel-header,.bulk-toolbar-head{justify-content:space-between}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1120px)/2));flex-wrap:wrap}
+header a{min-height:44px;font-weight:650;font-size:14px}
+header a:hover{text-decoration:underline}
+.page{width:min(1120px,94%);margin:22px auto}
+.hero,#composer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.hero,.card,.recent-item,.status,.upload-results,.edit-panel,.upload-review-modal,dialog{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px}
+.hero,.recent-item{overflow:hidden}
+h1 img{display:block;width:100%;height:auto}
+.intro,.card,.status,.upload-results,.edit-panel,.upload-review-modal{padding:clamp(15px,2vw,24px)}
+.kicker,footer,.multi-upload-count{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+h2{font-size:21px;letter-spacing:-.4px}
+.intro h2{font-size:25px;margin:4px 0}
+p,.preview-info{font-size:14px;line-height:1.55}
+button,.btn,input,select,textarea{font:inherit;color:white;min-width:0;background:#07111e;border:1px solid #425d76;border-radius:9px;padding:10px 12px;min-height:46px;max-width:100%}
+input,select,textarea{width:100%}
+textarea{resize:vertical;min-height:92px}
+input::placeholder,textarea::placeholder{color:#bfd1df}
+button,select,.option,.recent-select-label{cursor:pointer}
+button,.btn{font-size:14px;font-weight:650;background:#143049}
+.intro button,.btn,.upload-button,.edit-save,.upload-review-confirm,.bulk-action.primary{background:var(--fire);color:#211107;border-color:transparent}
+.intro button,.btn{display:inline-block;margin-top:14px;padding-inline:22px;font-size:15px}
+.danger,.multi-remove-button{background:#331e28;border-color:#814154;color:#ffbdc6}
+button:enabled:hover,.btn:hover{border-color:var(--ice);filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+#composer{align-items:stretch;gap:16px;scroll-margin-top:12px}
+.card,.status,.upload-results{margin-top:18px}
+#workspace>.card{background:none;border:0;padding:0}
+.zoom{display:block;width:100%;padding:0;overflow:hidden;cursor:zoom-in;background:#040a11;position:relative}
+.zoom:after{content:"⤢";position:absolute;right:10px;bottom:10px;background:#020913df;border:1px solid #9dc1d3;border-radius:8px;width:32px;line-height:32px;font-size:20px}
+.preview .zoom,.preview-info,.multi-upload-head,.multi-upload-nav,.multi-reorder-controls,.multi-remove-row,.apply-all-row,.upload-button,.multi-upload-hint,.multi-thumbnail-strip,.bulk-actions,.edit-actions,.upload-review-actions,.form-group,.select-visible-row,.bulk-toolbar,.recent-list,.recent-actions,.load-more-wrap,.upload-results-list{margin-top:12px}
+.preview-image,.edit-preview-image,.recent-image{display:block;width:100%;object-fit:contain;background:#030910}
+.preview-image,.edit-preview-image{height:clamp(200px,34vh,380px)}
+.edit-preview-image{margin-top:12px;border-radius:10px}
+.multi-thumbnail-strip{overflow:auto;padding:6px;gap:8px}
+.multi-thumbnail{flex:none;width:72px;height:72px;padding:0;position:relative;overflow:hidden}
+.multi-thumbnail img{width:100%;height:100%;object-fit:cover}
+.multi-thumbnail-number{position:absolute;bottom:0;right:0;background:#08131de6;padding:2px 6px}
+.multi-thumbnail.active{border:3px solid var(--ice)}
+.multi-upload-nav button,.multi-reorder-controls button,.edit-actions button,.upload-review-actions button{flex:1}
+.multi-remove-button,.apply-all-button,.upload-button{width:100%}
+.apply-all-row p{margin-top:6px}
+.form-group label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}
+.option,.recent-select-label{min-height:44px;font-size:14px;display:flex;align-items:center}
+input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ice)}
+.status{border-left:4px solid var(--ice);font-size:14px}
+.filters{display:grid;grid-template-columns:1.6fr repeat(3,1fr) auto;gap:10px;margin:14px 0}
+.recent-result-count{margin-top:6px}
+#recentResultCount,.recent-badge{font-size:12px;font-weight:750;letter-spacing:.7px}
+.bulk-toolbar-head,.bulk-actions,.recent-badges{flex-wrap:wrap}
+.bulk-toolbar{padding:14px;background:#0f2335;border-radius:12px}
+.recent-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.recent-item{display:flex;flex-direction:column}
+.recent-item.selected{border-color:var(--ice)}
+.recent-item .zoom{border-radius:0;border:none}
+.recent-image{aspect-ratio:16/10}
+.recent-body{display:flex;flex-direction:column;flex:1;padding:4px 16px 16px}
+.recent-meta,.recent-caption{margin-top:5px}
+.recent-badges{margin-top:auto;padding-top:12px}
+.recent-badge{background:#183b52;color:#b2ebff;padding:4px 8px;border-radius:6px}
+.recent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recent-actions button{padding-inline:6px}
+.empty{grid-column:1/-1;padding:20px;text-align:center}
+body:has(.edit-modal.visible,.upload-review-overlay.visible,dialog[open]){overflow:hidden}
+.edit-modal,.upload-review-overlay{position:fixed;inset:0;z-index:10;overflow:auto;background:#02060dea;padding:3vh 12px}
+.edit-panel,.upload-review-modal{max-width:660px;margin:auto}
+.edit-close{flex:none;width:46px;font-size:22px;padding:0}
+.upload-review-item{display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;border-top:1px solid var(--edge);margin-top:16px;padding-top:16px;font-size:14px}
+.upload-review-thumb{width:100%;height:120px;object-fit:contain;background:#030910;border-radius:8px}
+.upload-review-name,.upload-result-name{font-weight:700}
+.upload-result-item{margin-bottom:12px;font-size:14px}
+dialog{width:min(94vw,1150px);padding:12px}
+dialog::backdrop{background:#010409ee}
+dialog form{text-align:right;margin-bottom:8px}
+dialog img{display:block;width:100%;height:72vh;object-fit:contain}
+footer{text-align:center;margin:24px;color:#e6edf6}
+@media(max-width:980px){
+.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters input{grid-column:1/-1}
+.recent-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+.hero,#composer{grid-template-columns:1fr;gap:0}
+.page{margin-top:14px;max-width:640px}
+.intro button,.btn{width:100%;text-align:center}
+}
+@media(max-width:620px){
+.recent-list{grid-template-columns:1fr}
+header a{font-size:13px;gap:6px}
+button,select{padding-inline:7px}
+.select-visible-row button{flex:1}
+.upload-review-item{grid-template-columns:74px minmax(0,1fr);gap:10px}
 }
-
-html {
-  background: #050505;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(0, 191, 255, 0.15),
-      transparent 32%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(255, 90, 0, 0.15),
-      transparent 32%
-    ),
-    #050505;
-
-  color: #ffffff;
-}
-
-
-/* =========================================
-   PAGE
-========================================= */
-
-.page {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-
-  padding:
-    max(18px, env(safe-area-inset-top))
-    16px
-    calc(40px + env(safe-area-inset-bottom));
-}
-
-
-/* =========================================
-   HEADER
-========================================= */
-
-.header {
-  margin-bottom: 24px;
-}
-
-.brand {
-  margin: 0;
-
-  font-size: 12px;
-  font-weight: 900;
-
-  letter-spacing: 3px;
-
-  color: #00bfff;
-}
-
-h1 {
-  margin:
-    7px
-    0
-    6px;
-
-  font-size: 30px;
-  line-height: 1;
-
-  letter-spacing: 0.5px;
-}
-
-.subtitle {
-  margin: 0;
-
-  color:
-    rgba(255,255,255,0.62);
-
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* =========================================
-   GALLERY MANAGER BANNER
-========================================= */
-
-.gallery-manager-banner {
-  width: 100%;
-  max-width: 720px;
-
-  margin: 0 auto 24px;
-
-  overflow: hidden;
-
-  border: 1px solid rgba(0,191,255,0.25);
-  border-radius: 16px;
-
-  background: #050505;
-
-  box-shadow:
-    0 12px 35px rgba(0,0,0,0.45);
-}
-
-.gallery-manager-banner img {
-  display: block;
-
-  width: 100%;
-  height: auto;
-
-  object-fit: contain;
-}  
-
-/* =========================================
-   CARD
-========================================= */
-
-.card {
-  margin-bottom: 18px;
-
-  padding: 18px;
-
-  border:
-    1px solid
-    rgba(255,255,255,0.12);
-
-  border-radius: 18px;
-
-  background:
-    rgba(12,15,18,0.92);
-
-  box-shadow:
-    0 16px 40px
-    rgba(0,0,0,0.35);
-}
-
-
-/* =========================================
-   ADD PHOTO BUTTON
-========================================= */
-
-.add-photo-button {
-  width: 100%;
-
-  min-height: 72px;
-
-  border:
-    1px solid
-    rgba(0,191,255,0.55);
-
-  border-radius: 15px;
-
-  background:
-    linear-gradient(
-      120deg,
-      rgba(0,191,255,0.20),
-      rgba(12,15,18,0.96) 48%,
-      rgba(255,90,0,0.18)
-    );
-
-  color: #ffffff;
-
-  font-size: 16px;
-  font-weight: 900;
-
-  letter-spacing: 1px;
-
-  cursor: pointer;
-}
-
-.add-photo-button:active {
-  transform: scale(0.985);
-}
-
-
-/* =========================================
-   IMAGE PREVIEW
-========================================= */
-
-.preview {
-  display: none;
-
-  margin-top: 16px;
-}
-
-.preview.visible {
-  display: block;
-}
-
-.preview-image {
-  display: block;
-
-  width: 100%;
-  max-height: 420px;
-
-  object-fit: cover;
-
-  border-radius: 14px;
-
-  border:
-    1px solid
-    rgba(255,255,255,0.12);
-}
-
-.preview-info {
-  margin-top: 8px;
-
-  font-size: 12px;
-
-  color:
-    rgba(255,255,255,0.58);
-}
-
-
-
-/* =========================================
-   MULTI-PHOTO UPLOAD EDITOR
-========================================= */
-
-.multi-upload-editor {
-  display: none;
-  margin-top: 14px;
-}
-
-.multi-upload-editor.visible {
-  display: block;
-}
-
-.multi-upload-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.multi-upload-count {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .7px;
-  color: rgba(255,255,255,.72);
-}
-
-.multi-upload-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.multi-upload-nav button {
-  min-height: 42px;
-  border: 1px solid rgba(0,191,255,.28);
-  border-radius: 9px;
-  background: rgba(0,191,255,.08);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.multi-upload-nav button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-.multi-upload-hint {
-  margin: 10px 0 0;
-  color: rgba(255,255,255,.52);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-
-/* =========================================
-   MULTI-PHOTO THUMBNAIL STRIP
-========================================= */
-
-.multi-thumbnail-strip {
-  display: none;
-  gap: 9px;
-  margin-top: 12px;
-  padding: 3px 1px 7px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-
-.multi-thumbnail-strip.visible {
-  display: flex;
-}
-
-.multi-thumbnail {
-  position: relative;
-  width: 72px;
-  height: 72px;
-  flex: 0 0 72px;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid rgba(255,255,255,.14);
-  border-radius: 10px;
-  background: #000;
-  cursor: pointer;
-}
-
-.multi-thumbnail img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.multi-thumbnail.active {
-  border-color: #00bfff;
-  box-shadow: 0 0 0 2px rgba(0,191,255,.18);
-}
-
-.multi-thumbnail-number {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  min-width: 20px;
-  padding: 3px 5px;
-  border-radius: 999px;
-  background: rgba(0,0,0,.78);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1;
-  text-align: center;
-}
-
-.multi-thumbnail:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-
-
-.multi-reorder-controls {
-  display: none;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.multi-reorder-controls.visible {
-  display: grid;
-}
-
-.multi-reorder-button {
-  min-height: 42px;
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 9px;
-  background: rgba(255,255,255,.06);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  cursor: pointer;
-}
-
-.multi-reorder-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-
-
-.multi-remove-row {
-  display: none;
-  margin-top: 8px;
-}
-
-.multi-remove-row.visible {
-  display: block;
-}
-
-.multi-remove-button {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid rgba(255,90,90,.35);
-  border-radius: 9px;
-  background: rgba(180,25,25,.12);
-  color: #ff9b9b;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  cursor: pointer;
-}
-
-.multi-remove-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-
-
-.apply-all-row {
-  display: none;
-  margin-top: 10px;
-}
-
-.apply-all-row.visible {
-  display: block;
-}
-
-.apply-all-button {
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid rgba(0,191,255,.38);
-  border-radius: 9px;
-  background: rgba(0,191,255,.10);
-  color: #bfefff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  cursor: pointer;
-}
-
-.apply-all-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-
-
-.upload-review-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  padding: 18px;
-  background: rgba(0,0,0,.86);
-  overflow-y: auto;
-}
-
-.upload-review-overlay.visible {
-  display: block;
-}
-
-.upload-review-modal {
-  width: min(760px, 100%);
-  margin: 24px auto;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 14px;
-  background: #0b0b0b;
-  box-shadow: 0 20px 60px rgba(0,0,0,.55);
-  overflow: hidden;
-}
-
-.upload-review-head {
-  padding: 18px;
-  border-bottom: 1px solid rgba(255,255,255,.10);
-}
-
-.upload-review-head h3 {
-  margin: 0 0 5px;
-  font-size: 16px;
-}
-
-.upload-review-head p {
-  margin: 0;
-  opacity: .68;
-  font-size: 11px;
-}
-
-.upload-review-list {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-}
-
-.upload-review-item {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid rgba(255,255,255,.10);
-  border-radius: 10px;
-  background: rgba(255,255,255,.035);
-}
-
-.upload-review-thumb {
-  width: 72px;
-  height: 72px;
-  border-radius: 8px;
-  object-fit: cover;
-  background: #000;
-}
-
-.upload-review-name {
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-.upload-review-meta {
-  display: grid;
-  gap: 3px;
-  font-size: 10px;
-  line-height: 1.4;
-  opacity: .82;
-}
-
-.upload-review-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  padding: 14px;
-  border-top: 1px solid rgba(255,255,255,.10);
-}
-
-.upload-review-actions button {
-  min-height: 46px;
-  border-radius: 9px;
-  font-weight: 900;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.upload-review-back {
-  border: 1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.06);
-  color: #fff;
-}
-
-.upload-review-confirm {
-  border: 1px solid rgba(0,191,255,.45);
-  background: rgba(0,191,255,.14);
-  color: #d8f7ff;
-}
-
-@media (max-width: 520px) {
-  .upload-review-actions {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-
-.upload-results {
-  display:none;
-  margin-top:14px;
-  padding:14px;
-  border:1px solid rgba(0,191,255,.24);
-  border-radius:12px;
-  background:rgba(0,191,255,.055);
-}
-.upload-results.visible { display:block; }
-.upload-results-title {
-  margin:0 0 10px;
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:.5px;
-}
-.upload-results-list { display:grid; gap:7px; }
-.upload-result-item {
-  display:grid;
-  grid-template-columns:24px 1fr;
-  gap:8px;
-  padding:8px;
-  border-radius:8px;
-  background:rgba(255,255,255,.04);
-  font-size:10px;
-  line-height:1.4;
-}
-.upload-result-icon { font-weight:900; text-align:center; }
-.upload-result-name { font-weight:800; overflow-wrap:anywhere; }
-.upload-result-message { margin-top:2px; opacity:.7; }
-.upload-results-close {
-  width:100%;
-  min-height:40px;
-  margin-top:10px;
-  border:1px solid rgba(255,255,255,.14);
-  border-radius:8px;
-  background:rgba(255,255,255,.05);
-  color:#fff;
-  font-size:10px;
-  font-weight:900;
-  cursor:pointer;
-}
-
-/* =========================================
-   FORM
-========================================= */
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-label {
-  display: block;
-
-  margin-bottom: 7px;
-
-  color:
-    rgba(255,255,255,0.72);
-
-  font-size: 11px;
-  font-weight: 900;
-
-  letter-spacing: 1px;
-}
-
-input,
-select,
-textarea {
-
-  width: 100%;
-
-  min-height: 48px;
-
-  padding: 12px;
-
-  border:
-    1px solid
-    rgba(255,255,255,0.14);
-
-  border-radius: 11px;
-
-  outline: none;
-
-  background:
-    rgba(0,0,0,0.38);
-
-  color: #ffffff;
-
-  font: inherit;
-}
-
-textarea {
-  min-height: 95px;
-  resize: vertical;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-
-  border-color:
-    rgba(0,191,255,0.75);
-}
-
-
-/* =========================================
-   OPTIONS
-========================================= */
-
-.option {
-  display: flex;
-
-  align-items: center;
-
-  gap: 11px;
-
-  min-height: 48px;
-
-  padding:
-    8px
-    0;
-}
-
-.option input {
-  width: 22px;
-  height: 22px;
-
-  min-height: 0;
-
-  accent-color:
-    #00bfff;
-}
-
-.option span {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-
-/* =========================================
-   UPLOAD BUTTON
-========================================= */
-
-.upload-button {
-
-  width: 100%;
-
-  min-height: 56px;
-
-  margin-top: 8px;
-
-  border: 0;
-
-  border-radius: 13px;
-
-  background:
-    linear-gradient(
-      100deg,
-      #008cff,
-      #00bfff 42%,
-      #ff5a00
-    );
-
-  color: #ffffff;
-
-  font-size: 14px;
-  font-weight: 900;
-
-  letter-spacing: 1px;
-
-  cursor: pointer;
-}
-
-.upload-button:disabled {
-
-  opacity: 0.42;
-
-  cursor: not-allowed;
-}
-
-
-/* =========================================
-   STATUS
-========================================= */
-
-.status {
-
-  display: none;
-
-  margin-top: 14px;
-
-  padding: 12px;
-
-  border-radius: 10px;
-
-  font-size: 13px;
-  line-height: 1.4;
-
-  background:
-    rgba(0,191,255,0.08);
-
-  border:
-    1px solid
-    rgba(0,191,255,0.25);
-}
-
-.status.visible {
-  display: block;
-}
-
-
-/* =========================================
-   RECENT
-========================================= */
-
-.section-title {
-
-  margin:
-    5px
-    0
-    12px;
-
-  font-size: 14px;
-
-  letter-spacing: 1px;
-}
-
-.empty {
-
-  padding:
-    28px
-    12px;
-
-  text-align: center;
-
-  color:
-    rgba(255,255,255,0.45);
-
-  font-size: 13px;
-
-  border:
-    1px dashed
-    rgba(255,255,255,0.13);
-
-  border-radius: 13px;
-}
-
-
-
-.recent-list {
-  display: grid;
-  gap: 14px;
-}
-
-.recent-item {
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 14px;
-  background: rgba(0,0,0,0.28);
-}
-
-.recent-image {
-  display: block;
-  width: 100%;
-  max-height: 360px;
-  object-fit: cover;
-  background: #000000;
-}
-
-.recent-body {
-  padding: 12px;
-}
-
-.recent-heading {
-  margin: 0 0 6px;
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.recent-meta {
-  margin: 0;
-  color: rgba(255,255,255,0.58);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.recent-caption {
-  margin: 8px 0 0;
-  color: rgba(255,255,255,0.82);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.recent-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.recent-badge {
-  padding: 5px 8px;
-  border: 1px solid rgba(0,191,255,0.28);
-  border-radius: 999px;
-  background: rgba(0,191,255,0.08);
-  color: rgba(255,255,255,0.78);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .6px;
-}
-
-
-.recent-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.recent-action {
-  min-height: 42px;
-  padding: 9px 10px;
-  border: 1px solid rgba(255,255,255,0.14);
-  border-radius: 9px;
-  background: rgba(255,255,255,0.06);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  cursor: pointer;
-}
-
-.recent-action.primary {
-  border-color: rgba(0,191,255,0.35);
-  background: rgba(0,191,255,0.10);
-}
-
-.recent-action.warning {
-  border-color: rgba(255,90,0,0.38);
-  background: rgba(255,90,0,0.10);
-}
-
-.recent-action.danger {
-  border-color: rgba(255,70,70,0.40);
-  background: rgba(255,70,70,0.10);
-}
-
-.recent-action:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-
-
-/* =========================================
-   RECENT UPLOAD FILTERS
-========================================= */
-
-.recent-tools {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.recent-search {
-  width: 100%;
-  min-height: 48px;
-}
-
-.recent-filter-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-
-.recent-filter {
-  width: 100%;
-  min-height: 46px;
-}
-
-.recent-result-count {
-  margin: 0 0 12px;
-  color: rgba(255,255,255,.52);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .5px;
-}
-
-@media (max-width: 520px) {
-  .recent-filter-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-
-.load-more-wrap {
-  margin-top: 14px;
-}
-
-.load-more-button {
-  width: 100%;
-  min-height: 50px;
-  border: 1px solid rgba(0,191,255,.35);
-  border-radius: 11px;
-  background: linear-gradient(100deg,rgba(0,140,255,.13),rgba(0,191,255,.10),rgba(255,90,0,.10));
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .8px;
-  cursor: pointer;
-}
-
-.load-more-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.load-more-button[hidden] {
-  display: none;
-}
-
-
-
-
-.select-visible-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 0 0 12px;
-}
-
-.select-visible-button {
-  min-height: 42px;
-  padding: 9px 10px;
-  border: 1px solid rgba(0,191,255,.32);
-  border-radius: 9px;
-  background: rgba(0,191,255,.08);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  cursor: pointer;
-}
-
-.select-visible-button.secondary {
-  border-color: rgba(255,255,255,.14);
-  background: rgba(255,255,255,.05);
-}
-
-.select-visible-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-@media (max-width: 520px) {
-  .select-visible-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* =========================================
-   BULK PHOTO MANAGEMENT
-========================================= */
-
-.bulk-toolbar {
-  display: none;
-  margin: 0 0 14px;
-  padding: 12px;
-  border: 1px solid rgba(0,191,255,.28);
-  border-radius: 12px;
-  background: rgba(0,191,255,.06);
-}
-
-.bulk-toolbar.visible {
-  display: block;
-}
-
-.bulk-toolbar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.bulk-count {
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .6px;
-}
-
-.bulk-clear {
-  border: 0;
-  background: transparent;
-  color: rgba(255,255,255,.62);
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.bulk-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.bulk-action {
-  min-height: 42px;
-  padding: 9px;
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 9px;
-  background: rgba(255,255,255,.06);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .4px;
-  cursor: pointer;
-}
-
-.bulk-action.primary {
-  border-color: rgba(0,191,255,.35);
-  background: rgba(0,191,255,.10);
-}
-
-.bulk-action.warning {
-  border-color: rgba(255,90,0,.38);
-  background: rgba(255,90,0,.10);
-}
-
-.bulk-action.danger {
-  grid-column: 1 / -1;
-  border-color: rgba(255,70,70,.40);
-  background: rgba(255,70,70,.10);
-}
-
-.bulk-action:disabled,
-.bulk-clear:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.recent-select-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 10px;
-}
-
-.recent-select {
-  width: 21px;
-  height: 21px;
-  min-height: 0;
-  flex: 0 0 21px;
-  accent-color: #00bfff;
-  cursor: pointer;
-}
-
-.recent-select-label {
-  margin: 0;
-  color: rgba(255,255,255,.68);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .6px;
-  cursor: pointer;
-}
-
-.recent-item.selected {
-  border-color: rgba(0,191,255,.62);
-  box-shadow: 0 0 0 1px rgba(0,191,255,.20);
-}
-
-@media (max-width: 520px) {
-  .bulk-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .bulk-action.danger {
-    grid-column: auto;
-  }
-}
-
-
-/* =========================================
-   EDIT PHOTO MODAL
-========================================= */
-
-.edit-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0,0,0,0.82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.edit-modal.visible {
-  display: flex;
-}
-
-.edit-panel {
-  width: 100%;
-  max-width: 620px;
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  padding: 18px;
-  border: 1px solid rgba(0,191,255,0.30);
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at top left, rgba(0,191,255,.12), transparent 30%),
-    radial-gradient(circle at top right, rgba(255,90,0,.10), transparent 30%),
-    #0b0e11;
-  box-shadow: 0 24px 70px rgba(0,0,0,.65);
-}
-
-.edit-panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 18px;
-}
-
-.edit-panel-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.edit-panel-subtitle {
-  margin: 5px 0 0;
-  color: rgba(255,255,255,.55);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.edit-close {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 10px;
-  background: rgba(255,255,255,.06);
-  color: #fff;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.edit-preview-image {
-  display: block;
-  width: 100%;
-  max-height: 280px;
-  margin-bottom: 18px;
-  object-fit: cover;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 13px;
-  background: #000;
-}
-
-.edit-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.edit-save,
-.edit-cancel {
-  min-height: 52px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .7px;
-  cursor: pointer;
-}
-
-.edit-save {
-  border: 0;
-  background: linear-gradient(100deg,#008cff,#00bfff 45%,#ff5a00);
-  color: #fff;
-}
-
-.edit-cancel {
-  border: 1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.06);
-  color: #fff;
-}
-
-.edit-save:disabled,
-.edit-cancel:disabled,
-.edit-close:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-body.edit-open {
-  overflow: hidden;
-}
-
-@media (min-width: 640px) {
-  .edit-modal {
-    align-items: center;
-  }
-}
-
-
-/* =========================================
-   BACK
-========================================= */
-
-.back-button {
-
-  display: inline-flex;
-
-  align-items: center;
-
-  margin-bottom: 20px;
-
-  color:
-    rgba(255,255,255,0.68);
-
-  text-decoration: none;
-
-  font-size: 13px;
-
-  font-weight: 800;
-}
-
-
-/* =========================================
-   MOBILE
-========================================= */
-
-@media (max-width: 520px) {
-
-  .page {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  h1 {
-    font-size: 27px;
-  }
-
-  .card {
-    padding: 15px;
-  }
-
-}
-
-.recent-sort-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}.recent-sort-row label{font-size:12px;font-weight:800;color:#a8e7ff}.recent-sort-row select{flex:1 1 160px;min-width:0;min-height:44px}.recent-sort-row button,.recent-action,.select-visible-button,.bulk-action,.bulk-clear{min-height:44px}.bulk-action:disabled{opacity:.5;cursor:not-allowed}.recent-sort-row :focus-visible,.recent-action:focus-visible,.bulk-action:focus-visible{outline:3px solid #a8edff;outline-offset:2px}#clearHiddenSelection[hidden]{display:none!important}
-
-/* POST-LAUNCH UI READABILITY START */
-.multi-upload-nav button,.multi-reorder-button,.multi-remove-button,.apply-all-button,.upload-review-actions button,.select-visible-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
-
-a.back-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
+@media(max-width:430px){.filters{grid-template-columns:1fr}}
 </style>
-
 </head>
-
-
 <body>
-
-<main class="page">
-
-  <a
-    class="back-button"
-    href="./index.html"
-  >
-    ← BACK TO TEAM WOLFPACK
-  </a>
+<header><a href="admin-dashboard.html"><img alt="" height="32" src="icon-192.png" width="32"/>Admin dashboard</a><a href="gallery.html">View gallery →</a></header><main class="page">
 
 
-  <header class="header">
-
-    <p class="brand">
-      TEAM WOLFPACK ADMIN
-    </p>
-
-    <h1>
-      Gallery Manager
-    </h1>
-
-        <p class="subtitle">
-      Upload and manage Team Wolfpack
-      photos directly from your phone.
-    </p>
-
-  </header>
-
-
-  <!-- =====================================
+<!-- =====================================
        GALLERY MANAGER BANNER
   ====================================== -->
+<div class="hero"><h1 class="gallery-manager-banner">
+<img alt="Team Wolfpack Gallery Manager" loading="eager" src="admin-gallery-banner.jpeg"/>
+</h1><div class="intro"><div class="kicker">Team Wolfpack</div><h2>Manage photos</h2><p id="access" role="status">Checking administrator access…</p><a class="btn" hidden="" href="admin-login.html" id="login">Admin sign-in →</a><button class="add-photo-button" hidden="" id="addPhotoButton" type="button">＋ Add photos</button></div></div><div hidden="" id="workspace"><div id="composer"><section class="card"><h2>Selected photos</h2>
+<input accept="image/*" hidden="" id="galleryFileInput" multiple="" type="file"/>
 
-  <div class="gallery-manager-banner">
+<div class="preview" id="imagePreview">
+<button aria-label="Enlarge selected photo" class="zoom" type="button"><img alt="Selected gallery image" class="preview-image" id="previewImage"/></button>
+<div class="preview-info" id="previewInfo"></div>
+<div class="multi-upload-editor" id="multiUploadEditor">
+<div class="multi-upload-head">
+<span class="multi-upload-count" id="multiUploadCount">
+            PHOTO 1 OF 1
+          </span>
+</div>
+<div class="multi-upload-nav">
+<button id="previousUploadPhoto" type="button">← Previous</button>
+<button id="nextUploadPhoto" type="button">Next →</button>
+</div>
+<p class="multi-upload-hint">Select a thumbnail to edit that photo. Changes stay in this selection until you confirm the upload.</p>
+</div>
+<div aria-label="Selected photo thumbnails" class="multi-thumbnail-strip" id="multiThumbnailStrip"></div>
+<div class="multi-reorder-controls" id="multiReorderControls">
+<button class="multi-reorder-button" id="moveUploadPhotoLeft" type="button">← Move left</button>
+<button class="multi-reorder-button" id="moveUploadPhotoRight" type="button">Move right →</button>
+</div>
+<div class="multi-remove-row" id="multiRemoveRow">
+<button class="multi-remove-button" id="removeCurrentUploadPhoto" type="button">Remove from selection</button>
+</div>
 
-    <img
-      src="admin-gallery-banner.jpeg"
-      alt="Team Wolfpack Gallery Manager"
-      loading="eager"
-    >
+</div>
+</section><section class="card"><h2>Photo details</h2>
+<div class="form-group">
+<label for="galleryCategory">Gallery</label>
+<select id="galleryCategory">
+<option value="fight-night">
+          Fight Night
+        </option>
+<option value="team-wolfie">
+          Team Wolfie
+        </option>
+<option value="greig-sloan">
+          Greig Sloan
+        </option>
+<option value="training">
+          Training
+        </option>
+<option value="events">
+          Events
+        </option>
+<option value="team">
+          Team Wolfpack
+        </option>
+</select>
+</div>
+<div class="form-group">
+<label for="galleryEvent">Event / fight</label>
+<input id="galleryEvent" placeholder="e.g. March fight night" type="text"/>
+</div>
+<div class="form-group">
+<label for="galleryCaption">Caption</label>
+<textarea id="galleryCaption" placeholder="Optional photo caption..."></textarea>
+</div>
+<div class="form-group">
+<label for="galleryDate">Date</label>
+<input id="galleryDate" type="date"/>
+</div>
+<label class="option">
+<input id="galleryFeatured" type="checkbox"/>
+<span>
+        Featured photo
+      </span>
+</label>
+<label class="option">
+<input checked="" id="galleryPublished" type="checkbox"/>
+<span>
+        Publish immediately
+      </span>
+</label>
+<div class="apply-all-row" id="applyAllRow">
+<button class="apply-all-button" id="applyDetailsToAllPhotos" type="button">Apply details to all</button>
+<p>Copies gallery, event, date and visibility settings. Each caption stays with its photo.</p></div><button class="upload-button" disabled="" id="uploadGalleryButton" type="button">Review photos</button>
 
-  </div>
+
+</section></div><div aria-live="polite" class="status" id="galleryStatus" role="status"></div><div class="upload-results" id="uploadResults">
+<div class="upload-results-title" id="uploadResultsTitle">UPLOAD RESULTS</div>
+<div class="upload-results-list" id="uploadResultsList"></div>
+<button class="upload-results-close" id="uploadResultsClose" type="button">Close results</button>
+</div><section class="card">
+<h2 class="section-title">Recent uploads</h2><div class="filters"><input aria-label="Search loaded gallery photos" autocomplete="off" class="recent-search" id="recentSearch" maxlength="100" placeholder="Search event, caption or gallery..." type="search"/><select aria-label="Filter recent uploads by gallery" class="recent-filter" id="recentCategoryFilter">
+<option value="all">All Galleries</option>
+<option value="fight-night">Fight Night</option>
+<option value="team-wolfie">Team Wolfie</option>
+<option value="greig-sloan">Greig Sloan</option>
+<option value="training">Training</option>
+<option value="events">Events</option>
+<option value="team">Team Wolfpack</option>
+</select><select aria-label="Filter recent uploads by status" class="recent-filter" id="recentStatusFilter">
+<option value="all">All Photos</option>
+<option value="published">Published</option>
+<option value="hidden">Hidden</option>
+<option value="featured">Featured</option>
+</select><select aria-label="Photo order" class="recent-filter" id="recentSort"><option value="recent">Recently uploaded</option><option value="event-newest">Event date newest</option><option value="event-oldest">Event date oldest</option></select><button class="select-visible-button secondary" id="clearRecentFilters" type="button">Clear filters</button></div>
 
 
-  <!-- =====================================
+<p aria-live="polite" class="recent-result-count" id="recentResultCount" role="status"></p>
+<p class="recent-result-count">Filters apply to loaded photos. Load more to search older uploads.</p>
+<div class="select-visible-row">
+<button class="select-visible-button" id="selectAllVisible" type="button">Select visible</button>
+<button class="select-visible-button secondary" id="clearAllVisible" type="button">Deselect visible</button>
+</div>
+<div class="bulk-toolbar" id="bulkToolbar">
+<div class="bulk-toolbar-head">
+<span class="bulk-count" id="bulkCount" role="status">0 PHOTOS SELECTED</span><button class="bulk-clear" hidden="" id="clearHiddenSelection" type="button">Clear hidden selection</button>
+<button class="bulk-clear" id="bulkClear" type="button">Clear selection</button>
+</div>
+<div class="bulk-actions">
+<button class="bulk-action primary" data-bulk-action="publish" type="button">Publish selected</button>
+<button class="bulk-action" data-bulk-action="hide" type="button">Hide selected</button>
+<button class="bulk-action warning" data-bulk-action="feature" type="button">Feature selected</button>
+<button class="bulk-action warning" data-bulk-action="unfeature" type="button">Unfeature selected</button>
+<button class="bulk-action danger" data-bulk-action="delete" type="button">Delete selected</button>
+</div>
+</div>
+<div class="recent-list" id="recentUploads">
+<div class="empty">
+        Uploaded gallery images will appear here.
+      </div>
+</div>
+<div class="load-more-wrap">
+<button class="load-more-button" hidden="" id="loadMoreGallery" type="button">Load more photos</button>
+</div>
+</section><footer>ONE PACK • ONE PURPOSE</footer></div>
+<!-- =====================================
        PHOTO SELECTION
   ====================================== -->
 
-  <section class="card">
-
-    <input
-      id="galleryFileInput"
-      type="file"
-      accept="image/*"
-      multiple
-      hidden
-    >
-
-    <button
-      id="addPhotoButton"
-      class="add-photo-button"
-      type="button"
-    >
-      ＋ ADD PHOTOS
-    </button>
-
-
-    <div
-      id="imagePreview"
-      class="preview"
-    >
-
-      <img
-        id="previewImage"
-        class="preview-image"
-        alt="Selected gallery image"
-      >
-
-      <div
-        id="previewInfo"
-        class="preview-info"
-      ></div>
-
-      <div
-        id="multiUploadEditor"
-        class="multi-upload-editor"
-      >
-
-        <div class="multi-upload-head">
-          <span
-            id="multiUploadCount"
-            class="multi-upload-count"
-          >
-            PHOTO 1 OF 1
-          </span>
-        </div>
-
-        <div class="multi-upload-nav">
-          <button
-            id="previousUploadPhoto"
-            type="button"
-          >
-            ← PREVIOUS
-          </button>
-
-          <button
-            id="nextUploadPhoto"
-            type="button"
-          >
-            NEXT →
-          </button>
-        </div>
-
-        <p class="multi-upload-hint">
-          Set the details below for this photo, then move to the next photo.
-          Your details are saved automatically as you move between photos.
-        </p>
-
-      </div>
-
-      <div
-        id="multiThumbnailStrip"
-        class="multi-thumbnail-strip"
-        aria-label="Selected photo thumbnails"
-      ></div>
-
-      <div
-        id="multiReorderControls"
-        class="multi-reorder-controls"
-      >
-        <button
-          id="moveUploadPhotoLeft"
-          class="multi-reorder-button"
-          type="button"
-        >
-          ← MOVE PHOTO LEFT
-        </button>
-
-        <button
-          id="moveUploadPhotoRight"
-          class="multi-reorder-button"
-          type="button"
-        >
-          MOVE PHOTO RIGHT →
-        </button>
-      </div>
-
-      <div
-        id="multiRemoveRow"
-        class="multi-remove-row"
-      >
-        <button
-          id="removeCurrentUploadPhoto"
-          class="multi-remove-button"
-          type="button"
-        >
-          REMOVE THIS PHOTO FROM SELECTION
-        </button>
-      </div>
-
-      <div
-        id="applyAllRow"
-        class="apply-all-row"
-      >
-        <button
-          id="applyDetailsToAllPhotos"
-          class="apply-all-button"
-          type="button"
-        >
-          APPLY DETAILS TO ALL PHOTOS
-        </button>
-      </div>
-
-    </div>
-
-  </section>
-
-
-  <!-- =====================================
+<!-- =====================================
        PHOTO DETAILS / MULTI-PHOTO EDITOR
   ====================================== -->
 
-  <section class="card">
-
-    <div class="form-group">
-
-      <label for="galleryCategory">
-        GALLERY
-      </label>
-
-      <select id="galleryCategory">
-
-        <option value="fight-night">
-          Fight Night
-        </option>
-
-        <option value="team-wolfie">
-          Team Wolfie
-        </option>
-
-        <option value="greig-sloan">
-          Greig Sloan
-        </option>
-
-        <option value="training">
-          Training
-        </option>
-
-        <option value="events">
-          Events
-        </option>
-
-        <option value="team">
-          Team Wolfpack
-        </option>
-
-      </select>
-
-    </div>
-
-
-    <div class="form-group">
-
-      <label for="galleryEvent">
-        EVENT / FIGHT
-      </label>
-
-      <input
-        id="galleryEvent"
-        type="text"
-        placeholder="e.g. Fight Night – September 2026"
-      >
-
-    </div>
-
-
-    <div class="form-group">
-
-      <label for="galleryCaption">
-        CAPTION
-      </label>
-
-      <textarea
-        id="galleryCaption"
-        placeholder="Optional photo caption..."
-      ></textarea>
-
-    </div>
-
-
-    <div class="form-group">
-
-      <label for="galleryDate">
-        DATE
-      </label>
-
-      <input
-        id="galleryDate"
-        type="date"
-      >
-
-    </div>
-
-
-    <label class="option">
-
-      <input
-        id="galleryFeatured"
-        type="checkbox"
-      >
-
-      <span>
-        Featured photo
-      </span>
-
-    </label>
-
-
-    <label class="option">
-
-      <input
-        id="galleryPublished"
-        type="checkbox"
-        checked
-      >
-
-      <span>
-        Publish immediately
-      </span>
-
-    </label>
-
-
-    <button
-      id="uploadGalleryButton"
-      class="upload-button"
-      type="button"
-      disabled
-    >
-      UPLOAD PHOTO SET
-    </button>
-
-
-    <div
-      id="galleryStatus"
-      class="status"
-      role="status"
-      aria-live="polite"
-    ></div>
-
-    <div id="uploadResults" class="upload-results">
-      <div id="uploadResultsTitle" class="upload-results-title">UPLOAD RESULTS</div>
-      <div id="uploadResultsList" class="upload-results-list"></div>
-      <button id="uploadResultsClose" class="upload-results-close" type="button">
-        CLOSE RESULTS
-      </button>
-    </div>
-
-  </section>
-
-
-  <!-- =====================================
+<!-- =====================================
        RECENT UPLOADS
   ====================================== -->
 
-  <section class="card">
-
-    <h2 class="section-title">
-      RECENT UPLOADS
-    </h2>
-
-    <div class="recent-tools">
-
-      <input
-        id="recentSearch"
-        aria-label="Search loaded gallery photos" maxlength="100"
-        class="recent-search"
-        type="search"
-        placeholder="Search event, caption or gallery..."
-        autocomplete="off"
-      >
-
-      <div class="recent-filter-row">
-
-        <select
-          id="recentCategoryFilter"
-          class="recent-filter"
-          aria-label="Filter recent uploads by gallery"
-        >
-          <option value="all">All Galleries</option>
-          <option value="fight-night">Fight Night</option>
-          <option value="team-wolfie">Team Wolfie</option>
-          <option value="greig-sloan">Greig Sloan</option>
-          <option value="training">Training</option>
-          <option value="events">Events</option>
-          <option value="team">Team Wolfpack</option>
-        </select>
-
-        <select
-          id="recentStatusFilter"
-          class="recent-filter"
-          aria-label="Filter recent uploads by status"
-        >
-          <option value="all">All Photos</option>
-          <option value="published">Published</option>
-          <option value="hidden">Hidden</option>
-          <option value="featured">Featured</option>
-        </select>
-
-      </div>
-
-    </div>
-
-    <div class="recent-sort-row"><label for="recentSort">DATE ORDER</label><select id="recentSort" class="recent-filter"><option value="recent">Recently uploaded</option><option value="event-newest">Event date newest</option><option value="event-oldest">Event date oldest</option></select><button type="button" id="clearRecentFilters" class="select-visible-button secondary">CLEAR FILTERS</button></div>
-    <p id="recentResultCount" class="recent-result-count" role="status" aria-live="polite"></p>
-    <p class="recent-result-count">Search applies to loaded photos only. Use Load More Photos to include older uploads.</p>
-
-    <div class="select-visible-row">
-
-      <button
-        id="selectAllVisible"
-        class="select-visible-button"
-        type="button"
-      >
-        SELECT ALL VISIBLE
-      </button>
-
-      <button
-        id="clearAllVisible"
-        class="select-visible-button secondary"
-        type="button"
-      >
-        CLEAR VISIBLE SELECTION
-      </button>
-
-    </div>
-
-    <div id="bulkToolbar" class="bulk-toolbar">
-
-      <div class="bulk-toolbar-head">
-        <span id="bulkCount" class="bulk-count" role="status">0 PHOTOS SELECTED</span><button type="button" id="clearHiddenSelection" class="bulk-clear" hidden>CLEAR HIDDEN SELECTION</button>
-
-        <button
-          id="bulkClear"
-          class="bulk-clear"
-          type="button"
-        >
-          CLEAR SELECTION
-        </button>
-      </div>
-
-      <div class="bulk-actions">
-
-        <button
-          class="bulk-action primary"
-          type="button"
-          data-bulk-action="publish"
-        >
-          PUBLISH SELECTED
-        </button>
-
-        <button
-          class="bulk-action"
-          type="button"
-          data-bulk-action="hide"
-        >
-          HIDE SELECTED
-        </button>
-
-        <button
-          class="bulk-action warning"
-          type="button"
-          data-bulk-action="feature"
-        >
-          FEATURE SELECTED
-        </button>
-
-        <button
-          class="bulk-action warning"
-          type="button"
-          data-bulk-action="unfeature"
-        >
-          UNFEATURE SELECTED
-        </button>
-
-        <button
-          class="bulk-action danger"
-          type="button"
-          data-bulk-action="delete"
-        >
-          DELETE SELECTED
-        </button>
-
-      </div>
-
-    </div>
-
-    <div id="recentUploads" class="recent-list">
-      <div class="empty">
-        Uploaded gallery images will appear here.
-      </div>
-    </div>
-
-    <div class="load-more-wrap">
-      <button
-        id="loadMoreGallery"
-        class="load-more-button"
-        type="button"
-        hidden
-      >
-        LOAD MORE PHOTOS
-      </button>
-    </div>
-
-  </section>
-
-
-</main>
-
-<div
-  id="editGalleryModal"
-  class="edit-modal"
-  aria-hidden="true"
->
-
-  <section
-    class="edit-panel"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="editGalleryTitle"
-  >
-
-    <div class="edit-panel-header">
-
-      <div>
-        <h2
-          id="editGalleryTitle"
-          class="edit-panel-title"
-        >
+</main><dialog aria-label="Full photo" id="viewer"><form method="dialog"><button>Close ×</button></form><img alt="Enlarged gallery photo"/></dialog>
+<div aria-hidden="true" class="edit-modal" id="editGalleryModal">
+<section aria-labelledby="editGalleryTitle" aria-modal="true" class="edit-panel" role="dialog">
+<div class="edit-panel-header">
+<div>
+<h2 class="edit-panel-title" id="editGalleryTitle">
           Edit Photo
         </h2>
-
-        <p class="edit-panel-subtitle">
+<p class="edit-panel-subtitle">
           Update how this photo appears in the Team Wolfpack Gallery.
         </p>
-      </div>
-
-      <button
-        id="editGalleryClose"
-        class="edit-close"
-        type="button"
-        aria-label="Close edit photo"
-      >
+</div>
+<button aria-label="Close edit photo" class="edit-close" id="editGalleryClose" type="button">
         ×
       </button>
-
-    </div>
-
-    <img
-      id="editGalleryImage"
-      class="edit-preview-image"
-      alt="Gallery photo being edited"
-    >
-
-    <div class="form-group">
-      <label for="editGalleryCategory">GALLERY</label>
-
-      <select id="editGalleryCategory">
-        <option value="fight-night">Fight Night</option>
-        <option value="team-wolfie">Team Wolfie</option>
-        <option value="greig-sloan">Greig Sloan</option>
-        <option value="training">Training</option>
-        <option value="events">Events</option>
-        <option value="team">Team Wolfpack</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="editGalleryEvent">EVENT / FIGHT</label>
-
-      <input
-        id="editGalleryEvent"
-        type="text"
-        maxlength="150"
-        placeholder="Event or fight name"
-      >
-    </div>
-
-    <div class="form-group">
-      <label for="editGalleryCaption">CAPTION</label>
-
-      <textarea
-        id="editGalleryCaption"
-        maxlength="500"
-        placeholder="Optional photo caption..."
-      ></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="editGalleryDate">DATE</label>
-
-      <input
-        id="editGalleryDate"
-        type="date"
-      >
-    </div>
-
-    <label class="option">
-      <input
-        id="editGalleryFeatured"
-        type="checkbox"
-      >
-      <span>Featured photo</span>
-    </label>
-
-    <label class="option">
-      <input
-        id="editGalleryPublished"
-        type="checkbox"
-      >
-      <span>Published</span>
-    </label>
-
-    <div class="edit-actions">
-
-      <button
-        id="editGalleryCancel"
-        class="edit-cancel"
-        type="button"
-      >
-        CANCEL
-      </button>
-
-      <button
-        id="editGallerySave"
-        class="edit-save"
-        type="button"
-      >
-        SAVE CHANGES
-      </button>
-
-    </div>
-
-  </section>
-
 </div>
-
-
-
-
-
-
-<div
-  id="uploadReviewOverlay"
-  class="upload-review-overlay"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="uploadReviewTitle"
->
-  <div class="upload-review-modal">
-    <div class="upload-review-head">
-      <h3 id="uploadReviewTitle">REVIEW PHOTO SET</h3>
-      <p id="uploadReviewSummary">Check everything before uploading.</p>
-    </div>
-
-    <div
-      id="uploadReviewList"
-      class="upload-review-list"
-    ></div>
-
-    <div class="upload-review-actions">
-      <button
-        id="uploadReviewBack"
-        class="upload-review-back"
-        type="button"
-      >
-        ← BACK TO EDIT
-      </button>
-
-      <button
-        id="uploadReviewConfirm"
-        class="upload-review-confirm"
-        type="button"
-      >
-        CONFIRM &amp; UPLOAD
-      </button>
-    </div>
-  </div>
+<img alt="Gallery photo being edited" class="edit-preview-image" id="editGalleryImage"/>
+<div class="form-group">
+<label for="editGalleryCategory">Gallery</label>
+<select id="editGalleryCategory">
+<option value="fight-night">Fight Night</option>
+<option value="team-wolfie">Team Wolfie</option>
+<option value="greig-sloan">Greig Sloan</option>
+<option value="training">Training</option>
+<option value="events">Events</option>
+<option value="team">Team Wolfpack</option>
+</select>
 </div>
-
+<div class="form-group">
+<label for="editGalleryEvent">Event / fight</label>
+<input id="editGalleryEvent" maxlength="150" placeholder="Event or fight name" type="text"/>
+</div>
+<div class="form-group">
+<label for="editGalleryCaption">Caption</label>
+<textarea id="editGalleryCaption" maxlength="500" placeholder="Optional photo caption..."></textarea>
+</div>
+<div class="form-group">
+<label for="editGalleryDate">Date</label>
+<input id="editGalleryDate" type="date"/>
+</div>
+<label class="option">
+<input id="editGalleryFeatured" type="checkbox"/>
+<span>Featured photo</span>
+</label>
+<label class="option">
+<input id="editGalleryPublished" type="checkbox"/>
+<span>Published</span>
+</label>
+<p role="status" id="editFeedback"></p><div class="edit-actions">
+<button class="edit-cancel" id="editGalleryCancel" type="button">Cancel</button>
+<button class="edit-save" id="editGallerySave" type="button">Save changes</button>
+</div>
+</section>
+</div>
+<div aria-labelledby="uploadReviewTitle" aria-modal="true" class="upload-review-overlay" id="uploadReviewOverlay" role="dialog">
+<div class="upload-review-modal">
+<div class="upload-review-head">
+<h3 id="uploadReviewTitle">Review photo set</h3>
+<p id="uploadReviewSummary">Check everything before uploading.</p>
+</div>
+<div class="upload-review-list" id="uploadReviewList"></div>
+<div class="upload-review-actions">
+<button class="upload-review-back" id="uploadReviewBack" type="button">Back to edit</button>
+<button class="upload-review-confirm" id="uploadReviewConfirm" type="button">Confirm upload</button>
+</div>
+</div>
+</div>
 <script type="module">
 
 /* =========================================================
@@ -2451,8 +791,8 @@ function showStatus(
   message
 ) {
 
-  status.textContent =
-    message;
+  if(editModal.classList.contains("visible"))document.getElementById("editFeedback").textContent=message;
+  status.textContent = message;
 
   status.classList.add(
     "visible"
@@ -2493,8 +833,11 @@ onAuthStateChanged(
       ADMINS[user.uid]
     ) {
 
-      currentAdmin =
-        user;
+      currentAdmin = user;
+      document.getElementById("workspace").hidden=false;
+      document.getElementById("access").textContent="Choose one or more images under 10 MB each. Review the details before uploading.";
+      document.getElementById("login").hidden=true;
+      addButton.hidden=false;
 
       addButton.disabled =
         false;
@@ -2514,6 +857,7 @@ onAuthStateChanged(
         ADMINS[user.uid]
       );
 
+      status.classList.remove("visible");
       startRecentUploads();
 
       return;
@@ -2521,8 +865,25 @@ onAuthStateChanged(
     }
 
 
-    currentAdmin =
-      null;
+    currentAdmin = null;
+    document.getElementById("workspace").hidden=true;
+    document.getElementById("login").hidden=false;
+    document.getElementById("access").textContent="Sign in with an administrator account to manage photos.";
+    addButton.hidden=true;
+    if(recentUnsubscribe){recentUnsubscribe();recentUnsubscribe=null}
+    document.getElementById("viewer").close();
+    closeUploadReview();
+    editModal.classList.remove("visible");
+    if(!uploadInProgress)resetGalleryUploader();
+    selectedGalleryIds.clear();
+    loadedMoreGalleryItems.clear();
+    galleryItemsById.clear();
+    recentGalleryItems=[];
+    recentLastDocument=null;
+    recentHasMore=false;
+    updateBulkToolbar();
+    recentUploads.replaceChildren();
+    status.classList.remove("visible");
 
     uploadButton.disabled =
       true;
@@ -2646,7 +1007,7 @@ function applyCurrentDetailsToAllPhotos() {
     }
   );
 
-  setStatus(
+  showStatus(
     `DETAILS APPLIED TO ALL ${pendingUploadItems.length} PHOTOS • INDIVIDUAL CAPTIONS KEPT`,
     "success"
   );
@@ -2689,9 +1050,9 @@ function removeCurrentPhotoFromSelection() {
     }
 
     previewImage.removeAttribute("src");
-    previewName.textContent = "";
+    
     previewInfo.textContent = "";
-    previewBox.classList.remove("visible");
+    preview.classList.remove("visible");
 
     multiUploadEditor.classList.remove(
       "visible"
@@ -2707,7 +1068,7 @@ function removeCurrentPhotoFromSelection() {
 
     updateMultiReorderControls();
 
-    setStatus(
+    showStatus(
       "PHOTO REMOVED. ADD PHOTOS TO CONTINUE.",
       ""
     );
@@ -2732,12 +1093,9 @@ function removeCurrentPhotoFromSelection() {
     currentUploadItemIndex
   );
 
-  uploadButton.textContent =
-    pendingUploadItems.length === 1
-      ? "UPLOAD PHOTO"
-      : `UPLOAD ${pendingUploadItems.length} PHOTOS`;
+  updateReviewLabel();
 
-  setStatus(
+  showStatus(
     `PHOTO REMOVED • ${pendingUploadItems.length} ${
       pendingUploadItems.length === 1
         ? "PHOTO"
@@ -3026,8 +1384,6 @@ function loadUploadItem(
     return;
   }
 
-  saveCurrentUploadItemDetails();
-
   currentUploadItemIndex =
     index;
 
@@ -3148,153 +1504,31 @@ nextUploadPhoto.addEventListener(
 );
 
 
-fileInput.addEventListener(
-  "change",
-  () => {
-
-    const files =
-      Array.from(
-        fileInput.files || []
-      );
-
-
-    if (
-      files.length === 0
-    ) {
-
-      pendingUploadItems =
-        [];
-
-      clearMultiThumbnailURLs();
-
-      preview.classList.remove(
-        "visible"
-      );
-
-      multiUploadEditor.classList.remove(
-        "visible"
-      );
-
-      uploadButton.disabled =
-        true;
-
-      return;
-
-    }
-
-
-    const invalidFile =
-      files.find(
-        (file) =>
-          !file.type.startsWith(
-            "image/"
-          )
-      );
-
-
-    if (invalidFile) {
-
-      showStatus(
-        "Only image files can be uploaded."
-      );
-
-      fileInput.value =
-        "";
-
-      pendingUploadItems =
-        [];
-
-      uploadButton.disabled =
-        true;
-
-      return;
-
-    }
-
-
-    const oversizedFile =
-      files.find(
-        (file) =>
-          file.size >=
-          10 * 1024 * 1024
-      );
-
-
-    if (oversizedFile) {
-
-      showStatus(
-        "Each image must be smaller than 10 MB."
-      );
-
-      fileInput.value =
-        "";
-
-      pendingUploadItems =
-        [];
-
-      uploadButton.disabled =
-        true;
-
-      return;
-
-    }
-
-
-    const sharedDefaults =
-      currentUploadFormDetails();
-
-
-    pendingUploadItems =
-      files.map(
-        (file) => ({
-          file,
-          details: {
-            ...sharedDefaults,
-            caption: ""
-          }
-        })
-      );
-
-
-    currentUploadItemIndex =
-      0;
-
-
-    loadUploadItem(
-      0
-    );
-
-    renderMultiThumbnailStrip();
-    updateActiveUploadThumbnail();
-
-
-    previewInfo.textContent =
-      files.length === 1
-        ? files[0].name
-        : files[0].name +
-          " • " +
-          files.length +
-          " photos selected";
-
-
-    uploadButton.disabled =
-      !currentAdmin;
-
-
-    uploadButton.textContent =
-      files.length === 1
-        ? "UPLOAD PHOTO"
-        : "UPLOAD " +
-          files.length +
-          " PHOTOS";
-
-
-    status.classList.remove(
-      "visible"
-    );
-
+function updateReviewLabel(){
+  const count=pendingUploadItems.length;
+  uploadButton.textContent=count===1?"Review photo":"Review "+count+" photos";
+}
+fileInput.addEventListener("change",()=>{
+  const files=Array.from(fileInput.files||[]);
+  fileInput.value="";
+  if(!currentAdmin||uploadInProgress||!files.length)return;
+  if(files.some(f=>!f.type.startsWith("image/")||f.size>=10*1024*1024)){
+    showStatus("Choose images smaller than 10 MB each. Your existing selection is unchanged.");
+    status.scrollIntoView({block:"nearest"});return;
   }
-);
+  saveCurrentUploadItemDetails();
+  const first=pendingUploadItems.length;
+  const details=currentUploadFormDetails();
+  for(const file of files)pendingUploadItems.push({file,details:{...details,caption:""}});
+  renderMultiThumbnailStrip();
+  loadUploadItem(first);
+  uploadButton.disabled=false;
+  updateReviewLabel();
+  uploadResults.classList.remove("visible");
+  status.classList.remove("visible");
+  document.getElementById("composer").scrollIntoView({block:"start"});
+});
+
 
 
 /* =========================================================
@@ -3420,13 +1654,13 @@ function renderRecentUploads() {
 
       const publishButtonText =
         item.published
-          ? "HIDE"
-          : "PUBLISH";
+          ? "Hide"
+          : "Publish";
 
       const featureButtonText =
         item.featured
-          ? "UNFEATURE"
-          : "FEATURE";
+          ? "Unfeature"
+          : "Feature";
 
       return (
         '<article class="recent-item' +
@@ -3435,9 +1669,9 @@ function renderRecentUploads() {
           escapeHTML(documentId) +
           '">' +
 
-          '<img class="recent-image" src="' +
+          '<button class="zoom" type="button" aria-label="Enlarge photo: '+eventText+'"><img class="recent-image" src="' +
             escapeHTML(item.imageURL) +
-            '" alt="Gallery upload" loading="lazy">' +
+            '" alt="Gallery upload" loading="lazy"></button>' +
 
           '<div class="recent-body">' +
 
@@ -3450,7 +1684,7 @@ function renderRecentUploads() {
                 'aria-label="Select gallery photo">' +
               '<label class="recent-select-label" ' +
                 'for="select-' + escapeHTML(documentId) + '">' +
-                'SELECT PHOTO' +
+                'Select photo' +
               '</label>' +
             '</div>' +
 
@@ -3479,7 +1713,7 @@ function renderRecentUploads() {
                 'data-action="edit" ' +
                 'data-id="' +
                 escapeHTML(documentId) +
-                '">EDIT DETAILS</button>' +
+                '">Edit details</button>' +
 
               '<button class="recent-action" ' +
                 'type="button" ' +
@@ -3510,7 +1744,7 @@ function renderRecentUploads() {
                 escapeHTML(documentId) +
                 '" data-storage-path="' +
                 escapeHTML(item.storagePath || "") +
-                '">DELETE</button>' +
+                '">Delete</button>' +
 
             '</div>' +
 
@@ -3889,6 +2123,7 @@ function startRecentUploads() {
     recentUnsubscribe();
   }
 
+  const listenerOwner=currentAdmin;
   const recentQuery =
     query(
       collection(db, "gallery"),
@@ -3900,7 +2135,7 @@ function startRecentUploads() {
     onSnapshot(
       recentQuery,
       (snapshot) => {
-
+        if(!currentAdmin||currentAdmin!==listenerOwner)return;
         galleryItemsById =
           new Map(
             snapshot.docs.map(
@@ -3943,6 +2178,7 @@ function startRecentUploads() {
       recentGalleryItems =
         Array.from(mergedItems.values());
 
+        for(const record of recentGalleryItems)galleryItemsById.set(record.id,{...record.data,id:record.id});
         selectedGalleryIds =
           new Set(
             Array.from(selectedGalleryIds).filter(
@@ -3962,7 +2198,8 @@ function startRecentUploads() {
         loadMoreGallery.hidden =
           !recentHasMore;
 
-        if (snapshot.empty) {
+
+            if (snapshot.empty && !recentGalleryItems.length) {
 
           recentResultCount.textContent =
             "0 PHOTOS";
@@ -4009,8 +2246,8 @@ loadMoreGallery.addEventListener(
       return;
     }
 
-    recentLoadMoreInProgress =
-      true;
+    const pageOwner=currentAdmin;
+    recentLoadMoreInProgress = true;
 
     loadMoreGallery.disabled =
       true;
@@ -4033,6 +2270,7 @@ loadMoreGallery.addEventListener(
           nextQuery
         );
 
+      if(!currentAdmin||currentAdmin!==pageOwner)return;
       const newRecords =
         nextSnapshot.docs.map(
           (documentSnapshot) => ({
@@ -4062,10 +2300,7 @@ loadMoreGallery.addEventListener(
         }
       );
 
-      recentGalleryItems =
-        recentGalleryItems.concat(
-          newRecords
-        );
+      recentGalleryItems=Array.from(new Map([...recentGalleryItems,...newRecords].map(r=>[r.id,r])).values());
 
       if (nextSnapshot.docs.length) {
         recentLastDocument =
@@ -4203,6 +2438,7 @@ function openGalleryEditor(
   editPublished.checked =
     Boolean(item.published);
 
+  document.getElementById("editFeedback").textContent="";
   editModal.classList.add(
     "visible"
   );
@@ -5213,6 +3449,7 @@ async function performConfirmedGalleryUpload() {
     const items =
       pendingUploadItems.slice();
 
+    const uploadOwner=currentAdmin;
     const uploadResultsData = [];
 
 
@@ -5229,8 +3466,8 @@ async function performConfirmedGalleryUpload() {
     }
 
 
-    uploadInProgress =
-      true;
+    uploadInProgress = true;
+    document.getElementById("composer").inert=true;
 
 
     uploadButton.disabled =
@@ -5269,6 +3506,7 @@ async function performConfirmedGalleryUpload() {
           items[index];
 
 
+        if(uploadOwner!==currentAdmin)return;
         const result =
           await uploadGalleryImageOptimised(
             item.file,
@@ -5279,6 +3517,7 @@ async function performConfirmedGalleryUpload() {
 
         try {
 
+          if(currentAdmin!==uploadOwner)throw new Error("Administrator session changed.");
           await saveGalleryRecord(
             result,
             item.details
@@ -5338,7 +3577,7 @@ async function performConfirmedGalleryUpload() {
 
 
       resetGalleryUploader();
-
+      captionInput.value="";
       showUploadResults(
         uploadResultsData
       );
@@ -5346,6 +3585,13 @@ async function performConfirmedGalleryUpload() {
 
     } catch (error) {
 
+      if(uploadResultsData.length){
+        pendingUploadItems=items.slice(uploadResultsData.length);
+        currentUploadItemIndex=0;
+        renderMultiThumbnailStrip();
+        loadUploadItem(0);
+        showUploadResults(uploadResultsData);
+      }
       console.error(
         "Gallery upload failed:",
         error
@@ -5353,7 +3599,7 @@ async function performConfirmedGalleryUpload() {
 
 
       showStatus(
-        "UPLOAD FAILED: " +
+        "Upload paused. "+uploadResultsData.length+" saved. Review the remaining selection before retrying. " +
         (
           error?.message ||
           error?.code ||
@@ -5364,8 +3610,10 @@ async function performConfirmedGalleryUpload() {
 
     } finally {
 
-      uploadInProgress =
-        false;
+      uploadInProgress=false;
+      document.getElementById("composer").inert=false;
+      if(uploadOwner!==currentAdmin)resetGalleryUploader();
+      updateMultiReorderControls();
 
 
       addButton.disabled =
@@ -5380,12 +3628,7 @@ async function performConfirmedGalleryUpload() {
         uploadButton.disabled =
           false;
 
-        uploadButton.textContent =
-          pendingUploadItems.length === 1
-            ? "UPLOAD PHOTO"
-            : "UPLOAD " +
-              pendingUploadItems.length +
-              " PHOTOS";
+        updateReviewLabel();
 
         previousUploadPhoto.disabled =
           currentUploadItemIndex === 0;
@@ -5404,9 +3647,36 @@ async function performConfirmedGalleryUpload() {
     }
 
   }
+const viewer=document.getElementById("viewer");
+document.addEventListener("click",event=>{
+  const zoom=event.target.closest(".zoom");
+  if(!zoom||!currentAdmin)return;
+  viewer.querySelector("img").src=zoom.querySelector("img").src;
+  viewer.showModal();
+});
+viewer.onclose=()=>viewer.querySelector("img").removeAttribute("src");
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&uploadReviewOverlay.classList.contains("visible"))closeUploadReview();
+});
+for(const [modal,first] of [[editModal,editClose],[uploadReviewOverlay,uploadReviewBack]]){
+  let previous;
+  new MutationObserver(()=>{
+    const open=modal.classList.contains("visible");
+    if(open)previous=document.activeElement;
+    document.querySelector("main").inert=open;
+    document.querySelector("header").inert=open;
+    if(open){
+
+      modal.scrollTop=0;
+      first.focus({preventScroll:true});
+    }else if(previous?.isConnected)previous.focus({preventScroll:true});
+  }).observe(modal,{attributes:true,attributeFilter:["class"]});
+}
+
 </script>
 
 
 </body>
 
 </html>
+
