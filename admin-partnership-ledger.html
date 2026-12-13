@@ -25,6 +25,10 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 #dView canvas{display:block;margin:auto;width:100%}
 #dView canvas.portrait{max-width:595px}
 #dNote a{color:white;text-decoration:underline}
+#contract{background:#081928;color:white;width:min(780px,95vw);max-height:94vh;overflow:auto;border:1px solid #4783a2;border-radius:16px;padding:clamp(12px,3vw,26px);overflow-wrap:anywhere}
+#contract::backdrop{background:#020810df}#contract label{display:block;margin:16px 0;color:white}
+#contract input,#contract textarea{display:block;width:100%;padding:10px;border:1px solid #608299;border-radius:8px;color:white;background:#05111d;font:inherit;margin-top:6px}
+#contract canvas{width:100%;display:block}#contract button{min-height:44px}#contractSave:enabled{background:#ffac63;color:#081928}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -36,7 +40,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <p>Nothing here changes the shared ledger. Closing the demo clears your selections. Downloaded files stay on your device.</p>
 <div class="dgrid">
 <label>Test date<select id="dDay"><option value="2027-06-01">1 June 2027 · Active</option><option value="2027-12-16">16 December 2027 · Renewal due</option><option value="2028-01-01">1 January 2028 · Expired</option></select></label>
-<label>Preview document<select id="dType"><option value="certificate">Certificate with demo QR</option><option value="payment">Payment receipt · £500</option><option value="refund">Refund receipt · £100</option></select></label>
+<label>Preview document<select id="dType"><option value="certificate">Certificate with demo QR</option><option value="agreement">Sponsorship agreement</option><option value="payment">Payment receipt · £500</option><option value="refund">Refund receipt · £100</option></select></label>
 </div>
 <p id="dAlert" aria-live="polite"></p>
 <div class="dhead"><button id="dSave" disabled>Download demo PDF</button><button id="dReset">Reset demo data</button></div>
@@ -53,7 +57,18 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <label>Show<select id="cf"><option>All</option><option>No issue recorded</option><option>Scheduled</option><option>Active</option><option>Expires within 30 days</option><option>Expired</option><option>Revoked</option><option>Replaced</option></select></label></div>
 <p id="counts" role="status"></p><div id="cards"></div>
 <dialog id="proof" aria-label="Certificate preview"><button id="closeProof">Close preview</button><p id="proofLabel"></p><div id="artwork"></div><button id="issue"></button><p id="issueNote" role="status"></p></dialog></section>
-<section class="panel"><h2>Agreements and renewal queue</h2><p class="muted">Signed agreements include a printable certificate for the dates shown. A certificate recognises the partnership and does not confirm payment.</p><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><div class="table-wrap"><table><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="3">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
+<dialog id="contract" aria-labelledby="contractTitle">
+<div class="dhead"><h2 id="contractTitle">Agreement PDF</h2><button id="contractClose">Close</button></div>
+<p id="contractWho"></p>
+<p>Check the party names, amounts and dates before signing. Terms entered here appear only in the PDF. Closing this window clears them. Downloading leaves the ledger status unchanged.</p>
+<form id="contractForm" autocomplete="off">
+<label>Full name or organisation representing Team Wolfpack<input required maxlength="120" id="teamParty"></label>
+<label>Payment schedule and any goods or services due<textarea required maxlength="250" id="schedule" rows="3"></textarea></label>
+<label>Benefits, quantities and delivery dates<textarea required maxlength="250" id="benefits" rows="3"></textarea></label>
+<label>Other terms including branding approval, cancellation and renewal<textarea required maxlength="250" id="conditions" rows="3"></textarea></label>
+<div class="dhead"><button type="submit">Preview agreement</button><button type="button" disabled id="contractSave">Download PDF</button></div>
+</form><p role="status" id="contractNote"></p><div id="contractPreview"></div></dialog>
+<section class="panel"><h2>Agreements and renewal queue</h2><p class="muted">Signed agreements include a printable certificate for the dates shown. A certificate recognises the partnership and does not confirm payment.</p><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><div class="table-wrap"><table><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="4">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
 <section class="panel"><h2>Transaction history</h2><p class="muted">Download a PDF for a manually verified payment or refund. The summary uses the latest synced figures for that agreement. </p><div class="table-wrap"><table><thead><tr><th>Transaction ID</th><th>Agreement</th><th>Date</th><th>Reference</th><th>Amount</th><th>Verification</th><th>Action</th><th>Receipt</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section></div></main>
 <script type="module">
 import qr from "./assets-code/qr.mjs";
@@ -207,6 +222,103 @@ async function register(){
 $("cq").oninput=register;$("cf").onchange=register;
 let registerDay=ukToday();setInterval(()=>{if(loaded&&permitted()&&registerDay!==ukToday()){registerDay=ukToday();register();render()}},60000);
 
+const contract=$("contract"),fields=["teamParty","schedule","benefits","conditions"];
+let selected=null,runId=0;
+function invalidatePDF(){
+ runId++;$("contractPreview").replaceChildren();$("contractSave").disabled=true;$("contractSave").onclick=null;$("contractNote").textContent=""
+}
+function closeContract(){
+ invalidatePDF();selected=null;contract.close();$("contractForm").reset();$("contractWho").textContent=""
+}
+function canPrepare(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&["draft","signed"].includes(a.agreementStatus)}
+function openContract(a){
+ if(!canPrepare(a)){msg("Connect and reload the agreement before preparing a PDF.");return}
+ closeContract();selected=a;
+ $("contractWho").textContent=a.name+" · "+PACKAGES[a.packageId].name+" · "+a.id+" · Ledger status: "+a.agreementStatus;
+ contract.showModal();contract.scrollTop=0
+}
+$("contractClose").onclick=closeContract;contract.oncancel=closeContract;
+$("contractForm").oninput=invalidatePDF;
+$("contractForm").onsubmit=async e=>{
+ e.preventDefault();invalidatePDF();
+ const a=selected,token=runId,terms=fields.map(value),note=$("contractNote");
+ if(!canPrepare(a)||terms.some(s=>!s)){note.textContent="Check your connection and complete all four fields.";return}
+ note.textContent="Preparing agreement…";
+ try{
+  const canvas=await drawAgreement(a,terms);
+  const pdf=await pdfPage(canvas);
+  if(token!==runId)return;
+  if(!canPrepare(a)){note.textContent="Reconnect and preview again.";return}
+  $("contractPreview").replaceChildren(canvas);note.textContent="Review the unsigned PDF below. Keep a copy of the signed document separately.";
+  const b=$("contractSave");b.disabled=false;
+  b.onclick=()=>{
+   if(token!==runId||!canPrepare(a)){note.textContent="Reload the agreement before downloading.";return}
+   download("Wolfpack-agreement-"+a.id.replace(/[^a-z0-9_-]/gi,"_")+".pdf",pdf,"application/pdf")
+  };
+  note.scrollIntoView({block:"start"})
+ }catch(err){if(token===runId)note.textContent=err instanceof RangeError?err.message:"Could not render the agreement. Check your connection and retry."}
+};
+async function drawAgreement(a,terms,sample=false){
+ const canvas=document.createElement("canvas");canvas.width=2380;canvas.height=3368;
+ const c=canvas.getContext("2d");c.scale(4,4);
+ const navy="#091c30",blue="#006f96",amber="#ffad66",ink="#14283c";
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function put(s,x,y,n,col=ink,bold=false,max=520,align="left"){
+  c.textAlign=align;c.fillStyle=col;c.font=(bold?"bold ":"")+n+"px Arial, sans-serif";c.fillText(s,x,y,max)
+ }
+ function paragraph(s,y,label,maxLines=3){
+  const cleaned=s.replace(/\s+/g," ").trim();
+  for(const size of [11.5,11,10.5,10,9.5]){
+   c.font=size+"px Arial, sans-serif";
+   const lines=[];let line="";
+   for(const ch of Array.from(cleaned)){
+    if(c.measureText(line+ch).width>506){
+     const split=line.lastIndexOf(" ");
+     if(split>line.length*.55){lines.push(line.slice(0,split));line=line.slice(split+1)}
+     else{lines.push(line);line=""}
+    }
+    line+=ch
+   }
+   lines.push(line);
+   if(lines.length<=maxLines){lines.forEach((v,i)=>put(v,44,y+i*14,size,ink,false,506));return}
+  }
+  throw new RangeError("Shorten the "+label+" so it fits on this page. No text was cut off.")
+ }
+ const [art,logo]=await Promise.all(["assets/v68/scene.png","assets/v67/wolfpack.webp"].map(async path=>{const img=new Image();img.src=path;await img.decode();return img}));
+ box(0,0,595,842,"#fff");
+ c.drawImage(art,0,art.height*.18,art.width,art.height*.40,0,0,595,133);
+ box(0,0,595,133,"#040f2066");c.drawImage(logo,276,7,43,49);
+ put("T E A M   W O L F P A C K",297.5,70,10,"#ffe4ae",true,290,"center");
+ const title={business:"Sponsorship",personal:"Supporter",creator:"Creative partnership",brand:"Brand partnership"}[a.programme];
+ put(title+" agreement",297.5,99,24,"white",true,345,"center");
+ put(sample?"DEMO — NOT VALID":"UNSIGNED  /  FOR REVIEW",297.5,121,11,amber,true,280,"center");
+ box(0,133,297.5,3,"#1ebfea");box(297.5,133,297.5,3,"#ff7929");
+ const date=d=>new Date(d+"T12:00Z").toLocaleDateString("en-GB",{dateStyle:"medium",timeZone:"UTC"});
+ put("AGREEMENT REF",40,158,9,blue,true);
+ put(a.id,40,176,11,ink,true,514);
+ put("TEAM WOLFPACK REPRESENTATIVE",40,201,9,blue,true);paragraph(terms[0],217,"representative name",3);
+ put("PARTNER",40,263,9,blue,true);paragraph(a.name,279,"partner name",3);
+ box(36,321,523,82,"#edf5fa");
+ for(const [x,y,label,v] of [[48,339,"PACKAGE",PACKAGES[a.packageId].name],[298,339,"AGREEMENT PERIOD",date(a.start)+" – "+date(a.end)],[48,377,"CASH CONTRIBUTION",money(a.cashPence)],[298,377,"GOODS OR SERVICES · AGREED VALUE",money(a.inKindPence)]]){
+  put(label,x,y,9,blue,true);put(v,x,y+16,12,ink,true,245)
+ }
+ for(const [i,label] of ["Contribution and payment schedule","Benefits and delivery","Additional terms"].entries()){
+  const y=430+i*78;box(40,y-11,3,13,i===2?"#f27821":blue);
+  put(label,51,y,13,navy,true);paragraph(terms[i+1],y+18,label.toLowerCase(),4)
+ }
+ put("By signing below, both parties agree to the terms set out above.",40,662,11,ink,true);
+ for(const [x,label] of [[40,"FOR TEAM WOLFPACK"],[310,"FOR THE PARTNER"]]){
+  put(label,x,690,10,blue,true);
+  for(const [y,l] of [[730,"Signature"],[757,"Print name and role"],[784,"Date"]]){
+   box(x,y,243,.6,"#8295a6");put(l,x,y+11,9,ink)
+  }
+ }
+ box(0,809,595,33,navy);
+ put(sample?"DEMO — NOT VALID":"TEAM WOLFPACK",40,830,10,amber,true);
+ put("ONE PACK   /   ONE PURPOSE",555,830,9,"white",true,230,"right");
+ return canvas
+}
+
 const demo=$("demo");
 let demoRun=0;
 function wipeDemo(){
@@ -228,12 +340,17 @@ async function previewDemo(){
  const save=$("dSave"),note=$("dNote");
  save.disabled=true;save.onclick=null;$("dView").replaceChildren();note.textContent="Preparing preview…";
  try{
-  const canvas=cert?await drawCertificate(sample,"DEMO-CERT-2027","demo-"+state,true):await drawReceipt(records.at(-1),sample,records,0,true);
+  const canvas=type==="agreement"?await drawAgreement(sample,[
+   "Example team representative, trading as Team Wolfpack",
+   "Wolfpack Demo Company will pay £500 by bank transfer on 2 January 2027. No goods or services are included.",
+   "Team Wolfpack will display the sponsor’s logo on the app’s sponsor page for 2027 and publish one sponsor introduction by 31 January 2027.",
+   "The sponsor will approve artwork before publication. Both parties will agree any changes, cancellation or refund in writing. Renewal requires a new agreement."
+  ],true):cert?await drawCertificate(sample,"DEMO-CERT-2027","demo-"+state,true):await drawReceipt(records.at(-1),sample,records,0,true);
   if(!active())return;
   const pdf=await pdfPage(canvas,cert);
   if(!active())return;
   canvas.classList.toggle("portrait",!cert);$("dView").replaceChildren(canvas);
-  note.textContent=cert?"Scan this sample QR or ":"Fictional transaction · No money moved.";
+  note.textContent=type==="agreement"?"Illustrative terms only. These are not official Gold Sponsor benefits.":cert?"Scan this sample QR or ":"Fictional transaction · No money moved.";
   if(cert){const link=node(note,"a","open the demo result");link.href="verify.html#demo-"+state;link.target="_blank";link.rel="noopener"}
   save.onclick=()=>{if(active())download("DEMO-NOT-VALID-"+type+".pdf",pdf,"application/pdf")};save.disabled=false
  }catch{if(active())note.textContent="Preview unavailable. Check your connection and reset the demo to retry."}
@@ -496,7 +613,7 @@ async function receipt(t){
 }
 function selectPayments(){const s=$("pAgreement"),old=s.value;s.replaceChildren(new Option("Choose agreement",""));for(const a of ledger.agreements)s.add(new Option(a.id+" — "+a.name,a.id));if(ledger.agreements.some(a=>a.id===old))s.value=old}
 function render(){if(!permitted())return;const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Cash agreed",money(s.cashAgreed)],["Verified receipts",money(s.cashReceived)],["Outstanding",money(s.outstanding)],["In-kind agreed",money(s.inKindAgreed)],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
- selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,a.end+" / "+f.renewal+" ("+a.renewalStatus.replaceAll("_"," ")+")",["Expired","Due within 30 days"].includes(f.renewal));action(r,"Edit",()=>editAgreement(a));if(a.agreementStatus==="signed"&&a.end>=today&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
+ selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,a.end+" / "+f.renewal+" ("+a.renewalStatus.replaceAll("_"," ")+")",["Expired","Due within 30 days"].includes(f.renewal));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(a.agreementStatus==="signed"&&a.end>=today&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
  $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Refund PDF ↓":"Receipt PDF ↓",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
 function editAgreement(a){agreementDraft=a;for(const [id,v] of Object.entries({aId:a.id,aName:a.name,aProgramme:a.programme,aCash:a.cashPence/100,aInKind:a.inKindPence/100,aStart:a.start,aEnd:a.end,aStatus:a.agreementStatus,aRenew:a.renewalStatus}))$(id).value=String(v);packages(a.packageId);$("agreementForm").scrollIntoView({behavior:"smooth"})}
 function editPayment(t){editing=t;$("pAgreement").disabled=true;$("pDate").readOnly=true;$("pAmount").min=t.amountPence<0?"-100000":"0.01";$("pAmount").max=t.amountPence<0?"-0.01":"100000";for(const [id,v] of Object.entries({pAgreement:t.agreementId,pId:t.id,pRef:t.reference,pDate:t.date,pAmount:t.amountPence/100,pStatus:t.status}))$(id).value=String(v);numberPayment();$("paymentForm").scrollIntoView({behavior:"smooth"})}
@@ -539,12 +656,18 @@ function applyHistory(snapshot){
   log.push("#"+i+" · "+new Date(e.at).toLocaleString("en-GB",{timeZone:"Europe/London"})+" UK · Admin "+([...admins].indexOf(e.by)+1)+" · "+label);
  }
  ledger=validateLedger({schemaVersion:1,agreements:[...agreements.values()],transactions:[...transactions.values()]});
+ if(selected){
+  const fresh=ledger.agreements.find(x=>x.id===selected.id);
+  invalidatePDF();
+  if(!same(selected,fresh)){closeContract();msg("Agreement changed. Reopen it to prepare a new PDF.")}
+  else{selected=fresh;$("contractNote").textContent="Ledger updated. Preview again before downloading."}
+ }
  dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
+ closeContract();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
  $("history").replaceChildren();
