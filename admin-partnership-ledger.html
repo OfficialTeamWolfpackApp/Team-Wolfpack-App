@@ -75,7 +75,16 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 @container(max-width:670px){.finTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.finCharts{grid-template-columns:1fr}.finTiles>div,.finBox{padding:10px}}
 @container(max-width:370px){.finLine,.finBars button small{font-size:10px}.finBars button small{letter-spacing:-.5px}.fin form button{flex:auto;font-size:13px}.finTiles span{font-size:13px}}
 .fin .finHead select{width:108px}.fin button{width:auto}.finBars button{width:0}
-.finReports{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.finReports label{flex:1 1 160px;min-width:0}.finReports button{background:#ffad65;color:#081826;flex:1 1 190px}.finReports span:not(:empty){width:100%}</style></head>
+.finReports{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.finReports label{flex:1 1 160px;min-width:0}.finReports button{background:#ffad65;color:#081826;flex:1 1 190px}.finReports span:not(:empty){width:100%}
+.fin .yearLine{display:grid;grid-template-columns:auto minmax(20px,1fr) minmax(7em,25%);gap:12px;align-items:center;margin:9px 0}
+.fin .yearLine strong:last-child{text-align:right;overflow-wrap:anywhere}.fin .yearLine .finTrack{margin:0;height:11px}
+.fin .comparison{margin-bottom:12px;background:linear-gradient(110deg,#092737,#0a1725)}
+.fin .comparison small{color:white;font-size:14px}
+.fin .comparison h3{margin:0}
+.finBars button[aria-pressed=true]{background:#154458;outline:1px solid #64d9ff}
+.finBars button:focus-visible{outline:2px solid white}
+.fin .dueNow{border-left:4px solid #ffa666}
+</style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Demo &amp; Testing Mode</button> Try the benefits tracker, sample certificates, receipts and reminders without saving anything.</div>
@@ -955,7 +964,7 @@ function dashboard(root,sample=false){
  const head=node(host,"div","");head.className="finHead";
  node(head,"h2",sample?"Demo · Sponsorship finances":"Sponsorship finances");
  const year=node(head,"select","");year.setAttribute("aria-label","Calendar year");year.id=root+"Year";
- node(host,"p",sample?"Fictional 2027 figures across four partnerships. Resetting or closing the demo clears your changes.":"By transaction date across all agreements, including ended agreements. Only verified cash counts. Pending entries and goods or services are excluded.");
+ node(host,"p",sample?"Fictional 2026 and 2027 figures across four partnerships. Resetting or closing the demo clears your changes.":"By transaction date across all agreements, including ended agreements. Only verified cash counts. Pending entries and goods or services are excluded.");
  const tiles=node(host,"div","");tiles.className="finTiles";
  const goal=node(host,"div","");goal.className="finBox goal";
  const goalText=node(goal,"strong",""),bar=node(goal,"progress","");bar.setAttribute("aria-label","Annual target progress");
@@ -964,6 +973,7 @@ function dashboard(root,sample=false){
  const submit=node(form,"button",sample?"Try target":"Save target");submit.type="submit";
  const remove=node(form,"button","Clear target");remove.type="button";
  const note=node(goal,"small","");note.setAttribute("role","status");
+ const comparison=node(host,"div","");comparison.className="finBox comparison";comparison.setAttribute("aria-live","polite");
  const charts=node(host,"div","");charts.className="finCharts";
  const monthly=node(charts,"div",""),programmes=node(charts,"div","");monthly.className=programmes.className="finBox";
  const reports=node(host,"div","");reports.className="finBox finReports";
@@ -991,7 +1001,7 @@ function dashboard(root,sample=false){
   request++;exportBtn.disabled=false;state.textContent="";
   exportBtn.textContent="Download "+(period.value?"monthly":"annual")+" PDF"
  }
- period.onchange=resetReport;
+ period.onchange=()=>{resetReport();render()};
  exportBtn.onclick=async()=>{
   const allowed=()=>permitted()&&loaded&&(sample?demo.open:online&&!dirty);
   if(!allowed()){state.textContent="Reconnect and finish saving before downloading.";return}
@@ -1056,23 +1066,53 @@ function dashboard(root,sample=false){
    const pair=node(column,"span","");
    for(const v of [paid,refund])node(pair,"i","").style.height=(100*v/max)+"%";
    node(column,"small",months[i]);
-   column.onclick=column.onfocus=column.onmouseenter=()=>{readout.textContent=description};
+   column.onfocus=column.onmouseenter=()=>{readout.textContent=description+" · "+money(paid-refund)+" net"};
    row(table,[months[i],money(paid),money(refund),money(paid-refund)])
   });
   readout.textContent=f.paid||f.refund?"Select a month for amounts.":"No verified cash entries this year.";
-  programmes.replaceChildren();node(programmes,"h3","Net cash by programme");
-  const peak=Math.max(1,...Array.from(f.groups.values(),Math.abs));
-  for(const [id,v] of f.groups){
+  const prev=String(Number(year.value)-1),m=period.value;
+  const labelPeriod=m?reportMonths[Number(m)-1]:"Full year";
+  const current=m?reportData(data,year.value,m):f;
+  const prior=sample?{agreements:data.agreements,transactions:[320,120,80,140,30,110,160,70,90,130,0,0].map((n,i)=>({date:"2026-"+String(i+1).padStart(2,"0")+"-01",amountPence:n*100,agreementId:data.agreements[i%4].id,status:"verified"})).filter(t=>t.amountPence)}:data;
+  const previous=reportData(prior,prev,m);
+  comparison.replaceChildren();
+  const heading=node(comparison,"div","");heading.className="finHead";
+  node(heading,"h3",labelPeriod+" · Net cash comparison");
+  const delta=current.net-previous.net;
+  const change=previous.entries?(delta===0?"No change":money(Math.abs(delta))+(delta>0?" more":" less")+" than "+prev):"No verified entries for "+prev;
+  node(heading,"strong",change).style.color=previous.entries&&delta<0?"#ffac74":"#fff";
+  const limit=Math.max(1,Math.abs(previous.net),Math.abs(current.net));
+  for(const [yr,value] of [[year.value,current.net],[prev,previous.net]]){
+   const line=node(comparison,"div","");line.className="yearLine";
+   node(line,"strong",yr);
+   const track=node(line,"div","");track.className="finTrack";
+   const fill=node(track,"div","");fill.style.width=100*Math.abs(value)/limit+"%";
+   fill.style.background=value<0?"#ff9856":yr===prev?"#a4afc2":"#56d4ff";
+   node(line,"strong",yr===prev&&!previous.entries?"—":money(value))
+  }
+  node(comparison,"small","Select a month below to update the comparison, programmes and exports. Annual totals stay fixed.");
+  for(const [i,button] of [...chart.children].entries()){
+   button.setAttribute("aria-pressed",String(Number(m)===i+1));
+   button.onclick=()=>{
+    period.value=Number(m)===i+1?"":String(i+1).padStart(2,"0");
+    resetReport();render();
+    monthly.querySelectorAll("button")[i].focus({preventScroll:true})
+   }
+  }
+  if(m)readout.textContent=reportMonths[+m-1]+" · "+money(current.net)+" net. Select again for the full year.";
+  programmes.replaceChildren();node(programmes,"h3",labelPeriod+" · Net cash by programme");
+  const peak=Math.max(1,...Array.from(current.groups.values(),Math.abs));
+  for(const [id,v] of current.groups){
    const line=node(programmes,"div","");line.className="finHead";node(line,"span",PROGRAMMES[id]);node(line,"strong",money(v));
    const track=node(programmes,"div","");track.className="finTrack";
    const fill=node(track,"div","");fill.style.width=(100*Math.abs(v)/peak)+"%";if(v<0)fill.style.background="#ff9856"
   }
-  debtTitle.textContent="Outstanding across all years · "+money(f.outstanding);
+  debt.classList.toggle("dueNow",!!f.open.length);debtTitle.textContent="Outstanding across all years · "+money(f.outstanding)+" · "+f.open.length+" unpaid "+(f.open.length===1?"balance":"balances");
   debtList.replaceChildren();node(debtList,"p","Signed agreements only. Each balance uses all verified payments and refunds, regardless of year.");
   if(!f.open.length)node(debtList,"p","No outstanding balances.");
   for(const a of f.open){const line=node(debtList,"div","");line.className="finHead";node(line,"span",a.name+" · "+a.id);node(line,"strong",money(a.due))}
  }
- function reset(){period.value="";resetReport();scope="";demoTarget=200000;target=0;input.value="";year.replaceChildren();detail.open=debt.open=false;for(const x of [tiles,monthly,programmes,table,debtList,goalText,note,debtTitle])x.replaceChildren();bar.value=0;bar.max=1}
+ function reset(){period.value="";resetReport();scope="";demoTarget=200000;target=0;input.value="";year.replaceChildren();detail.open=debt.open=false;debt.classList.remove("dueNow");for(const x of [comparison,tiles,monthly,programmes,table,debtList,goalText,note,debtTitle])x.replaceChildren();bar.value=0;bar.max=1}
  return {render,reset}
 }
 const finance=dashboard("finance"),demoFinance=dashboard("demoFinance",true);
