@@ -44,6 +44,10 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .benefitForm button[type=submit]{background:#ffac63;color:#06111e;font-weight:bold}
 .benefitBox article button:first-of-type{background:#134362;border-color:#539bd1}
 .benefitBox label{display:block;min-width:0}
+.packageSuggestions{margin:12px 0 18px;padding:12px 15px;border:1px solid #417088;border-radius:12px;background:#061622}
+.packageSuggestions summary{color:#ffbf85}.packageSuggestions label{display:flex;flex-direction:row;text-align:left;justify-content:flex-start;align-items:center;gap:12px;min-height:44px;border-top:1px solid #203648;color:white;cursor:pointer}
+.packageSuggestions input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;accent-color:#63deff;margin:0}
+.packageSuggestions button{background:#ffa764;color:#091928;font-weight:bold;margin-top:14px}.packageSuggestions p:empty{display:none}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -57,7 +61,7 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <label>Test date<select id="dDay"><option value="2027-06-01">1 June 2027 · Active</option><option value="2027-12-16">16 December 2027 · Renewal due</option><option value="2028-01-01">1 January 2028 · Expired</option></select></label>
 <label>Preview document<select id="dType"><option value="certificate">Certificate with demo QR</option><option value="agreement">Sponsorship agreement</option><option value="payment">Payment receipt · £500</option><option value="refund">Refund receipt · £100</option></select></label>
 </div>
-<details id="demoTrack"><summary>Try the sponsorship benefits tracker</summary><p>Example benefits only. Change the test date above to see reminders.</p><div class="benefitBox" id="sampleBenefits"></div></details><p id="dAlert" aria-live="polite"></p>
+<details id="demoTrack"><summary>Try the sponsorship benefits tracker</summary><p>Choose any package to practise tracking benefits. The document previews remain Gold Sponsor examples.</p><div class="benefitBox" id="sampleBenefits"></div></details><p id="dAlert" aria-live="polite"></p>
 <div class="dhead"><button id="dSave" disabled>Download demo PDF</button><button id="dReset">Reset demo data</button></div>
 <p id="dNote" role="status"></p>
 <div id="dView"></div></dialog>
@@ -335,6 +339,139 @@ async function drawAgreement(a,terms,sample=false){
  return canvas
 }
 
+const templates={
+ "2027-bronze": [
+  "Business logo on the team app",
+  "Shared sponsor announcements",
+  "Social media mentions",
+  "Fight-night thank-you posts",
+  "Official sponsor badge"
+ ],
+ "2027-silver": [
+  "Dedicated business profile on our app",
+  "Personal sponsor announcement",
+  "Promotional social media posts",
+  "Logo on selected promotional posters",
+  "Business website and social media links"
+ ],
+ "2027-fight-kit": [
+  "Business logo on agreed fight kit",
+  "Dedicated sponsor profile",
+  "Promotional photographs and videos",
+  "Fight build-up exposure",
+  "Fight-night sponsor recognition",
+  "Social media advertising"
+ ],
+ "2027-gold": [
+  "Premium fight kit logo placement",
+  "Logo on selected team clothing",
+  "Featured sponsor profile on our app",
+  "Dedicated business promotional videos",
+  "Priority promotional exposure",
+  "Fight ticket opportunities",
+  "Personalised promotional campaigns"
+ ],
+ "2027-pack-member": [
+  "Official supporter recognition",
+  "Digital supporter badge",
+  "Personalised digital certificate",
+  "Name on the app supporter wall"
+ ],
+ "2027-loyal-supporter": [
+  "Official supporter recognition",
+  "Digital supporter badge",
+  "Personalised digital certificate",
+  "Name on the app supporter wall",
+  "Personal thank-you message",
+  "Name on shared supporter posters",
+  "Behind-the-scenes fight updates"
+ ],
+ "2027-super-supporter": [
+  "Official supporter recognition",
+  "Digital supporter badge",
+  "Personalised digital certificate",
+  "Name on the app supporter wall",
+  "Personal thank-you message",
+  "Name on shared supporter posters",
+  "Behind-the-scenes fight updates",
+  "Dedicated social media shout-out",
+  "Signed fighter photograph",
+  "Name on fight-night supporter posters",
+  "Personal supporter graphic"
+ ],
+ "2027-wolfpack-legend": [
+  "Official supporter recognition",
+  "Digital supporter badge",
+  "Personalised digital certificate",
+  "Name on the app supporter wall",
+  "Personal thank-you message",
+  "Name on shared supporter posters",
+  "Behind-the-scenes fight updates",
+  "Dedicated social media shout-out",
+  "Signed fighter photograph",
+  "Name on fight-night supporter posters",
+  "Personal supporter graphic",
+  "Featured supporter profile on our app",
+  "Personalised thank-you video",
+  "Signed team keepsake",
+  "Priority fight ticket enquiries"
+ ],
+ "2027-creator-connect": [
+  "Creator listing on the team app",
+  "Social media profile links",
+  "Shared creator announcement",
+  "Official creator recognition"
+ ],
+ "2027-creator-spotlight": [
+  "Dedicated creator profile",
+  "Personal promotional graphic",
+  "Social media shout-outs",
+  "Promotion of selected creator content",
+  "Collaboration opportunities"
+ ],
+ "2027-creator-partner": [
+  "Featured creator profile",
+  "Collaborative promotional videos",
+  "Opportunities to interview Mrs Wolfie",
+  "Cross-platform promotion",
+  "Selected behind-the-scenes content opportunities"
+ ],
+ "2027-media-partner": [
+  "Official media partner recognition",
+  "Joint promotional campaigns",
+  "Photography and videography opportunities",
+  "Co-branded content",
+  "Agreed long-term collaborations"
+ ],
+ "2027-product-partner": [
+  "Product recognition posts",
+  "Product photographs",
+  "Brand listing on our app",
+  "Honest product feedback"
+ ],
+ "2027-service-partner": [
+  "Official service partner recognition",
+  "Dedicated business listing",
+  "Service promotion on social media",
+  "Business contact and website links"
+ ],
+ "2027-official-brand-partner": [
+  "Featured brand profile",
+  "Product demonstrations",
+  "Dedicated promotional content",
+  "Joint promotional opportunities",
+  "Recognition throughout fight preparation"
+ ],
+ "2027-elite-brand-partner": [
+  "Premium brand recognition",
+  "Dedicated brand campaigns",
+  "Co-branded promotional materials",
+  "Agreed team apparel or equipment branding",
+  "Long-term partnership opportunities",
+  "Tailored promotional agreements"
+ ]
+}
+;
 let benefitLog=new Map();
 function recordBenefit(log,a,b,when,who){
  if(!b||typeof b.id!=="string"||!/^([a-f0-9-]{36}|demo[0-9]+)$/.test(b.id)||
@@ -347,7 +484,7 @@ function recordBenefit(log,a,b,when,who){
  const entry={id:b.id,title:b.title,note:b.note,due:b.due,state:b.state};
  const history=previous?.history||[];
  history.push([stamp,who,b.state,b.title,b.due,b.note].filter(Boolean).join(" · "));
- items.set(b.id,{...entry,history,stamp});return true
+ items.set(b.id,{...entry,initialTitle:previous?.initialTitle||b.title,history,stamp});return true
 }
 function makeTracker(host,sample){
  const panel=$(host),log=new Map(),example={id:"DEMO-2027",name:"Wolfpack Demo Company",agreementStatus:"signed",packageId:"2027-gold"};
@@ -361,8 +498,63 @@ function makeTracker(host,sample){
   const el=node(parent,"button",label);el.type="button";el.onclick=callback;return el
  }
  const top=node(panel,"div","");top.className="dgrid";
- const pick=input("Pick","Agreement","select",top),filter=input("Filter","Show","select",top);
+ const pick=input("Pick",sample?"Try a package":"Agreement","select",top),filter=input("Filter","Show","select",top);
  for(const k of ["All","Outstanding","Overdue","Due today","Scheduled","Unscheduled","Completed","Cancelled"])filter.add(new Option(k,k));
+ const suggestions=node(panel,"details","");suggestions.className="packageSuggestions";
+ const caption=node(suggestions,"summary","");
+ const guide=node(suggestions,"p","Keep only the benefits promised in the agreement. Add dates separately. Existing and cancelled items are excluded.");
+ const options=node(suggestions,"div","");
+ const add=btn(suggestions,"Add selected",applySuggestions);
+ const response=node(suggestions,"p","");response.setAttribute("role","status");
+ let previousView="",excluded=new Set();
+ const normal=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+ function missing(a){
+  const names=new Set();
+  for(const b of source().get(a.id)?.values()||[]){
+   names.add(normal(b.title));names.add(normal(b.initialTitle||b.title))
+  }
+  return (templates[a.packageId]||[]).filter(t=>!names.has(normal(t)))
+ }
+ function choices(){return [...options.querySelectorAll("input:checked")].map(box=>box.value)}
+ function selection(){
+  const n=choices().length;
+  add.textContent="Add "+n+(sample?" demo":"")+" benefit"+(n===1?"":"s");
+  add.disabled=!n||!ready()
+ }
+ function suggest(a){
+  suggestions.hidden=!a||a.agreementStatus!=="signed";
+  options.replaceChildren();
+  if(suggestions.hidden){previousView="";caption.textContent=response.textContent="";return}
+  const available=missing(a),view=JSON.stringify([a.id,a.packageId]);
+  if(view!==previousView){
+   excluded.clear();previousView=view;response.textContent="";suggestions.open=true
+  }
+  caption.textContent=PACKAGES[a.packageId].name+" · "+(available.length?available.length+" suggested benefits":"All package items tracked");
+  guide.hidden=add.hidden=!available.length;
+  for(const name of available){
+   const label=node(options,"label",""),box=node(label,"input","");
+   box.type="checkbox";box.value=name;box.checked=!excluded.has(name);
+   box.onchange=()=>{if(box.checked)excluded.delete(name);else excluded.add(name);selection()};
+   node(label,"span",name)
+  }
+  selection()
+ }
+ async function applySuggestions(){
+  const a=selectedAgreement(),names=choices();
+  if(!ready()||!a||a.agreementStatus!=="signed"||!names.length||!names.every(t=>missing(a).includes(t)))return;
+  const entries=names.map(title=>({id:crypto.randomUUID(),title,note:"",due:"",state:"Open"}));
+  if(sample){
+   for(const entry of entries)recordBenefit(log,a,entry,day()+"T12:00Z","Demo")
+  }else{
+   const active=session;
+   const ok=await commit("agreement",{...a,benefitBatch:entries});
+   if(active!==session||!permitted()||pick.value!==a.id)return;
+   if(!ok){response.textContent="Save not confirmed. Review the checklist before retrying.";return}
+  }
+  filter.value="All";renderList();
+  response.textContent="Added "+names.length+" to the tracker. Edit individual entries to set due dates.";
+  suggestions.open=true
+ }
  const summary=node(panel,"p","");summary.setAttribute("role","status");
  const progress=node(panel,"progress","");progress.setAttribute("aria-label","Benefits delivered");
  const list=node(panel,"div","");
@@ -376,13 +568,14 @@ function makeTracker(host,sample){
  const cancel=btn(form,"Cancel edit",()=>resetForm());
  const hint=node(panel,"p","");hint.setAttribute("role","status");
  const source=()=>sample?log:benefitLog;
- const agreements=()=>sample?[example]:ledger.agreements.filter(a=>a.agreementStatus==="signed"||benefitLog.has(a.id));
+ const examples=[example,...Object.keys(templates).filter(id=>id!==example.packageId).map(id=>({...example,id:"DEMO-"+id,packageId:id}))];
+ const agreements=()=>sample?examples:ledger.agreements.filter(a=>a.agreementStatus==="signed"||benefitLog.has(a.id));
  const selectedAgreement=()=>agreements().find(a=>a.id===pick.value);
  const day=()=>sample?value("dDay"):ukToday();
  function resetForm(){editing=null;form.reset();cancel.hidden=true;heading.textContent="Add an agreed benefit";save.textContent=sample?"Add demo benefit":"Save benefit";hint.textContent=""}
  function status(b){return b.state!=="Open"?b.state:!b.due?"Unscheduled":b.due<day()?"Overdue":b.due===day()?"Due today":"Scheduled"}
  function ready(){return permitted()&&loaded&&(sample?demo.open:online&&!dirty)}
- function lock(){form.inert=!ready();for(const b of list.querySelectorAll("button"))b.disabled=!ready()}
+ function lock(){selection();form.inert=!ready();for(const b of list.querySelectorAll("button"))b.disabled=!ready()}
  async function write(a,b,prev,fromForm=false){
   if(!ready()||!a||a.agreementStatus!=="signed")return;
   if(!same(a,selectedAgreement())||!same(source().get(a.id)?.get(b.id),prev)){
@@ -406,7 +599,7 @@ function makeTracker(host,sample){
   write(editing?.a||selectedAgreement(),{id:b?.id||crypto.randomUUID(),title:title.value.trim(),due:due.value,note:note.value.trim(),state:b?.state||"Open"},b,true)
  };
  function renderList(){
-  list.replaceChildren();const a=selectedAgreement();
+  list.replaceChildren();const a=selectedAgreement();suggest(a);
   const items=Array.from(source().get(a?.id)?.values()||[]);
   const count=items.filter(b=>b.state!=="Cancelled").length,done=items.filter(b=>b.state==="Completed").length;
   const late=items.filter(b=>status(b)==="Overdue").length;
@@ -434,11 +627,11 @@ function makeTracker(host,sample){
   lock()
  }
  function reset(){
-  log.clear();resetForm();filter.value="All";pick.replaceChildren();list.replaceChildren();summary.textContent="";progress.hidden=true;form.hidden=true
+  suggest(null);excluded.clear();log.clear();resetForm();filter.value="All";pick.replaceChildren();list.replaceChildren();summary.textContent="";progress.hidden=true;form.hidden=true
  }
  function refresh(){
   const old=pick.value;pick.replaceChildren();
-  for(const a of agreements())pick.add(new Option(a.name+" · "+PACKAGES[a.packageId].name+" · "+a.id,a.id));
+  for(const a of agreements())pick.add(new Option(sample?PACKAGES[a.packageId].name:a.name+" · "+PACKAGES[a.packageId].name+" · "+a.id,a.id));
   if([...pick.options].some(o=>o.value===old))pick.value=old;
   if(old!==pick.value)resetForm();
   renderList()
@@ -788,6 +981,13 @@ function applyHistory(snapshot){
    label=(target.has(record.id)?"Updated ":"Added ")+e.kind+" · "+record.id;
    if(!isTx&&replay(record,target.get(record.id),{op:data.certAction,key:data.scanKey,at:e.at,by:e.by},records))label="Certificate "+data.certAction+" · "+record.id;
    if(!isTx&&data.benefit&&record.agreementStatus==="signed"&&same(record,target.get(record.id))&&recordBenefit(tasks,record,data.benefit,e.at,"Admin "+([...admins].indexOf(e.by)+1)))label="Benefit · "+record.id+" · "+data.benefit.title+" · "+data.benefit.state;
+   if(!isTx&&record.agreementStatus==="signed"&&same(record,target.get(record.id))&&Array.isArray(data.benefitBatch)&&data.benefitBatch.length<=16){
+    let count=0;
+    for(const entry of data.benefitBatch){
+     if(entry&&!tasks.get(record.id)?.has(entry.id)&&recordBenefit(tasks,record,entry,e.at,"Admin "+([...admins].indexOf(e.by)+1)))count++
+    }
+    if(count)label="Added "+count+" package benefits · "+record.id;
+   }
    target.set(record.id,record);
   }
   log.push("#"+i+" · "+new Date(e.at).toLocaleString("en-GB",{timeZone:"Europe/London"})+" UK · Admin "+([...admins].indexOf(e.by)+1)+" · "+label);
