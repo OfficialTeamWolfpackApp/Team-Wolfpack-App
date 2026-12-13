@@ -17,8 +17,8 @@ gtag("js", new Date());
 gtag("config", "G-M973P0B4F0");
 
 window.addEventListener("load", function(){
-  gtag("event", "fighter_profile_view", {
-    fighter:"Greig Sloan",
+  gtag("event", "corner_profile_view", {
+    member:"Greig Sloan",
     team:"Team Sloan"
   });
 });
@@ -1613,7 +1613,7 @@ ADMIN
 <div class="photo-overlay">
 
 <div class="photo-team">
-TEAM WOLFPACK • CORNER TEAM
+TEAM SLOAN • CORNER TEAM
 </div>
 
 <div class="photo-name">
@@ -1997,8 +1997,8 @@ LOADING UPCOMING FIGHTS...
   class="back"
   href="pack.html"
   aria-label="Back to Meet the Pack"
-  onclick="gtag('event','fighter_profile_back_click',{
-    fighter:'Greig Sloan',
+  onclick="gtag('event','corner_profile_back_click',{
+    member:'Greig Sloan',
     destination:'Meet the Pack',
     source:'Greig Sloan Profile'
   });"
@@ -2272,7 +2272,7 @@ const drawsCount =
 ========================================= */
 
 
-import {connectProfile} from './profile-v100.js';
+import {connectProfile} from './profile-v101.js';
 connectProfile(database,ref,onValue,'profiles/greig-sloan');
 /* =========================================
    ADMIN VISIBILITY

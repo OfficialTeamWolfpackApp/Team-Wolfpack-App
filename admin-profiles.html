@@ -122,6 +122,8 @@ footer{text-align:center;margin:22px;color:#e6edf6}
 </main>
 <dialog id="viewer" aria-label="Full image"><form method="dialog"><button>Close ×</button></form><img id="full" alt="Full profile image"></dialog>
 <script type="module">
+import {currentRole} from './team-roles-v101.js';
+
 
 import {
   initializeApp
@@ -196,6 +198,7 @@ const $=id=>document.getElementById(id);
 const picker=$('person'), keys=['name','team','role','representing','photo','banner','biography'];
 const people=new Set(Array.from(picker.options,o=>o.value).filter(Boolean));
 const path=id=>(['mrs-wolfie','greig-sloan'].includes(id)?'profiles/':'teamMembers/')+id;
+let roleCorrection=false;
 let owner=null, generation=0, selected='', baseline=null, busy=false, defaults={};
 function authorised(){return owner&&owner===auth.currentUser&&Object.hasOwn(ADMINS,owner.uid)}
 function read(){return Object.fromEntries(keys.map(k=>[k,$(k).value]))}
@@ -205,7 +208,7 @@ function display(data){
  baseline=read();preview();
 }
 function clear(){
- baseline=null;defaults={};$('editor').hidden=true;$('retry').hidden=true;
+ roleCorrection=false;baseline=null;defaults={};$('editor').hidden=true;$('retry').hidden=true;
  $('feedback').textContent='';$('state').textContent='';$('viewer').close();
  for(const k of keys)$(k).value='';
  preview();
@@ -239,7 +242,8 @@ function preview(){
  $('count').textContent=$('biography').value.length.toLocaleString('en-GB')+' / 10,000';
  $('draft').textContent=dirty()?'Unsaved changes':'';
  $('undo').disabled=!dirty();
- $('save').disabled=!dirty()||busy;
+ $('save').disabled=(!dirty()&&!roleCorrection)||busy;
+ $('save').textContent=roleCorrection&&!dirty()?'Save corrected role':'Save profile';
  picture('photo');picture('banner');
 }
 async function original(id){
@@ -271,9 +275,15 @@ async function load(){
   defaults=source||{};
   const data={...defaults,...(snap.val()||{})};
   if(id==='richard-davies'&&data.representing==='Former Midlands Champion')data.representing='Team Wolfpack';
+  const savedRole=data.role;
+  data.role=currentRole(id,savedRole,defaults.role);
   $('publicLink').href=id+'.html';
   $('state').textContent=snap.exists()?'':'Original public details loaded. Changes will create a saved profile.';
   $('editor').hidden=false;display(data);
+  if(snap.exists() && savedRole!==data.role){
+    roleCorrection=true;preview();
+    $('state').textContent='Showing '+data.role+' in place of the saved role “'+savedRole+'”. Your next profile save will update the record.';
+  }
  }catch{
   if(t!==generation||!authorised())return;
   $('state').textContent='Could not load this profile. Check your connection and try again.';
@@ -295,7 +305,7 @@ $('viewer').onclose=()=>$('full').removeAttribute('src');
 window.addEventListener('beforeunload',e=>{if(dirty()||busy){e.preventDefault();e.returnValue=''}});
 $('profile').onsubmit=async e=>{
  e.preventDefault();
- if(!authorised()||busy||!dirty()||selected!==picker.value||!people.has(selected))return;
+ if(!authorised()||busy||(!dirty()&&!roleCorrection)||selected!==picker.value||!people.has(selected))return;
  const t=generation,id=selected,data=read();
  for(const k of keys){
   data[k]=data[k].trim();
@@ -305,12 +315,17 @@ $('profile').onsubmit=async e=>{
    if(!safe(data[k])||!img.complete||!img.naturalWidth){$('feedback').textContent='Check the '+k+' preview before saving.';$(k).focus();return}
   }
  }
+ if(currentRole(id,data.role)!==data.role){
+   $('feedback').textContent='Use the current role: '+currentRole(id,data.role);
+   $('role').focus();return;
+ }
  if(data.biography.length>10000){$('feedback').textContent='Shorten the biography to 10,000 characters.';return}
  busy=true;picker.disabled=$('fields').disabled=true;$('feedback').textContent='Saving…';
  try{
-  await set(ref(database,path(id)),data);
+  if(roleCorrection&&!dirty())await set(ref(database,path(id)+'/role'),data.role);
+  else await set(ref(database,path(id)),data);
   if(t!==generation||!authorised())return;
-  $('state').textContent='';display(data);$('feedback').textContent='Saved changes for '+data.name+'.';
+  roleCorrection=false;$('state').textContent='';display(data);$('feedback').textContent='Saved changes for '+data.name+'.';
  }catch{
   if(t===generation)$('feedback').textContent='Save failed. Your edits are still here. Check your connection and retry.';
  }finally{

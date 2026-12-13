@@ -11028,6 +11028,7 @@ import {getDatabase,ref,get,set,update,serverTimestamp} from "https://www.gstati
 import {getStorage,ref as storageRef,getDownloadURL} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-storage.js";
 const memberApp=getApps().length?getApp():initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 const memberAuth=getAuth(memberApp),memberDb=getDatabase(memberApp);
+import {currentRole} from './team-roles-v101.js';
 const officialWelcomeMembers={
  "mr-wolfie":{name:"Mr Wolfie",role:"CO-FOUNDER & JOINT OWNER • TEAM WOLFIE MANAGER",photo:"mr-wolfie.jpg"},
  "mrs-wolfie":{name:"Mrs Wolfie",role:"CO-FOUNDER & JOINT OWNER • OFFICIAL TEAM WOLFIE FIGHTER",photo:"zoey-james.jpg"},
@@ -11180,7 +11181,7 @@ if(slug&&Object.prototype.hasOwnProperty.call(officialWelcomeMembers,slug)){
 
     title.textContent="🐺 WELCOME BACK, "+official.name.toLocaleUpperCase()+"!";
     caption.textContent="⭐ OFFICIAL TEAM MEMBER • "+
-      String(slug==="greig-sloan"?official.role:(record.role||official.role)).toLocaleUpperCase();
+      String(currentRole(slug,record.role,official.role)).toLocaleUpperCase();
 
     setWelcomePhoto(
       avatar,
