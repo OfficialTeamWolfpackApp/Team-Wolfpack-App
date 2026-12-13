@@ -102,6 +102,18 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .profileBlock strong{color:#87e4ff}
 #profiles82Pick,#demo82Pick{margin-bottom:12px;max-width:100%}
 @container(max-width:530px){.profileGrid{grid-template-columns:1fr}}
+
+.fin .profileEditor[hidden]{display:none}
+.logoStage{display:grid;place-items:center;min-height:152px;background:#020c15;border:1px dashed #537585;border-radius:10px;color:white}
+.logoStage.light{background:white;color:#071722}
+.logoStage img{max-width:100%;max-height:150px;width:auto;height:auto;object-fit:contain;padding:10px}
+.fin .brand83 input[type=file]{font-size:13px;max-width:100%}
+.brand83 a{color:white;text-decoration:underline}
+.fin .brand83 .profileGrid label{display:grid;gap:4px;min-width:0}.fin .brand83 .profileGrid input{width:100%;min-width:0}.brand83 label{display:block;margin:8px 0}
+.brand83 button{margin:4px 5px 4px 0}
+.places83{display:flex;flex-wrap:wrap;gap:4px 15px;border:1px solid #395263;margin:14px 0;min-width:0;border-radius:10px}
+.fin .brand83 .places83 label{display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer}
+.fin .places83 input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:#ffab63}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -1138,17 +1150,119 @@ const limits82={code:40,contact:100,email:160,phone:40,note:800};
 function valid82(v){
  return v&&Object.entries(limits82).every(([k,n])=>typeof v[k]==="string"&&v[k].length<=n)&&/^[A-Z0-9_-]*$/.test(v.code)
 }
+let brandLog=new Map();
+const placements83=["Fight kit","Team clothing","App","Social media","Event banners","Posters"];
+function link83(value){
+ if(!value)return true;
+ try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&/^https:\/\//i.test(value)}catch{return false}
+}
+function validate83(b){
+ return b&&["site","social","other"].every(k=>typeof b[k]==="string"&&b[k].length<=250&&link83(b[k]))&&
+ typeof b.logo==="string"&&(!b.logo||/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(b.logo))&&
+ ["Pending review","Approved","Changes requested"].includes(b.approval)&&(b.logo||b.approval==="Pending review")&&
+ Array.isArray(b.places)&&b.places.every(v=>placements83.includes(v))
+}
+async function thumbnail83(file){
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5242880)throw Error();
+ const image=await createImageBitmap(file);
+ try{
+  if(image.width*image.height>24000000)throw Error();
+  const canvas=document.createElement("canvas");
+  for(const size of [384,320,256,192,160,128,96,72,48]){
+   const scale=Math.min(1,size/Math.max(image.width,image.height));
+   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+   const ctx=canvas.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   for(const q of [.92,.72,.5]){
+    const src=canvas.toDataURL("image/webp",q);
+    if(src.startsWith("data:image/webp;")&&src.length<=2420)return src
+   }
+  }
+  throw Error()
+ }finally{image.close()}
+}
+function brandPanel(host,root,sample){
+ let draft=false,active="",rev=0,serial=0,source,examples=new Map();
+ const log=()=>sample?examples:brandLog;
+ function clear(){serial++;draft=false;active="";host.inert=false;host.onsubmit=null;host.replaceChildren();host.hidden=true;examples.clear()}
+ function show(a,force=false){
+  const saved=log().get(a.id),b=saved?.data||{};
+  if(!force&&active===a.id&&draft)return;
+  const run=++serial;active=a.id;source=a;rev=saved?.seq||0;draft=false;
+  host.replaceChildren();host.hidden=false;host.inert=false;
+  node(host,"h3","Sponsor branding · "+a.id);
+  node(host,"p","Private to the ledger. Approval records your review only. Keep the original artwork for printing.");
+  const layout=node(host,"div","");layout.className="profileGrid";
+  const left=node(layout,"div",""),right=node(layout,"div","");
+  const stage=node(left,"div","");stage.className="logoStage";
+  const upload=node(node(left,"label","Logo · PNG, JPEG or WebP up to 5 MB"),"input","");upload.type="file";upload.accept="image/png,image/jpeg,image/webp";upload.id=root+"Logo";
+  const remove=node(left,"button","Remove logo");remove.type="button";
+  const toggle=node(left,"button","Light background");toggle.type="button";
+  toggle.onclick=()=>{toggle.textContent=stage.classList.toggle("light")?"Dark background":"Light background"};
+  const links={};
+  for(const [k,label] of [["site","Website"],["social","Social profile"],["other","Second social profile"]]){
+   const input=node(node(right,"label",label),"input","");input.type="url";input.placeholder="https://";input.maxLength=250;input.value=b[k]||"";input.id=root+k;links[k]=input;
+   if(input.value){const anchor=node(right,"a","Open saved "+label.toLowerCase()+" ↗");anchor.href=input.value;anchor.target="_blank";anchor.rel="noopener noreferrer"}
+  }
+  const approval=node(node(right,"label","Logo approval"),"select","");approval.id=root+"Approval";
+  for(const v of ["Pending review","Approved","Changes requested"])approval.add(new Option(v,v));
+  approval.value=b.approval||"Pending review";
+  const places=node(host,"fieldset","");places.className="places83";node(places,"legend","Agreed placements");
+  const checks=placements83.map(v=>{const label=node(places,"label",""),input=node(label,"input","");input.type="checkbox";input.checked=!!b.places?.includes(v);input.value=v;node(label,"span",v);return input});
+  const actions=node(host,"div","");actions.className="actions";
+  const save=node(actions,"button",sample?"Save demo branding":"Save branding");save.type="submit";save.id=root+"SaveBrand";
+  const discard=node(actions,"button","Discard branding edits");discard.type="button";
+  const status=node(actions,"span","");status.setAttribute("role","status");
+  discard.onclick=()=>show(source,true);
+  let logo=b.logo||"",busy=false;
+  function preview(){
+   stage.replaceChildren();approval.disabled=remove.disabled=!logo;
+   if(!logo)node(stage,"span","No logo added");
+   else{const img=node(stage,"img","");img.alt="Sponsor logo preview";img.src=logo}
+  }
+  preview();
+  host.oninput=()=>{draft=true;status.textContent="Unsaved branding changes"};
+  function replaceLogo(src){logo=src;approval.value="Pending review";draft=true;preview();status.textContent=src?"Review this compressed preview before saving.":"Logo removed from preview. Save to confirm. Earlier revisions remain in ledger history."}
+  remove.onclick=()=>replaceLogo("");
+  upload.onchange=async()=>{
+   const file=upload.files[0];if(!file)return;
+   busy=upload.disabled=save.disabled=remove.disabled=true;
+   try{const src=await thumbnail83(file);if(serial===run)replaceLogo(src)}
+   catch{status.textContent="Could not read this logo. Try a smaller PNG, JPEG or WebP. Previous preview retained."}
+   finally{busy=upload.disabled=save.disabled=false;upload.value="";remove.disabled=!logo}
+  };
+  host.onsubmit=async e=>{
+   e.preventDefault();
+   if(busy||!permitted()||!loaded||(sample&&!demo.open)||run!==serial)return;
+   const next={logo,approval:approval.value,places:checks.filter(c=>c.checked).map(c=>c.value)};
+   for(const [k,input] of Object.entries(links))next[k]=input.value.trim();
+   if(!validate83(next)){status.textContent="Use HTTPS links without embedded login details.";return}
+   if((log().get(a.id)?.seq||0)!==rev||(!sample&&!ledger.agreements.some(x=>same(x,a)))){status.textContent="Record changed. Discard branding edits and reselect the agreement.";return}
+   const record={...a,branding83:next};
+   if(new Blob([JSON.stringify(record)]).size>4096){status.textContent="Shorten the links or choose simpler artwork.";return}
+   if(sample){examples.set(a.id,{data:next,seq:rev+1});show(a,true);return}
+   if(!online||dirty){status.textContent="Reconnect or finish saving first.";return}
+   draft=true;host.inert=true;status.textContent="Saving branding…";
+   const ok=await commit("agreement",record);
+   if(serial!==run)return;
+   host.inert=false;
+   if(ok){show(a,true);host.querySelector('[role=status]').textContent="Branding saved."}
+   else status.textContent="Save unconfirmed. Check your connection and retry."
+  }
+ }
+ clear();return {show,clear,dirty:()=>draft,hide(){serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
+}
+
 function profilePanel(root,sample=false){
  const host=$(root);
  let selectedId="",base=0,changed=false,example,fields82={},token=0;
  const title=node(host,"h2",sample?"Demo · Sponsor profile":"Sponsor profiles");
  const pick=node(node(host,"label","Choose an agreement"),"select","");pick.id=root+"Pick";
- const info=node(host,"div",""),editor=node(host,"form",""),history=node(host,"div","");
- editor.className="profileEditor";
+ const info=node(host,"div",""),editor=node(host,"form",""),art=node(host,"form",""),history=node(host,"div","");
+ editor.className="profileEditor";art.className="profileEditor brand83";const branding=brandPanel(art,root,sample);
  const entries=()=>sample?example.profiles:profileLog;
  function clear(){
   editor.inert=false;token++;changed=false;selectedId="";base=0;example=null;editor.onsubmit=null;fields82={};
-  pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
+  branding.clear();pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
  }
  function exampleData(){
   const a={...illustrativeYear().agreements[0],packageId:"2027-gold",renewalStatus:"not_contacted"};
@@ -1167,7 +1281,8 @@ function profilePanel(root,sample=false){
   pick.value=selectedId;
   const a=options.find(x=>x.id===selectedId);
   info.replaceChildren();history.replaceChildren();
-  if(!a){token++;changed=false;editor.inert=false;editor.onsubmit=null;fields82={};editor.replaceChildren();return}
+  if(!a){branding.hide();token++;changed=false;editor.inert=false;editor.onsubmit=null;fields82={};editor.replaceChildren();return}
+  branding.show(a);
   const saved=log.get(a.id),v=saved?.data||{},seq=saved?.seq||0;
   const related=options.filter(x=>x===a||(v.code&&log.get(x.id)?.data.code===v.code)).sort((a,b)=>b.start.localeCompare(a.start));
   const tx=data.transactions.filter(t=>related.some(x=>x.id===t.agreementId)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1228,7 +1343,7 @@ function profilePanel(root,sample=false){
   section("Sponsorship benefits",related.flatMap(x=>Array.from((sample?example.benefits:benefitLog).get(x.id)?.values()||[],b=>[x.id+" · "+b.title,b.state+(b.due?" · "+b.due:"")])));
   section("Certificates",related.flatMap(x=>((sample?example.certs:book).get(x.id)||[]).map(c=>[x.id+" · Issue "+(c.index+1)+" · "+ukDate(c.at),statusOf(x,c,today)])))
  }
- pick.onchange=()=>{if(changed&&!confirm("Discard unsaved profile changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
+ pick.onchange=()=>{if((changed||branding.dirty())&&!confirm("Discard unsaved profile and branding changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
  return {render,clear}
 }
 const profiles82=profilePanel("profiles82"),demo82=profilePanel("demo82",true);
@@ -1620,7 +1735,7 @@ function controls(){
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
- const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),termsLog=new Map(),log=[];
+ const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),termsLog=new Map(),log=[];
  for(let i=1;i<=count;i++){
   const e=entries["r"+i];
   if(!e||e.seq!==i||!admins.has(e.by))throw Error("Invalid revision");
@@ -1647,6 +1762,10 @@ function applyHistory(snapshot){
    }
    if(!isTx&&target.has(record.id)){
     const prev=target.get(record.id);
+    if(prev.name!==record.name)brands.delete(record.id);
+    if(validate83(data.branding83)&&same(prev,record)){
+     brands.set(record.id,{data:data.branding83,seq:i});label="Sponsor branding · "+record.id
+    }
     if(prev.name!==record.name)profileData.delete(record.id);
     if(valid82(data.profile82)&&same(prev,record)){
      profileData.set(record.id,{data:data.profile82,seq:i});label="Sponsor profile · "+record.id
@@ -1673,13 +1792,13 @@ function applyHistory(snapshot){
   }
   if(fresh)selected=fresh
  }
- profileLog=profileData; savedTerms=termsLog;
+ brandLog=brands;profileLog=profileData; savedTerms=termsLog;
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- profiles82.clear();profileLog.clear();alerts81.clear();finance.reset();
+ profiles82.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
  closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
