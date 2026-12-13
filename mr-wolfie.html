@@ -1388,6 +1388,7 @@ body.menu-open{
 .menu-button{min-height:44px;min-width:44px}
 </style>
 
+<link rel="stylesheet" href="profile-v100.css">
 </head>
 
 
@@ -1606,6 +1607,7 @@ ADMIN
 <main class="content">
 
 
+<div class="profile-intro">
 <div class="profile-photo-wrap">
 
 <img
@@ -1615,6 +1617,7 @@ ADMIN
   class="profile-photo"
 >
 
+<div class="photo-placeholder" style="display:none">TEAM WOLFPACK</div>
 <div class="photo-overlay">
 
 <div class="photo-team">
@@ -1684,6 +1687,7 @@ Leadership • Support • Team Growth
 </div>
 
 </section>
+</div>
 
 
 
@@ -2083,142 +2087,10 @@ const database =
    MR WOLFIE LIVE PROFILE
 ========================================= */
 
-const originalMemberBiography =
-  document.getElementById("publicMemberBiography")?.innerHTML || "";
 
-const originalMemberBiographyText =
-  document.getElementById("publicMemberBiography")?.textContent || "";
-
-/* Normalise text for comparison. */
-
-function normaliseMemberText(value){
-
-  return String(value || "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-}
-
-/* Update images safely. */
-
-function updateMemberImage(elementId, filename){
-
-  const image =
-    document.getElementById(elementId);
-
-  if(!image || !filename){
-    return;
-  }
-
-  const safeFilename =
-    /^[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp|gif)$/i;
-
-  if(safeFilename.test(filename)){
-    image.src = filename;
-  }
-
-}
-
-/* Listen for saved changes. */
-
-onValue(
-
-  ref(database, "teamMembers/mr-wolfie"),
-
-  function(snapshot){
-
-    if(!snapshot.exists()){
-      return;
-    }
-
-    const profile = snapshot.val();
-
-    /* Profile information */
-
-    const fields = {
-
-      publicMemberName: profile.name,
-
-      publicMemberTeam: profile.team,
-
-      publicMemberRole: profile.role,
-
-      publicMemberRepresenting: profile.representing
-
-    };
-
-    Object.entries(fields).forEach(function([id, value]){
-
-      const element =
-        document.getElementById(id);
-
-      if(element && typeof value === "string"){
-        element.textContent = value;
-      }
-
-    });
-
-    /* Profile photograph */
-
-    updateMemberImage(
-      "publicMemberPhoto",
-      profile.photo
-    );
-
-    /* Profile banner */
-
-    updateMemberImage(
-      "publicMemberBanner",
-      profile.banner
-    );
-
-    /* Biography */
-
-    const biography =
-      document.getElementById("publicMemberBiography");
-
-    if(
-      biography &&
-      typeof profile.biography === "string"
-    ){
-
-      const savedText =
-        normaliseMemberText(profile.biography);
-
-      const originalText =
-        normaliseMemberText(originalMemberBiographyText);
-
-      if(savedText === originalText){
-
-        // Preserve the original blue/orange highlights.
-        biography.innerHTML =
-          originalMemberBiography;
-
-      }else{
-
-        // Display edited biographies as plain text.
-        biography.textContent =
-          profile.biography;
-
-        biography.style.whiteSpace =
-          "pre-line";
-
-      }
-
-    }
-
-  },
-
-  function(error){
-
-    console.error(
-      "Unable to load Mr Wolfie's public profile:",
-      error
-    );
-
-  }
-
-);  
+import {connectProfile} from './profile-v100.js';
+connectProfile(database,ref,onValue,'teamMembers/mr-wolfie');
+  
   
 
 
@@ -2378,3 +2250,4 @@ if("serviceWorker" in navigator){
 
 </body>
 </html>
+

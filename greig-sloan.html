@@ -1381,6 +1381,7 @@ body.menu-open{
 .menu-button{min-height:44px;min-width:44px}
 </style>
 
+<link rel="stylesheet" href="profile-v100.css">
 </head>
 
 
@@ -1598,6 +1599,7 @@ ADMIN
 <main class="content">
 
 
+<div class="profile-intro">
 <div class="profile-photo-wrap">
 
 <img
@@ -1607,6 +1609,7 @@ ADMIN
   class="profile-photo"
 >
   
+<div class="photo-placeholder" style="display:none">TEAM WOLFPACK</div>
 <div class="photo-overlay">
 
 <div class="photo-team">
@@ -1681,6 +1684,7 @@ TEAM MEMBER INFORMATION
 </div>
 
 </section>
+</div>
 
 
 <!-- Verified official member's self-managed public information -->
@@ -2267,138 +2271,9 @@ const drawsCount =
    GREIG SLOAN LIVE PROFILE
 ========================================= */
 
-const biographyElement =
-  document.getElementById("publicProfileBiographyText");
 
-const originalBiographyHTML =
-  biographyElement ? biographyElement.innerHTML : "";
-
-const originalBiographyText =
-  biographyElement ? biographyElement.textContent : "";
-
-function normalizeBiography(value){
-  return String(value || "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function updateProfileImage(id, filename){
-
-  const image = document.getElementById(id);
-
-  if(!image || typeof filename !== "string"){
-    return;
-  }
-
-  const cleanFilename = filename.trim();
-
-  if(
-    !/^[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp|gif)$/i.test(
-      cleanFilename
-    )
-  ){
-    return;
-  }
-
-  if(image.getAttribute("src") !== cleanFilename){
-    image.src = cleanFilename;
-  }
-
-}
-
-onValue(
-  ref(database, "profiles/greig-sloan"),
-
-  function(snapshot){
-
-    const profile = snapshot.val();
-
-    if(!profile){
-      return;
-    }
-
-    /* PROFILE DETAILS */
-
-    const fields = {
-      publicProfileName: profile.name,
-      publicProfileTeam: profile.team,
-      publicProfileRole: "Corner Team",
-      publicProfileRepresenting: profile.representing
-    };
-
-    Object.entries(fields).forEach(
-      function([id, value]){
-
-        const element = document.getElementById(id);
-
-        if(
-          element &&
-          typeof value === "string" &&
-          value.trim()
-        ){
-          element.textContent = value.trim();
-        }
-
-      }
-    );
-
-    /* PROFILE IMAGES */
-
-    updateProfileImage(
-      "publicProfilePhoto",
-      profile.photo
-    );
-
-    updateProfileImage(
-      "publicProfileBanner",
-      profile.banner
-    );
-
-    /* PROFILE BIOGRAPHY */
-
-    if(
-      biographyElement &&
-      typeof profile.biography === "string" &&
-      profile.biography.trim()
-    ){
-
-      const savedBiography =
-        normalizeBiography(profile.biography);
-
-      const originalBiography =
-        normalizeBiography(originalBiographyText);
-
-      if(savedBiography === originalBiography){
-
-        biographyElement.innerHTML =
-          originalBiographyHTML;
-
-        biographyElement.style.whiteSpace = "";
-
-      }else{
-
-        biographyElement.textContent =
-          profile.biography.trim();
-
-        biographyElement.style.whiteSpace =
-          "pre-line";
-
-      }
-
-    }
-
-  },
-
-  function(error){
-
-    console.error(
-      "Unable to load Greig Sloan profile:",
-      error
-    );
-
-  }
-);
-  
+import {connectProfile} from './profile-v100.js';
+connectProfile(database,ref,onValue,'profiles/greig-sloan');
 /* =========================================
    ADMIN VISIBILITY
 ========================================= */
@@ -3087,3 +2962,4 @@ onValue(ref(db, 'officialTeamAccountLinks/greig-sloan'), linkSnapshot => {
 
 </body>
 </html>
+

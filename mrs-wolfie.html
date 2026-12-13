@@ -1497,6 +1497,7 @@ body.menu-open{
 .menu-button{min-height:44px;min-width:44px}
 </style>
 
+<link rel="stylesheet" href="profile-v100.css">
 </head>
 
 <body>
@@ -1726,6 +1727,7 @@ ADMIN
 
 
 
+<div class="profile-intro">
 <div class="profile-photo-wrap">
 
 <img
@@ -1735,6 +1737,7 @@ ADMIN
   class="profile-photo"
  decoding="async">
 
+<div class="photo-placeholder" style="display:none">TEAM WOLFPACK</div>
 <div class="photo-overlay">
 
 <div class="photo-team" id="wolfieHeroTeam">
@@ -1799,6 +1802,7 @@ FIGHTER INFORMATION
 </div>
 
 </section>
+</div>
 
 
 <section class="wolfie-integration" aria-labelledby="wolfieProfileHubTitle">
@@ -2479,182 +2483,9 @@ const drawsCount =
    LIVE FIGHTER PROFILE DETAILS
 ========================================= */
 
-onValue(
-  ref(database, "profiles/mrs-wolfie"),
 
-  function(snapshot){
-
-    if(!snapshot.exists()){
-      console.log("Using original Mrs Wolfie profile");
-      return;
-    }
-
-    const profile = snapshot.val();
-
-    const fields = {
-      publicProfileName: profile.name,
-      publicProfileTeam: profile.team,
-      publicProfileRole: profile.role,
-      publicProfileRepresenting: profile.representing
-    };
-
-    /* =========================================
-   LIVE PROFILE PHOTOGRAPH
-========================================= */
-
-const profilePhoto =
-  document.getElementById("publicProfilePhoto");
-
-if(
-  profilePhoto &&
-  typeof profile.photo === "string" &&
-  profile.photo.trim()
-){
-
-  const photoPath = profile.photo.trim();
-
-  // Only accept image files stored in our app.
-  if(
-    !photoPath.startsWith("/") &&
-    !photoPath.includes("..") &&
-   /^[a-zA-Z0-9/_-]+(?:\.(?:jpg|jpeg|png|webp))+$/i.test(photoPath)
-  ){
-
-    profilePhoto.src = photoPath;
-
-  }
-
-}
-
-    /* =========================================
-   LIVE PROFILE BANNER
-========================================= */
-
-const profileBanner =
-  document.getElementById("publicProfileBanner");
-
-if(
-  profileBanner &&
-  typeof profile.banner === "string" &&
-  profile.banner.trim()
-){
-
-  const bannerPath = profile.banner.trim();
-
-  // Only accept image files stored in our app.
-  if(
-    !bannerPath.startsWith("/") &&
-    !bannerPath.includes("..") &&
-   /^[a-zA-Z0-9/_-]+(?:\.(?:jpg|jpeg|png|webp))+$/i.test(bannerPath)
-  ){
-
-    // Responsive derivatives are valid only for the original banner.
-    const optimizedSource = document.getElementById("wolfieOptimizedBannerSource");
-    if (optimizedSource) {
-      if (bannerPath === "mrs-wolfie-banner.png") {
-        optimizedSource.srcset = "assets/optimized/v47/mrs-wolfie-banner-768.webp 768w, assets/optimized/v47/mrs-wolfie-banner-1983.webp 1983w";
-        profileBanner.width = 1983;
-        profileBanner.height = 793;
-      } else {
-        optimizedSource.removeAttribute("srcset");
-        profileBanner.removeAttribute("width");
-        profileBanner.removeAttribute("height");
-      }
-    }
-    profileBanner.src = bannerPath;
-
-  }
-
-}
-
-/* =========================================
-   LIVE PROFILE BIOGRAPHY
-========================================= */
-
-const biographyContainer =
-  document.getElementById("publicProfileBiography");
-
-if(
-  biographyContainer &&
-  typeof profile.biography === "string" &&
-  profile.biography.trim()
-){
-
-  const savedBiography = profile.biography.trim();
-
-  // Compare the saved text with the original biography.
-  // If unchanged, preserve the existing styled HTML.
-  const originalBiography =
-    biographyContainer.textContent
-      .replace(/\s+/g, " ")
-      .trim();
-
-  const normalizedSaved =
-    savedBiography.replace(/\s+/g, " ").trim();
-
-  if(normalizedSaved !== originalBiography){
-
-    // Display edited biography safely as plain text.
-    // Never interpret database content as HTML.
-   // Display each biography paragraph separately.
-// Treat all saved content as text, never HTML.
-
-const paragraphs = savedBiography
-  .split(/\n\s*\n/)
-  .map(text => text.trim())
-  .filter(Boolean);
-
-biographyContainer.replaceChildren();
-
-paragraphs.forEach(function(text){
-
-  const paragraph = document.createElement("p");
-
-  paragraph.textContent = text;
-  paragraph.style.whiteSpace = "pre-line";
-
-  biographyContainer.appendChild(paragraph);
-
-});
-
-  }
-
-}    
-    Object.entries(fields).forEach(
-      function([id, value]){
-
-        const element =
-          document.getElementById(id);
-
-        if(
-          element &&
-          typeof value === "string" &&
-          value.trim()
-        ){
-          element.textContent = value;
-        }
-
-      }
-    );
-
-    const heroName=document.getElementById("wolfieHeroName");
-    const heroTeam=document.getElementById("wolfieHeroTeam");
-    heroName.textContent=document.getElementById("publicProfileName").textContent.trim();
-    heroTeam.textContent=[document.getElementById("publicProfileTeam").textContent.trim(),document.getElementById("publicProfileRole").textContent.trim()].filter(Boolean).join(" • ");
-    console.log("Mrs Wolfie profile details updated");
-
-  },
-
-  function(error){
-
-    console.error(
-      "Unable to load fighter profile:",
-      error
-    );
-
-  }
-);
-  
+import {connectProfile} from './profile-v100.js';
+connectProfile(database,ref,onValue,'profiles/mrs-wolfie');
 /* =========================================
    ADMIN VISIBILITY
 ========================================= */
@@ -3187,3 +3018,4 @@ if("serviceWorker" in navigator){
 
 </body>
 </html>
+

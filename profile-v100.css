@@ -1,0 +1,55 @@
+body{--accent:#ffa66c;--edge:#354753;--panel:#0c1721}
+body:has(.wolfie-profile-details){--accent:#ffaddb}
+body .profile-banner,body .richard-profile-banner{max-width:1120px;margin-inline:auto!important;height:auto;min-height:0;padding:0;border:0;background:#05090f}
+body .profile-banner[hidden],body .richard-profile-banner[hidden]{display:none!important}
+body :is(.profile-banner,.richard-profile-banner) img{width:100%;height:auto;max-height:clamp(170px,34vw,396px);object-fit:contain}
+body .profile-background .content{max-width:1024px;padding:clamp(16px,3vw,32px) clamp(14px,3vw,32px) 50px}
+.profile-intro{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:22px;margin-bottom:28px}
+.profile-intro .profile-photo-wrap,.profile-intro .section{margin:0;height:auto;min-width:0;border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:var(--panel)}
+.profile-intro .profile-photo-wrap{min-height:350px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#112d42,#090f18)}
+.profile-intro .profile-photo,.profile-intro .photo-placeholder{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.profile-intro .photo-placeholder{align-items:center;justify-content:center;text-align:center;padding-bottom:70px;color:white;font-size:16px;letter-spacing:2px}
+.profile-intro .photo-overlay{position:relative;inset:auto;width:100%;padding:56px 20px 20px;background:linear-gradient(transparent,#040a13ed 50%);overflow-wrap:anywhere;text-align:left}
+.profile-intro .photo-team,.content .section-kicker{font-size:12px;letter-spacing:1.4px;line-height:1.5;color:#a3eaff;font-weight:800;text-transform:uppercase}
+.profile-intro .photo-name{color:white;font-size:clamp(21px,2vw,28px);line-height:1.16;text-transform:uppercase;margin:6px 0 0}
+.profile-intro .section{padding:clamp(17px,2.4vw,28px);background:linear-gradient(135deg,#112434,#0a111b 70%);display:flex;flex-direction:column;justify-content:center}
+.content .section-title{font-size:clamp(20px,2.4vw,26px);line-height:1.2;letter-spacing:.3px;overflow-wrap:anywhere}
+.content .section-title .ice{color:white}
+.content .section-title .fire{color:var(--accent)}
+.profile-intro .section .profile-box{display:block;background:none;padding:0;border:none;box-shadow:none;margin:0}
+.profile-intro .profile-box::before,.profile-intro .profile-box::after{display:none}
+.profile-intro .section .info-row{display:grid;grid-template-columns:32% 1fr;gap:10px;align-items:center;padding:14px 0;border:0;border-top:1px solid #ffffff21;text-align:left}
+.profile-intro .info-row .label{font-size:12px;letter-spacing:.6px;color:#c2dfef}
+.profile-intro .info-row .value{font-size:16px;line-height:1.45;text-align:left;color:white;overflow-wrap:anywhere;min-width:0}
+.content .about-card{padding:clamp(18px,3vw,32px);background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-wrap:anywhere}
+.content .about-card p{max-width:72ch;margin:0 auto 1.15em;font-size:16px;line-height:1.75;color:#f5f8fc;text-align:left}
+.content .about-card p:last-child{margin-bottom:0}
+.content .wolfie-badge-empty,.content .personal-detail-value,.content .wolfie-integration p{font-size:15px;color:#fff;line-height:1.6}
+.content a.back,.content .personal-social-links a,.content .wolfie-integration-links a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;text-align:center;line-height:1.4;border-radius:12px;font-size:14px;overflow-wrap:anywhere;color:#fff;border:1px solid #56839f;background:#122b3d}
+.content a.back{max-width:420px;margin:24px auto 0}
+.content a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.content a.back:hover,.content .wolfie-integration-links a:hover,.content .personal-social-links a:hover{background:#204966}
+@media(max-width:780px){
+ .profile-intro{grid-template-columns:100%;gap:14px;margin-bottom:22px}
+ .profile-intro .profile-photo-wrap{min-height:clamp(280px,88vw,460px)}
+ .profile-intro .section .info-row{grid-template-columns:1fr;gap:4px;padding:10px 0}
+ .content .section-title{letter-spacing:0}
+}
+.content .wolfie-integration-links{grid-template-columns:repeat(6,minmax(0,1fr))}
+.content .wolfie-integration-links a{grid-column:span 2}
+.content .wolfie-integration-links a:nth-last-child(-n+2){grid-column:span 3}
+@media(max-width:640px){
+ .content .wolfie-integration-links a:nth-child(n){grid-column:span 3;padding:10px 7px;font-size:13px}
+ .content .wolfie-integration-links a:last-child{grid-column:1/-1}
+}
+.content :is(.about-card,.profile-box,.back,.motto-card,.wolfie-badge-panel){-webkit-backdrop-filter:none;backdrop-filter:none}
+.content .motto-sub{font-size:12px;letter-spacing:1.6px;color:#fff}
+.content .motto-main{font-size:clamp(17px,3vw,22px);letter-spacing:.6px}
+.content .app-footer,.content .copyright{font-size:12px;line-height:1.65;color:#e4eef6}
+body .richard-profile-banner img{max-height:min(54vw,530px)}
+@media(min-width:781px) and (max-width:940px){
+ .profile-intro .section .info-row{grid-template-columns:118px minmax(0,1fr)}
+}
+body .profile-background::before{background:linear-gradient(90deg,#040a1173,#040a11d9 22%,#040a11d9 78%,#040a1173)}
+@media(max-width:1024px){body .profile-background::before{background:#040a11cf}}
+.content .section-title,.content .section-kicker{text-shadow:0 2px 5px #02050a}

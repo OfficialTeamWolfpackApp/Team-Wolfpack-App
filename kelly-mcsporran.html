@@ -1375,6 +1375,7 @@ body.menu-open{
 .menu-button{min-height:44px;min-width:44px}
 </style>
 
+<link rel="stylesheet" href="profile-v100.css">
 </head>
 
 
@@ -1584,9 +1585,10 @@ ADMIN
 <main class="content">
 
 
+<div class="profile-intro">
 <div class="profile-photo-wrap">
-<img id="publicMemberPhoto" alt="Kelly McSporran" class="profile-photo" style="display:none;">
-<div class="photo-placeholder" >PHOTO<br>COMING SOON</div>
+<img id="publicMemberPhoto" src="kelly-mcsporran.jpeg" alt="Kelly McSporran" class="profile-photo">
+<div class="photo-placeholder" style="display:none">PHOTO<br>COMING SOON</div>
 <div class="photo-overlay"><div class="photo-team">TEAM WOLFIE</div><div class="photo-name">KELLY “BOSSGAL” MCSPORRAN</div></div>
 </div>
 
@@ -1613,6 +1615,7 @@ PACK INFORMATION
 <div class="info-row"><span class="label">REPRESENTING</span><span class="value" id="publicMemberRepresenting">Team Wolfpack</span></div>
 </div>
 </section>
+</div>
 
 
 <!-- Verified official member's self-managed public information -->
@@ -1880,151 +1883,10 @@ const database =
    TEAM MEMBER LIVE PROFILE
 ========================================= */
 
-const originalMemberBiography =
-  document.getElementById("publicMemberBiography")?.innerHTML || "";
 
-const originalMemberBiographyText =
-  document.getElementById("publicMemberBiography")?.textContent || "";
-
-/* Normalise text for comparison. */
-
-function normaliseMemberText(value){
-
-  return String(value || "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-}
-
-/* Update images safely. */
-
-function updateMemberImage(elementId, filename){
-
-  const image =
-    document.getElementById(elementId);
-
-  if(!image || !filename){
-    return;
-  }
-
-  const safeFilename =
-    /^[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp|gif)$/i;
-
-  if(safeFilename.test(filename)){
-    image.src = filename;
-     image.style.display = "block";
-     image.onerror = function(){
-       image.style.display = "none";
-       if(elementId === "publicMemberPhoto"){
-         const placeholder = document.querySelector(".photo-placeholder");
-         if(placeholder) placeholder.style.display = "flex";
-       }
-     };
-     if(elementId === "publicMemberPhoto"){
-       const placeholder = document.querySelector(".photo-placeholder");
-       if(placeholder) placeholder.style.display = "none";
-     }
-  }
-
-}
-
-/* Listen for saved changes. */
-
-onValue(
-
-  ref(database, "teamMembers/kelly-mcsporran"),
-
-  function(snapshot){
-
-    if(!snapshot.exists()){
-      return;
-    }
-
-    const profile = snapshot.val();
-
-    /* Profile information */
-
-    const fields = {
-
-      publicMemberName: profile.name,
-
-      publicMemberTeam: profile.team,
-
-      publicMemberRole: profile.role,
-
-      publicMemberRepresenting: profile.representing
-
-    };
-
-    Object.entries(fields).forEach(function([id, value]){
-
-      const element =
-        document.getElementById(id);
-
-      if(element && typeof value === "string"){
-        element.textContent = value;
-      }
-
-    });
-
-    /* Profile photograph */
-
-    updateMemberImage(
-      "publicMemberPhoto",
-      profile.photo
-    );
-
-    /* Profile banner */
-
-    /* Kelly's uploaded banner is displayed directly above. */
-
-    /* Biography */
-
-    const biography =
-      document.getElementById("publicMemberBiography");
-
-    if(
-      biography &&
-      typeof profile.biography === "string"
-    ){
-
-      const savedText =
-        normaliseMemberText(profile.biography);
-
-      const originalText =
-        normaliseMemberText(originalMemberBiographyText);
-
-      if(savedText === originalText){
-
-        // Preserve the original blue/orange highlights.
-        biography.innerHTML =
-          originalMemberBiography;
-
-      }else{
-
-        // Display edited biographies as plain text.
-        biography.textContent =
-          profile.biography;
-
-        biography.style.whiteSpace =
-          "pre-line";
-
-      }
-
-    }
-
-  },
-
-  function(error){
-
-    console.error(
-      "Unable to load Kelly “Bossgal” McSporran public profile:",
-      error
-    );
-
-  }
-
-);  
+import {connectProfile} from './profile-v100.js';
+connectProfile(database,ref,onValue,'teamMembers/kelly-mcsporran');
+  
   
 /* KELLY BOSSGAL MCSPORRAN — PUBLIC OFFICIAL BADGES */
 const WOLFIE_BADGE_CATALOG = [
@@ -2192,3 +2054,4 @@ onValue(ref(db, 'officialTeamAccountLinks/kelly-mcsporran'), linkSnapshot => {
 
 </body>
 </html>
+

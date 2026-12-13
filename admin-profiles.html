@@ -68,7 +68,6 @@ textarea{min-height:164px;resize:vertical;line-height:1.55}
 #portrait img{object-fit:cover;object-position:50% 20%}
 h3{font-size:22px;line-height:1.2;margin:6px 0}
 #bioText{white-space:pre-wrap;max-height:280px;overflow:auto;padding-top:14px;border-top:1px solid var(--edge);line-height:1.6;font-size:15px}
-#scope{color:#ffd2ac;margin-top:12px}
 dialog{width:min(96vw,1050px);padding:14px;text-align:right}
 dialog::backdrop{background:#02060eea}
 dialog img{width:100%;height:72vh;object-fit:contain;display:block;margin-top:10px}
@@ -113,7 +112,7 @@ footer{text-align:center;margin:22px;color:#e6edf6}
 <p id="feedback" role="status"></p>
 </form>
 <section class="panel"><div class="row"><h2>Profile preview</h2><a class="btn" id="publicLink" target="_blank" rel="noopener">Public profile ↗</a></div>
-<p id="scope"></p>
+
 <button class="zoom" id="wide" aria-label="Enlarge banner"><img id="bannerImg" alt="Profile banner"></button>
 <p id="bannerNote" class="hint"></p>
 <div class="identity"><button id="portrait" class="zoom" aria-label="Enlarge photograph"><img id="photoImg" alt="Profile photograph"></button>
@@ -271,8 +270,8 @@ async function load(){
   if(!source&&!snap.exists())throw Error();
   defaults=source||{};
   const data={...defaults,...(snap.val()||{})};
+  if(id==='richard-davies'&&data.representing==='Former Midlands Champion')data.representing='Team Wolfpack';
   $('publicLink').href=id+'.html';
-  $('scope').textContent=id==='richard-davies'?'Only the banner updates automatically on Richard’s public page.':id==='kelly-mcsporran'?'Kelly’s public page uses its original banner.':'';
   $('state').textContent=snap.exists()?'':'Original public details loaded. Changes will create a saved profile.';
   $('editor').hidden=false;display(data);
  }catch{
