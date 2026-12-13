@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 Payments and Renewals | Team Wolfpack</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 Partnership Ledger | Team Wolfpack</title>
 <style>:root{color-scheme:dark;--ice:#55d7ff;--fire:#ff761d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at left top,#07314a,transparent 45%),radial-gradient(ellipse at right top,#411604,transparent 45%),#05080a;color:#eaf8ff;font:15px/1.5 Arial,sans-serif}main{max-width:1200px;margin:auto;padding:24px 16px 50px}header{text-align:center}h1{font-size:clamp(26px,4vw,40px);color:var(--ice);margin:12px 0}h1 span{color:var(--fire)}h2{color:var(--ice);font-size:20px}a{color:var(--ice)}.panel{border:1px solid #315b70;border-radius:14px;background:#0b1d27;padding:18px;margin:18px 0}.notice{background:#2b1a0c;color:#ffd08e;padding:14px;border:1px solid #80551e;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{border:1px solid #315b70;border-radius:12px;background:#0b1d27;padding:12px;overflow-wrap:anywhere}.stat strong{display:block;font-size:22px;color:var(--ice)}.stat small,.muted{color:#b1c7d3}label{display:flex;flex-direction:column;gap:5px}input,select,button{font:inherit;color:#e5f9ff;background:#081820;border:1px solid #386075;padding:10px;border-radius:8px;min-width:0}button{cursor:pointer;font-weight:bold}button:hover{border-color:var(--fire)}button:disabled{opacity:.5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:9px;text-align:left;border-bottom:1px solid #315b70;vertical-align:top}th{color:var(--ice)}.alert{color:#ffc08a;font-weight:bold}[hidden]{display:none!important}@media(max-width:680px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
 header>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
 input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label{min-width:0}main{overflow-wrap:anywhere}.muted,.stat small{color:white}#agreementRows td:nth-last-child(2) button{background:#ff994d;color:#091320;border-color:#ff994d;min-height:44px}#cards article{padding:16px 0;border-top:1px solid #486170;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:white}
@@ -142,10 +142,54 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .comm87 .stream87 p{margin:8px 0}
 .comm87 .actions label{flex:1 1 175px;min-width:0}
 .comm87 .profileGrid input,.comm87 .actions input{min-width:0;width:100%}
+body{background:radial-gradient(ellipse at 5% 0,#07314a,transparent 54%),radial-gradient(ellipse at 100% 0,#361909,transparent 48%),#040b12;background-attachment:fixed}
+main{padding-top:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left}
+header h1{color:white;font-size:clamp(24px,3vw,34px);margin:1px 0;letter-spacing:-.7px}
+header h1 span{color:#ffac67}
+header .muted{color:#7fe1ff;letter-spacing:2px;font-size:12px;font-weight:bold}
+header nav{display:flex;flex-wrap:wrap;gap:14px}
+header a{color:white;display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+#authStatus{margin:0;font-size:13px;color:white}
+.notice{padding:10px 14px;background:#091922;color:white;border:0;border-left:3px solid #ffab65;font-size:14px}
+#demoLaunch{background:none;padding:0;border:none;margin:0}
+#bar88{position:sticky;top:0;z-index:5;background:#06121dfc;border-radius:12px;border:1px solid #32516a;margin-top:14px;box-shadow:0 5px 18px #0004}
+#tabs88{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px}
+#tabs88 button{min-height:46px;font-size:14px;border:1px solid transparent;background:transparent;color:white;padding:5px}
+#tabs88 button:hover{background:#15374d}
+#tabs88 button[aria-selected=true]{background:#ffab63;color:#071523}
+#bar88 aside{padding:7px 13px;border-top:1px solid #274151;font-size:13px;max-height:80px;overflow:auto}
+#sync{color:#85efd0;margin-right:10px}
+#sync:before{content:"● ";font-size:11px}
+.short88{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.short88 button{flex:1 1 145px;min-height:44px;background:#0c2a3b;border-color:#417590;color:white}
+.short88 button:hover{border-color:#ffae6a}
+.panel h2:first-child{margin-top:0}
+#workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:120px}
+#workspace :focus-visible,header :focus-visible{outline:2px solid #ffbe7e;outline-offset:2px}
+.stat{background:#071822}
+.stat strong{display:block;margin-top:5px;color:white}
+.stat:nth-child(3) strong{color:#73edc5}
+.stat:nth-child(4) strong,.stat:nth-child(8) strong{color:#ffb56f}
+#workspace .panel{margin:14px 0}
+#workspace #demoLaunch{margin:0}
+#agreementForm button[type=submit]{background:#ffab65;color:#071523}
+@media(max-width:930px){
+ #tabs88{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:165px}
+}
+@media(max-width:550px){
+ main{padding:12px 9px 44px}header{gap:4px}header nav{gap:10px}header a{font-size:12px}
+ #tabs88{padding:3px;gap:2px}
+ #tabs88 button{padding:2px;font-size:clamp(11px,3.1vw,14px);min-height:44px}
+ .panel{padding:12px}.stat{padding:10px}.stat strong{font-size:18px}
+ .notice{font-size:13px}.short88 button{font-size:13px;flex-basis:120px}
+}
+@media(max-height:520px){#bar88{position:static}}
 </style></head>
-<body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
-<section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
-<div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Demo &amp; Testing Mode</button> Try the benefits tracker, sample certificates, receipts and reminders without saving anything.</div>
+<body><main><header><div><div class="muted">TEAM WOLFPACK / 2027</div><h1>Partnership <span>Ledger</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
+<section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>
+<div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Try demo</button></div>
 <dialog id="demo" aria-labelledby="demoTitle">
 <div class="dhead"><strong>DEMO — NOT VALID</strong><button id="exitDemo">Close demo</button></div>
 <h2 id="demoTitle">Wolfpack Demo Company</h2>
@@ -2179,7 +2223,7 @@ function controls(){
  }
  $("ledgerFile").disabled=locked||version>0;
  $("exportLedger").disabled=!loaded||dirty;
- $("workspace").hidden=!loaded;
+ $("workspace").hidden=!loaded;$("demoLaunch").hidden=!loaded;
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
@@ -2309,6 +2353,74 @@ $("agreementForm").addEventListener("reset",()=>{agreementDraft=null;setTimeout(
 $("paymentForm").addEventListener("submit",e=>{e.preventDefault();if(!permitted()||!e.currentTarget.reportValidity())return;try{numberPayment();const t=transaction({id:value("pId"),agreementId:value("pAgreement"),date:value("pDate"),reference:value("pRef"),amountPence:cents("pAmount"),status:value("pStatus")});const existing=ledger.transactions.find(x=>x.id===t.id);if(existing?.id!==editing?.id)throw Error("Duplicate transaction ID");if(existing&&!same(existing,editing))throw Error("Transaction changed elsewhere. Reopen it before editing.");if(existing&&!confirm("Update transaction "+t.id+"?"))return;validateLedger({...ledger,transactions:[...ledger.transactions.filter(x=>x.id!==t.id),t]});commit("transaction",t,e.currentTarget)}catch(err){msg(err.message)}});
 $("exportLedger").addEventListener("click",()=>{download("team-wolfpack-2027-ledger.json",JSON.stringify(ledger,null,2),"application/json");if(permitted()){msg("Download requested. Keep the file private.")}});
 window.addEventListener("beforeunload",event=>{if(dirty||editor?.pending||editor?.busy){event.preventDefault();event.returnValue=""}});
-function clear(){demo.close();wipeDemo();stopSync();ledger=empty();dirty=false;owner=null;$("pAgreement").replaceChildren(new Option("Choose agreement",""));$("workspace").hidden=true;$("agreementRows").replaceChildren();$("paymentRows").replaceChildren();$("stats").replaceChildren();$("agreementForm").reset();$("paymentForm").reset();$("ledgerFile").value="";msg("");}
+function clear(){resetTabs88();$("demoLaunch").hidden=true;demo.close();wipeDemo();stopSync();ledger=empty();dirty=false;owner=null;$("pAgreement").replaceChildren(new Option("Choose agreement",""));$("workspace").hidden=true;$("agreementRows").replaceChildren();$("paymentRows").replaceChildren();$("stats").replaceChildren();$("agreementForm").reset();$("paymentForm").reset();$("ledgerFile").value="";msg("");}
+function ledgerTabs88(){
+ const host=$("workspace"),sync=$("sync").parentElement;
+ const section=id=>$(id).closest("section");
+ const groups=[
+  ["overview","Overview",[section("stats"),$("alerts81")]],
+  ["sponsors","Sponsors",[$("profiles82")]],
+  ["agreements","Agreements",[section("agreementForm"),section("agreementRows")]],
+  ["payments","Payments",[section("paymentForm"),section("paymentRows")]],
+  ["finance","Finances",[$("finance")]],
+  ["benefits","Benefits",[$("benefitTracker")]],
+  ["certificates","Certificates",[$("certificates")]],
+  ["records","Records",[section("ledgerFile")]]
+ ];
+ host.append($("proof"));
+ document.querySelector("header").append($("demoLaunch"));$("demoLaunch").hidden=true;
+ const bar=document.createElement("div");bar.id="bar88";host.prepend(bar);
+ const tabs=node(bar,"div","");tabs.id="tabs88";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Ledger sections");
+ sync.removeAttribute("style");bar.append(sync);
+ const buttons=[],panels=[];
+ function select(index,move=false){
+  buttons.forEach((button,i)=>{
+   const current=i===index;
+   button.setAttribute("aria-selected",String(current));button.tabIndex=current?0:-1;
+   panels[i].hidden=!current
+  });
+  if(move){
+   buttons[index].focus({preventScroll:true});
+   if(host.getBoundingClientRect().top<0)host.scrollIntoView({block:"start"})
+  }
+ }
+ groups.forEach(([key,label,blocks],i)=>{
+  const button=node(tabs,"button",label),panel=node(host,"div","");
+  button.type="button";button.id="tab-"+key;panel.id="view-"+key;
+  button.setAttribute("role","tab");button.setAttribute("aria-controls",panel.id);
+  panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",button.id);panel.tabIndex=0;
+  panel.append(...blocks);buttons.push(button);panels.push(panel);
+  button.onclick=()=>select(i,true);
+  button.onkeydown=e=>{
+   const next={ArrowRight:(i+1)%groups.length,ArrowLeft:(i+groups.length-1)%groups.length,Home:0,End:groups.length-1}[e.key];
+   if(typeof next==="number"){e.preventDefault();select(next,true)}
+  }
+ });
+ const links=node($("view-overview"),"div","");links.className="short88";
+ $("view-overview").insertBefore(links,$("alerts81"));
+ for(const [i,label] of [[2,"Manage agreements"],[3,"Record a payment"],[4,"Financial reports"]]){
+  const b=node(links,"button",label);b.type="button";b.onclick=()=>select(i,true)
+ }
+ const jump=node($("profiles82"),"div","");jump.className="short88";jump.hidden=true;
+ const pick=$("profiles82Pick");
+ pick.parentElement.after(jump);
+ for(const [label,selector] of [["Contact details",".profileEditor"],["Branding",".brand83"],["Placements",".plan84"],["Communication",".comm87"],["History",".plan84 + div"]]){
+  const b=node(jump,"button",label);b.type="button";b.onclick=()=>{
+   const block=$("profiles82").querySelector(selector);
+   if(block){block.style.scrollMarginTop=(bar.offsetHeight+12)+"px";block.tabIndex=-1;block.focus({preventScroll:true});block.scrollIntoView({block:"start"})}
+  }
+ }
+ const update=()=>{jump.hidden=!pick.value};
+ pick.addEventListener("change",update);
+ new MutationObserver(update).observe(pick,{childList:true});
+ const aliases={profiles82:1,alerts81:0,benefitTracker:5,agreementForm:2,paymentForm:3,agreementRows:2,paymentRows:3,stats:0,history:7};
+ function route(){
+  const key=location.hash.slice(1),i=groups.findIndex(([id])=>id===key||"view-"+id===key);
+  select(i>=0?i:Object.hasOwn(aliases,key)?aliases[key]:0)
+ }
+ window.addEventListener("hashchange",route);route();
+ return route
+}
+const resetTabs88=ledgerTabs88();
 onAuthStateChanged(auth,user=>{if(user?.uid===owner&&permitted())return;clear();if(!user||!admins.has(user.uid)){$("authStatus").textContent="Administrator sign-in required.";return}owner=user.uid;$("authStatus").textContent="Loading private ledger…";packages();connect()},()=>{clear();$("authStatus").textContent="Authentication unavailable."});
 </script></body></html>
