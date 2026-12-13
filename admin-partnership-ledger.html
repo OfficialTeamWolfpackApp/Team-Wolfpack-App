@@ -84,6 +84,15 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .finBars button[aria-pressed=true]{background:#154458;outline:1px solid #64d9ff}
 .finBars button:focus-visible{outline:2px solid white}
 .fin .dueNow{border-left:4px solid #ffa666}
+
+.alertTabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.alertTabs button{flex:1 1 112px;padding:7px;color:white}
+.alertTabs button[aria-pressed=true]{background:#ffad65;color:#061523}
+.alertList{max-height:420px;overflow:auto;padding-right:4px}
+.noticeCard{padding:14px;border:1px solid #305064;border-left:3px solid #58cdff;border-radius:9px;background:#071722;margin-bottom:9px;color:white;overflow-wrap:anywhere}
+.noticeCard b{color:#75dbff}.noticeCard.urgent{border-left-color:#ffa665}.noticeCard.urgent b{color:#ffaf71}
+.noticeCard details{margin-top:9px}.noticeCard button{margin-top:12px}
+#sample81{padding:14px;background:#0b1d27;border-radius:12px}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -97,13 +106,13 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 <label>Test date<select id="dDay"><option value="2027-06-01">1 June 2027 · Active</option><option value="2027-12-16">16 December 2027 · Renewal due</option><option value="2028-01-01">1 January 2028 · Expired</option></select></label>
 <label>Preview document<select id="dType"><option value="certificate">Certificate with demo QR</option><option value="agreement">Sponsorship agreement</option><option value="payment">Payment receipt · £500</option><option value="refund">Refund receipt · £100</option></select></label>
 </div>
-<details id="demoFin"><summary>Try the financial dashboard</summary><div class="fin" id="demoFinance"></div></details><details id="demoTrack"><summary>Try the sponsorship benefits tracker</summary><p>Choose any package to practise tracking benefits. The document previews remain Gold Sponsor examples.</p><div class="benefitBox" id="sampleBenefits"></div></details><p id="dAlert" aria-live="polite"></p>
+<details id="try81"><summary>Try payment and renewal reminders</summary><div class="fin" id="sample81"></div></details><details id="demoFin"><summary>Try the financial dashboard</summary><div class="fin" id="demoFinance"></div></details><details id="demoTrack"><summary>Try the sponsorship benefits tracker</summary><p>Choose any package to practise tracking benefits. The document previews remain Gold Sponsor examples.</p><div class="benefitBox" id="sampleBenefits"></div></details><p id="dAlert" aria-live="polite"></p>
 <div class="dhead"><button id="dSave" disabled>Download demo PDF</button><button id="dReset">Reset demo data</button></div>
 <p id="dNote" role="status"></p>
 <div id="dView"></div></dialog>
 <section class="panel"><h2>Shared ledger</h2><p class="muted">Each save adds a permanent history entry. The JSON backup contains agreements and payments only. Agreement PDF terms, certificate history and benefits stay in the shared ledger.</p><div class="actions"><label>Initial import<input id="ledgerFile" type="file" accept=".json,application/json"></label><button id="exportLedger" type="button">Download backup ↓</button></div><details style="margin-top:14px"><summary style="cursor:pointer">Change history</summary><ul style="max-height:260px;overflow:auto" id="history"></ul></details></section>
 <aside style="position:sticky;top:0;z-index:2;background:#081820;padding:10px 14px;border:1px solid #386075;border-radius:10px" role="status"><strong id="sync"></strong> <span id="message"></span></aside>
-<section class="panel fin" id="finance" style="scroll-margin-top:70px"></section>
+<section class="panel fin" id="alerts81"></section><section class="panel fin" id="finance" style="scroll-margin-top:70px"></section>
 <section class="panel" id="benefitTracker"><h2>Sponsorship benefits</h2><p>Track commitments from signed agreements. Add a separate entry for each delivery. Notes and history are shared with authorised admins.</p><div id="liveBenefits" class="benefitBox"></div></section>
 <section class="panel"><h2>Programme totals · All years</h2><p class="muted">Signed agreements and verified payments only. Dates use UK time.</p><div class="stats" id="stats"></div></section>
 <section class="panel"><h2>Agreement / renewal record</h2><p class="muted">Use the reference from the agreed record. Editing uses the same reference; use a new reference for a renewed term to preserve history. Do not overwrite another agreement.</p><form id="agreementForm"><div class="grid"><label>Agreement reference *<input id="aId" maxlength="100" required></label><label>Applicant / organisation *<input id="aName" maxlength="150" required></label><label>Programme *<select id="aProgramme"><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Package *<select id="aPackage" required></select></label><label>Agreed cash (£) *<input id="aCash" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Agreed product/service value (£) *<input id="aInKind" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Start date *<input id="aStart" type="date" required></label><label>End date *<input id="aEnd" type="date" required></label><label>Agreement status<select id="aStatus"><option value="draft">Draft</option><option value="signed">Signed</option><option value="ended">Ended</option><option value="cancelled">Cancelled</option></select></label><label>Renewal status<select id="aRenew"><option value="not_contacted">Not contacted</option><option value="contacted">Contacted</option><option value="renewed">Renewed</option><option value="not_renewing">Not renewing</option></select></label></div><div class="actions"><button type="submit">Save agreement</button><button type="reset">Clear form</button></div></form></section>
@@ -1115,12 +1124,81 @@ function dashboard(root,sample=false){
  function reset(){period.value="";resetReport();scope="";demoTarget=200000;target=0;input.value="";year.replaceChildren();detail.open=debt.open=false;debt.classList.remove("dueNow");for(const x of [comparison,tiles,monthly,programmes,table,debtList,goalText,note,debtTitle])x.replaceChildren();bar.value=0;bar.max=1}
  return {render,reset}
 }
+function reminderRows(data,today){
+ const pending=new Set(data.transactions.filter(t=>t.status==="pending").map(t=>t.agreementId));
+ const items=[];
+ for(const a of data.agreements){
+  if(a.agreementStatus!=="signed")continue;
+  const f=figures(a,data.transactions,today);
+  const days=(Date.parse(a.end)-Date.parse(today))/86400000;
+  const bucket=f.renewal==="Expired"?"Expired":f.renewal==="Due within 30 days"?(days<=7?"0–7 days":days<=14?"8–14 days":"15–30 days"):null;
+  if(bucket)items.push({a,days,bucket,caption:days<0?"Expired":days===0?"Ends today":"Ends in "+days+(days===1?" day":" days")});
+  if(f.outstanding>0)items.push({a,bucket:"Payments",days:Infinity,balance:f.outstanding,caption:money(f.outstanding)+" outstanding",pending:pending.has(a.id)});
+ }
+ return items.sort((x,y)=>x.days-y.days||x.a.name.localeCompare(y.a.name))
+}
+function reminders(root,sample=false){
+ const host=$(root);
+ let filter="All";
+ function clear(){host.replaceChildren();filter="All"}
+ function render(){
+  if(!loaded||!permitted()||(sample&&!demo.open)){clear();return}
+  const today=sample?"2027-12-01":ukToday();
+  const data=sample?illustrativeYear():ledger;
+  if(sample)data.agreements.forEach((a,i)=>a.end=["2027-12-08","2027-12-15","2027-11-30","2027-12-31"][i]);
+  const items=reminderRows(data,today);
+  host.replaceChildren();
+  const head=node(host,"div","");head.className="finHead";
+  node(head,"h2",sample?"Demo · Payment & renewal reminders":"Payment & renewal reminders");
+  const date=s=>new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  node(head,"strong",items.length+" alerts · "+date(today));
+  node(host,"p",sample?"Fictional agreements with sample end dates. Email previews only.":"Updates automatically in this ledger using UK dates. Check agreed payment dates before contacting anyone. No emails are sent automatically.");
+  const tabs=node(host,"div","");tabs.className="alertTabs";
+  const list=node(host,"div","");list.className="alertList";
+  function draw(){
+   list.replaceChildren();
+   for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.key===filter));
+   const shown=items.filter(r=>filter==="All"||r.bucket===filter);
+   if(!shown.length)node(list,"p",items.length?"No reminders in this group.":"No payment or renewal reminders.");
+   for(const r of shown){
+    const a=r.a,pay=r.bucket==="Payments",end=date(a.end);
+    const card=node(list,"div","");card.className="noticeCard"+(r.days<=7?" urgent":"");
+    const line=node(card,"div","");line.className="finHead";
+    node(line,"strong",a.name);node(line,"b",r.caption);
+    node(card,"div",a.id+" · "+PROGRAMMES[a.programme]+" · "+(pay?"Cash balance":end+(a.renewalStatus==="contacted"?" · Already contacted":"")));
+    if(r.pending){node(card,"strong","Check pending transactions before requesting payment.");continue}
+    const details=node(card,"details","");node(details,"summary","Review email draft");
+    const subject="Team Wolfpack – "+(pay?"Payment update":"Partnership renewal")+" – "+a.id.replace(/[\r\n]/g," ");
+    const message=pay?"Our records show a remaining balance of "+money(r.balance)+" for agreement "+a.id+". Could you confirm the expected payment date? If you’ve already paid, please let us know so we can check our records.":"Your partnership with Team Wolfpack ("+a.id+") "+(r.days<0?"ended on ":"ends on ")+end+". Would you like to discuss renewing for another term?";
+    const body="Hello "+a.name+",\n\nThank you for supporting Team Wolfpack. "+message+"\n\nBest wishes,\nChris James\nTeam Wolfpack";
+    node(details,"p",(sample?"DEMO · ":"")+subject);
+    const preview=node(details,"div",body);preview.style.whiteSpace="pre-wrap";
+    if(!sample){
+     const open=node(details,"button","Open email app");open.type="button";
+     node(details,"small"," Add the recipient and review before sending.");
+     open.onclick=()=>{
+      if(!permitted()||!loaded||dirty||!online||today!==ukToday()||!host.contains(open)){open.textContent="Reconnect or refresh before opening";return}
+      location.href="mailto:?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)
+     }
+    }
+   }
+  }
+  for(const key of ["All","Payments","Expired","0–7 days","8–14 days","15–30 days"]){
+   const count=key==="All"?items.length:items.filter(i=>i.bucket===key).length;
+   const b=node(tabs,"button",key+" · "+count);b.type="button";b.dataset.key=key;b.onclick=()=>{filter=key;draw()}
+  }
+  draw()
+ }
+ return {render,clear}
+}
+const alerts81=reminders("alerts81"),sample81=reminders("sample81",true);
+
 const finance=dashboard("finance"),demoFinance=dashboard("demoFinance",true);
 
 const demo=$("demo");
 let demoRun=0;
 function wipeDemo(){
- demoFinance.reset();$("demoFin").open=false;sampleBenefits.reset();$("demoTrack").open=false;demoRun++;$("dDay").selectedIndex=$("dType").selectedIndex=0;
+ sample81.clear();$("try81").open=false;demoFinance.reset();$("demoFin").open=false;sampleBenefits.reset();$("demoTrack").open=false;demoRun++;$("dDay").selectedIndex=$("dType").selectedIndex=0;
  $("dSave").disabled=true;$("dSave").onclick=null;
  $("dView").replaceChildren();$("dNote").replaceChildren();$("dAlert").textContent="";
 }
@@ -1153,9 +1231,9 @@ async function previewDemo(){
   save.onclick=()=>{if(active())download("DEMO-NOT-VALID-"+type+".pdf",pdf,"application/pdf")};save.disabled=false
  }catch{if(active())note.textContent="Preview unavailable. Check your connection and reset the demo to retry."}
 }
-$("tryDemo").onclick=()=>{if(permitted()&&loaded){wipeDemo();demo.showModal();sampleBenefits.seed();demoFinance.render();previewDemo()}};
+$("tryDemo").onclick=()=>{if(permitted()&&loaded){wipeDemo();demo.showModal();sampleBenefits.seed();sample81.render();demoFinance.render();previewDemo()}};
 $("dDay").onchange=()=>{sampleBenefits.refresh();previewDemo()};$("dType").onchange=previewDemo;
-$("dReset").onclick=()=>{wipeDemo();sampleBenefits.seed();demoFinance.render();previewDemo()};
+$("dReset").onclick=()=>{wipeDemo();sampleBenefits.seed();sample81.render();demoFinance.render();previewDemo()};
 $("exitDemo").onclick=()=>demo.close();
 demo.onclose=wipeDemo;
 
@@ -1410,7 +1488,7 @@ async function receipt(t){
  }catch{if(permitted()&&current===session)msg("Unable to prepare the PDF. Check your connection and try again.")}
 }
 function selectPayments(){const s=$("pAgreement"),old=s.value;s.replaceChildren(new Option("Choose agreement",""));for(const a of ledger.agreements)s.add(new Option(a.id+" — "+a.name,a.id));if(ledger.agreements.some(a=>a.id===old))s.value=old}
-function render(){if(!permitted())return;finance.render();benefits.refresh();const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Cash agreed",money(s.cashAgreed)],["Net verified cash",money(s.cashReceived)],["Outstanding",money(s.outstanding)],["In-kind agreed",money(s.inKindAgreed)],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
+function render(){if(!permitted())return;alerts81.render();finance.render();benefits.refresh();const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Cash agreed",money(s.cashAgreed)],["Net verified cash",money(s.cashReceived)],["Outstanding",money(s.outstanding)],["In-kind agreed",money(s.inKindAgreed)],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
  selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,a.end+" / "+f.renewal+" ("+a.renewalStatus.replaceAll("_"," ")+")",["Expired","Due within 30 days"].includes(f.renewal));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(a.agreementStatus==="signed"&&a.end>=today&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
  $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Refund PDF ↓":"Receipt PDF ↓",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
 function editAgreement(a){agreementDraft=a;for(const [id,v] of Object.entries({aId:a.id,aName:a.name,aProgramme:a.programme,aCash:a.cashPence/100,aInKind:a.inKindPence/100,aStart:a.start,aEnd:a.end,aStatus:a.agreementStatus,aRenew:a.renewalStatus}))$(id).value=String(v);packages(a.packageId);$("agreementForm").scrollIntoView({behavior:"smooth"})}
@@ -1488,7 +1566,7 @@ function applyHistory(snapshot){
  render();controls();
 }
 function stopSync(){
- finance.reset();
+ alerts81.clear();finance.reset();
  closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
