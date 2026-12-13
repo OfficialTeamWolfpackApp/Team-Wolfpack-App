@@ -133,6 +133,8 @@ main #submitButton:enabled:hover{background:#ffb67e}
 main #downloadEnquiry,main button[type=reset]{grid-column:auto;background:transparent;border:1px solid #526477;color:white;text-transform:none}
 @media(max-width:800px){.routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.routes a{padding:13px 9px;font-size:14px;gap:6px}.routes svg{width:18px}}
 @media(max-width:640px){main{padding:10px}.art{border-radius:10px}main .grid,main .form-action-row{grid-template-columns:minmax(0,1fr)}.intro+p{margin-top:0}.routes span{display:none}main .panel{margin:10px auto}main .panel h2{gap:8px}}
+</style><style>
+#signInLink:not([hidden]),#applicationForm .notice a[href^="mailto:"]{display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;max-width:100%;padding:8px;margin:8px 0;background:#10283a;color:white;border:1px solid #4e798f;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
 </style></head>
 <body>
 <div class="tw-topbar"><button class="tw-menu-toggle" id="twMenuOpen" type="button" aria-label="Open navigation menu" aria-controls="twSideMenu" aria-expanded="false">☰</button><div class="tw-topbar-brand"><img src="icon-192.png" alt=""> TEAM WOLFPACK</div></div>
@@ -173,14 +175,15 @@ main #downloadEnquiry,main button[type=reset]{grid-column:auto;background:transp
 <div class="full"><label id="messageLabel" for="message">Additional information (optional)</label><textarea id="message" maxlength="1500" placeholder="Which fighter or team would you like to support? Any other details?"></textarea></div>
 <div class="hidden" aria-hidden="true"><label for="websiteTrap">Leave blank</label><input id="websiteTrap" tabindex="-1" autocomplete="off"></div>
 </div>
-<div class="full"><label><input id="contactConsent" type="checkbox" required style="width:auto;min-height:auto;margin-right:8px"> I request contact from Team Wolfpack about this enquiry. *</label></div><h2><b>03</b>Review &amp; send</h2><p class="notice">We use your details to review and respond to your sponsorship enquiry. Please do not include payment card details or sensitive personal information. <strong>Online submissions are stored privately for team review. One application per verified account for 2027.</strong> To apply by email instead, attach your downloaded file to an email and send it to <a href="mailto:teamwolfpack2026@hotmail.com">teamwolfpack2026@hotmail.com</a> or <a href="mailto:mrwolfie2410@hotmail.com">mrwolfie2410@hotmail.com</a>. Downloading alone sends nothing.</p>
+<div class="full"><label><input id="contactConsent" type="checkbox" required style="width:auto;min-height:auto;margin-right:8px"> I request contact from Team Wolfpack about this enquiry. *</label></div><h2><b>03</b>Review &amp; send</h2><p class="notice">We use your details to review and respond to your sponsorship enquiry. Please do not include payment card details or sensitive personal information. <strong>Online submissions are stored privately for team review. One application per verified account for 2027.</strong> To apply by email instead, attach your downloaded file to an email and send it to either address below. Downloading alone sends nothing. <a href="mailto:teamwolfpack2026@hotmail.com">teamwolfpack2026@hotmail.com</a> <a href="mailto:mrwolfie2410@hotmail.com">mrwolfie2410@hotmail.com</a></p>
 <div class="manual-journey" aria-labelledby="manualReviewTitle"><h3 id="manualReviewTitle">Your contribution</h3><p id="manualReview" role="status">Choose your package to review its contribution.</p><p class="hint">Your download includes the contact details you enter. It stays on your device until you send it yourself.</p></div><div class="form-action-row"><button id="downloadEnquiry" type="button" class="reset-button">Download completed enquiry ↓</button><button id="submitButton" type="button" disabled>Submit application →</button><button class="reset-button" type="reset">Clear form</button></div><div class="form-action-status"><span id="status" role="status" aria-live="polite">You can download and email your enquiry.</span></div>
 </form><p class="form-navigation"><a href="sponsors.html">← BACK TO SPONSORS &amp; PARTNERS</a><a href="contact.html">✉ CONTACT THE TEAM ↗</a></p></section></main><footer>© 2027 TEAM WOLFPACK • STRENGTH IN UNITY</footer>
 <script>
 (function(){
  const open=document.getElementById('twMenuOpen'),close=document.getElementById('twMenuClose'),menu=document.getElementById('twSideMenu'),scrim=document.getElementById('twMenuScrim');
  let previousFocus=null;
- function setMenu(shown){menu.classList.toggle('show',shown);scrim.classList.toggle('show',shown);document.body.classList.toggle('tw-menu-open',shown);open.setAttribute('aria-expanded',String(shown));menu.setAttribute('aria-hidden',String(!shown));if(shown){previousFocus=document.activeElement;close.focus()}else if(previousFocus){previousFocus.focus()}}
+ menu.inert=true;
+ function setMenu(shown){menu.inert=!shown;menu.classList.toggle('show',shown);scrim.classList.toggle('show',shown);document.body.classList.toggle('tw-menu-open',shown);open.setAttribute('aria-expanded',String(shown));menu.setAttribute('aria-hidden',String(!shown));if(shown){previousFocus=document.activeElement;close.focus()}else if(previousFocus){previousFocus.focus()}}
  open.addEventListener('click',()=>setMenu(true));close.addEventListener('click',()=>setMenu(false));scrim.addEventListener('click',()=>setMenu(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('show'))setMenu(false)});
  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 })();
@@ -240,6 +243,18 @@ type.addEventListener('change',syncType);packageChoice.addEventListener('change'
 const requested=new URLSearchParams(location.search).get('package');if(requested){const matchingType=Object.keys(PACKAGE_OPTIONS).find(kind=>PACKAGE_OPTIONS[kind].some(([id])=>id===requested));if(matchingType){type.value=matchingType;syncType();packageChoice.value=requested;syncAmount();}else{document.getElementById('packageReference').textContent='Package reference not recognised. Please choose a package below.';}}
 
 function buildDraft(){
+ for(const field of form.querySelectorAll('input:required:enabled,textarea:required:enabled')){
+  if(!['text','textarea'].includes(field.type))continue;
+  const min=Math.max(1,field.minLength);
+  if(field.value && field.value.trim().length<min){
+   const warning=min>1?'Enter at least '+min+' characters, excluding surrounding spaces.':'Complete this field using more than spaces.';
+   setStatus(warning,'error');
+   field.setCustomValidity(warning);
+   field.reportValidity();
+   field.setCustomValidity('');
+   return null;
+  }
+ }
  if(!form.reportValidity())return null;
  if(!document.getElementById('contactConsent').checked){setStatus('Please confirm that you request contact.','error');return null;}
  const selected=PACKAGE_OPTIONS[type.value].find(([id])=>id===packageChoice.value);

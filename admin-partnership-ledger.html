@@ -1819,7 +1819,14 @@ function performance90(host,root,sample,branding,unsaved){
    resetForm()
   }
   function resetForm(){form.reset();editing=0;draft=false;notice.textContent="";fields.day.value=day<a.start?"":day>a.end?a.end:day}
-  fields.day.min=a.start;fields.day.max=day<a.end?day:a.end;
+  const upcoming=day<a.start;
+  if(form.parentElement.hidden && !upcoming)resetForm();
+  form.parentElement.hidden=upcoming;
+  if(upcoming){
+   notice.textContent="You can record promotional activity from "+a.start.split("-").reverse().join("/")+".";
+  }else{
+   fields.day.min=a.start;fields.day.max=day<a.end?day:a.end;
+  }
   const cursor=epoch,versionAtRender=version;
   const ready=()=>cursor===epoch&&permitted()&&loaded&&(sample?demo.open:online&&!dirty&&version===versionAtRender);
   const all=[...(source().get(a.id)?.values()||[])].sort((x,y)=>y.day.localeCompare(x.day)||y.key-x.key);
@@ -1855,6 +1862,7 @@ function performance90(host,root,sample,branding,unsaved){
    node(line,"div",rows.includes(r)?"Views "+(r.views??"—")+" · Interactions "+(r.interactions??"—"):"Outside the reporting period · excluded");
    const edit=node(line,"button","Edit"),remove=node(line,"button","Remove");
    edit.type=remove.type="button";
+   edit.disabled=upcoming;
    edit.onclick=()=>{
     if(draft&&!confirm("Discard unsaved activity edits?"))return;
     form.parentElement.open=true;editing=r.key;draft=true;form.dataset.original=JSON.stringify(r);
