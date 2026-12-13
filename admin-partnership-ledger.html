@@ -813,6 +813,29 @@ function makeTracker(host,sample){
 }
 const benefits=makeTracker("liveBenefits",false),sampleBenefits=makeTracker("sampleBenefits",true);
 
+function financeCSV(data,period,balancesOnly,sample){
+ const agreements=new Map(data.agreements.map(a=>[a.id,a]));
+ const rows=[["Source","Period","Sponsor / supporter","Agreement","Programme"]];
+ const base=a=>[sample?"DEMO - fictional":"Team Wolfpack",balancesOnly?"All years":period,a.name,a.id,PROGRAMMES[a.programme]];
+ if(balancesOnly){
+  rows[0].push("Agreed cash GBP","Verified net GBP","Outstanding GBP");
+  for(const item of annualFigures(data,period.slice(0,4)).open){
+   const a=agreements.get(item.id);
+   rows.push([...base(a),a.cashPence,a.cashPence-item.due,item.due])
+  }
+ }else{
+  rows[0].push("Date","Transaction ID","Reference","Type","Status","Amount GBP","Verified net GBP");
+  const tx=data.transactions.filter(t=>t.date.startsWith(period+"-")).sort((a,b)=>a.date.localeCompare(b.date));
+  for(const t of tx)rows.push([...base(agreements.get(t.agreementId)),t.date,t.id,t.reference,t.amountPence<0?"Refund":"Receipt",t.status,t.amountPence,t.status==="verified"?t.amountPence:0])
+ }
+ function field(value){
+  if(typeof value==="number")return (value/100).toFixed(2);
+  let s=String(value??"").replace(/[\x00-\x1f\x7f]/g," ");
+  if(/^[\s\u200b-\u200f]*[=+\-@＝＋－＠]/u.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"'
+ }
+ return {count:rows.length-1,text:"\uFEFF"+rows.map(row=>row.map(field).join(",")).join("\r\n")+"\r\n"}
+}
 function reportData(data,year,month){
  const period=month?year+"-"+month:year;
  const tx=data.transactions.filter(t=>t.date.startsWith(period+"-"));
@@ -923,6 +946,7 @@ function illustrativeYear(){
  const agreements=Object.keys(PROGRAMMES).map((programme,i)=>({id:"DEMO-"+i,name:["Wolfpack Demo Company","Sample supporter","Sample creator","Sample brand"][i],programme,start:"2027-01-01",end:"2027-12-31",agreementStatus:"signed",cashPence:[50000,20000,40000,80000][i]}));
  const transactions=[500,80,150,250,40,100,300,80,100,150,0,0].map((amount,i)=>({agreementId:agreements[[0,1,2,3,1,2,3,1,2,3,0,0][i]].id,date:"2027-"+String(i+1).padStart(2,"0")+"-01",status:"verified",amountPence:amount*100})).filter(t=>t.amountPence);
  transactions.push({agreementId:"DEMO-0",date:"2027-01-10",status:"verified",amountPence:-10000},{agreementId:"DEMO-3",date:"2027-11-01",status:"pending",amountPence:10000});
+ transactions.forEach((t,i)=>{t.id="DEMO-TXN-"+(i+1);t.reference="DEMO-REF-"+(i+1)});
  return {agreements,transactions}
 }
 function dashboard(root,sample=false){
@@ -948,6 +972,20 @@ function dashboard(root,sample=false){
  reportMonths.forEach((m,i)=>period.add(new Option(m,String(i+1).padStart(2,"0"))));
  const exportBtn=node(reports,"button","Download annual PDF");exportBtn.type="button";exportBtn.id=root+"PDF";
  const state=node(reports,"span","");state.setAttribute("role","status");
+ const csv=node(reports,"button","Transactions CSV"),due=node(reports,"button","Outstanding CSV");
+ csv.type=due.type="button";csv.id=root+"CSV";due.id=root+"DueCSV";
+ const hint=node(reports,"span","Transactions cover the selected period. Sum Verified net GBP for the PDF total. Outstanding shows current unpaid balances across all years. Both CSVs include names and agreement references. Keep these files private.");
+ hint.style.color="white";
+ reports.append(state);
+ function saveCSV(balancesOnly){
+  if(!permitted()||!loaded||!(sample?demo.open:online&&!dirty)){state.textContent="Reconnect and finish saving before downloading.";return}
+  const when=year.value+(period.value?"-"+period.value:"");
+  const result=financeCSV(sample?illustrativeYear():ledger,when,balancesOnly,sample);
+  const label=balancesOnly?"Outstanding-All-Years":"Transactions-"+when;
+  download((sample?"DEMO-":"")+"Wolfpack-"+label+".csv",result.text,"text/csv;charset=utf-8");
+  state.textContent=result.count?"CSV download requested · "+result.count+" records.":"No matching records. CSV contains column headings only."
+ }
+ csv.onclick=()=>saveCSV(false);due.onclick=()=>saveCSV(true);
  let request=0;
  function resetReport(){
   request++;exportBtn.disabled=false;state.textContent="";
