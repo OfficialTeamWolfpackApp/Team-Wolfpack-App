@@ -1388,7 +1388,7 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  function text(s,x,y,size=11,color=navy,bold=false,width=515,align="left"){
   c.fillStyle=color;c.font=(bold?"bold ":"")+size+"px Arial,sans-serif";c.textAlign=align;c.fillText(s,x,y,width)
  }
- function page(){
+ function page(title="Partnership details"){
   if(pages.length>=16)throw Error("limit");
   const canvas=document.createElement("canvas");canvas.width=1488;canvas.height=2105;pages.push(canvas);
   c=canvas.getContext("2d");c.scale(2.5,2.5);
@@ -1396,7 +1396,7 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
   c.drawImage(art,0,art.height*.18,art.width,art.height*.4,0,0,595,132);
   box(0,0,595,132,"#020c1d66");c.drawImage(logo,275,6,45,50);
   text("T E A M   W O L F P A C K",297,70,10,"#ffe3ad",true,305,"center");
-  text(pages.length===1?"Welcome to the Pack":"Partnership details",297,96,23,"white",true,340,"center");
+  text(title,297,96,23,"white",true,340,"center");
   text(sample?"DEMO — NOT VALID":"ONE PACK   /   ONE PURPOSE",297,118,10,"#ffc380",true,330,"center");
   box(0,132,298,3,"#00bcfa");box(298,132,297,3,"#ff7626");
   box(0,737,595,74,pale);
@@ -1424,6 +1424,39 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  function section(label){
   room(64);y+=13;box(38,y-11,3,14,blue);text(label,48,y,14,navy,true);y+=22
  }
+ let partner=null;
+ if(brand?.approval==="Approved"&&brand.logo){
+  partner=new Image();partner.src=brand.logo;await partner.decode();
+ }
+ const gold="#ffca87",ink="#04101e",ice="#85deff";
+ function centred(s,y,size,col="white",w=510,bold=true){text(s,297.5,y,size,col,bold,w,"center")}
+ function emblem(x,y,w,h){
+  const scale=Math.min(w/partner.width,h/partner.height,1.15);
+  c.drawImage(partner,x-partner.width*scale/2,y-partner.height*scale/2,partner.width*scale,partner.height*scale)
+ }
+ function landscape(){
+  box(0,0,595,842,ink);
+  c.drawImage(art,0,0,595,422);
+  const fade=c.createLinearGradient(0,315,0,422);
+  fade.addColorStop(0,"#04101e00");fade.addColorStop(1,ink);box(0,315,595,108,fade);
+  c.drawImage(logo,260,44,75,84);
+  centred("T E A M   W O L F P A C K",149,11,gold);
+  box(34,782,264,2,"#40caff");box(298,782,263,2,"#ff893a");
+  centred(sample?"DEMO — NOT VALID":"ONE PACK   /   ONE PURPOSE",811,11,gold)
+ }
+ page();landscape();
+ centred("WELCOME",198,37,"white",275);
+ centred("TO THE PACK",230,22,ice,245);
+ centred("S P O N S O R   W E L C O M E   P A C K",444,10,gold);
+ centred(a.name,496,28);
+ centred(PACKAGES[a.packageId].name,528,15,ice);
+ if(partner){
+  box(154,551,287,107,"#e8f1f6");emblem(297.5,604,257,87)
+ }else{
+  centred("STRENGTH IN UNITY",612,18,"#cbe7fa")
+ }
+ centred(date(a.start)+"  –  "+date(a.end),703,14);
+ centred("Agreement "+a.id,729,11,"#bcd5e6",510,false);
  page();
  line(a.name,18,true);
  line(PACKAGES[a.packageId].name+"   /   "+date(a.start)+" – "+date(a.end),11,true,blue);
@@ -1450,6 +1483,55 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  if(!positions.length)line("No specific clothing positions are recorded for this agreement.");
  y+=7;
  line("For artwork updates or questions, email Chris with your agreement reference.",10,true,rust);
+ if(positions.length){
+  page("Your kit placements");
+  centred("Only positions for this agreement are shown. Illustrations are indicative.",163,11,navy,513,false);
+  for(const [i,col,label] of [[0,"#00735c","Approved"],[1,rust,"Reserved · awaiting approval"]]){
+   box(128+142*i,179,9,9,col);text(label,143+142*i,188,10,col,true)
+  }
+  for(let kit=0;kit<2;kit++){
+   const base=207+kit*257;
+   box(35,base,525,242,pale);
+   text(kit?"Fight shorts":"Team shirt",48,base+22,13,navy,true);
+   const keys=[...plans].filter(([key,rows])=>Math.floor(key/20)===kit&&rows.some(x=>x.id===a.id));
+   text(keys.length?keys.length+" position"+(keys.length===1?"":"s"):"No positions recorded",546,base+22,10,blue,true,250,"right");
+   for(let side=0;side<2;side++){
+    const x=168+side*260,top=base+28;
+    c.save();c.translate(x-95,top);c.scale(190/300,190/300);
+    const path=new Path2D(kit?"M48 52H252L277 239L161 253L150 190L139 253L23 239Z":"M107 22Q150 47 193 22L238 42L290 109L245 141L219 109L225 277H75L81 109L55 141L10 109L62 42Z");
+    const fabric=c.createLinearGradient(0,0,300,0);
+    ["#15648b","#102539","#081726","#172b40","#864522"].forEach((col,i)=>fabric.addColorStop(i/4,col));
+    c.fillStyle=fabric;c.fill(path);c.strokeStyle=navy;c.lineWidth=2;c.stroke(path);
+    c.strokeStyle="#82a0b6";c.stroke(new Path2D(kit?"M44 96H256 M26 229L136 242 M164 242L274 229":"M107 22Q150 "+(side?58:100)+" 193 22 M76 265H224 M17 100L61 132 M239 132L283 100"));
+    for(const right of [false,true]){
+     c.strokeStyle=right?"#ff8e44":"#33cffb";c.lineWidth=6;
+     c.stroke(new Path2D(kit?(right?"M252 97L270 224":"M48 97L30 224"):(right?"M218 112L219 258":"M82 112L81 258")))
+    }
+    const index=kit*2+side;
+    slots84[index].forEach(([name,h,v,w],i)=>{
+     const row=plans.get(index*10+i)?.find(r=>r.id===a.id);
+     if(!row)return;
+     const left=h*3-w*1.5,t=v*3-17;
+     box(left,t,w*3,34,"white");
+     if(partner)emblem(h*3,v*3,w*3-6,29);
+     else text("LOGO",h*3,v*3+5,13,navy,true,w*3-6,"center");
+     c.strokeStyle=row.state==="Approved"?"#28d9aa":"#ff9037";c.lineWidth=4;c.setLineDash(row.state==="Approved"?[]:[8,4]);c.strokeRect(left,t,w*3,34);c.setLineDash([])
+    });
+    c.restore();text(side?"BACK":"FRONT",x,base+232,10,navy,true,150,"center")
+   }
+  }
+ }
+ page();landscape();
+ centred("THANK YOU",213,32,"white",265);
+ centred(contact||a.name,446,24,gold);
+ centred("Your support helps Mrs Wolfie prepare for the next fight.",486,15);
+ centred("From the early mornings in the gym to the walk into the ring,",515,13,"#d5e7f4",500,false);
+ centred("we’re glad to have you in our corner.",535,13,"#d5e7f4",500,false);
+ centred("Chris James",594,20);
+ centred("TEAM MANAGER   /   TEAM WOLFPACK",616,10,ice);
+ centred("Questions or artwork updates?",678,13);
+ centred("teamwolfpack2026@hotmail.com",703,14,gold);
+ centred("app.officialteamwolfpack.com",727,12,"white",500,false);
  return pdfPage(pages)
 }
 
@@ -1499,7 +1581,7 @@ function profilePanel(root,sample=false){
   node(pack,"h3","Sponsor welcome pack");
   if(a.agreementStatus!=="signed")node(pack,"p","Choose a signed agreement to prepare a welcome pack.");
   else{
-   node(pack,"p","Includes saved details for "+a.id+" only. Review benefit titles and payment figures before sharing. Private notes stay in the ledger.");
+   node(pack,"p","Includes approved artwork and saved details for "+a.id+" only. Review benefit titles and payment figures before sharing. Private notes stay in the ledger.");
    const btn=node(pack,"button",sample?"Download demo welcome PDF":"Download welcome PDF");btn.type="button";btn.id=root+"Welcome";
    btn.style.cssText="background:#ffab65;color:#061523";
    const status=node(pack,"div","");status.setAttribute("role","status");
