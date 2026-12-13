@@ -10,7 +10,7 @@
   content="width=device-width, initial-scale=1.0"
 >
 
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#060c14">
 
 <title>Admin Login | Team Wolfpack</title>
 
@@ -18,397 +18,94 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-/* =========================================
-   TEAM WOLFPACK ADMIN LOGIN
-   ICE & FIRE DESIGN
-========================================= */
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-body{
-  min-height:100vh;
-  min-height:100dvh;
-
-  display:flex;
-  align-items:center;
-  justify-content:center;
-
-  padding:24px 16px;
-
-  font-family:Arial,Helvetica,sans-serif;
-  color:#fff;
-
-  background:
-    radial-gradient(
-      circle at 10% 20%,
-      rgba(0,191,255,.22),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 90% 80%,
-      rgba(255,90,0,.22),
-      transparent 40%
-    ),
-    linear-gradient(
-      135deg,
-      #02090d,
-      #050505 50%,
-      #170800
-    );
-}
-
-/* LOGIN CONTAINER */
-
-.login-container{
-  width:100%;
-  max-width:420px;
-
-  padding:35px 28px;
-
-  border-radius:20px;
-
-  border:1px solid rgba(255,255,255,.12);
-
-  background:rgba(5,5,5,.90);
-
-  box-shadow:
-    -12px 0 35px rgba(0,191,255,.12),
-    12px 0 35px rgba(255,90,0,.12),
-    0 20px 60px rgba(0,0,0,.60);
-
-  text-align:center;
-}
-
-/* LOGO */
-
-.login-logo{
-  width:105px;
-  height:105px;
-
-  object-fit:contain;
-
-  margin-bottom:12px;
-}
-
-/* BRAND */
-
-.brand{
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:4px;
-
-  color:#67dcff;
-}
-
-/* TITLE */
-
-.login-title{
-  margin-top:22px;
-
-  font-size:28px;
-  font-weight:900;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-/* SUBTITLE */
-
-.login-subtitle{
-  margin-top:10px;
-
-  color:#999;
-
-  font-size:11px;
-  line-height:1.6;
-}
-
-/* DIVIDER */
-
-.login-divider{
-  height:2px;
-  margin:24px 0;
-
-  background:linear-gradient(
-    90deg,
-    #00bfff,
-    transparent,
-    #ff5a00
-  );
-}
-
-/* FORM */
-
-.login-form{
-  text-align:left;
-}
-
-.form-group{
-  margin-bottom:18px;
-}
-
-.form-label{
-  display:block;
-
-  margin-bottom:8px;
-
-  color:#aaa;
-
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.form-input{
-  width:100%;
-
-  padding:15px 14px;
-
-  border-radius:10px;
-
-  border:1px solid rgba(255,255,255,.15);
-
-  background:#101010;
-
-  color:#fff;
-
-  font-size:14px;
-
-  outline:none;
-}
-
-.form-input:focus{
-  border-color:#67dcff;
-
-  box-shadow:
-    0 0 12px rgba(0,191,255,.20);
-}
-
-/* LOGIN BUTTON */
-
-.login-button{
-  width:100%;
-
-  margin-top:8px;
-  padding:16px;
-
-  border:none;
-  border-radius:11px;
-
-  background:linear-gradient(
-    90deg,
-    #00bfff,
-    #67dcff 45%,
-    #ff751c
-  );
-
-  color:#050505;
-
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:1px;
-
-  cursor:pointer;
-}
-
-.login-button:disabled{
-  opacity:.6;
-  cursor:wait;
-}
-
-/* MESSAGE */
-
-.login-message{
-  min-height:20px;
-
-  margin-top:18px;
-
-  text-align:center;
-
-  font-size:11px;
-  line-height:1.5;
-}
-
-.login-message.error{
-  color:#ff6540;
-}
-
-.login-message.success{
-  color:#67dcff;
-}
-
-/* HOME LINK */
-
-.home-link{
-  display:block;
-
-  margin-top:22px;
-
-  color:#888;
-
-  font-size:11px;
-  font-weight:900;
-
-  text-decoration:none;
-}
-
-.home-link:hover{
-  color:#67dcff;
-}
-
-/* FOOTER */
-
-.login-footer{
-  margin-top:28px;
-
-  color:#555;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-
-/* MOBILE */
-
-@media(max-width:480px){
-
-  .login-container{
-    padding:28px 20px;
-  }
-
-  .login-title{
-    font-size:24px;
-  }
-
-}
-
-
-.admin-remember{display:flex;align-items:center;gap:9px;font-size:13px;color:#d2e7f4;line-height:1.5;margin:12px 0}.admin-remember input{width:18px;height:18px;flex:0 0 18px;accent-color:#67dcff}.admin-session-help{font-size:12px;color:#b5c8d5;line-height:1.55;margin:0 0 12px}#adminSwitchAccount{margin-bottom:10px;min-height:44px}#adminSwitchAccount[hidden]{display:none!important}
-/* V49 MOBILE ACCESSIBILITY START */
-.form-label{font-size:12px;line-height:1.4;color:#c3d4dd}
-.login-subtitle,.login-message,.home-link,.login-footer{font-size:12px;line-height:1.5}
-.login-footer{color:#aabac5;overflow-wrap:anywhere}
-.home-link{color:#b5c8d5;min-height:44px;display:flex;align-items:center;justify-content:center}
-.form-input{font-size:16px;min-height:48px}
-.login-button{min-height:48px}
-.admin-remember{min-height:44px;cursor:pointer}
-.login-container :is(input,button,a):focus-visible{outline:3px solid #a8edff;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.login-container *{transition:none!important;animation:none!important}}
-/* V49 MOBILE ACCESSIBILITY END */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at 0 34%,#093551,transparent 48%),radial-gradient(ellipse at 100% 78%,#3b2018,transparent 46%),#060c14;color:white;font:16px/1.45 system-ui,sans-serif;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+header,header a,.home-link,.remember,button{display:flex;align-items:center}
+header{background:#03090eef;border-bottom:1px solid #284056;justify-content:space-between;padding:8px max(16px,4vw);gap:12px;flex-wrap:wrap}
+a{color:white;text-decoration:none;min-height:44px}
+header a{gap:10px;font-weight:800;letter-spacing:1.2px;font-size:13px}
+.home-link{font-size:14px;font-weight:600;letter-spacing:0}
+main{width:min(456px,calc(100% - 28px));margin:auto;padding:36px 0}
+article{padding:clamp(20px,5vw,36px);background:linear-gradient(145deg,#112235,#0a1421 74%);border:1px solid #344c61;border-radius:20px;box-shadow:0 24px 80px #0006;position:relative}
+article:before{content:"";position:absolute;top:-1px;left:9%;width:82%;height:2px;background:linear-gradient(90deg,transparent,var(--ice),white,var(--fire),transparent)}
+.intro{text-align:center}
+.intro img{display:block;margin:auto;border-radius:18px}
+h1{font-size:clamp(24px,5vw,30px);letter-spacing:-.8px;line-height:1.2;margin:16px 0 8px}
+p{margin:0;font-size:14px}
+form{margin-top:24px}
+.field{display:block;font-size:15px;font-weight:650;margin:16px 0 7px}
+input,button{font:inherit}
+input:not([type=checkbox]){background:#060f1b;color:white;border:1px solid #4c6379;border-radius:10px;width:100%;padding:12px 14px;min-height:50px}
+.password{position:relative}
+#password{padding-right:64px}
+button{justify-content:center;cursor:pointer;border:1px solid #39556e;background:#14283b;color:white;font-weight:700;border-radius:10px;min-height:48px;width:100%;padding:10px}
+#reveal{position:absolute;top:50%;transform:translateY(-50%);right:3px;width:58px;font-size:14px;min-height:44px;border:0;background:transparent;color:var(--ice)}
+.remember{gap:10px;font-size:15px;min-height:44px;margin-top:12px;font-weight:600;cursor:pointer}
+input[type=checkbox]{accent-color:var(--ice);width:19px;height:19px;flex:none;margin:0}
+#help{padding-left:29px}
+#loginButton,#adminSwitchAccount{margin-top:22px;background:var(--fire);border:0;color:#211107;gap:12px;min-height:52px}
+#loginButton:disabled,button:disabled{cursor:wait;opacity:.7}
+button:enabled:hover{filter:brightness(1.12)}
+a:hover,#reveal:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+#loginMessage:not(:empty){border-left:3px solid var(--ice);padding:12px;background:#10283a;margin-bottom:16px;border-radius:6px}
+#loginMessage.error{background:#342021;border-color:var(--fire)}
+[hidden],form:has(#adminSwitchAccount:not([hidden])) .credentials{display:none}
+footer{text-align:center;font-weight:700;font-size:12px;letter-spacing:2px;margin-top:24px;color:#dce8f3}
+footer span{color:var(--fire)}
+@media(max-width:480px){header{padding:6px 14px}header a{font-size:11px;gap:6px}main{padding:20px 0}.intro img{width:62px;height:62px}footer{margin-top:18px}}
+@media(max-height:730px){main{padding:14px 0}.intro img{display:none}h1{margin-top:0}article{padding-block:22px}form{margin-top:14px}}
 </style>
-
 </head>
-
 <body>
-
-<div class="login-container">
-
-  <img
-    src="icon-512.png"
-    class="login-logo"
-    alt="Team Wolfpack"
-  >
-
-  <div class="brand">
-    TEAM WOLFPACK
-  </div>
-
-  <h1 class="login-title">
-    <span class="ice">ADMIN</span>
-    <span class="fire">LOGIN</span>
-  </h1>
-
-  <p class="login-subtitle">
-    Authorised Team Wolfpack administrators only.
-  </p>
-
-  <div class="login-divider"></div>
-
-  <form
-    id="loginForm"
-    class="login-form"
-  >
-
-    <div class="form-group">
-
-      <label
-        for="email"
-        class="form-label"
-      >
-        EMAIL ADDRESS
-      </label>
-
-      <input
-        type="email"
-        id="email"
-        class="form-input"
-        autocomplete="username"
-        required
-      >
-
-    </div>
-
-    <div class="form-group">
-
-      <label
-        for="password"
-        class="form-label"
-      >
-        PASSWORD
-      </label>
-
-      <input
-        type="password"
-        id="password"
-        class="form-input"
-        autocomplete="current-password"
-        required
-      >
-
-    </div>
-
-    <label class="admin-remember"><input type="checkbox" id="adminRememberMe"> Remember me on this trusted personal device</label>
-    <p class="admin-session-help">Leave unchecked on shared devices. Sign out when finished.</p>
-    <button type="button" id="adminSwitchAccount" class="login-button" hidden> SIGN OUT / SWITCH ACCOUNT </button>
-    <button
-      type="submit"
-      id="loginButton"
-      class="login-button"
-    >
-      SECURE ADMIN LOGIN
-    </button>
-
-    <div
-      id="loginMessage"
-      class="login-message"
-      role="status"
-      aria-live="polite"
-    ></div>
-
-  </form>
-
- <a
-  class="home-link"
-  href="home.html"
->
-  ← BACK TO TEAM WOLFPACK
-</a>
-  <div class="login-footer">
-    ONE PACK • ONE PURPOSE
-  </div>
-
+<header>
+<a href="home.html"><img src="icon-192.png" width="32" height="32" alt="">TEAM WOLFPACK</a>
+<a class="home-link" href="home.html">← Back to app</a>
+</header>
+<main>
+<article>
+<div class="intro">
+<img src="icon-192.png" alt="" width="80" height="80">
+<h1>Admin sign-in</h1>
+<p>Authorised administrators only.</p>
 </div>
-
+<form id="loginForm" method="post">
+<p id="loginMessage" role="status" aria-live="polite">Connecting to sign-in…</p>
+<button type="button" id="adminSwitchAccount" hidden>Sign out and switch account</button>
+<div class="credentials">
+<label class="field" for="email">Email address</label>
+<input type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label class="field" for="password">Password</label>
+<div class="password">
+<input type="password" id="password" autocomplete="current-password" required>
+<button type="button" id="reveal" aria-controls="password" aria-label="Show password">Show</button>
+</div>
+<label class="remember"><input type="checkbox" id="adminRememberMe" aria-describedby="help">Remember me on this device</label>
+<p id="help">Leave unchecked on shared devices. Sign out when you finish.</p>
+<button type="submit" id="loginButton" disabled>Sign in <span aria-hidden="true">→</span></button>
+</div>
+</form>
+</article>
+<footer>ONE PACK <span>•</span> ONE PURPOSE</footer>
+</main>
+<script>
+(()=>{
+ const input=document.getElementById("password"),toggle=document.getElementById("reveal");
+ function display(visible){
+  input.type=visible?"text":"password";
+  toggle.textContent=visible?"Hide":"Show";
+  toggle.setAttribute("aria-label",toggle.textContent+" password");
+ }
+ toggle.onclick=()=>display(input.type==="password");
+ document.getElementById("loginForm").addEventListener("submit",event=>{event.preventDefault();display(false)});
+ window.addEventListener("pagehide",()=>display(false));
+ window.setTimeout(()=>{
+  const message=document.getElementById("loginMessage");
+  if(message.textContent==="Connecting to sign-in…")message.textContent="Sign-in is taking longer than usual. Check your connection and reload the page.";
+ },12000);
+})();
+</script>
 <script type="module">
 
 import {
@@ -526,25 +223,26 @@ onAuthStateChanged(auth,async user=>{
  const generation=++loginSession;
  passwordInput.value="";
  showExistingAdminAccount(user);
+ if(!user&&!loginBusy)showMessage("");
  if(!user||loginBusy)return;
  if(!authorisedAdmin(user)){showMessage("You are signed in to a non-admin account. Sign out before using administrator login.","error");return}
- showMessage("CHECKING ADMINISTRATOR SESSION...");
+ showMessage("Checking your administrator session…");
  try{if(await validateExistingAdmin(user,generation))window.location.replace("admin-dashboard.html")}
- catch(error){if(currentLoginSession(user,generation))showMessage("ADMIN SESSION COULD NOT BE VERIFIED. SIGN OUT AND SIGN IN AGAIN.","error")}
+ catch(error){if(currentLoginSession(user,generation))showMessage("We couldn’t verify your session. Sign out and sign in again.","error")}
 });
 switchAccount.addEventListener("click",async()=>{
  if(loginBusy)return;
  loginBusy=true;switchAccount.disabled=true;passwordInput.value="";
- try{await signOut(auth);if(!auth.currentUser){emailInput.value="";rememberAdmin.checked=false;showMessage("SIGNED OUT. SIGN IN WITH AN AUTHORISED ADMIN ACCOUNT.")}}
- catch{showMessage("UNABLE TO SIGN OUT. PLEASE TRY AGAIN.","error")}
+ try{await signOut(auth);if(!auth.currentUser){emailInput.value="";rememberAdmin.checked=false;showMessage("Signed out. Sign in with an administrator account.")}}
+ catch{showMessage("Unable to sign out. Please try again.","error")}
  finally{loginBusy=false;switchAccount.disabled=false;showExistingAdminAccount(auth.currentUser)}
 });
 loginForm.addEventListener("submit",async event=>{
  event.preventDefault();
  if(loginBusy||auth.currentUser)return;
  const email=emailInput.value.trim(),password=passwordInput.value,remember=rememberAdmin.checked;
- if(!email||!password){showMessage("ENTER YOUR EMAIL AND PASSWORD.","error");return}
- loginBusy=true;loginButton.disabled=true;passwordInput.value="";showMessage("VERIFYING ADMINISTRATOR...");
+ if(!email||!password){showMessage("Enter your email and password.","error");return}
+ loginBusy=true;loginButton.disabled=true;passwordInput.value="";showMessage("Verifying your account…");
  try{
   await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
   if(auth.currentUser)return;
@@ -552,16 +250,16 @@ loginForm.addEventListener("submit",async event=>{
   if(auth.currentUser!==user)return;
   if(!authorisedAdmin(user)){
    await signOut(auth);
-   if(!auth.currentUser)showMessage("ACCESS DENIED. AUTHORISED ADMINISTRATORS ONLY.","error");
+   if(!auth.currentUser)showMessage("This account does not have administrator access.","error");
    return;
   }
   await user.getIdToken(true);
   if(auth.currentUser===user&&authorisedAdmin(user)){
-   showMessage("ADMINISTRATOR VERIFIED. OPENING DASHBOARD...","success");
+   showMessage("Account verified. Opening your dashboard…","success");
    window.location.replace("admin-dashboard.html");
   }
  }catch(error){
-  showMessage(auth.currentUser?"ADMIN SESSION COULD NOT BE VERIFIED. SIGN OUT AND SIGN IN AGAIN.":"LOGIN FAILED. CHECK YOUR EMAIL AND PASSWORD.","error");
+  showMessage(auth.currentUser?"We couldn’t verify your session. Sign out and sign in again.":"Couldn’t sign in. Check your email, password and connection.","error");
  }finally{passwordInput.value="";loginBusy=false;showExistingAdminAccount(auth.currentUser)}
 });
 window.addEventListener("pagehide",()=>{passwordInput.value=""});
@@ -571,3 +269,4 @@ window.addEventListener("pagehide",()=>{passwordInput.value=""});
 
 </body>
 </html>
+
