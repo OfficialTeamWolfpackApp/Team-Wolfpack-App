@@ -1,1318 +1,293 @@
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1.0, viewport-fit=cover"
->
-
-<meta name="theme-color" content="#050505">
-
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta content="#050505" name="theme-color"/>
 <title>Fight Manager | Team Wolfpack</title>
-
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-
-<style>
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body{
-  min-height:100vh;
-  min-height:100dvh;
-
-  font-family:Arial,Helvetica,sans-serif;
-  color:#fff;
-
-  background:
-    radial-gradient(
-      circle at 0% 15%,
-      rgba(0,190,255,.18),
-      transparent 32%
-    ),
-    radial-gradient(
-      circle at 100% 70%,
-      rgba(255,90,0,.18),
-      transparent 35%
-    ),
-    linear-gradient(
-      115deg,
-      #02090d 0%,
-      #050505 50%,
-      #150802 100%
-    );
-}
-
-button,
-input,
-select,
-textarea{
-  font:inherit;
-}
-
-.page{
-  width:100%;
-  max-width:900px;
-  margin:auto;
-
-  padding:
-    28px
-    16px
-    calc(50px + env(safe-area-inset-bottom));
-}
-
-
-/* HEADER */
-
-.header{
-  text-align:center;
-
-  padding:
-    calc(12px + env(safe-area-inset-top))
-    0
-    24px;
-}
-
-.logo{
-  width:92px;
-  height:92px;
-
-  object-fit:contain;
-
-  margin-bottom:12px;
-}
-
-.header-label{
-  color:#777;
-
-  font-size:7px;
-  font-weight:900;
-  letter-spacing:3px;
-}
-
-.header h1{
-  margin-top:7px;
-
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.header p{
-  max-width:600px;
-
-  margin:
-    9px
-    auto
-    0;
-
-  color:#999;
-
-  font-size:9px;
-  font-weight:700;
-  line-height:1.6;
-}
-
-
-/* AUTH STATUS */
-
-.auth-status{
-  margin-bottom:20px;
-
-  padding:12px;
-
-  text-align:center;
-
-  border-radius:10px;
-
-  border:
-    1px solid rgba(103,220,255,.18);
-
-  background:
-    rgba(0,0,0,.45);
-
-  color:#999;
-
-  font-size:8px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.auth-status.authorised{
-  color:#43f27b;
-
-  border-color:
-    rgba(67,242,123,.25);
-
-  background:
-    rgba(0,80,35,.18);
-}
-
-.auth-status.denied{
-  color:#ff755f;
-
-  border-color:
-    rgba(255,80,60,.25);
-}
-
-
-/* ADMIN BAR */
-
-.admin-bar{
-  display:none;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:12px;
-
-  margin-bottom:20px;
-
-  padding:13px 15px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,255,255,.10);
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,160,220,.09),
-      rgba(255,90,0,.09)
-    );
-}
-
-.admin-name{
-  font-size:10px;
-  font-weight:900;
-}
-
-.admin-role{
-  margin-top:3px;
-
-  color:#888;
-
-  font-size:6px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-
-.live-control{
-  color:#43f27b;
-
-  font-size:7px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-
-/* CARD */
-
-.card{
-  margin-bottom:20px;
-
-  padding:20px;
-
-  border-radius:16px;
-
-  border:
-    1px solid rgba(255,255,255,.11);
-
-  background:
-    rgba(5,5,5,.88);
-
-  box-shadow:
-    0 14px 35px rgba(0,0,0,.35);
-}
-
-.card-title{
-  margin-bottom:17px;
-
-  font-size:18px;
-  font-weight:900;
-}
-
-.card-subtitle{
-  margin:
-    -9px
-    0
-    18px;
-
-  color:#777;
-
-  font-size:8px;
-  font-weight:700;
-  line-height:1.5;
-}
-
-
-/* FORM */
-
-.form-grid{
-  display:grid;
-
-  grid-template-columns:
-    repeat(2,minmax(0,1fr));
-
-  gap:14px;
-}
-
-.field{
-  display:flex;
-  flex-direction:column;
-  gap:7px;
-}
-
-.field.full{
-  grid-column:1 / -1;
-}
-
-label{
-  color:#aaa;
-
-  font-size:7px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-input,
-select,
-textarea{
-  width:100%;
-
-  border-radius:9px;
-
-  border:
-    1px solid rgba(255,255,255,.13);
-
-  outline:none;
-
-  background:#090909;
-  color:#fff;
-
-  padding:12px;
-
-  font-size:10px;
-  font-weight:700;
-}
-
-input:focus,
-select:focus,
-textarea:focus{
-  border-color:#67dcff;
-
-  box-shadow:
-    0 0 0 2px rgba(103,220,255,.08);
-}
-
-textarea{
-  min-height:80px;
-  resize:vertical;
-}
-
-.help{
-  color:#666;
-
-  font-size:7px;
-  line-height:1.5;
-}
-
-
-/* BUTTONS */
-
-.button-row{
-  display:flex;
-  flex-wrap:wrap;
-
-  gap:10px;
-
-  margin-top:19px;
-}
-
-.button{
-  min-height:42px;
-
-  padding:
-    10px
-    18px;
-
-  border-radius:9px;
-
-  border:
-    1px solid rgba(103,220,255,.28);
-
-  cursor:pointer;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,160,220,.18),
-      rgba(255,90,0,.16)
-    );
-
-  color:#fff;
-
-  font-size:8px;
-  font-weight:900;
-  letter-spacing:.8px;
-}
-
-.button:hover{
-  border-color:#67dcff;
-}
-
-.button.secondary{
-  border-color:
-    rgba(255,255,255,.15);
-
-  background:#0b0b0b;
-
-  color:#bbb;
-}
-
-.button.danger{
-  border-color:
-    rgba(255,80,60,.28);
-
-  background:
-    rgba(120,15,10,.18);
-
-  color:#ff755f;
-}
-
-.button.edit{
-  border-color:
-    rgba(103,220,255,.25);
-
-  color:#67dcff;
-}
-
-
-/* MESSAGE */
-
-.form-message{
-  display:none;
-
-  margin-top:15px;
-
-  padding:11px;
-
-  border-radius:8px;
-
-  text-align:center;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.form-message.success{
-  display:block;
-
-  color:#43f27b;
-
-  border:
-    1px solid rgba(67,242,123,.22);
-
-  background:
-    rgba(0,80,35,.18);
-}
-
-.form-message.error{
-  display:block;
-
-  color:#ff755f;
-
-  border:
-    1px solid rgba(255,80,60,.22);
-
-  background:
-    rgba(100,15,10,.18);
-}
-
-
-/* FIGHT LIST */
-
-.fight-list{
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-
-.empty{
-  padding:20px;
-
-  text-align:center;
-
-  border-radius:10px;
-
-  border:
-    1px dashed rgba(255,255,255,.12);
-
-  color:#777;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.fight-item{
-  position:relative;
-
-  overflow:hidden;
-
-  padding:16px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,255,255,.10);
-
-  background:#080808;
-}
-
-.fight-item::before{
-  content:"";
-
-  position:absolute;
-
-  left:0;
-  top:0;
-  bottom:0;
-
-  width:3px;
-
-  background:#67dcff;
-}
-
-.fight-item.completed::before{
-  background:#ff751c;
-}
-
-.fight-item.cancelled::before{
-  background:#ff4f4f;
-}
-
-.fight-item.postponed::before{
-  background:#ffb000;
-}
-
-.fight-top{
-  display:flex;
-
-  align-items:flex-start;
-  justify-content:space-between;
-
-  gap:12px;
-}
-
-.fight-status{
-  display:inline-flex;
-
-  padding:
-    5px
-    8px;
-
-  border-radius:20px;
-
-  color:#43f27b;
-
-  border:
-    1px solid rgba(67,242,123,.22);
-
-  background:
-    rgba(0,80,35,.20);
-
-  font-size:6px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.fight-status.completed{
-  color:#67dcff;
-
-  border-color:
-    rgba(103,220,255,.22);
-
-  background:
-    rgba(0,100,150,.15);
-}
-
-.fight-status.cancelled{
-  color:#ff755f;
-
-  border-color:
-    rgba(255,80,60,.22);
-
-  background:
-    rgba(100,15,10,.16);
-}
-
-.fight-status.postponed{
-  color:#ffb000;
-
-  border-color:
-    rgba(255,176,0,.22);
-
-  background:
-    rgba(120,80,0,.14);
-}
-
-.fight-date{
-  color:#999;
-
-  font-size:7px;
-  font-weight:900;
-}
-
-.fight-match{
-  margin-top:12px;
-
-  font-size:16px;
-  font-weight:900;
-}
-
-.fight-match .vs{
-  padding:0 7px;
-  color:#ff751c;
-}
-
-.fight-meta{
-  margin-top:8px;
-
-  color:#999;
-
-  font-size:8px;
-  font-weight:700;
-  line-height:1.7;
-}
-
-.result-line{
-  margin-top:10px;
-
-  color:#fff;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.result-win{
-  color:#43f27b;
-}
-
-.result-loss{
-  color:#ff755f;
-}
-
-.result-draw{
-  color:#ffb000;
-}
-
-.result-nc{
-  color:#aaa;
-}
-
-.item-actions{
-  display:flex;
-  flex-wrap:wrap;
-
-  gap:8px;
-
-  margin-top:13px;
-}
-
-
-/* LINKS */
-
-.bottom-links{
-  display:flex;
-
-  flex-wrap:wrap;
-
-  justify-content:center;
-
-  gap:10px;
-
-  margin-top:25px;
-}
-
-.bottom-link{
-  display:inline-flex;
-
-  align-items:center;
-  justify-content:center;
-
-  min-height:40px;
-
-  padding:
-    10px
-    15px;
-
-  border-radius:8px;
-
-  border:
-    1px solid rgba(103,220,255,.18);
-
-  background:
-    rgba(0,0,0,.40);
-
-  color:#67dcff;
-
-  text-decoration:none;
-
-  font-size:7px;
-  font-weight:900;
-  letter-spacing:.7px;
-}
-
-
-/* FOOTER */
-
-.footer{
-  margin-top:28px;
-
-  padding-top:20px;
-
-  border-top:
-    1px solid rgba(255,255,255,.08);
-
-  text-align:center;
-
-  color:#777;
-
-  font-size:7px;
-  font-weight:900;
-  letter-spacing:1.2px;
-}
-
-
-/* MOBILE */
-
-@media(max-width:620px){
-
-  .page{
-    padding-left:11px;
-    padding-right:11px;
-  }
-
-  .form-grid{
-    grid-template-columns:1fr;
-  }
-
-  .field.full{
-    grid-column:auto;
-  }
-
-  .card{
-    padding:16px;
-  }
-
-  .fight-top{
-    flex-direction:column;
-  }
-
-}
-
-/* =========================================
-   FIGHT MANAGEMENT BANNER
-========================================= */
-
-.fight-management-banner{
-  width:calc(100% - 32px);
-  max-width:700px;
-
-  margin:20px auto;
-
-  overflow:hidden;
-
-  border-radius:14px;
-
-  border:1px solid rgba(103,220,255,.25);
-
-  box-shadow:0 8px 30px rgba(0,0,0,.45);
-}
-
-.fight-management-banner img{
-  display:block;
-
-  width:100%;
-  height:auto;
-
-  object-fit:contain;
-}
-
-/* MOBILE */
-
-@media(max-width:600px){
-
-  .fight-management-banner{
-    width:calc(100% - 24px);
-
-    margin:15px auto;
-
-    border-radius:10px;
-  }
-
-}
-  
-.fight-list-filter{margin:16px 0 22px;padding:15px;border:1px solid #67dcff45;border-radius:12px;background:#0c1b27}.fight-list-filter label{display:block;color:#a7e8ff;font-size:12px;font-weight:800;margin:0 0 6px}.fight-list-filter input,.fight-list-filter select{width:100%;min-width:0;min-height:44px;font-size:16px}.fight-filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.fight-list-filter button{min-height:44px}.fight-list-filter p{font-size:12px;color:#bbd8e5;margin:12px 0 0}.fight-list-filter :focus-visible{outline:3px solid #a8edff;outline-offset:2px}.fight-match,.fight-meta{overflow-wrap:anywhere}
-@media(max-width:400px){.fight-filter-options{grid-template-columns:1fr}}
-
-.wolfie-fight-source{margin:12px 0 18px;padding:14px;border:1px solid #ff9ed166;border-radius:10px;background:#23182a;color:#fff;overflow-wrap:anywhere}.wolfie-fight-source strong{color:#ff9ed1;font-size:13px}.wolfie-fight-source p{font-size:12px;line-height:1.6;margin:8px 0}.wolfie-fight-source a{display:inline-flex;align-items:center;min-height:44px;color:#8de4ff;font-size:12px;font-weight:800;text-decoration:underline}.wolfie-fight-source a:focus-visible{outline:3px solid #ff9ed1;outline-offset:3px}
-
-/* POST-LAUNCH UI READABILITY START */
-.button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
+<link href="manifest.json" rel="manifest"/>
+<link href="icon-192.png" rel="apple-touch-icon"/>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#2e465d;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif}
+[hidden],.authorised,.login,aside{display:none!important}
+.denied+.login{display:inline-flex!important;margin-top:16px}
+.authorised~aside{display:block!important}
+#adminBar{display:none}
+a{color:white;text-decoration:none}
+h1,h2,h3,p{margin:0}
+header,header a,.title,.admin-bar,.fight-top,.item-actions,.button-row,button,.btn,.date-tba-option{display:flex;align-items:center;gap:10px}
+header,.title,.fight-top,.admin-bar{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1120px)/2))}
+header a{min-height:44px;font-weight:650;font-size:14px}
+header a:hover{text-decoration:underline}
+.page{width:min(1120px,94%);margin:22px auto;overflow-wrap:anywhere}
+.hero,.card,.fight-item{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-bottom:20px}
+h1 img{display:block;width:100%;height:auto}
+.intro{padding:20px 24px}
+.admin-bar{font-weight:700;margin-bottom:14px;font-size:14px}
+.live-control{font-size:13px;color:var(--ice)}
+aside strong{font-size:19px}
+aside p,.help,.fight-meta,#editor>p{font-size:14px;color:#f1f7ff;margin:6px 0 12px}
+button,input,textarea,select,.btn{font:inherit;border:1px solid #425d76;border-radius:9px;background:#07111e;color:white;padding:10px 12px;min-height:46px;min-width:0;max-width:100%}
+input,textarea,select{width:100%}
+input:disabled,input:read-only:not([type=file]){color:#c7d7e2}
+input::placeholder,textarea::placeholder{color:#b4c6d8}
+button,.btn{background:var(--fire);color:#211107;font-size:14px;justify-content:center;font-weight:700;cursor:pointer;padding-inline:18px;border-color:transparent}
+.btn,.secondary,.edit{background:#153149;border-color:#386584;color:white}
+.btn{display:inline-flex}
+.danger{background:#2c1b25;border-color:#824251;color:#ffbac0}
+button:hover,.btn:hover{border-color:var(--ice);filter:brightness(1.13)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button:disabled{opacity:.65;cursor:wait}
+.card{padding:clamp(14px,2.2vw,26px);scroll-margin-top:14px}
+#records{background:none;border:0;padding:0;overflow:visible}
+.title{margin:22px 0 16px}
+h2{font-size:clamp(21px,3vw,26px);letter-spacing:-.5px}
+h2:focus{outline:none}
+.fight-list-filter{display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px 14px;align-items:end;background:#0b1725;border:1px solid var(--edge);padding:16px;border-radius:14px}
+.fight-list-filter>input{grid-column:1}
+.fight-filter-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:2;grid-row:1/3}
+.fight-list-filter .button-row{grid-column:3;grid-row:2}
+#fightFilterResults{grid-column:1/-1;font-size:14px;margin-top:6px}
+label{display:block;font-size:14px;font-weight:650}
+.field>label,.fight-filter-options label{margin-bottom:6px}
+.fight-list,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.fight-item{display:flex;flex-direction:column;padding:20px}
+.fight-status,.fight-date{font-size:13px;font-weight:700}
+.fight-status{background:#173a51;color:#a0e8ff;padding:5px 10px;border-radius:7px;letter-spacing:.5px}
+.fight-status.completed{color:#9df1cc;background:#103938}
+.fight-status.postponed{color:#ffc18e;background:#3c291d}
+.fight-status.cancelled{color:#ffbac0;background:#402332}
+.fight-match{font-size:18px;font-weight:750;margin-top:16px}
+.vs{color:var(--fire);font-size:13px;margin-inline:4px}
+.result-line{font-size:14px;margin-bottom:12px;font-weight:650}
+.item-actions{margin-top:auto;padding-top:14px;border-top:1px solid var(--edge)}
+.item-actions button,.button-row button{flex:1}
+.empty,h3,.wide{grid-column:1/-1}
+.empty{text-align:center;padding:28px}
+h3{font-size:18px;border-top:1px solid var(--edge);padding-top:16px;color:var(--ice)}
+.field,.fight-filter-options,.fight-filter-options div{min-width:0}
+.date-tba-option{min-height:46px;cursor:pointer}
+#dateTba{width:20px!important;height:20px}
+textarea{min-height:96px;resize:vertical}
+#fightForm .button-row{margin-top:16px}
+#notice:not(:empty),.form-message:not(:empty){margin:12px 0;padding:12px;border-left:3px solid var(--ice);background:#122b3e}
+.form-message.error:not(:empty){border-color:var(--fire);background:#36211e}
+footer{text-align:center;font-size:12px;letter-spacing:2px;margin:28px 0;font-weight:700}
+@media(max-width:980px){
+.fight-list-filter{grid-template-columns:1fr auto}
+.fight-list-filter>input,.fight-list-filter>label{grid-column:1/-1}
+.fight-filter-options,.fight-list-filter .button-row{grid-column:auto;grid-row:auto}
+}
+@media(max-width:800px){
+.hero,.fight-list,.form-grid,.fight-list-filter{grid-template-columns:1fr}
+.page{max-width:660px;margin-top:14px}
+.intro,.fight-item{padding:16px}
+.fight-list-filter .button-row{margin-top:6px}
+.fight-filter-options{margin-top:8px}
+.fight-list-filter{padding:12px}
+.btn{width:100%;padding:10px}
+}
+@media(max-width:420px){
+.fight-filter-options{grid-template-columns:1fr}
+header a{font-size:13px;gap:5px}
+button{padding-inline:10px}
+.fight-match{font-size:16px}
+}
+button{white-space:nowrap}
+.fight-list-filter .button-row button{flex:1 0 auto}
 </style>
-
 </head>
-
 <body>
-
-<main class="page">
-
-<header class="header">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-<div class="header-label">
-TEAM WOLFPACK ADMIN
-</div>
-
-<h1>
-<span class="ice">FIGHT</span>
-<span class="fire">MANAGER</span>
-</h1>
-
-<p>
-Create and manage Team Wolfpack fights from one central control panel.
-Completed fight results can be used across the app and fighter profiles.
-</p>
-
-</header>
+<header><a href="admin-dashboard.html"><img alt="" height="32" src="icon-192.png" width="32"/> Admin dashboard</a><a href="fights.html">View fights ↗</a></header><main class="page">
 
 <!-- =========================================
      TEAM WOLFPACK FIGHT MANAGEMENT BANNER
 ========================================= -->
 
-<div class="fight-management-banner">
 
-  <img
-    src="admin-fight-management-banner.jpeg"
-    alt="Team Wolfpack Fight Management"
-    loading="eager"
-  >
-
-</div>
-
-
-<div
-  id="authStatus"
-  class="auth-status"
->
-  
-CHECKING ADMIN ACCESS...
-</div>
-
-
-<div
-  id="adminBar"
-  class="admin-bar"
->
-
+<div class="hero"><h1 class="fight-management-banner">
+<img alt="Team Wolfpack Fight Management" loading="eager" src="admin-fight-management-banner.jpeg"/>
+</h1><div class="intro"><div class="admin-bar" id="adminBar">
 <div>
-
-<div
-  id="adminName"
-  class="admin-name"
->
+<div class="admin-name" id="adminName">
 ADMIN
 </div>
 
-<div class="admin-role">
-FIGHT MANAGEMENT
 </div>
-
-</div>
-
-<div class="live-control">
-● LIVE CONTROL
-</div>
-
-</div>
-
-
-<section
-  id="managerContent"
-  style="display:none;"
->
+<div class="live-control">Fight administrator</div>
+</div><div class="auth-status" id="authStatus" role="status">
+  
+CHECKING ADMIN ACCESS...
+</div><a class="login btn" href="admin-login.html">Admin sign-in →</a><aside><strong>Mrs Wolfie announcements</strong><p>Publish upcoming or postponed fights in Mrs Wolfie’s editor. Use this page for team records and historical results.</p><a class="btn" href="admin-mrs-wolfie-fights.html">Open Mrs Wolfie’s editor →</a></aside></div></div>
+<section id="managerContent" style="display:none;">
+<div class="card" hidden="" id="editor">
+<h2 class="card-title" tabindex="-1">Add fight</h2><p>Fields marked * are required.</p>
 
 
-<div class="card">
-
-<h2 class="card-title">
-<span class="ice">ADD / EDIT</span>
-<span class="fire">FIGHT</span>
-</h2>
-
-<p class="card-subtitle">
-Manage Team Wolfpack fight records and existing historical results.
-</p>
-
-
-<aside class="wolfie-fight-source" role="note">
-  <strong>MRS WOLFIE — UPCOMING &amp; POSTPONED FIGHTS</strong>
-  <p>Use the dedicated Mrs Wolfie Fight Management tool for published announcements. The homepage, Fight Centre and V46 profile read those announcements from Firestore, not this legacy fight editor. Existing historical results remain here.</p>
-  <a href="admin-mrs-wolfie-fights.html">OPEN MRS WOLFIE FIGHT MANAGEMENT →</a>
-</aside>
 <form id="fightForm">
-
-<input
-  type="hidden"
-  id="fightId"
->
-
-
+<input id="fightId" type="hidden"/>
 <div class="form-grid">
 
 
-<div class="field">
 
-<label for="fighter">
-FIGHTER
-</label>
 
-<select id="fighter" required>
 
+
+
+
+
+
+
+
+
+
+
+
+
+<h3>Match details</h3><div class="field">
+<label for="fighter">Fighter *</label>
+<select id="fighter" required="">
 <option value="">
 SELECT FIGHTER
 </option>
-
 <option value="mrs-wolfie">
 MRS WOLFIE
 </option>
-
 <option value="greig-sloan">
 GREIG SLOAN
 </option>
-
 </select>
-
-</div>
-
-
-<div class="field">
-
-<label for="team">
-TEAM
-</label>
-
-<select id="team" required>
-
+</div><div class="field">
+<label for="team">Team *</label>
+<select id="team" required="">
 <option value="">
 SELECT TEAM
 </option>
-
 <option value="TEAM WOLFIE">
 TEAM WOLFIE
 </option>
-
 <option value="TEAM SLOAN">
 TEAM SLOAN
 </option>
-
 <option value="TEAM WOLFPACK">
 TEAM WOLFPACK
 </option>
-
 </select>
-
-</div>
-
-
-<div class="field">
-
-<label for="opponent">
-OPPONENT
-</label>
-
-<input
-  id="opponent"
-  type="text"
-  placeholder="e.g. Colleen Leyden or TBA"
-  required
->
-
-</div>
-
-
-<div class="field">
-
-<label for="fightDate">
-FIGHT DATE
-</label>
-
-<input
-  id="fightDate"
-  type="date"
-  required
->
-
-<div class="help">
-Use the confirmed first fight date. Additional date wording can be entered below.
-</div>
-
-</div>
-
-<div class="field full">
+</div><div class="field">
+<label for="opponent">Opponent *</label>
+<input id="opponent" placeholder="Opponent name or TBA" required="" type="text"/>
+</div><h3>Date and status</h3><div class="field">
+<label for="fightDate">Fight date *</label>
+<input id="fightDate" required="" type="date"/>
+<div class="help">Choose the first day of the event, or mark the date as TBA.</div>
+</div><div class="field full">
 <label class="date-tba-option" for="dateTba">
-  <input id="dateTba" type="checkbox" style="width:auto;min-height:auto;margin:0;accent-color:#67dcff">
-  DATE TBA — FIGHT AGREED / CONFIRMED
-</label>
-<div class="help">Select this when the fight is agreed but the promotion has not confirmed the date. The app will display DATE TBA until you edit the fight with a confirmed date.</div>
-</div>
-
-
-<div class="field">
-
-<label for="displayDate">
-DISPLAY DATE
-</label>
-
-<input
-  id="displayDate"
-  type="text"
-  placeholder="e.g. 20/21 NOVEMBER 2026"
->
-
-<div class="help">
-Optional. Useful when an event spans two possible dates.
-</div>
-
-</div>
-
-
-<div class="field">
-
-<label for="status">
-FIGHT STATUS
-</label>
-
-<select id="status" required>
-
+<input id="dateTba" style="width:auto;min-height:auto;margin:0;accent-color:#67dcff" type="checkbox"/> Date to be announced</label>
+<div class="help">Use TBA for an agreed fight without a confirmed date.</div>
+</div><div class="field">
+<label for="displayDate">Display date</label>
+<input id="displayDate" placeholder="e.g. 20–21 November 2027" type="text"/>
+<div class="help">Optional wording for a multi-day event.</div>
+</div><div class="field">
+<label for="status">Fight status *</label>
+<select id="status" required="">
 <option value="upcoming">
 UPCOMING
 </option>
-
 <option value="completed">
 COMPLETED
 </option>
-
 <option value="postponed">
 POSTPONED
 </option>
-
 <option value="cancelled">
 CANCELLED
 </option>
-
 </select>
-
-</div>
-
-
-<div class="field">
-
-<label for="result">
-RESULT
-</label>
-
+</div><div class="field">
+<label for="result">Result</label>
 <select id="result">
-
 <option value="">
 NO RESULT YET
 </option>
-
 <option value="WIN">
 WIN
 </option>
-
 <option value="LOSS">
 LOSS
 </option>
-
 <option value="DRAW">
 DRAW
 </option>
-
 <option value="NC">
 NO CONTEST
 </option>
-
 </select>
-
-</div>
-
-
-<div class="field">
-
-<label for="method">
-RESULT / METHOD
-</label>
-
-<input
-  id="method"
-  type="text"
-  placeholder="e.g. Points, TKO, Decision"
->
-
-</div>
-
-
-<div class="field">
-
-<label for="promotion">
-PROMOTION
-</label>
-
-<input
-  id="promotion"
-  type="text"
-  placeholder="e.g. FSG Promotions"
->
-
-</div>
-
-
-<div class="field">
-
-<label for="eventName">
-EVENT NAME
-</label>
-
-<input
-  id="eventName"
-  type="text"
-  placeholder="e.g. Unfinished Business"
-  required
->
-
-</div>
-
-
-<div class="field">
-
-<label for="venue">
-VENUE
-</label>
-
-<input
-  id="venue"
-  type="text"
-  placeholder="e.g. Hampden Park"
-  required
->
-
-</div>
-
-
-<div class="field">
-
-<label for="fightType">
-FIGHT TYPE / TITLE
-</label>
-
-<input
-  id="fightType"
-  type="text"
-  placeholder="e.g. Debut, Title Eliminator"
->
-
-</div>
-
-
-<div class="field">
-
-<label for="fighterImage">
-FIGHTER IMAGE
-</label>
-
-<input
-  id="fighterImage"
-  type="text"
-  placeholder="GitHub filename or image URL (e.g. zoey-james.jpg)"
->
-<input id="fighterImageUpload" type="file" accept="image/jpeg,image/png,image/webp" style="margin-top:10px;width:100%">
-<img id="fighterImagePreview" alt="Fighter photo preview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #36caff;border-radius:10px">
-
-</div>
-
-
-<div class="field">
-
-<label for="opponentImage">
-OPPONENT IMAGE
-</label>
-
-<input
-  id="opponentImage"
-  type="text"
-  placeholder="GitHub filename or image URL (e.g. mia-serrio.jpeg)"
->
-<input id="opponentImageUpload" type="file" accept="image/jpeg,image/png,image/webp" style="margin-top:10px;width:100%">
-<img id="opponentImagePreview" alt="Opponent photo preview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #ff812c;border-radius:10px">
-
-</div>
-
-<div class="field full">
-
-<label for="ticketUrl">
-🎟 TICKET LINK / BOOKING URL
-</label>
-
-<input
-  id="ticketUrl"
-  type="url"
-  placeholder="https://example.com/tickets"
->
-
-<div class="help">
-Optional. Paste the official ticket or booking link for this fight.
-Leave blank if tickets are not currently available.
-</div>
-
-</div>  
-
-<div class="field full">
-
-<label for="notes">
-FIGHT NOTES
-</label>
-
-<textarea
-  id="notes"
-  placeholder="Optional fight information..."
-></textarea>
-
-</div>
-
-
-</div>
-
-
+</div><div class="field">
+<label for="method">Result / method</label>
+<input id="method" placeholder="e.g. Points, TKO, Decision" type="text"/>
+</div><h3>Event details</h3><div class="field">
+<label for="promotion">Promotion</label>
+<input id="promotion" placeholder="e.g. FSG Promotions" type="text"/>
+</div><div class="field">
+<label for="eventName">Event name *</label>
+<input id="eventName" placeholder="e.g. Unfinished Business" required="" type="text"/>
+</div><div class="field">
+<label for="venue">Venue *</label>
+<input id="venue" placeholder="e.g. Hampden Park" required="" type="text"/>
+</div><div class="field">
+<label for="fightType">Fight type / title</label>
+<input id="fightType" placeholder="e.g. Debut, Title Eliminator" type="text"/>
+</div><h3>Photos and links</h3><div class="field photo">
+<label for="fighterImage">Fighter image</label>
+<input id="fighterImage" placeholder="Image filename or URL" type="text"/>
+<input accept="image/jpeg,image/png,image/webp" aria-label="Upload fighter photo" id="fighterImageUpload" style="margin-top:10px;width:100%" type="file"/>
+<img alt="Fighter photo preview" id="fighterImagePreview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #36caff;border-radius:10px"/>
+</div><div class="field photo">
+<label for="opponentImage">Opponent image</label>
+<input id="opponentImage" placeholder="Image filename or URL" type="text"/>
+<input accept="image/jpeg,image/png,image/webp" aria-label="Upload opponent photo" id="opponentImageUpload" style="margin-top:10px;width:100%" type="file"/>
+<img alt="Opponent photo preview" id="opponentImagePreview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #ff812c;border-radius:10px"/>
+</div><div class="field full wide">
+<label for="ticketUrl">Ticket link / booking url</label>
+<input id="ticketUrl" placeholder="https://example.com/tickets" type="url"/>
+<div class="help">Leave blank if tickets are unavailable.</div>
+</div><div class="field full wide">
+<label for="notes">Fight notes</label>
+<textarea id="notes" placeholder="Optional fight information..."></textarea>
+</div></div>
 <div class="button-row">
-
-<button
-  id="saveButton"
-  class="button"
-  type="submit"
->
+<button class="button" id="saveButton" type="submit">
 SAVE FIGHT
 </button>
-
-<button
-  id="cancelEditButton"
-  class="button secondary"
-  type="button"
-  style="display:none;"
->
-CANCEL EDIT
-</button>
-
+<button class="button secondary" id="cancelEditButton" type="button">Cancel</button>
 </div>
-
-
-<div
-  id="formMessage"
-  class="form-message"
-></div>
-
-
+<div class="form-message" id="formMessage" role="status"></div>
 </form>
-
 </div>
+<div class="card" id="records">
+<div class="title"><h2 tabindex="-1">Fight records</h2><button id="addFight" type="button">＋ Add fight</button></div><p id="notice" role="status"></p>
 
-
-
-<div class="card">
-
-<h2 class="card-title">
-<span class="ice">FIGHT</span>
-<span class="fire">DATABASE</span>
-</h2>
-
-<p class="card-subtitle">
-Upcoming, completed, postponed and cancelled Team Wolfpack fights.
-</p>
-
-<form id="fightListFilter" class="fight-list-filter" role="search">
- <label for="fightSearch">SEARCH FIGHTS</label><input id="fightSearch" type="search" maxlength="100" placeholder="Fighter, opponent, venue or promotion">
- <div class="fight-filter-options"><div><label for="fightFilterStatus">STATUS</label><select id="fightFilterStatus"><option value="all">All statuses</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option></select></div><div><label for="fightSort">DATE ORDER</label><select id="fightSort"><option value="earliest">Earliest first</option><option value="latest">Latest first</option></select></div></div>
- <div class="button-row"><button type="submit" class="button">SEARCH / FILTER</button><button type="button" class="button secondary" id="clearFightFilter">CLEAR</button></div>
- <p id="fightFilterResults" role="status" aria-live="polite">Loading fights…</p>
+<form class="fight-list-filter" id="fightListFilter" role="search">
+<label for="fightSearch">Search fights</label><input id="fightSearch" maxlength="100" placeholder="Fighter, opponent, event or venue" type="search"/>
+<div class="fight-filter-options"><div><label for="fightFilterStatus">Status</label><select id="fightFilterStatus"><option value="all">All statuses</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option></select></div><div><label for="fightSort">Date order</label><select id="fightSort"><option value="earliest">Earliest first</option><option value="latest">Latest first</option></select></div></div>
+<div class="button-row"><button class="button" type="submit">Search</button><button class="button secondary" id="clearFightFilter" type="button">Clear</button></div>
+<p aria-live="polite" id="fightFilterResults" role="status">Loading fights…</p>
 </form>
-<div
-  id="fightList"
-  class="fight-list"
->
-
+<div class="fight-list" id="fightList">
 <div class="empty">
 LOADING FIGHTS...
 </div>
-
 </div>
-
 </div>
-
-
-<div class="bottom-links">
-
-<a
-  class="bottom-link"
-  href="admin-dashboard.html"
->
-‹ ADMIN DASHBOARD
-</a>
-
-<a
-  class="bottom-link"
-  href="fights.html"
->
-VIEW FIGHTS →
-</a>
-
-</div>
-
 
 </section>
-
-
-<footer class="footer">
-TEAM WOLFPACK • STRENGTH IN UNITY • ONE PACK • ONE PURPOSE
-</footer>
-
+<footer class="footer">ONE PACK • ONE PURPOSE</footer>
 </main>
-
-
 <script type="module">
 
 import {
@@ -1757,7 +732,23 @@ function showMessage(
    RESET FORM
 ========================================= */
 
+const editor=document.getElementById("editor"),records=document.getElementById("records"),notice=document.getElementById("notice");
+function openEditor(title){
+ notice.textContent="";
+ editor.hidden=false;records.hidden=true;
+ const heading=editor.querySelector("h2");
+ heading.textContent=title;heading.focus({preventScroll:true});editor.scrollIntoView();
+}
+document.getElementById("addFight").addEventListener("click",()=>{
+ if(!isAdmin(currentUser)||fightSaving)return;
+ resetForm();openEditor("Add fight");
+});
+function closeEditor(message=""){
+ resetForm();notice.textContent=message;
+ records.querySelector("h2").focus({preventScroll:true});records.scrollIntoView();
+}
 function resetForm(){
+  editor.hidden=true;records.hidden=false;notice.textContent="";
   fightDraft++;
   fightForm.reset();
   syncFightDateTba();
@@ -1769,10 +760,9 @@ function resetForm(){
   fightId.value = "";
 
   saveButton.textContent =
-    "SAVE FIGHT";
+    "Save fight";
 
-  cancelEditButton.style.display =
-    "none";
+  
 
   formMessage.className =
     "form-message";
@@ -1783,7 +773,7 @@ function resetForm(){
 
 
 /* =========================================
-   SAVE FIGHT
+   Save fight
 ========================================= */
 
 fightForm.addEventListener(
@@ -1804,6 +794,9 @@ fightForm.addEventListener(
     }
 
 
+    for(const field of [opponent,eventName,venue]){
+      if(!field.value.trim()){showMessage("Enter a value for "+field.labels[0].textContent.replace(" *","")+".","error");field.focus();return}
+    }
     const fighterData =
       FIGHTERS[fighter.value];
 
@@ -1929,9 +922,9 @@ notes:
     };
 
 
-    fightSaving=true;
+    fightSaving=true;fightForm.inert=true;
     saveButton.disabled = true;
-    saveButton.textContent = "SAVING / UPLOADING...";
+    saveButton.textContent = "Saving…";
     try{
       await owner.getIdToken();
       if(!fightSessionCurrent(owner,session,draft))return;
@@ -1988,10 +981,7 @@ notes:
       }
 
 
-      setTimeout(
-        ()=>{if(fightSessionCurrent(owner,session,draft))resetForm()},
-        900
-      );
+      closeEditor(editingId?"Fight updated.":"Fight added.");
 
     }catch(error){
       if(!fightSessionCurrent(owner,session,draft))return;
@@ -2007,9 +997,9 @@ notes:
       );
 
     } finally {
-      fightSaving=false;
+      fightSaving=false;fightForm.inert=false;
       saveButton.disabled = !isAdmin(currentUser);
-      saveButton.textContent = fightId.value ? "UPDATE FIGHT" : "SAVE FIGHT";
+      saveButton.textContent = fightId.value ? "Update fight" : "Save fight";
     }
 
   }
@@ -2022,7 +1012,7 @@ notes:
 
 cancelEditButton.addEventListener(
   "click",
-  resetForm
+  ()=>{if(!fightSaving)closeEditor()}
 );
 
 
@@ -2104,16 +1094,12 @@ ticketUrl.value =
 
 
     saveButton.textContent =
-      "UPDATE FIGHT";
+      "Update fight";
 
-    cancelEditButton.style.display =
-      "inline-flex";
+    
 
 
-    window.scrollTo({
-      top:0,
-      behavior:"smooth"
-    });
+    openEditor("Edit fight");
 
   };
 
@@ -2170,6 +1156,7 @@ window.deleteFight =
       );
 
       if(!fightSessionCurrent(owner,session))return;
+      notice.textContent="Fight deleted.";
       if(
         fightId.value === id
       ){
@@ -2234,7 +1221,7 @@ function renderFights(){
  const entries=selectFightEntries(fightsCache,document.getElementById("fightSearch").value,document.getElementById("fightFilterStatus").value,document.getElementById("fightSort").value);
  const total=Object.values(fightsCache).filter(f=>f&&typeof f==="object").length;
  document.getElementById("fightFilterResults").textContent=entries.length+" of "+total+" fights shown";
- if(!entries.length){fightList.innerHTML='<div class="empty">'+(total?"NO FIGHTS MATCH YOUR FILTERS":"NO FIGHTS HAVE BEEN ADDED YET")+'</div>';return;}
+ if(!entries.length){fightList.innerHTML='<div class="empty">'+(total?"No matches. Try another search or clear the filters.":"No fights yet. Choose Add fight to create a record.")+'</div>';return;}
 
   fightList.innerHTML =
     entries
@@ -2345,7 +1332,7 @@ function renderFights(){
                   type="button"
                   data-fight-action="edit" data-fight-id="${escapeHTML(id)}"
                 >
-                  EDIT
+                  Edit
                 </button>
 
                 <button
@@ -2353,7 +1340,7 @@ function renderFights(){
                   type="button"
                   data-fight-action="delete" data-fight-id="${escapeHTML(id)}"
                 >
-                  DELETE
+                  Delete
                 </button>
 
               </div>
@@ -2368,6 +1355,8 @@ function renderFights(){
 }
 
 
+document.getElementById("fightSearch").addEventListener("input",renderFights);
+for(const id of ["fightSort","fightFilterStatus"])document.getElementById(id).addEventListener("change",renderFights);
 document.getElementById("fightListFilter").addEventListener("submit",e=>{e.preventDefault();renderFights()});
 document.getElementById("clearFightFilter").addEventListener("click",()=>{document.getElementById("fightSearch").value="";document.getElementById("fightFilterStatus").value="all";document.getElementById("fightSort").value="earliest";renderFights();document.getElementById("fightSearch").focus()});
 fightList.addEventListener("click",e=>{const btn=e.target.closest("button[data-fight-action]");if(!btn||!fightList.contains(btn)||!isAdmin(currentUser)||!Object.hasOwn(fightsCache,btn.dataset.fightId))return;
@@ -2403,7 +1392,7 @@ onAuthStateChanged(auth,user=>{
   adminName.textContent=ADMINS[user.uid];adminBar.style.display="flex";managerContent.style.display="block";
   startFightAdminListener(user,session);
  }else{
-  authStatus.className="auth-status denied";authStatus.textContent="ADMIN ACCESS REQUIRED — SIGN IN AGAIN IF YOUR SESSION HAS ENDED";
+  authStatus.className="auth-status denied";authStatus.textContent="Sign in with an administrator account to manage fights.";
   adminName.textContent="";adminBar.style.display="none";managerContent.style.display="none";
  }
 });
@@ -2444,3 +1433,4 @@ if("serviceWorker" in navigator){
 
 </body>
 </html>
+
