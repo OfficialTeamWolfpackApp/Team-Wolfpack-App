@@ -30,6 +30,12 @@ function show(state,text=""){
 }
 async function check(){
  const id=++attempt,key=location.hash.slice(1);
+ const scenarios={"demo-active":"Active agreement","demo-renewal":"Renewal due in 15 days","demo-expired":"Expired agreement"};
+ if(Object.hasOwn(scenarios,key)){
+  show("DEMO — NOT VALID","Wolfpack Demo Company · Gold Sponsor\n"+scenarios[key]);
+  note.textContent="This is a fictional example. No live certificate was checked.";
+  return
+ }
  if(!/^[0-9a-f]{32}$/.test(key))return show("Unknown");
  show("Checking register…");retry.disabled=true;
  try{
