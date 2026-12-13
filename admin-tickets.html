@@ -18,550 +18,121 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body{
-  min-height:100vh;
-  font-family:Arial,Helvetica,sans-serif;
-  color:#fff;
-
-  background:
-    radial-gradient(circle at 0% 15%,rgba(0,190,255,.18),transparent 32%),
-    radial-gradient(circle at 100% 70%,rgba(255,90,0,.18),transparent 35%),
-    linear-gradient(115deg,#02090d,#050505 50%,#150802);
-}
-
-.page{
-  width:100%;
-  max-width:900px;
-  margin:auto;
-  padding:28px 16px 60px;
-}
-
-.header{
-  text-align:center;
-  padding:20px 0 25px;
-}
-
-.logo{
-  width:90px;
-  height:90px;
-  object-fit:contain;
-  margin-bottom:12px;
-}
-
-.header-label{
-  color:#888;
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:3px;
-}
-
-.header h1{
-  margin-top:8px;
-  font-size:28px;
-  font-weight:900;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.header p{
-  margin-top:12px;
-  color:#999;
-  font-size:11px;
-  line-height:1.6;
-}
-
-/* =========================================
-   TICKET MANAGER BANNER
-========================================= */
-
-.ticket-manager-banner{
-  width:100%;
-  max-width:720px;
-
-  margin:0 auto 24px;
-
-  overflow:hidden;
-
-  border-radius:14px;
-
-  border:1px solid rgba(103,220,255,.25);
-
-  background:#050505;
-
-  box-shadow:
-    0 12px 35px rgba(0,0,0,.45);
-}
-
-.ticket-manager-banner img{
-  display:block;
-
-  width:100%;
-  height:auto;
-
-  object-fit:contain;
-}
-  
-.auth-status{
-  margin-bottom:20px;
-  padding:14px;
-  text-align:center;
-  border-radius:10px;
-  border:1px solid rgba(103,220,255,.2);
-  background:rgba(0,0,0,.5);
-  color:#aaa;
-  font-size:10px;
-  font-weight:900;
-}
-
-.auth-status.authorised{
-  color:#43f27b;
-}
-
-.auth-status.denied{
-  color:#ff755f;
-}
-
-.card{
-  margin-bottom:20px;
-  padding:22px;
-  border-radius:16px;
-  border:1px solid rgba(255,255,255,.12);
-  background:rgba(5,5,5,.9);
-  box-shadow:0 14px 35px rgba(0,0,0,.35);
-}
-
-.card-title{
-  margin-bottom:20px;
-  font-size:19px;
-  font-weight:900;
-}
-
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:16px;
-}
-
-.field{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-
-.field.full{
-  grid-column:1 / -1;
-}
-
-label{
-  color:#aaa;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-input,
-select,
-textarea{
-  width:100%;
-  padding:13px;
-  border-radius:9px;
-  border:1px solid rgba(255,255,255,.15);
-  background:#090909;
-  color:#fff;
-  font-size:12px;
-  min-height:44px;
-}
-
-input:focus,
-select:focus,
-textarea:focus{
-  outline:none;
-  border-color:#67dcff;
-}
-
-textarea{
-  min-height:100px;
-  resize:vertical;
-}
-
-.help{
-  color:#777;
-  font-size:10px;
-  line-height:1.5;
-}
-
-.button-row{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:22px;
-}
-
-.button{
-  min-height:44px;
-  padding:12px 20px;
-  border-radius:9px;
-  border:1px solid rgba(103,220,255,.3);
-  background:linear-gradient(
-    90deg,
-    rgba(0,160,220,.2),
-    rgba(255,90,0,.18)
-  );
-  color:#fff;
-  font-size:11px;
-  font-weight:900;
-  cursor:pointer;
-}
-
-.button:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-.button.secondary{
-  background:#101010;
-  color:#bbb;
-  border-color:rgba(255,255,255,.15);
-}
-
-.message{
-  margin-top:18px;
-  padding:13px;
-  border-radius:9px;
-  font-size:11px;
-  font-weight:900;
-  display:none;
-}
-
-.message.success{
-  display:block;
-  color:#43f27b;
-  background:rgba(0,80,35,.2);
-}
-
-.message.error{
-  display:block;
-  color:#ff755f;
-  background:rgba(100,15,10,.2);
-}
-
-.ticket-summary{
-  margin-top:18px;
-  padding:16px;
-  border-radius:10px;
-  border:1px solid rgba(103,220,255,.15);
-  background:#080808;
-  color:#aaa;
-  font-size:12px;
-  line-height:1.8;
-  overflow-wrap:anywhere;
-}
-
-.bottom-links{
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:25px;
-}
-
-.bottom-link{
-  padding:12px 18px;
-  border-radius:9px;
-  border:1px solid rgba(103,220,255,.2);
-  background:#080808;
-  color:#67dcff;
-  font-size:11px;
-  font-weight:900;
-  text-decoration:none;
-}
-
-.footer{
-  margin-top:35px;
-  padding-top:20px;
-  border-top:1px solid rgba(255,255,255,.08);
-  text-align:center;
-  color:#777;
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-@media(max-width:620px){
-
-  .form-grid{
-    grid-template-columns:1fr;
-  }
-
-  .field.full{
-    grid-column:auto;
-  }
-
-  .card{
-    padding:16px;
-  }
-
-}
-
-
-/* POST-LAUNCH UI READABILITY START */
-.button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#2e465d;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+a{color:white;text-decoration:none}
+h1,h2,h3,p,fieldset{margin:0}
+header,header a,.actions,.row,.btn,.link{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1100px)/2))}
+header a,.link{min-height:44px;font-weight:650;font-size:14px}
+a:hover{text-decoration:underline}
+main{width:min(1100px,94%);margin:22px auto}
+.hero,.columns,.pair,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.hero,.panel{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.hero{align-items:center;gap:0}
+h1 img{display:block;width:100%;height:auto}
+.intro,.panel{padding:clamp(16px,2vw,24px)}
+.kicker,footer{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.25px;text-transform:uppercase}
+h2{font-size:21px;letter-spacing:-.4px}
+.intro h2{font-size:24px;margin:5px 0}
+p,#fightCount{font-size:14px;color:#f5f8ff}
+.link{text-decoration:underline;text-underline-offset:4px}
+#authStatus,.success{color:#93f0d3}
+#login{display:inline-flex;margin-top:12px}
+.panel,.columns{margin-top:18px}
+.columns .panel{margin:0}
+.filters{grid-template-columns:1.1fr .9fr 1.4fr auto;align-items:end;gap:12px;margin-top:12px}
+label{font-size:14px;font-weight:650;display:block;min-width:0}
+button,select,textarea,input,.btn{font:inherit;font-weight:450;font-size:16px;color:white;min-width:0;background:#07111e;border:1px solid #425d76;border-radius:9px;padding:11px 12px;min-height:48px}
+select,textarea,input{display:block;width:100%;margin-top:6px}
+textarea{resize:vertical;min-height:88px}
+input::placeholder,textarea::placeholder{color:#b8c9d9}
+select,button{cursor:pointer}
+button,.btn{justify-content:center;font-size:14px;font-weight:700;background:#153149}
+#saveButton,#login{background:var(--fire);border-color:transparent;color:#211107;flex:1}
+button:enabled:hover,.btn:hover{filter:brightness(1.14);border-color:var(--ice)}
+button:disabled,#saveButton:disabled{background:#1b2c3d;color:#d2dfeb;border-color:#394d61;cursor:default}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+fieldset{padding:0;border:0;min-width:0}
+fieldset>label,.pair,.actions{margin-top:16px}
+.money{display:block;position:relative}
+.money b{position:absolute;left:13px;top:12px;color:var(--ice);font-size:16px}
+#ticketPrice{padding-left:32px}
+.hint{margin-top:6px}
+#formMessage:not(:empty),#alert:not(:empty){margin-top:12px}
+.error,#alert{color:#ffc19a}
+#ticketSummary{margin-top:18px;background:linear-gradient(110deg,#12324a,#0b1626);border:1px solid #3a586d;border-radius:13px;padding:20px}
+#ticketSummary h3{font-size:20px;margin:8px 0}
+#ticketSummary .row{border-top:1px dashed #587487;padding-top:16px;margin:18px 0 12px}
+#amount{font-size:26px;font-weight:750}
+#badge{font-size:12px;font-weight:750;padding:6px 9px;background:#1b435a;border-radius:6px}
+#badge[data-status=available]{background:#104035;color:#acf9d9}
+#badge[data-status=sold-out]{background:#492638;color:#ffc1ca}
+#badge[data-status=limited]{background:#482e1e;color:#ffca96}
+#booking{margin-top:16px;font-weight:700;color:var(--ice)}
+#testLink{margin-top:14px}
+#draft{font-size:13px;color:var(--fire)}
+footer{text-align:center;margin:24px;color:#e6edf6}
+@media(max-width:960px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}}
+@media(max-width:780px){main{max-width:640px;margin-top:14px}.hero,.columns{grid-template-columns:1fr}.intro h2{font-size:21px}}
+@media(max-width:540px){.filters{grid-template-columns:1fr}header a{font-size:13px;gap:5px}.actions{flex-wrap:wrap}.actions button{flex:1 1 100px}#ticketSummary{padding:15px}}
 </style>
-
 </head>
-
 <body>
-
-<main class="page">
-
-<header class="header">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-<div class="header-label">
-TEAM WOLFPACK ADMIN
+<header><a href="admin-dashboard.html"><img src="icon-192.png" alt="" width="32" height="32">Admin dashboard</a><a href="admin-fights.html">Fight manager →</a></header>
+<main>
+<div class="hero">
+<h1><img src="admin-ticket-manager-banner.jpeg" alt="Team Wolfpack Ticket Manager"></h1>
+<div class="intro"><div class="kicker">Team Wolfpack</div><h2>Fight tickets</h2>
+<p>Set prices, availability and booking links for Team Wolfpack fight records.</p>
+<a class="link" href="admin-mrs-wolfie-fights.html">Manage Mrs Wolfie’s separate announcements →</a>
+<p id="authStatus" role="status">Checking administrator access…</p>
+<a class="btn" id="login" href="admin-login.html" hidden>Admin sign-in →</a></div>
 </div>
-
-<h1>
-<span class="ice">TICKET</span>
-<span class="fire">MANAGER</span>
-</h1>
-
-<p>
-Manage fight ticket prices, booking links and availability.
-</p>
-
-</header>
-
-<!-- =========================================
-     TICKET MANAGER BANNER
-========================================= -->
-
-<div class="ticket-manager-banner">
-
-  <img
-    src="admin-ticket-manager-banner.jpeg"
-    alt="Team Wolfpack Ticket Manager"
-    loading="eager"
-  >
-
+<section id="managerContent" hidden>
+<div class="panel">
+<div class="row"><h2>Find a fight</h2><span id="fightCount" role="status"></span></div>
+<div class="filters">
+<label>Search<input type="search" id="fightSearch" placeholder="Fighter, opponent or event"></label>
+<label>Availability<select id="availabilityFilter"><option value="">All statuses</option><option value="coming-soon">Coming soon</option><option value="available">Available</option><option value="limited">Limited</option><option value="sold-out">Sold out</option><option value="unknown">Not set</option></select></label>
+<label>Fight<select id="fightSelect"><option value="">Choose a fight</option></select></label>
+<button id="clearFilters">Clear filters</button>
 </div>
-
-<div
-  id="authStatus"
-  class="auth-status"
->
-  
-CHECKING ADMIN ACCESS...
+<p class="hint" id="selection" hidden></p><p id="alert" role="status"></p>
 </div>
-
-<section
-  id="managerContent"
-  style="display:none;"
->
-
-<div class="card">
-
-<h2 class="card-title">
-<span class="ice">MANAGE</span>
-<span class="fire">TICKETS</span>
-</h2>
-
-<p class="help" style="margin-bottom:14px">This manager edits the existing Team Wolfpack Realtime Database fight records only. Mrs Wolfie’s separately managed Firestore fights are not edited here.</p>
-<div class="form-grid" style="margin-bottom:16px">
-<div class="field"><label for="fightSearch">FIND A FIGHT</label><input id="fightSearch" type="search" placeholder="Fighter, opponent or event"></div>
-<div class="field"><label for="availabilityFilter">FILTER TICKET STATUS</label><select id="availabilityFilter"><option value="">ALL STATUSES</option><option value="coming-soon">COMING SOON</option><option value="available">AVAILABLE</option><option value="limited">LIMITED</option><option value="sold-out">SOLD OUT</option><option value="unknown">NOT SET</option></select></div>
+<div class="columns">
+<form id="ticketForm" class="panel">
+<div class="row"><h2>Ticket details</h2><span id="draft"></span></div>
+<fieldset id="fields" disabled>
+<div class="pair">
+<label>Price per ticket<span class="money"><b aria-hidden="true">£</b><input id="ticketPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Not set" aria-label="Price per ticket in pounds"></span></label>
+<label>Ticket status<select id="ticketStatus" required><option value="" disabled>Choose status</option><option value="coming-soon">Coming soon</option><option value="available">Available</option><option value="limited">Limited availability</option><option value="sold-out">Sold out</option></select></label>
 </div>
-<p id="fightCount" class="help" role="status">Loading fights…</p>
-<form id="ticketForm">
-
-<div class="form-grid">
-
-<div class="field full">
-
-<label for="fightSelect">
-SELECT FIGHT
-</label>
-
-<select id="fightSelect" required>
-
-<option value="">
-SELECT A FIGHT
-</option>
-
-</select>
-
-</div>
-
-<div class="field">
-
-<label for="ticketPrice">
-TICKET PRICE (£)
-</label>
-
-<input
-  id="ticketPrice"
-  type="number"
-  min="0"
-  step="0.01"
-  placeholder="e.g. 25.00"
->
-
-</div>
-
-<div class="field">
-
-<label for="ticketStatus">
-TICKET AVAILABILITY
-</label>
-
-<select id="ticketStatus">
-
-<option value="coming-soon">
-COMING SOON
-</option>
-
-<option value="available">
-AVAILABLE
-</option>
-
-<option value="limited">
-LIMITED AVAILABILITY
-</option>
-
-<option value="sold-out">
-SOLD OUT
-</option>
-
-</select>
-
-</div>
-
-<div class="field full">
-
-<label for="ticketUrl">
-BOOKING / TICKET LINK
-</label>
-
-<input
-  id="ticketUrl"
-  type="url"
-  placeholder="https://example.com/tickets"
->
-
-<div class="help">
-Leave blank if there is no booking link.
-</div>
-
-</div>
-
-<div class="field full">
-
-<label for="ticketInfo">
-TICKET INFORMATION
-</label>
-
-<textarea
-  id="ticketInfo"
-  placeholder="Enter booking instructions or ticket information..."
-></textarea>
-
-</div>
-
-</div>
-
-<div class="button-row">
-
-<button
-  id="saveButton"
-  disabled
-  class="button"
-  type="submit"
->
-SAVE TICKET INFORMATION
-</button>
-
-<button
-  id="resetButton"
-  class="button secondary"
-  type="button"
->
-RESET FORM
-</button>
-
-</div>
-
-<div
-  id="formMessage"
-  class="message"
-  role="status"
-  aria-live="polite"
-></div>
-
+<p class="hint">Leave the price blank if unknown. Enter 0 for free tickets.</p>
+<label>Booking link<input id="ticketUrl" type="url" placeholder="https://example.com/tickets" autocapitalize="off" spellcheck="false"></label>
+<label>Ticket information<textarea id="ticketInfo" placeholder="Optional booking instructions"></textarea></label>
+<div class="actions"><button id="saveButton" type="submit">Save tickets</button><button type="button" id="resetButton">Undo changes</button></div>
+</fieldset>
+<p id="formMessage" role="status"></p>
 </form>
-
+<section class="panel">
+<h2>Fight Centre preview</h2>
+<p id="empty" class="hint">Choose a fight to preview its ticket details.</p>
+<div id="ticketSummary" hidden>
+<div id="event" class="kicker"></div><h3 id="match"></h3><p id="date"></p>
+<div class="row"><span id="amount"></span><span id="badge"></span></div>
+<p id="booking" role="status"></p><p id="reason"></p>
+<a id="testLink" class="btn" hidden target="_blank" rel="noopener noreferrer">Check booking link ↗</a>
 </div>
-
-<div class="card">
-
-<h2 class="card-title">
-<span class="ice">TICKET</span>
-<span class="fire">SUMMARY</span>
-</h2>
-
-<div
-  id="ticketSummary"
-  class="ticket-summary"
->
-Select a fight to view its ticket information.
-</div>
-
-</div>
-
-<div class="bottom-links">
-
-<a
-  class="bottom-link"
-  href="admin-dashboard.html"
->
-‹ ADMIN DASHBOARD
-</a>
-
-<a
-  class="bottom-link"
-  href="admin-fights.html"
->
-FIGHT MANAGER →
-</a>
-
-</div>
-
+<a class="link" href="fights.html">View public Fight Centre →</a>
 </section>
-
-<footer class="footer">
-TEAM WOLFPACK • STRENGTH IN UNITY • ONE PACK • ONE PURPOSE
-</footer>
-
+</div>
+</section>
+<footer>ONE PACK • ONE PURPOSE</footer>
 </main>
-
 <script type="module">
 
 import {
@@ -602,289 +173,148 @@ const ADMINS = {
   "SlpEQYl94DaH6j42QUyl8Kv2ujJ3":"MRS WOLFIE"
 };
 
-const authStatus = document.getElementById("authStatus");
-const managerContent = document.getElementById("managerContent");
-const ticketForm = document.getElementById("ticketForm");
-const fightSelect = document.getElementById("fightSelect");
-const ticketPrice = document.getElementById("ticketPrice");
-const ticketStatus = document.getElementById("ticketStatus");
-const ticketUrl = document.getElementById("ticketUrl");
-const ticketInfo = document.getElementById("ticketInfo");
-const saveButton = document.getElementById("saveButton");
-const resetButton = document.getElementById("resetButton");
-const formMessage = document.getElementById("formMessage");
-const ticketSummary = document.getElementById("ticketSummary");
-
-let currentUser = null;
-let fightsCache = {};
-let stopFights = null, sessionGeneration = 0, saving = false, fightsReady = false;
-const fightSearch=document.getElementById("fightSearch"),availabilityFilter=document.getElementById("availabilityFilter"),fightCount=document.getElementById("fightCount");
-// WOLFPACK ADMIN TICKET FILTER START
 function filterTicketFights(records,search,status){
  const term=String(search||"").trim().toLowerCase();
  const known=["coming-soon","available","limited","sold-out"];
  const date=f=>{const n=Number(f.dateTimestamp);return Number.isFinite(n)&&n>0?n:Number.MAX_SAFE_INTEGER};
  return Object.entries(records).filter(([,f])=>f&&typeof f==="object"&&(!term||[f.fighterName,f.opponent,f.eventName].some(v=>String(v||"").toLowerCase().includes(term)))&&(!status||(known.includes(f.ticketStatus)?f.ticketStatus:"unknown")===status)).sort((a,b)=>date(a[1])-date(b[1]));
 }
-function refreshTicketChoices(){
- const selected=fightSelect.value;
- const entries=filterTicketFights(fightsCache,fightSearch.value,availabilityFilter.value);
- fightSelect.innerHTML='<option value="">SELECT A FIGHT</option>';
- for(const [id,data] of entries){
-  const option=document.createElement("option");option.value=id;
-  option.textContent=(data.fighterName||"FIGHTER")+" VS "+(data.opponent||"TBA")+" — "+(data.displayDate||data.fightDate||"DATE TBA");
-  fightSelect.appendChild(option);
- }
- if(entries.some(([id])=>id===selected))fightSelect.value=selected;
- fightCount.textContent=fightsReady?entries.length+" of "+Object.keys(fightsCache).length+" fights shown":"Loading fights…";
- if(fightSelect.value!==selected||!selected)loadSelectedFight();
- saveButton.disabled=!isAdmin(currentUser)||!fightsReady||!fightSelect.value||saving;
-}
-fightSearch.addEventListener("input",refreshTicketChoices);
-availabilityFilter.addEventListener("change",refreshTicketChoices);
-// WOLFPACK ADMIN TICKET FILTER END
-
-function isAdmin(user){
-  return Boolean(user && ADMINS[user.uid]);
+function ticketPresentation(fight){
+ const status=String(fight.ticketStatus||"").trim().toLowerCase();
+ const known=["available","limited","sold-out","coming-soon"];
+ const state=known.includes(status)?status:"unknown";
+ let url="";
+ try{const parsed=new URL(String(fight.ticketUrl||"").trim());if(["https:","http:"].includes(parsed.protocol)&&!parsed.username&&!parsed.password)url=parsed.href}catch{}
+ const price=fight.ticketPrice!==null&&fight.ticketPrice!==undefined&&String(fight.ticketPrice).trim()!==""&&Number.isFinite(Number(fight.ticketPrice))&&Number(fight.ticketPrice)>=0?"£"+Number(fight.ticketPrice).toFixed(2):"";
+ const upcoming=String(fight.status||"").trim().toLowerCase()==="upcoming";
+ const bookable=upcoming&&!!url&&["available","limited","unknown"].includes(state);
+ const label={"available":"TICKETS AVAILABLE","limited":"LIMITED AVAILABILITY","sold-out":"SOLD OUT","coming-soon":"COMING SOON","unknown":url?"BOOKING LINK PROVIDED":"TICKET INFORMATION TBC"}[state];
+ const note=!upcoming?"Ticket booking is not available for this fight.":state==="sold-out"?"Tickets are marked sold out.":state==="coming-soon"?"Booking details will be announced when available.":bookable?"Booking is handled by the external ticket provider.":url?"Booking is not currently available.":"No booking link has been provided yet.";
+ return {state,label,price,url:bookable?url:"",note};
 }
 
-function showMessage(message,type){
-  formMessage.className = "message " + type;
-  formMessage.textContent = message;
+const el=id=>document.getElementById(id);
+const search=el('fightSearch'),filter=el('availabilityFilter'),picker=el('fightSelect'),form=el('ticketForm');
+const price=el('ticketPrice'),state=el('ticketStatus'),url=el('ticketUrl'),info=el('ticketInfo');
+let owner=null,stop=null,records={},selected='',original='',saving=false,ready=false,session=0;
+function valid(){return owner&&owner===auth.currentUser&&Object.hasOwn(ADMINS,owner.uid)}
+function values(data){
+  return [String(data.ticketPrice??''),Object.hasOwn(statuses,data.ticketStatus)?data.ticketStatus:'',data.ticketUrl||'',data.ticketInfo||''];
 }
-
-function clearMessage(){
-  formMessage.className = "message";
-  formMessage.textContent = "";
+const statuses={'available':1,'limited':1,'sold-out':1,'coming-soon':1};
+function dirty(){
+  return !!selected&&(price.validity.badInput||JSON.stringify([price.value,state.value,url.value,info.value])!==original);
 }
-
-function formatPrice(value){
-  if(value === "" || value === null || value === undefined){
-    return "NOT SET";
+function conflict(){return selected&&JSON.stringify(values(records[selected]))!==original}
+function parseLink(){
+  try{
+    const parsed=new URL(url.value.trim());
+    if(['https:','http:'].includes(parsed.protocol)&&!parsed.username&&!parsed.password)return parsed.href;
+  }catch{}
+  return '';
+}
+function feedback(text,kind=''){
+  el('formMessage').textContent=text;
+  el('formMessage').className=kind;
+}
+function render(){
+  const f=records[selected],editing=dirty(),changed=!saving&&f&&conflict();
+  el('fields').disabled=!ready||!f||saving;
+  for(const control of [search,filter,picker,el('clearFilters')])control.disabled=saving||!ready;
+  el('resetButton').disabled=!editing&&!changed;
+  el('resetButton').textContent=changed?'Reload saved details':'Undo changes';
+  el('saveButton').disabled=!editing||!!changed;
+  el('saveButton').textContent=saving?'Saving…':'Save tickets';
+  el('draft').textContent=editing&&!saving?'Unsaved changes':'';
+  el('alert').textContent=changed?'Another update arrived. Reload the saved details before editing further.':(!ready?'':selected&&picker.selectedOptions[0]?.dataset.pinned?'Your selected fight is outside these filters.':'');
+  el('empty').hidden=!!f;
+  el("selection").hidden=!f;
+  el("selection").textContent=f?"Editing "+picker.selectedOptions[0].textContent:"";
+  el('ticketSummary').hidden=!f;
+  if(!f){el('testLink').removeAttribute('href');return}
+  const link=parseLink();
+  url.setCustomValidity(url.value.trim()&&!link?'Enter an HTTP or HTTPS link without a username or password.':'');
+  const ticket=ticketPresentation({...f,ticketStatus:state.value,ticketPrice:price.value,ticketUrl:url.value});
+  el('event').textContent=f.eventName||'Team Wolfpack';
+  el('match').textContent=(f.fighterName||'Fighter')+' vs '+(f.opponent||'TBA');
+  el('date').textContent=[f.displayDate||f.fightDate||'Date TBA',f.venue].filter(Boolean).join(' · ');
+  el('amount').textContent=price.validity.valid?(ticket.price||'Price TBC'):'Check price';
+  el('badge').textContent=ticket.label;
+  el('badge').dataset.status=ticket.state;
+  el('booking').textContent=ticket.url?'Booking button visible':'Booking button hidden';
+  el('reason').textContent=url.value.trim()&&!link?'Check the booking link. Use an HTTP or HTTPS address without login details.':ticket.note;
+  el('testLink').hidden=!link;
+  if(link)el('testLink').href=link;else el('testLink').removeAttribute('href');
+}
+function load(id){
+  selected=id;
+  const fields=values(records[id]||{});
+  [price.value,state.value,url.value,info.value]=fields;
+  original=JSON.stringify(fields);
+  feedback('');
+}
+function refresh(){
+  const entries=filterTicketFights(records,search.value,filter.value);
+  picker.replaceChildren(new Option('Choose a fight',''));
+  function add(id,f){
+    const opt=new Option((f.fighterName||'Fighter')+' vs '+(f.opponent||'TBA')+' · '+(f.displayDate||f.fightDate||'Date TBA')+(f.eventName?' · '+f.eventName:''),id);
+    picker.add(opt);return opt;
   }
-
-  const amount = Number(value);
-
-  if(!Number.isFinite(amount)){
-    return "NOT SET";
-  }
-
-  return "£" + amount.toFixed(2);
+  for(const [id,f] of entries)add(id,f);
+  if(selected&&!entries.some(([id])=>id===selected))add(selected,records[selected]).dataset.pinned='true';
+  picker.value=selected;
+  el('fightCount').textContent=ready?(entries.length+' of '+Object.keys(records).length+' fights match'):'Loading fights…';
+  render();
 }
-
-function formatStatus(value){
-  const labels = {
-    "coming-soon":"COMING SOON",
-    "available":"AVAILABLE",
-    "limited":"LIMITED AVAILABILITY",
-    "sold-out":"SOLD OUT"
-  };
-
-  return labels[value] || "NOT SET";
-}
-
-function showSummary(data){
-
-  if(!data){
-    ticketSummary.textContent =
-      "Select a fight to view its ticket information.";
-    return;
+search.oninput=filter.onchange=refresh;
+el('clearFilters').onclick=()=>{search.value=filter.value='';refresh();search.focus()};
+picker.onchange=()=>{
+  if(dirty()&&!confirm('Discard unsaved ticket changes and switch fights?')){picker.value=selected;return}
+  load(picker.value);refresh();
+};
+el('resetButton').onclick=()=>{load(selected);refresh()};
+form.oninput=form.onchange=()=>{feedback('');render()};
+window.addEventListener('beforeunload',e=>{if(dirty()||saving){e.preventDefault();e.returnValue=''}});
+form.onsubmit=async e=>{
+  e.preventDefault();
+  if(saving||!valid()||!ready||!records[selected]||!dirty()||conflict())return;
+  render();
+  if(!form.reportValidity()||!Object.hasOwn(statuses,state.value))return;
+  const id=selected,generation=session;
+  const changes={ticketPrice:price.value===''?null:Number(price.value),ticketStatus:state.value,ticketUrl:url.value.trim(),ticketInfo:info.value.trim(),ticketUpdatedAt:Date.now(),ticketUpdatedBy:owner.uid};
+  saving=true;render();feedback('Saving…');
+  try{
+    await update(ref(database,'fights/'+id),changes);
+    if(generation!==session||!valid()||selected!==id||!records[id])return;
+    records[id]={...records[id],...changes};
+    load(id);feedback('Ticket details saved.','success');
+  }catch{
+    if(generation===session)feedback('Could not save. Check your connection and try again.','error');
+  }finally{
+    if(generation===session){saving=false;refresh()}
   }
-
-  const lines = [
-    data.fighterName + " VS " + data.opponent,
-    "EVENT: " + (data.eventName || "NOT SET"),
-    "DATE: " + (data.displayDate || data.fightDate || "NOT SET"),
-    "PRICE: " + formatPrice(data.ticketPrice),
-    "STATUS: " + formatStatus(data.ticketStatus),
-    "BOOKING LINK: " + (data.ticketUrl || "NOT SET"),
-    "INFORMATION: " + (data.ticketInfo || "NOT SET")
-  ];
-
-  ticketSummary.textContent = lines.join("\n");
-  ticketSummary.style.whiteSpace = "pre-line";
-}
-
-function loadSelectedFight(){
-
-  clearMessage();
-
-  const data = fightsCache[fightSelect.value];
-  saveButton.disabled=!isAdmin(currentUser)||!fightsReady||!data||saving;
-
-  if(!data){
-    ticketForm.reset();
-    showSummary(null);
-    return;
-  }
-
-  ticketPrice.value =
-    data.ticketPrice ?? "";
-
-  ticketStatus.value =
-    data.ticketStatus || "coming-soon";
-
-  ticketUrl.value =
-    data.ticketUrl || "";
-
-  ticketInfo.value =
-    data.ticketInfo || "";
-
-  showSummary(data);
-}
-
-fightSelect.addEventListener(
-  "change",
-  loadSelectedFight
-);
-
-resetButton.addEventListener(
-  "click",
-  loadSelectedFight
-);
-
-ticketForm.addEventListener(
-  "submit",
-  async function(event){
-
-    event.preventDefault();
-
-    if(!isAdmin(currentUser)||!fightsReady||saving){
-      showMessage("ADMIN ACCESS REQUIRED","error");
-      return;
-    }
-
-    const fightId = fightSelect.value;
-    const fight = fightsCache[fightId];
-
-    if(!fight){
-      showMessage("SELECT A VALID FIGHT","error");
-      return;
-    }
-
-    const priceText = ticketPrice.value.trim();
-    const price = priceText === "" ? null : Number(priceText);
-
-    if(
-      price !== null &&
-      (!Number.isFinite(price) || price < 0)
-    ){
-      showMessage("ENTER A VALID TICKET PRICE","error");
-      return;
-    }
-
-    const allowedStatuses = [
-      "coming-soon",
-      "available",
-      "limited",
-      "sold-out"
-    ];
-
-    if(!allowedStatuses.includes(ticketStatus.value)){
-      showMessage("SELECT A VALID TICKET STATUS","error");
-      return;
-    }
-
-    const bookingLink = ticketUrl.value.trim();
-
-    if(bookingLink){
-      try{
-        const url = new URL(bookingLink);
-
-        if(!["https:","http:"].includes(url.protocol)||url.username||url.password){
-          throw new Error("Invalid protocol");
-        }
-      }catch(error){
-        showMessage("ENTER A VALID BOOKING LINK","error");
-        return;
-      }
-    }
-
-    const changes={ticketPrice:price,ticketStatus:ticketStatus.value,ticketUrl:bookingLink,ticketInfo:ticketInfo.value.trim(),ticketUpdatedAt:Date.now(),ticketUpdatedBy:currentUser.uid};
-    const generation=sessionGeneration;
-    saving=true;
-    saveButton.disabled = true;
-
-    try{
-
-      await update(
-        ref(database,"fights/" + fightId),
-        changes
-      );
-
-      if(generation!==sessionGeneration)return;
-      if(fightSelect.value!==fightId)return;
-      showSummary({...fight,...changes});
-      showMessage(
-        "TICKET INFORMATION SAVED SUCCESSFULLY",
-        "success"
-      );
-
-    }catch(error){
-
-      if(generation!==sessionGeneration)return;
-      console.error("Ticket save error:",error);
-
-      showMessage(
-        "TICKET INFORMATION COULD NOT BE SAVED",
-        "error"
-      );
-
-    }finally{
-      if(generation===sessionGeneration){saving=false;saveButton.disabled=!fightsReady||!fightSelect.value||!isAdmin(currentUser);}
-    }
-
-  }
-);
-
-function subscribeTicketFights(generation){
- return onValue(ref(database,"fights"),snapshot=>{
-  if(generation!==sessionGeneration||!isAdmin(currentUser))return;
-  fightsCache=snapshot.val()||{};fightsReady=true;refreshTicketChoices();
- },error=>{
-  if(generation!==sessionGeneration)return;
-  fightsCache={};fightsReady=false;refreshTicketChoices();fightCount.textContent="Fight database could not be loaded.";
-  showMessage("FIGHT DATABASE COULD NOT BE LOADED","error");
- });
-}
-
-onAuthStateChanged(
-  auth,
-  function(user){
-
-    sessionGeneration++;
-    if(stopFights){stopFights();stopFights=null}
-    currentUser=user;fightsCache={};fightsReady=false;saving=false;
-    fightSearch.value="";availabilityFilter.value="";fightSelect.value="";
-    refreshTicketChoices();clearMessage();
-
-    if(isAdmin(user)){
-
-      authStatus.className =
-        "auth-status authorised";
-
-      authStatus.textContent =
-        ADMINS[user.uid] + " • TICKET ADMIN";
-
-      managerContent.style.display = "block";
-      stopFights=subscribeTicketFights(sessionGeneration);
-
-    }else{
-
-      authStatus.className =
-        "auth-status denied";
-
-      authStatus.textContent =
-        "ADMIN ACCESS REQUIRED";
-
-      managerContent.style.display = "none";
-
-    }
-
-  }
-);
-
+};
+onAuthStateChanged(auth,user=>{
+  const generation=++session;
+  if(stop){stop();stop=null}
+  owner=user;records={};ready=saving=false;
+  search.value=filter.value='';load('');refresh();
+  el('managerContent').hidden=!valid();
+  el('login').hidden=!!valid();
+  el('authStatus').textContent=valid()?'● Administrator signed in':'Sign in with an administrator account to manage tickets.';
+  if(!valid())return;
+  stop=onValue(ref(database,'fights'),snap=>{
+    if(generation!==session||!valid())return;
+    const keep=dirty()||saving;
+    records=snap.val()||{};ready=true;
+    if(selected&&!Object.hasOwn(records,selected)){load('');feedback('This fight is no longer available.','error')}
+    else if(selected&&!keep)load(selected);
+    refresh();
+  },()=>{
+    if(generation!==session)return;
+    ready=false;refresh();el('fightCount').textContent='Could not load fights. Reconnect and reload the page.';
+  });
+});
 </script>
-
 </body>
 </html>
