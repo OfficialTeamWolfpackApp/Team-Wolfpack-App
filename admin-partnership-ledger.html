@@ -114,6 +114,21 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .places83{display:flex;flex-wrap:wrap;gap:4px 15px;border:1px solid #395263;margin:14px 0;min-width:0;border-radius:10px}
 .fin .brand83 .places83 label{display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer}
 .fin .places83 input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:#ffab63}
+
+.garments84{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.piece84{position:relative;background:radial-gradient(ellipse,#173347,#030e18);border:1px solid #294459;border-radius:12px;aspect-ratio:1}
+.piece84 svg{display:block;width:100%}
+.piece84 strong{position:absolute;bottom:1%;left:0;width:100%;text-align:center;font-size:12px;letter-spacing:2px}
+.fin .spot84{position:absolute;transform:translate(-50%,-50%);height:13%;min-height:34px;padding:2px;border:1px dashed #78cee9;background:#072435;color:white;font-size:19px}
+.spot84 img{width:100%;height:100%;object-fit:contain}
+.fin .spot84.Reserved{border:2px solid #ffab58}
+.fin .spot84.Approved{border:2px solid #5edeb6}
+.fin .spot84.Occupied{border:2px solid #fa8290}
+.fin .spot84[aria-pressed=true]{outline:2px solid white;outline-offset:3px}
+.plan84 .finHead button[aria-pressed=true],.plan84 .actions button:first-child{background:#ffac62;color:#061523}
+.plan84 button{margin:3px}
+.choice84{padding:14px 0 8px}
+@container(max-width:560px){.garments84{grid-template-columns:1fr}}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -1180,11 +1195,116 @@ async function thumbnail83(file){
   throw Error()
  }finally{image.close()}
 }
+let planLog=new Map();
+const kit84=["Team clothing","Fight kit"];
+const slots84=[
+ [["Chest",50,40,41],["Lower front",50,69,42]],
+ [["Upper back",50,35,40],["Lower back",50,69,42]],
+ [["Front waistband",50,25,44],["Front left panel",32,58,23],["Front right panel",68,58,23]],
+ [["Rear waistband",50,25,44],["Rear left panel",32,58,23],["Rear right panel",68,58,23]]
+];
+function apply84(plans,brands,agreements,a,event){
+ const slot=event?.slot,state=event?.state;
+ if(slot<0||!Number.isInteger(slot)||!slots84[Math.floor(slot/10)]?.[slot%10]||!["Reserved","Approved","Release"].includes(state))return false;
+ const list=plans.get(slot)||[],own=list.find(x=>x.id===a.id);
+ if(state==="Release"){
+  if(!own)return false;
+  plans.set(slot,list.filter(x=>x!==own));return true
+ }
+ const b=brands.get(a.id)?.data;
+ if(a.agreementStatus!=="signed"||!b?.logo||!b.places.includes(kit84[Math.floor(slot/20)])||state==="Approved"&&(!own||b.approval!=="Approved"))return false;
+ if(conflicts84(list,a,agreements).length)return false;
+ if(own)own.state=state;else list.push({id:a.id,state});
+ plans.set(slot,list);return true
+}
+function conflicts84(list,a,agreements){
+ return list.filter(x=>{const other=agreements.get(x.id);return other&&x.id!==a.id&&other.start<=a.end&&a.start<=other.end})
+}
+function revise84(plans,a,prev,old,next){
+ for(const [slot,list] of plans){
+  const item=list.find(x=>x.id===a.id);if(!item)continue;
+  if(a.name!==prev.name||a.agreementStatus!=="signed"||a.start!==prev.start||a.end!==prev.end||!next?.logo||!next.places.includes(kit84[Math.floor(slot/20)]))plans.set(slot,list.filter(x=>x!==item));
+  else if(old?.logo!==next.logo||next.approval!=="Approved")item.state="Reserved"
+ }
+}
+function planner84(host,root,sample,brands){
+ let kit=0,slot=0,id="",examples=new Map(),prior,epoch=0;
+ function clear(){examples.clear();prior=null;hide()}
+ function hide(){epoch++;id="";host.replaceChildren();host.hidden=true}
+ function draw(a){
+  if(!permitted()||!loaded||(sample&&!demo.open))return;
+  const saved=brands().get(a.id),b=saved?.data;
+  if(id!==a.id){id=a.id;kit=b?.places.includes("Fight kit")&&!b.places.includes("Team clothing")?1:0;slot=kit*20}
+  if(sample&&prior&&prior.id===a.id)revise84(examples,a,a,prior.b,b);
+  if(sample)prior={id:a.id,b};
+  const run=++epoch,rev=version,plans=sample?examples:planLog,agreements=new Map((sample?[a]:ledger.agreements).map(x=>[x.id,x]));
+  host.replaceChildren();host.hidden=false;host.inert=false;
+  const top=node(host,"div","");top.className="finHead";
+  node(top,"h3",sample?"Demo · Placement planner":"Placement planner");
+  const toggle=node(top,"div","");
+  function button(parent,label,click){
+   const btn=node(parent,"button",label);btn.type="button";btn.onclick=click;return btn
+  }
+  ["Team shirt","Fight shorts"].forEach((label,i)=>button(toggle,label,()=>{kit=i;slot=i*20;draw(a)}).setAttribute("aria-pressed",String(i===kit)));
+  node(host,"p",a.name+" · "+a.start+" – "+a.end+" · "+(sample?"Practice only":"Shared admin plan"));
+  const legend=node(host,"div","");legend.style.cssText="display:flex;gap:8px 16px;flex-wrap:wrap;margin:10px 0;font-size:14px";
+  for(const [state,color] of [["＋ Available","#a8e8ff"],["Reserved","#ffab58"],["Approved","#5edeb6"],["Occupied","#fa8290"]])node(legend,"strong",state).style.color=color;
+  const grid=node(host,"div","");grid.className="garments84";
+  const status=node(host,"div","");status.className="choice84";status.setAttribute("aria-live","polite");
+  const actions=node(host,"div","");actions.className="actions";
+  for(let side=0;side<2;side++){
+   const figure=node(grid,"div","");figure.className="piece84";
+   const uid=root+"fabric"+side;
+   const outline=kit?"M48 52H252L277 239L161 253L150 190L139 253L23 239Z":"M107 22Q150 47 193 22L238 42L290 109L245 141L219 109L225 277H75L81 109L55 141L10 109L62 42Z";
+   const edge=kit?"M48 52H252V94H48Z M26 229L136 242 M164 242L274 229":"M107 22 Q150 "+(side?58:100)+" 193 22 M76 265H224 M17 100L61 132 M239 132L283 100";
+   figure.innerHTML='<svg aria-hidden="true" viewBox="0 0 300 300"><defs><linearGradient id="'+uid+'"><stop stop-color="#103b59"/><stop offset=".36" stop-color="#131e31"/><stop offset=".67" stop-color="#101725"/><stop offset="1" stop-color="#573128"/></linearGradient></defs><path d="'+outline+'" fill="url(#'+uid+')" stroke="#8095ac" stroke-width="1.5"/><path d="'+edge+'" stroke="#9ab1c8" stroke-width="2" fill="none"/><path d="'+(kit?'M48 95L30 224':'M82 112L81 258')+'" stroke="#44ceff" stroke-width="6"/><path d="'+(kit?'M252 95L270 224':'M218 112L219 258')+'" stroke="#ff934b" stroke-width="6"/></svg>';
+   node(figure,"strong",side?"BACK":"FRONT");
+   const index=kit*2+side;
+   slots84[index].forEach(([label,x,y,w],i)=>{
+    const key=index*10+i,list=plans.get(key)||[],own=list.find(o=>o.id===a.id),other=conflicts84(list,a,agreements)[0],entry=own||other;
+    const text=other?"Occupied":own?own.state:"Available";
+    const btn=button(figure,"",()=>{slot=key;draw(a);host.querySelector(".piece84 [aria-pressed=true]").focus({preventScroll:true})});
+    btn.className="spot84 "+text;btn.dataset.slot=key;
+    btn.setAttribute("aria-label",label+" · "+text);btn.title=label+" · "+text;btn.setAttribute("aria-pressed",String(slot===key));
+    Object.assign(btn.style,{left:x+"%",top:y+"%",width:w+"%"});
+    const logo=brands().get(entry?.id)?.data.logo;
+    if(logo){const img=node(btn,"img","");img.src=logo;img.alt=text}else btn.textContent="+";
+    if(slot!==key)return;
+    node(status,"strong",label+" · "+text+(other?" by "+agreements.get(other.id).name+" ("+other.id+")":""));
+    const eligible=a.agreementStatus==="signed"&&b?.logo&&b.places.includes(kit84[kit]);
+    async function change(state){
+     if(run!==epoch||!permitted()||!loaded||(sample&&!demo.open))return;
+     const event={slot:key,state};
+     if(sample){if(apply84(plans,brands(),agreements,a,event))draw(a);return}
+     if(!online||dirty||rev!==version){status.textContent="Reconnect and review the latest plan.";return}
+     host.inert=true;
+     const ok=await commit("agreement",{...a,placement84:event});
+     if(run===epoch){host.inert=false;if(!ok)status.textContent="Save unconfirmed. Review the ledger before retrying."}
+    }
+    if(other)return;
+    if(!eligible){node(status,"p","Use a signed agreement and save a logo with "+kit84[kit]+" ticked above.");return}
+    if(!own)button(actions,"Reserve position",()=>change("Reserved"));
+    else{
+     if(own.state==="Approved")button(actions,"Return to review",()=>change("Reserved"));
+     else if(b.approval==="Approved")button(actions,"Approve placement",()=>change("Approved"));
+     else node(status,"p","Approve the logo in Sponsor branding before approving this position.");
+     button(actions,"Release position",()=>{if(confirm("Release "+label+" for "+a.name+"?"))change("Release")})
+    }
+   })
+  }
+  node(host,"p","Select a position to see its status. Plans cover overlapping agreement dates. Changing dates, sponsor name or signed status releases positions. Removing a logo or unticking a placement also releases its positions. Mock-ups are for planning only.");
+ }
+ hide();return {draw,clear,hide}
+}
+
 function brandPanel(host,root,sample){
  let draft=false,active="",rev=0,serial=0,source,examples=new Map();
  const log=()=>sample?examples:brandLog;
- function clear(){serial++;draft=false;active="";host.inert=false;host.onsubmit=null;host.replaceChildren();host.hidden=true;examples.clear()}
+ const panel=document.createElement("div");panel.className="profileBlock plan84";panel.id=root+"Plan";host.after(panel);
+ const planner=planner84(panel,root,sample,log);
+ function clear(){planner.clear();serial++;draft=false;active="";host.inert=false;host.onsubmit=null;host.replaceChildren();host.hidden=true;examples.clear()}
  function show(a,force=false){
+  planner.draw(a);
   const saved=log().get(a.id),b=saved?.data||{};
   if(!force&&active===a.id&&draft)return;
   const run=++serial;active=a.id;source=a;rev=saved?.seq||0;draft=false;
@@ -1249,7 +1369,7 @@ function brandPanel(host,root,sample){
    else status.textContent="Save unconfirmed. Check your connection and retry."
   }
  }
- clear();return {show,clear,dirty:()=>draft,hide(){serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
+ clear();return {show,clear,dirty:()=>draft,hide(){planner.hide();serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
 }
 
 function profilePanel(root,sample=false){
@@ -1735,7 +1855,7 @@ function controls(){
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
- const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),termsLog=new Map(),log=[];
+ const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),plans=new Map(),termsLog=new Map(),log=[];
  for(let i=1;i<=count;i++){
   const e=entries["r"+i];
   if(!e||e.seq!==i||!admins.has(e.by))throw Error("Invalid revision");
@@ -1762,10 +1882,13 @@ function applyHistory(snapshot){
    }
    if(!isTx&&target.has(record.id)){
     const prev=target.get(record.id);
+    const formerBrand=brands.get(record.id)?.data;
     if(prev.name!==record.name)brands.delete(record.id);
     if(validate83(data.branding83)&&same(prev,record)){
      brands.set(record.id,{data:data.branding83,seq:i});label="Sponsor branding · "+record.id
     }
+    revise84(plans,record,prev,formerBrand,brands.get(record.id)?.data);
+    if(data.placement84&&same(prev,record)&&apply84(plans,brands,target,record,data.placement84))label="Placement · "+record.id+" · "+data.placement84.state;
     if(prev.name!==record.name)profileData.delete(record.id);
     if(valid82(data.profile82)&&same(prev,record)){
      profileData.set(record.id,{data:data.profile82,seq:i});label="Sponsor profile · "+record.id
@@ -1792,13 +1915,13 @@ function applyHistory(snapshot){
   }
   if(fresh)selected=fresh
  }
- brandLog=brands;profileLog=profileData; savedTerms=termsLog;
+ planLog=plans;brandLog=brands;profileLog=profileData; savedTerms=termsLog;
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- profiles82.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
+ profiles82.clear();planLog.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
  closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
