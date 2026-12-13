@@ -23,1163 +23,142 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#30485e;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+[hidden],#accessDenied,#manager,.status.error{display:none}
+[hidden]{display:none!important}
+#manager.show,#accessDenied.show{display:block}
+a{color:white;text-decoration:none}
+h1,h2,p{margin:0}
+header,header a,.hero,.row,.actions,.btn,.review,.history-card-top,.history-footer,.app{display:flex;align-items:center;gap:10px}
+header,.row,.history-card-top,.history-footer{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1100px)/2))}
+header a{min-height:44px;font-weight:650;font-size:14px}
+a:hover{text-decoration:underline}
+main{width:min(1100px,94%);margin:22px auto}
+.hero,.panel,.history-card{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.hero{background:radial-gradient(circle at 95% 120%,#8036126b,transparent 35%),linear-gradient(112deg,#113a55,#0a1625 55%);gap:22px;position:relative;overflow:hidden}
+.hero img{border-radius:18px;width:92px;height:92px}
+.hero svg{width:96px;height:96px;margin-left:auto;color:var(--fire);flex:none}
+.kicker,footer,.history-type,.app{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.15px;text-transform:uppercase}
+h1{font-size:clamp(25px,3.1vw,35px);line-height:1.15;letter-spacing:-.8px;margin:5px 0 8px}
+h2{font-size:21px;letter-spacing:-.4px}
+p,.status,.history-date,.history-footer,#historyCount,#historyStatus{font-size:14px;color:#f4f8ff}
+.status.admin{color:#99f2d2}
+.panel,.columns,.history-list{margin-top:18px}
+.columns,.history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.columns .panel{margin:0}
+label{font-size:15px;font-weight:650}
+button,input,select,textarea,.btn{font:inherit;font-size:16px;color:white;min-width:0;background:#07111e;border:1px solid #425d76;border-radius:9px;padding:11px 12px;min-height:46px}
+select,textarea,input{display:block;width:100%}
+textarea{resize:vertical;min-height:136px}
+input::placeholder,textarea::placeholder{color:#b8c9d9}
+select,button,.review{cursor:pointer}
+button,.btn{justify-content:center;font-size:14px;font-weight:700;background:#153149}
+.btn,#sendButton{background:var(--fire);border-color:transparent;color:#211107}
+#sendButton{width:100%;min-height:50px}
+.btn{display:inline-flex;margin-top:16px}
+button:enabled:hover,.btn:hover{filter:brightness(1.12);border-color:var(--ice)}
+button:disabled{background:#1b2c3d!important;color:#d4dfec!important;border-color:#394d61!important;cursor:default}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.field{margin:16px 0 6px}
+.counter{font-size:13px;color:#e0efff;font-variant-numeric:tabular-nums}
+.counter.full{color:var(--fire)}
+.preview{padding:18px;background:linear-gradient(135deg,#213e58,#172639);border:1px solid #41607e;border-radius:16px;margin:16px 0 10px}
+.app img{border-radius:7px}
+.app{letter-spacing:.6px}
+#previewTitle,.history-title{font-size:18px;font-weight:700;margin:12px 0 4px}
+#previewMessage,.history-message{white-space:pre-wrap;font-size:15px}
+.audience{margin-top:18px;border-top:1px solid var(--edge);padding-top:16px}
+.audience strong{display:block;margin-bottom:4px;color:var(--fire)}
+.review{gap:12px;min-height:48px;margin:9px 0}
+input[type=checkbox]{accent-color:var(--ice);width:20px;height:20px;min-height:0;margin:0;flex:none}
+#notificationReviewStatus{margin-top:10px}
+#history{scroll-margin-top:16px}
+.actions{margin:14px 0}
+.actions input{flex:1}
+.actions select{width:220px}
+.history-card{padding:18px;background:#0a1522;display:flex;flex-direction:column}
+.history-body{display:flex;flex:1;flex-direction:column}
+.history-message{margin-bottom:18px}
+.history-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
+.history-stat{background:#122639;padding:9px;border-radius:9px}
+.history-stat-label{font-size:13px}
+.history-stat-value{font-weight:750;font-size:19px}
+.success{color:#92edcf}.failure{color:#ffc19a}
+.history-footer{margin-top:14px;font-size:13px}
+.history-delete{background:#331e28;border-color:#814154;color:#ffbdc6}
+footer{text-align:center;margin:26px;color:#e6edf6}
+@media(max-width:800px){
+main{max-width:640px;margin-top:14px}
+.columns,.history-list{grid-template-columns:1fr}
+.hero svg{display:none}
+.hero img{width:68px;height:68px}
+.actions{flex-wrap:wrap}
+.actions input{flex-basis:100%}
+.actions select{flex:1}
+}
+@media(max-width:500px){
+.hero{align-items:flex-start;gap:12px}
+.hero img{width:46px;height:46px;border-radius:9px}
+h1{font-size:23px}
+header a{font-size:13px;gap:5px}
+h2{font-size:19px}
+.history-card{padding:12px}
+.history-stat{padding:7px 4px;text-align:center}
+.history-stat-label{font-size:12px}
+.actions select{flex-basis:100%}
+.actions button{width:100%}
 }
-
-html{
-  scroll-behavior:smooth;
-}
-
-body{
-  min-height:100vh;
-  min-height:100dvh;
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  color:#fff;
-
-  background:
-    radial-gradient(
-      circle at 0% 15%,
-      rgba(0,190,255,.22),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 100% 35%,
-      rgba(255,85,0,.22),
-      transparent 30%
-    ),
-    linear-gradient(
-      115deg,
-      #02090d 0%,
-      #050505 50%,
-      #150802 100%
-    );
-}
-
-
-/* =========================
-   HEADER
-========================= */
-
-.header{
-  text-align:center;
-  padding:25px 18px 18px;
-}
-
-.logo{
-  width:95px;
-  height:95px;
-  object-fit:contain;
-}
-
-.brand{
-  margin-top:5px;
-
-  color:#67dcff;
-
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:4px;
-}
-
-.title{
-  margin-top:18px;
-
-  font-size:29px;
-  font-weight:900;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.subtitle{
-  margin-top:8px;
-
-  color:#999;
-
-  font-size:11px;
-  line-height:1.5;
-}
-
-.line{
-  width:100%;
-  max-width:520px;
-  height:2px;
-
-  margin:20px auto 0;
-
-  background:
-    linear-gradient(
-      90deg,
-      #4bd8ff,
-      transparent,
-      #ff6200
-    );
-}
-
-
-/* =========================
-   CONTENT
-========================= */
-
-.content{
-  width:100%;
-  max-width:700px;
-
-  margin:auto;
-
-  padding:
-    8px
-    16px
-    70px;
-}
-
-
-/* =========================
-   STATUS
-========================= */
-
-.status{
-  margin-bottom:15px;
-
-  padding:10px;
-
-  text-align:center;
-
-  color:#aaa;
-
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.status.admin{
-  color:#ff751c;
-}
-
-.status.error{
-  color:#ff7957;
-}
-
-
-/* =========================
-   ACCESS DENIED
-========================= */
-
-.access-denied{
-  display:none;
-
-  padding:25px 18px;
-
-  border-radius:14px;
-
-  text-align:center;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    rgba(50,10,0,.35);
-}
-
-.access-denied.show{
-  display:block;
-}
-
-.access-title{
-  color:#ff751c;
-
-  font-size:18px;
-  font-weight:900;
-}
-
-.access-text{
-  margin-top:10px;
-
-  color:#aaa;
-
-  font-size:11px;
-  line-height:1.6;
-}
-
-
-/* =========================
-   MANAGER
-========================= */
-
-.manager{
-  display:none;
-}
-
-.manager.show{
-  display:block;
-}
-
-
-/* =========================
-   ADMIN BAR
-========================= */
-
-.admin-bar{
-  display:flex;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:10px;
-
-  margin-bottom:18px;
-
-  padding:
-    14px
-    16px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,150,210,.12),
-      rgba(255,90,0,.16)
-    );
-}
-
-.admin-name{
-  font-size:11px;
-  font-weight:900;
-}
-
-.admin-badge{
-  display:inline-block;
-
-  margin-left:6px;
-
-  padding:
-    4px
-    7px;
-
-  border-radius:20px;
-
-  background:#ff751c;
-
-  color:#050505;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.admin-label{
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-
-/* =========================
-   PANEL
-========================= */
-
-.panel{
-  padding:
-    20px
-    17px;
-
-  border-radius:15px;
-
-  border:
-    1px solid rgba(255,255,255,.11);
-
-  background:
-    linear-gradient(
-      115deg,
-      rgba(0,150,210,.10),
-      rgba(8,8,8,.95) 50%,
-      rgba(255,90,0,.12)
-    );
-}
-
-.panel-title{
-  font-size:15px;
-  font-weight:900;
-}
-
-.panel-text{
-  margin-top:7px;
-  margin-bottom:20px;
-
-  color:#888;
-
-  font-size:10px;
-  line-height:1.5;
-}
-
-
-/* =========================
-   FORM
-========================= */
-
-.field{
-  margin-top:15px;
-}
-
-.field:first-of-type{
-  margin-top:0;
-}
-
-label{
-  display:block;
-
-  margin-bottom:7px;
-
-  color:#aaa;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:.7px;
-}
-
-input,
-textarea,
-select{
-  width:100%;
-
-  border:
-    1px solid rgba(103,220,255,.22);
-
-  border-radius:10px;
-
-  outline:none;
-
-  padding:
-    13px
-    12px;
-
-  color:#fff;
-
-  background:
-    rgba(0,0,0,.55);
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  font-size:12px;
-}
-
-input:focus,
-textarea:focus,
-select:focus{
-  border-color:#67dcff;
-}
-
-textarea{
-  min-height:125px;
-  resize:vertical;
-}
-
-select option{
-  color:#fff;
-  background:#111;
-}
-
-.counter{
-  margin-top:5px;
-
-  text-align:right;
-
-  color:#666;
-
-  font-size:8px;
-}
-
-
-/* =========================
-   PREVIEW
-========================= */
-
-.preview{
-  margin-top:22px;
-
-  padding:
-    16px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,117,28,.25);
-
-  background:
-    rgba(0,0,0,.42);
-}
-
-.preview-label{
-  margin-bottom:10px;
-
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:.7px;
-}
-
-.preview-card{
-  padding:
-    14px;
-
-  border-radius:10px;
-
-  border:
-    1px solid rgba(255,255,255,.08);
-
-  background:#111;
-}
-
-.preview-brand{
-  color:#ff751c;
-
-  font-size:8px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.preview-title{
-  margin-top:7px;
-
-  font-size:13px;
-  font-weight:900;
-}
-
-.preview-message{
-  margin-top:6px;
-
-  color:#aaa;
-
-  font-size:10px;
-  line-height:1.5;
-
-  overflow-wrap:anywhere;
-}
-
-
-/* =========================
-   BUTTON
-========================= */
-
-.send-button{
-  width:100%;
-
-  min-height:52px;
-
-  margin-top:20px;
-
-  border:0;
-
-  border-radius:11px;
-
-  cursor:pointer;
-
-  color:#050505;
-
-  background:
-    linear-gradient(
-      90deg,
-      #67dcff,
-      #ff751c
-    );
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.5px;
-}
-
-.send-button:disabled{
-  cursor:not-allowed;
-  opacity:.45;
-}
-
-.info{
-  margin-top:12px;
-
-  text-align:center;
-
-  color:#777;
-
-  font-size:9px;
-  line-height:1.5;
-}
-
-
-/* =========================
-   HISTORY
-========================= */
-
-.history-panel{
-  margin-top:20px;
-}
-
-.history-header{
-  display:flex;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:12px;
-
-  margin-bottom:16px;
-}
-
-.history-count{
-  padding:
-    5px
-    8px;
-
-  border-radius:20px;
-
-  color:#050505;
-
-  background:#67dcff;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.history-status{
-  padding:
-    18px
-    10px;
-
-  text-align:center;
-
-  color:#777;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.history-list{
-  display:grid;
-  gap:10px;
-}
-
-.history-card{
-  overflow:hidden;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,255,255,.09);
-
-  background:
-    rgba(0,0,0,.48);
-}
-
-.history-card-top{
-  display:flex;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:10px;
-
-  padding:
-    12px
-    13px;
-
-  border-bottom:
-    1px solid rgba(255,255,255,.06);
-}
-
-.history-type{
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:.6px;
-}
-
-.history-date{
-  color:#777;
-
-  text-align:right;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.history-body{
-  padding:
-    13px;
-}
-
-.history-title{
-  color:#fff;
-
-  font-size:12px;
-  font-weight:900;
-
-  overflow-wrap:anywhere;
-}
-
-.history-message{
-  margin-top:6px;
-
-  color:#aaa;
-
-  font-size:10px;
-  line-height:1.5;
-
-  overflow-wrap:anywhere;
-}
-
-.history-meta{
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:7px;
-
-  margin-top:13px;
-}
-
-.history-stat{
-  padding:
-    9px
-    6px;
-
-  text-align:center;
-
-  border-radius:8px;
-
-  border:
-    1px solid rgba(255,255,255,.07);
-
-  background:
-    rgba(255,255,255,.025);
-}
-
-.history-stat-label{
-  color:#666;
-
-  font-size:7px;
-  font-weight:900;
-}
-
-.history-stat-value{
-  margin-top:4px;
-
-  color:#fff;
-
-  font-size:11px;
-  font-weight:900;
-}
-
-.history-stat-value.success{
-  color:#67dcff;
-}
-
-.history-stat-value.failure{
-  color:#ff7957;
-}
-
-.history-footer{
-  display:flex;
-
-  align-items:center;
-  justify-content:space-between;
-
-  gap:10px;
-
-  margin-top:12px;
-
-  padding-top:10px;
-
-  border-top:
-    1px solid rgba(255,255,255,.06);
-
-  color:#777;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.history-admin{
-  color:#ff751c;
-}
-.history-delete{
-  min-width:72px;
-
-  padding:
-    7px
-    10px;
-
-  border:
-    1px solid rgba(255,90,0,.45);
-
-  border-radius:8px;
-
-  cursor:pointer;
-
-  color:#ff7957;
-
-  background:
-    rgba(255,60,0,.08);
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  font-size:8px;
-  font-weight:900;
-  letter-spacing:.4px;
-}
-
-.history-delete:hover{
-  border-color:#ff751c;
-
-  background:
-    rgba(255,90,0,.16);
-}
-
-.history-delete:disabled{
-  cursor:not-allowed;
-  opacity:.45;
-}
-
-/* =========================
-   NAVIGATION
-========================= */
-
-.nav-grid{
-  display:grid;
-
-  grid-template-columns:
-    repeat(2,1fr);
-
-  gap:8px;
-
-  margin-top:20px;
-}
-
-.nav-button{
-  display:flex;
-
-  align-items:center;
-  justify-content:center;
-
-  min-height:48px;
-
-  padding:
-    12px
-    8px;
-
-  text-align:center;
-
-  text-decoration:none;
-
-  color:#fff;
-
-  border:
-    1px solid #59d9ff;
-
-  border-radius:11px;
-
-  font-size:9px;
-  font-weight:900;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,160,220,.10),
-      rgba(255,90,0,.10)
-    );
-}
-
-
-/* =========================
-   MOBILE
-========================= */
-
-@media(max-width:480px){
-
-  .history-meta{
-    grid-template-columns:
-      repeat(3,1fr);
-  }
-
-  .history-card-top{
-    align-items:flex-start;
-  }
-
-}
-
-.notification-send-review{margin:16px 0;padding:14px;border:1px solid #ff934866;border-radius:12px;background:#21170e;color:#f7e0cb;overflow-wrap:anywhere}.notification-send-review p{font-size:12px;line-height:1.6;margin:6px 0}.notification-send-review label{display:flex;gap:9px;align-items:center;min-height:44px;font-size:13px}.notification-send-review input{width:20px;height:20px;accent-color:#67dcff;flex:none}.notification-send-review button{min-height:44px;border:1px solid #67dcff66;border-radius:8px;background:#102938;color:#fff;padding:8px 14px;font-weight:bold}.notification-send-review :focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}.preview-title,.preview-message{overflow-wrap:anywhere}
-
-/* POST-LAUNCH UI READABILITY START */
-.send-button,.nav-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
 </style>
-
 </head>
-
-
 <body>
-
-
-<header class="header">
-
-<a href="home.html">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-</a>
-
-<div class="brand">
-TEAM WOLFPACK
-</div>
-
-<h1 class="title">
-
-<span class="ice">
-NOTIFICATION
-</span>
-
-<span class="fire">
-MANAGER
-</span>
-
-</h1>
-
-<p class="subtitle">
-Send official Team Wolfpack push notifications to registered devices.
-</p>
-
-<div class="line"></div>
-
-</header>
-
-
-<main class="content">
-
-
-<div
-  id="status"
-  class="status"
->
-CHECKING ADMIN ACCESS...
-</div>
-
-
-<!-- ACCESS DENIED -->
-
-<div
-  id="accessDenied"
-  class="access-denied"
->
-
-<div class="access-title">
-ADMIN ACCESS REQUIRED
-</div>
-
-<div class="access-text">
-Sign in using an authorised Team Wolfpack administrator account before accessing the Notification Manager.
-</div>
-
-<div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="admin-login.html"
->
-ADMIN LOGIN
-</a>
-
-<a
-  class="nav-button"
-  href="home.html"
->
-HOME
-</a>
-
-</div>
-
-</div>
-<!-- END ACCESS DENIED -->
-
-
-<!-- MANAGER -->
-
-<div
-  id="manager"
-  class="manager"
->
-
-
-<div class="admin-bar">
-
-<div class="admin-name">
-
-<span id="adminName"></span>
-
-<span class="admin-badge">
-ADMIN
-</span>
-
-</div>
-
-<div class="admin-label">
-SECURE NOTIFICATIONS
-</div>
-
-</div>
-
-
-<!-- CREATE NOTIFICATION -->
-
-<div class="panel">
-
-<div class="panel-title">
-
-<span class="ice">
-CREATE
-</span>
-
-<span class="fire">
-NOTIFICATION
-</span>
-
-</div>
-
-<div class="panel-text">
-Create an official Team Wolfpack notification. A confirmation will be required before it is sent.
-</div>
-
-
-<div class="field">
-
-<label for="notificationType">
-NOTIFICATION TYPE
-</label>
-
-<select id="notificationType">
-
-<option value="ANNOUNCEMENT">
-ANNOUNCEMENT
-</option>
-
-<option value="NEWS">
-NEWS
-</option>
-
-<option value="FIGHT UPDATE">
-FIGHT UPDATE
-</option>
-
-<option value="FIGHT RESULT">
-FIGHT RESULT
-</option>
-
-<option value="TEAM UPDATE">
-TEAM UPDATE
-</option>
-
-</select>
-
-</div>
-
-
-<div class="field">
-
-<label for="notificationTitle">
-TITLE
-</label>
-
-<input
-  id="notificationTitle"
-  type="text"
-  maxlength="80"
-  placeholder="Enter notification title"
-  autocomplete="off"
->
-
-<div
-  id="titleCounter"
-  class="counter"
->
-0 / 80
-</div>
-
-</div>
-
-
-<div class="field">
-
-<label for="notificationMessage">
-MESSAGE
-</label>
-
-<textarea
-  id="notificationMessage"
-  maxlength="240"
-  placeholder="Enter notification message"
-></textarea>
-
-<div
-  id="messageCounter"
-  class="counter"
->
-0 / 240
-</div>
-
-</div>
-
-
+<header><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt="">Admin dashboard</a><a href="home.html">View home →</a></header>
+<main>
+<div class="hero">
+<img src="icon-192.png" alt="">
+<div><div class="kicker">Team Wolfpack</div><h1>Notification Manager</h1>
+<div id="status" class="status" role="status">Checking administrator access…</div></div>
+<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+<circle cx="50" cy="50" r="47" opacity=".18"/><circle cx="50" cy="50" r="39" opacity=".32"/>
+<path d="M28 65Q34 58 34 45A16 16 0 0 1 66 45Q66 58 72 65Z M44 71Q50 80 56 71 M50 25V29 M26 32Q21 38 21 46 M74 32Q79 38 79 46"/>
+</svg></div>
+<div class="panel" id="accessDenied"><h2>Administrator sign-in</h2><p>Sign in to prepare notifications and view the team’s send history.</p><a class="btn" href="admin-login.html">Admin sign-in →</a></div>
+<div id="manager">
+<div class="columns">
+<section class="panel">
+<div class="row"><h2>New notification</h2><button id="clearNotificationDraft" type="button">Clear draft</button></div>
+<div class="field"><label for="notificationType">Notification type</label></div>
+<select id="notificationType"><option value="ANNOUNCEMENT">Announcement</option><option value="NEWS">News</option><option value="FIGHT UPDATE">Fight update</option><option value="FIGHT RESULT">Fight result</option><option value="TEAM UPDATE">Team update</option></select>
+<div class="field row"><label for="notificationTitle">Title</label><span class="counter" id="titleCounter"></span></div>
+<input type="text" id="notificationTitle" maxlength="80" autocomplete="off" placeholder="What’s the news?" aria-describedby="titleCounter">
+<div class="field row"><label for="notificationMessage">Message</label><span class="counter" id="messageCounter"></span></div>
+<textarea id="notificationMessage" maxlength="240" placeholder="Write a short update for supporters…" aria-describedby="messageCounter"></textarea>
+</section>
+<section class="panel">
+<div class="row"><h2>Notification preview</h2><span class="kicker" id="draftState">Draft</span></div>
 <div class="preview">
-
-<div class="preview-label">
-NOTIFICATION PREVIEW
+<div class="app"><img src="icon-192.png" width="28" height="28" alt=""><span id="previewBrand"></span></div>
+<div id="previewTitle"></div><div id="previewMessage"></div>
 </div>
-
-<div class="preview-card">
-
-<div
-  id="previewBrand"
-  class="preview-brand"
->
-TEAM WOLFPACK • ANNOUNCEMENT
+<p>Phones may shorten longer notifications.</p>
+<div class="audience"><strong>Audience</strong><p>Registered Team Wolfpack devices. This sends a real alert. Delivery is not guaranteed.</p></div>
+<label class="review"><input id="notificationReviewed" type="checkbox" disabled> I’ve checked the notification and its audience.</label>
+<button id="sendButton" type="button" disabled>Send notification</button>
+<p id="notificationReviewStatus" role="status"></p>
+</section>
 </div>
-
-<div
-  id="previewTitle"
-  class="preview-title"
->
-Notification title
+<section class="panel" id="history">
+<div class="row"><h2>Notification history</h2><span id="historyCount" role="status"></span></div>
+<p>Search the latest 50 records. Accepted means the service accepted the alert for delivery.</p>
+<div class="actions"><input type="search" id="find" aria-label="Search notification history" placeholder="Search title, message or sender"><select id="kind" aria-label="Filter history by type"><option value="">All types</option></select><button id="clearFilters">Clear filters</button></div>
+<div id="historyStatus" role="status">Loading history…</div>
+<div id="historyList" class="history-list"></div>
+</section>
 </div>
-
-<div
-  id="previewMessage"
-  class="preview-message"
->
-Your notification message will appear here.
-</div>
-
-</div>
-
-</div>
-
-
-<div class="notification-send-review"><p><strong>REVIEW BEFORE SENDING</strong></p><p>This sends a real push to registered Team Wolfpack devices. Check the type, title and message first. Delivery is not guaranteed.</p><label><input id="notificationReviewed" type="checkbox"> I have reviewed the notification and intended audience.</label><p id="notificationReviewStatus" role="status"></p><button id="clearNotificationDraft" type="button">CLEAR DRAFT</button></div>
-<button
-  id="sendButton"
-  class="send-button"
-  type="button"
-  disabled
->
-SEND TEAM WOLFPACK NOTIFICATION
-</button>
-
-
-<div class="info">
-Notifications are sent only after administrator authentication and confirmation.
-</div>
-
-</div>
-
-
-<!-- NOTIFICATION HISTORY -->
-
-<div class="panel history-panel">
-
-<div class="history-header">
-
-<div class="panel-title">
-
-<span class="ice">
-NOTIFICATION
-</span>
-
-<span class="fire">
-HISTORY
-</span>
-
-</div>
-
-<div
-  id="historyCount"
-  class="history-count"
->
-0 SENT
-</div>
-
-</div>
-
-<div class="panel-text">
-Secure administrator history of Team Wolfpack push notifications sent through the Notification Manager.
-</div>
-
-<div
-  id="historyStatus"
-  class="history-status"
->
-LOADING NOTIFICATION HISTORY...
-</div>
-
-<div
-  id="historyList"
-  class="history-list"
-></div>
-
-</div>
-
-
-<div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="admin-dashboard.html"
->
-‹ ADMIN DASHBOARD
-</a>
-
-<a
-  class="nav-button"
-  href="home.html"
->
-HOME
-</a>
-
-</div>
-
-
-</div>
-
-
+<footer>One pack • One purpose</footer>
 </main>
-
-
 <script type="module">
 
 import {
@@ -1301,10 +280,7 @@ const manager =
     "manager"
   );
 
-const adminName =
-  document.getElementById(
-    "adminName"
-  );
+
 
 const notificationType =
   document.getElementById(
@@ -1389,6 +365,12 @@ function validNotificationDraft(){
  return allowedNotificationTypes.includes(type)&&!!title&&!!message&&title.length<=80&&message.length<=240;
 }
 function updateForm(){
+ const clear=document.getElementById("clearNotificationDraft");
+ clear.disabled=notificationSending||(!notificationTitle.value&&!notificationMessage.value&&!notificationType.selectedIndex);
+ for(const field of [notificationType,notificationTitle,notificationMessage])field.disabled=notificationSending;
+ document.getElementById("draftState").textContent=notificationSending?"Sending":reviewed.checked?"Reviewed":"Draft";
+ titleCounter.classList.toggle("full",notificationTitle.value.length===80);
+ messageCounter.classList.toggle("full",notificationMessage.value.length===240);
  const type=notificationType.value,title=notificationTitle.value.trim(),message=notificationMessage.value.trim();
  titleCounter.textContent=notificationTitle.value.length+" / 80";
  messageCounter.textContent=notificationMessage.value.length+" / 240";
@@ -1397,12 +379,13 @@ function updateForm(){
  previewMessage.textContent=message||"Your notification message will appear here.";
  reviewed.disabled=!currentAdmin||notificationSending||!validNotificationDraft();
  sendButton.disabled=!currentAdmin||notificationSending||!validNotificationDraft()||!reviewed.checked;
- reviewStatus.textContent=!currentAdmin?"Administrator access required.":notificationSending?"Sending notification…":!validNotificationDraft()?"Complete a valid title and message.":!reviewed.checked?"Review and confirm the preview to enable sending.":"Ready for final send confirmation.";
+ reviewStatus.textContent=!currentAdmin?"Administrator access required.":notificationSending?"Sending notification…":!validNotificationDraft()?"Complete a valid title and message.":!reviewed.checked?"Check the box after reviewing the preview and audience.":"Select Send notification for a final confirmation.";
 }
 function invalidateNotificationReview(){reviewed.checked=false;updateForm()}
 function clearNotificationDraft(){notificationTitle.value="";notificationMessage.value="";notificationType.selectedIndex=0;invalidateNotificationReview()}
 reviewed.addEventListener("change",updateForm);
-document.getElementById("clearNotificationDraft").addEventListener("click",()=>{if(!notificationSending)clearNotificationDraft()});
+window.addEventListener("pageshow",invalidateNotificationReview);
+document.getElementById("clearNotificationDraft").addEventListener("click",()=>{if(!notificationSending&&confirm("Clear the current draft? This cannot be undone.")){clearNotificationDraft();notificationTitle.focus()}});
 // WOLFPACK ADMIN NOTIFICATION REVIEW END
 
 /* =========================
@@ -1506,6 +489,24 @@ function safeNumber(value){
 }
 
 
+const find=document.getElementById("find"),kind=document.getElementById("kind");
+for(const option of notificationType.options)kind.add(new Option(option.text,option.value));
+function filterHistory(){
+ const terms=find.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ let count=0;
+ for(const card of historyList.children){
+   const match=(!kind.value||card.dataset.type===kind.value)&&terms.every(term=>card.dataset.search.includes(term));
+   card.hidden=!match;
+   if(match)count++;
+ }
+ const total=historyList.children.length;
+ if(!total)return;
+ historyCount.textContent=count+" of "+total+" shown";
+ historyStatus.style.display=count?"none":"block";
+ if(!count)historyStatus.textContent="No matching notifications. Try clearing the filters.";
+}
+find.oninput=kind.onchange=filterHistory;
+document.getElementById("clearFilters").onclick=()=>{find.value=kind.value="";filterHistory();find.focus()};
 function renderHistory(snapshot){
 
   historyList.innerHTML =
@@ -1607,6 +608,8 @@ function renderHistory(snapshot){
         );
 
 
+      card.dataset.type=data.notificationType||"";
+      card.dataset.search=[data.title,data.message,data.sentByName,data.notificationType].join(" ").toLowerCase();
       card.className =
         "history-card";
 
@@ -1631,16 +634,14 @@ function renderHistory(snapshot){
               ${title}
             </div>
 
-            <div class="history-message">
-              ${message}
-            </div>
+            <div class="history-message">${message}</div>
 
             <div class="history-meta">
 
               <div class="history-stat">
 
                 <div class="history-stat-label">
-                  DELIVERED
+                  Accepted
                 </div>
 
                 <div class="history-stat-value success">
@@ -1652,7 +653,7 @@ function renderHistory(snapshot){
               <div class="history-stat">
 
                 <div class="history-stat-label">
-                  FAILED
+                  Failed
                 </div>
 
                 <div class="history-stat-value failure">
@@ -1664,7 +665,7 @@ function renderHistory(snapshot){
               <div class="history-stat">
 
                 <div class="history-stat-label">
-                  REMOVED
+                  Removed
                 </div>
 
                 <div class="history-stat-value">
@@ -1687,10 +688,10 @@ function renderHistory(snapshot){
   <button
     class="history-delete"
     type="button"
-    data-history-id="${documentSnapshot.id}"
+    data-history-id="${escapeHtml(documentSnapshot.id)}"
     data-history-title="${title}"
   >
-    DELETE
+    Delete record
   </button>
 
 </div>
@@ -1705,6 +706,7 @@ function renderHistory(snapshot){
     }
   );
 
+  filterHistory();
 }
 
 
@@ -1971,7 +973,7 @@ historyList.addEventListener(
 
 
       deleteButton.textContent =
-        "DELETE";
+        "Delete record";
 
     }
 
@@ -2058,7 +1060,7 @@ sendButton.addEventListener(
 
 
     sendButton.textContent =
-      "SENDING...";
+      "Sending…";
 
 
     updateForm();
@@ -2168,8 +1170,8 @@ sendButton.addEventListener(
 
 
       alert(
-        "NOTIFICATION FAILED.\n\n" +
-        "The Team Wolfpack notification could not be sent.\n\n" +
+        "SEND NOT CONFIRMED.\n\n" +
+        "Sending could not be confirmed. Check the history before retrying.\n\n" +
         "Error: " +
         error.message
       );
@@ -2181,7 +1183,7 @@ sendButton.addEventListener(
 
 
       sendButton.textContent =
-        "SEND TEAM WOLFPACK NOTIFICATION";
+        "Send notification";
 
 
       updateForm();
@@ -2224,8 +1226,7 @@ onAuthStateChanged(
         "status admin";
 
 
-      adminName.textContent =
-        name;
+
 
 
       accessDenied.classList.remove(
@@ -2250,6 +1251,7 @@ onAuthStateChanged(
 
 
     adminSession++;
+    find.value=kind.value="";
     currentAdmin = null;
     clearNotificationDraft();
 
@@ -2345,3 +1347,4 @@ if(
 </body>
 
 </html>
+
