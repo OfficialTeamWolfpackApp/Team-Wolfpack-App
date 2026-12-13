@@ -7,271 +7,108 @@
   <title>Fighter Status Manager | Team Wolfpack</title>
 
   <style>
-    /* =========================================
-       BASE & PAGE LAYOUT
-    ========================================= */
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at left top, #073448, transparent 42%),
-        radial-gradient(circle at right bottom, #481b07, transparent 40%),
-        #050505;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-
-    .wrap {
-      max-width: 780px;
-      margin: auto;
-      padding: 28px 16px 70px;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .back {
-      color: #7be3ff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 12px;
-    }
-
-    h1 {
-      font-size: clamp(22px, 5vw, 32px);
-      margin: 26px 0 5px;
-    }
-
-    .sub {
-      color: #aaa;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    /* =========================================
-       FIGHTER STATUS BANNER
-    ========================================= */
-    .fighter-status-banner {
-      width: 100%;
-      max-width: 700px;
-      margin: 20px auto;
-      overflow: hidden;
-      border-radius: 14px;
-      border: 1px solid rgba(103, 220, 255, .25);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
-    }
-
-    .fighter-status-banner img {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: contain;
-    }
-
-    /* =========================================
-       MANAGER CARD & FORM
-    ========================================= */
-    .card {
-      margin-top: 20px;
-      padding: 24px;
-      border: 1px solid #365263;
-      border-left: 3px solid #42d4ff;
-      border-right: 3px solid #ff711b;
-      border-radius: 16px;
-      background: rgba(8, 8, 8, .9);
-      box-shadow: 0 12px 30px #0007;
-    }
-
-    .badge {
-      color: #7be3ff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    label {
-      display: block;
-      margin: 18px 0 7px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #ccc;
-      letter-spacing: 1px;
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #40515a;
-      border-radius: 8px;
-      background: #101820;
-      color: white;
-      font-size: 14px;
-    }
-
-    textarea {
-      min-height: 80px;
-      resize: vertical;
-    }
-
-    /* =========================================
-       LIVE PREVIEW
-    ========================================= */
-    .preview {
-      margin-top: 22px;
-      padding: 20px;
-      border: 1px solid #2c3b42;
-      border-radius: 12px;
-      text-align: center;
-      background: linear-gradient(105deg, #062a3d, #090909 48%, #351307);
-    }
-
-    .preview strong {
-      display: block;
-      margin: 10px 0;
-      font-size: 23px;
-    }
-
-    .preview .status {
-      color: #83e5ff;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    .preview .motto {
-      color: #ffad72;
-      font-size: 12px;
-    }
-
-    /* =========================================
-       SAVE BUTTON & MESSAGES
-    ========================================= */
-    .btn {
-      display: block;
-      width: 100%;
-      margin-top: 20px;
-      padding: 15px;
-      background: linear-gradient(90deg, #007aa8, #19222a 48%, #b64c12);
-      border: 1px solid #76dfff;
-      border-radius: 9px;
-      color: white;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .btn:disabled {
-      opacity: .45;
-      cursor: not-allowed;
-    }
-
-    .notice {
-      margin-top: 15px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #aaa;
-    }
-
-    .success {
-      color: #70ffad;
-    }
-
-    .error {
-      color: #ff927d;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    /* =========================================
-       MOBILE BANNER
-    ========================================= */
-    @media (max-width: 600px) {
-      .fighter-status-banner {
-        margin: 15px auto;
-        border-radius: 10px;
-      }
-    }
-  
-a.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#2e465d;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif}
+[hidden]{display:none!important}
+a{color:white;text-decoration:none}
+h1,h2,p{margin:0}
+header,header a,.actions,.row,.identity,button,.btn{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1080px)/2))}
+header a{min-height:44px;font-weight:650;font-size:14px}
+a:hover{text-decoration:underline}
+main{width:min(1080px,94%);margin:24px auto;overflow-wrap:anywhere}
+.hero,#manager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.hero,.panel{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+h1 img{display:block;width:100%;height:auto}
+.intro,.panel{padding:clamp(16px,2vw,26px)}
+.kicker,footer,#previewTeam{color:var(--ice);font-size:12px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+.intro h2{margin:6px 0;font-size:24px}
+p{font-size:15px;color:#f4f8ff}
+#authStatus{margin-top:12px;font-size:14px}
+.success{color:#96f4d6}
+.error{color:#ffb991}
+#manager{align-items:stretch;gap:20px;margin-top:20px}
+.panel h2{font-size:21px;letter-spacing:-.3px}
+label{display:block;font-weight:650;font-size:15px}
+.field{margin:17px 0 6px}
+button,select,textarea,.btn{font:inherit;color:white;min-width:0;background:#07111e;border:1px solid #425d76;border-radius:9px;padding:11px 12px;min-height:46px}
+select,textarea{width:100%;display:block}
+textarea{resize:vertical;min-height:112px}
+textarea::placeholder{color:#b7cadc}
+select,button{cursor:pointer}
+.actions{margin-top:18px;flex-wrap:wrap}
+button,.btn{justify-content:center;font-weight:700;font-size:15px;background:#153149}
+#save,.btn{flex:1;background:var(--fire);border-color:transparent;color:#211107}
+.btn{margin-top:12px}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover,.btn:hover{filter:brightness(1.13)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+#result,#counter,.hint,#placement{font-size:14px}
+#counter{white-space:nowrap}
+#result{margin-top:12px}
+.hint{margin-top:7px}
+#sample{margin:18px 0;border:1px solid #375672;border-radius:13px;background:radial-gradient(ellipse at top left,#123958,transparent 68%),radial-gradient(ellipse at bottom right,#49223f,transparent 60%),#050e1c;padding:clamp(16px,2vw,26px)}
+.identity{gap:16px}
+.identity img{width:78px;height:94px;object-fit:cover;object-position:50% 23%;border:1px solid #6786a2;border-radius:10px}
+#previewName{display:block;font-size:clamp(19px,2.1vw,28px);line-height:1.1;margin-top:5px}
+#previewStatus{font-size:19px;font-weight:800;margin:20px 0 8px;color:#fff}
+#previewMessage{white-space:pre-wrap}
+#previewMotto{font-size:13px;font-weight:750;letter-spacing:1.2px;color:#ffb3df;border-top:1px solid #ffffff36;margin-top:20px;padding-top:14px}
+#placement{border-left:3px solid var(--ice);padding-left:12px;margin-top:18px}
+#placement.off{border-color:var(--fire)}
+#announce{display:flex;align-items:center;min-height:46px;color:white;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+footer{text-align:center;margin:24px;color:#e6edf6}
+@media(max-width:820px){
+main{max-width:620px;margin-top:14px}
+.hero,#manager{grid-template-columns:1fr}
+#manager{gap:14px;margin-top:14px}
+.intro h2{font-size:21px}
+select{padding-inline:7px}
+}
+@media(max-width:420px){header a{font-size:13px;gap:5px}.identity img{width:62px;height:80px}.identity{gap:10px}#save{flex-basis:145px}.actions button{padding-inline:9px}}
 </style>
 </head>
-
 <body>
-  <main class="wrap">
-    <!-- HEADER / RETURN TO DASHBOARD -->
-    <div class="top">
-      <a class="back" href="admin-dashboard.html">← ADMIN DASHBOARD</a>
-      <span class="badge">TEAM WOLFPACK</span>
-    </div>
-
-    <h1>🐺 FIGHTER STATUS MANAGER</h1>
-    <p class="sub">
-      Control each fighter's promotional status. Existing fight records are not changed.
-    </p>
-
-    <!-- FIGHTER STATUS MANAGER BANNER -->
-    <div class="fighter-status-banner">
-      <img
-        src="admin-fighter-status-banner.jpeg"
-        alt="Team Wolfpack Fighter Status Manager"
-        loading="eager"
-      >
-    </div>
-
-    <!-- ADMIN AUTHENTICATION STATUS -->
-    <p id="authStatus" class="notice">Checking administrator access…</p>
-
-    <!-- MANAGER: VISIBLE TO AUTHORISED ADMINS ONLY -->
-    <section id="manager" class="card" hidden>
-      <span class="badge">THE HUNT CONTINUES</span>
-
-      <label for="fighter">FIGHTER</label>
-      <select id="fighter">
-        <option value="mrs-wolfie">MRS WOLFIE — TEAM WOLFIE</option>
-        <option value="greig-sloan">GREIG SLOAN — TEAM SLOAN</option>
-      </select>
-
-      <label for="status">FIGHTER STATUS</label>
-      <select id="status">
-        <option value="hunt">THE HUNT CONTINUES</option>
-        <option value="incoming">FIGHT ANNOUNCEMENT INCOMING</option>
-        <option value="confirmed">FIGHT CONFIRMED</option>
-      </select>
-
-      <label for="message">PROMOTIONAL MESSAGE</label>
-      <textarea
-        id="message"
-        maxlength="220"
-        placeholder="The work doesn't stop when the ring is quiet."
-      ></textarea>
-
-      <!-- LIVE FIGHTER STATUS PREVIEW -->
-      <div class="preview" aria-live="polite">
-        <span class="badge" id="previewTeam">TEAM WOLFIE</span>
-        <strong id="previewName">MRS WOLFIE</strong>
-        <div class="status" id="previewStatus">THE HUNT CONTINUES</div>
-        <p id="previewMessage"></p>
-        <div class="motto" id="previewMotto">HUNT WITHOUT FEAR</div>
-      </div>
-
-      <button id="save" class="btn" disabled>SAVE FIGHTER STATUS</button>
-      <p id="result" class="notice" role="status">
-        Select a fighter to load their saved status.
-      </p>
-    </section>
-  </main>
-
-  <script type="module">
+<header><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt=""> Admin dashboard</a><a href="home.html">View home →</a></header>
+<main>
+<div class="hero">
+<h1><img src="admin-fighter-status-banner.jpeg" alt="Team Wolfpack Fighter Status Manager"></h1>
+<div class="intro">
+<div class="kicker">Team Wolfpack</div>
+<h2>Homepage promotion</h2>
+<p>Choose a status and write a message for supporters. Saving here leaves fight records unchanged.</p>
+<p id="authStatus" role="status">Checking administrator access…</p>
+<a class="btn" id="login" href="admin-login.html" hidden>Admin sign-in →</a>
+</div>
+</div>
+<section id="manager" hidden>
+<div class="panel">
+<h2>Edit status</h2>
+<label class="field" for="fighter">Team member</label>
+<select id="fighter"><option value="mrs-wolfie">Mrs Wolfie · Team Wolfie</option><option value="greig-sloan">Greig Sloan · Corner Team</option></select>
+<label class="field" for="status">Promotional status</label>
+<select id="status" disabled><option value="hunt">The Hunt Continues</option><option value="incoming">Fight Announcement Incoming</option><option value="confirmed">Fight Confirmed</option></select>
+<div class="field row"><label for="message">Promotional message</label><span id="counter">0 / 220</span></div>
+<textarea id="message" maxlength="220" disabled aria-describedby="hint counter" placeholder="The work doesn't stop when the ring is quiet."></textarea>
+<p id="hint" class="hint">Leave blank to use the default message.</p>
+<div class="actions"><button id="save" disabled>Save status</button><button id="restore" disabled>Undo changes</button><button id="retry" hidden>Retry</button></div>
+<p id="result" role="status"></p>
+</div>
+<div class="panel">
+<div class="row"><h2>Preview</h2><span class="kicker" id="visibility"></span></div>
+<div id="sample" hidden>
+<div class="identity"><img src="zoey-james.jpg" alt="" id="portrait"><div><span id="previewTeam"></span><strong id="previewName"></strong></div></div>
+<div id="previewStatus"></div><p id="previewMessage"></p><div id="previewMotto"></div>
+</div>
+<p id="placement" aria-live="polite"></p>
+<a id="announce" href="admin-mrs-wolfie-fights.html" hidden>Manage Mrs Wolfie’s fight announcements →</a>
+</div>
+</section>
+<footer>One pack • One purpose</footer>
+</main>
+<script type="module">
     /* =========================================
        FIREBASE IMPORTS
     ========================================= */
@@ -339,117 +176,114 @@ a.back{display:inline-flex;align-items:center;justify-content:center;min-height:
     };
 
     const $ = id => document.getElementById(id);
-    let authorised = false;
-    let loadToken = 0;
-
-    /* =========================================
-       LIVE PREVIEW
-    ========================================= */
-    function preview() {
-      const f = fighters[$('fighter').value];
-      $('previewTeam').textContent = f.team;
-      $('previewName').textContent = f.name;
-      $('previewMotto').textContent = f.motto;
-      $('previewStatus').textContent = labels[$('status').value];
-      $('previewMessage').textContent =
-        $('message').value.trim() || "The work doesn't stop when the ring is quiet.";
+    let owner=null, key='', generation=0, saved=null, busy=false;
+    const current=t=>t===generation&&owner&&owner===auth.currentUser&&ADMINS.has(owner.uid);
+    const changed=()=>saved&&($('status').value!==saved.status||$('message').value!==saved.message);
+    function report(text,kind=''){
+      $('result').textContent=text;
+      $('result').className=kind;
     }
-
-    /* =========================================
-       LOAD SAVED STATUS FROM FIREBASE
-    ========================================= */
-    async function load() {
-      if (!authorised) return;
-
-      const token = ++loadToken;
-      const key = $('fighter').value;
-
-      $('save').disabled = true;
-      $('result').textContent = 'Loading saved fighter status…';
-      $('message').value = '';
-      $('status').value = 'hunt';
+    function preview(){
+      const f=fighters[key], status=$('status').value;
+      const wolfie=key==='mrs-wolfie', show=wolfie&&status!=='confirmed';
+      $('counter').textContent=$('message').value.length+' / 220';
+      $('save').disabled=busy||!saved||(!changed()&&saved.exists);
+      $('restore').disabled=busy||!changed();
+      $('status').disabled=$('message').disabled=busy||!saved;
+      $('sample').hidden=!saved||!show;
+      $('announce').hidden=!saved||!wolfie;
+      $('placement').classList.toggle('off',!show);
+      $('visibility').textContent=!saved?'':show?'Home card':'No home card';
+      $('placement').textContent=!saved?'Preview unavailable until the status loads.':
+        !wolfie?'Greig is now on the corner team. His existing status can be saved for reference but does not appear on the homepage.':
+        !show?'Saving Fight Confirmed hides the promotional card. Publish the fight separately in Mrs Wolfie’s editor.':
+        'This is how the message will read on the homepage. Save to apply your changes.';
+      const placement=$("placement");
+      if(saved&&!show) $("hint").after(placement);
+      else $("sample").after(placement);
+      $('previewTeam').textContent=f.team;
+      $('previewName').textContent=f.name;
+      $('previewMotto').textContent=f.motto;
+      $('previewStatus').textContent=labels[status];
+      $('previewMessage').textContent=$('message').value.trim()||"The work doesn't stop when the ring is quiet.";
+    }
+    function restore(){
+      $('status').value=saved.status;
+      $('message').value=saved.message;
       preview();
-
-      try {
-        const snap = await get(ref(db, 'fighterStatuses/' + key));
-        if (token !== loadToken) return;
-
-        const data = snap.val() || {};
-        $('status').value = labels[data.status] ? data.status : 'hunt';
-        $('message').value = String(data.message || '');
-        $('result').textContent = snap.exists()
-          ? 'Saved status loaded.'
-          : 'No saved status yet. Choose a status and save.';
-        $('save').disabled = false;
-        preview();
-      } catch (e) {
-        if (token !== loadToken) return;
-        $('result').textContent = 'Unable to load status: ' + e.message;
-        $('result').className = 'notice error';
+      report(saved.exists?'Saved status loaded.':'No saved status yet. Save to create one.');
+    }
+    async function load(){
+      if(!current(generation))return;
+      const t=++generation;
+      key=$('fighter').value;
+      saved=null;
+      $('retry').hidden=true;
+      $('message').value='';
+      $('status').value='hunt';
+      report('Loading status…');
+      preview();
+      try{
+        const snap=await get(ref(db,'fighterStatuses/'+key));
+        if(!current(t))return;
+        const data=snap.val()||{};
+        saved={status:Object.hasOwn(labels,data.status)?data.status:'hunt',message:String(data.message||''),exists:snap.exists()};
+        restore();
+      }catch{
+        if(!current(t))return;
+        report('Unable to load the status. Check your connection and retry.','error');
+        $('retry').hidden=false;
       }
     }
-
-    /* =========================================
-       FORM EVENT LISTENERS
-    ========================================= */
-    $('fighter').addEventListener('change', load);
-    $('status').addEventListener('change', preview);
-    $('message').addEventListener('input', preview);
-
-    /* =========================================
-       SAVE STATUS TO FIREBASE
-    ========================================= */
-    $('save').addEventListener('click', async () => {
-      if (
-        !authorised ||
-        !auth.currentUser ||
-        !ADMINS.has(auth.currentUser.uid)
-      ) return;
-
-      const key = $('fighter').value;
-      const f = fighters[key];
-
-      $('save').disabled = true;
-      $('result').className = 'notice';
-      $('result').textContent = 'Saving…';
-
-      try {
-        await set(ref(db, 'fighterStatuses/' + key), {
-          fighterId: key,
-          name: f.name,
-          team: f.team,
-          profile: f.profile,
-          image: f.image,
-          motto: f.motto,
-          status: $('status').value,
-          message: $('message').value.trim(),
-          updatedAt: Date.now(),
-          updatedBy: auth.currentUser.uid
-        });
-
-        $('result').textContent = '✓ Fighter status saved to Firebase.';
-        $('result').className = 'notice success';
-      } catch (e) {
-        $('result').textContent =
-          'Save failed: ' + e.message + '. Check Firebase database write rules.';
-        $('result').className = 'notice error';
-      } finally {
-        $('save').disabled = false;
-      }
+    $('retry').onclick=load;
+    $('restore').onclick=restore;
+    $('fighter').onchange=()=>{
+      if(busy||(changed()&&!confirm('Discard unsaved changes and switch team members?'))){$('fighter').value=key;return}
+      load();
+    };
+    function update(){
+      preview();
+      report(changed()?'Unsaved changes.':saved.exists?'No unsaved changes.':'No saved status yet.');
+    }
+    $('status').onchange=update;
+    $('message').oninput=update;
+    window.addEventListener('beforeunload',e=>{
+      if(changed()||busy){e.preventDefault();e.returnValue=''}
     });
-
-    /* =========================================
-       ADMIN AUTHENTICATION
-    ========================================= */
-    onAuthStateChanged(auth, user => {
-      authorised = !!user && ADMINS.has(user.uid);
-      $('manager').hidden = !authorised;
-      $('authStatus').textContent = authorised
-        ? '✓ AUTHORISED ADMIN — ' + (user.email || 'SIGNED IN')
-        : 'ADMIN ACCESS REQUIRED — Sign in through your existing admin dashboard.';
-      $('authStatus').className = 'notice ' + (authorised ? 'success' : 'error');
-
-      if (authorised) load();
+    $('save').onclick=async()=>{
+      if(!current(generation)||busy||!saved||$('save').disabled)return;
+      const t=generation,f=fighters[key],status=$('status').value,message=$('message').value.trim();
+      busy=true;
+      $('fighter').disabled=true;
+      preview();
+      report('Saving…');
+      try{
+        await set(ref(db,'fighterStatuses/'+key),{
+          fighterId:key,name:f.name,team:f.team,profile:f.profile,image:f.image,motto:f.motto,
+          status,message,updatedAt:Date.now(),updatedBy:owner.uid
+        });
+        if(!current(t))return;
+        saved={status,message,exists:true};
+        $('message').value=message;
+        report('Status saved for '+f.name+'.','success');
+      }catch{
+        if(current(t))report('Save failed. Your edits are still here. Check your connection and try again.','error');
+      }finally{
+        if(current(t)){busy=false;$('fighter').disabled=false;preview()}
+      }
+    };
+    onAuthStateChanged(auth,user=>{
+      ++generation;
+      owner=user&&ADMINS.has(user.uid)?user:null;
+      saved=null;busy=false;
+      $('fighter').disabled=false;
+      $('message').value='';
+      $('previewMessage').textContent='';
+      $('manager').hidden=!owner;
+      $('login').hidden=!!owner;
+      $('authStatus').textContent=owner?'● Administrator signed in':'Sign in with an administrator account to manage statuses.';
+      $('authStatus').className=owner?'success':'';
+      if(owner)load();
     });
   </script>
 </body>
