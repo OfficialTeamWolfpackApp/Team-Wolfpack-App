@@ -189,6 +189,14 @@ header a{color:white;display:inline-flex;align-items:center;min-height:44px;font
 header .ledgerHero{flex:0 0 100%;width:100%;min-width:0;margin:0 0 5px;border-radius:clamp(10px,1.5vw,20px);border:1px solid #48758e;overflow:hidden;box-shadow:0 12px 32px #0006}
 .ledgerHero img{display:block;height:auto;width:100%;object-fit:contain}
 @media(max-width:550px){header .muted{font-size:10px}#authStatus{font-size:12px}header nav{order:3;width:100%;justify-content:space-between}#demoLaunch button{font-size:13px;padding:7px}main>.notice{margin-top:3px!important}}
+
+.fin .performance90 form{display:grid;margin-bottom:14px}
+.performance90 summary{cursor:pointer;color:#ffbc82}
+.performance90 input,.performance90 select{width:100%;min-width:0}
+.performance90 button{margin:6px 6px 0 0}
+.performance90>button{background:#ffab65;color:#061523}
+.performance90 .noticeCard{margin-bottom:8px}
+.performance90{scroll-margin-top:170px}
 </style></head>
 <body><main><header><h1 class="ledgerHero"><img src="ledger-v89.webp" width="2172" height="724" alt="Team Wolfpack Partnership Ledger" fetchpriority="high"></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
 <section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>
@@ -1432,7 +1440,7 @@ function brandPanel(host,root,sample){
  clear();return {show,clear,plans:planner.plans,saved:id=>log().get(id)?.data,dirty:()=>draft,hide(){planner.hide();serial++;draft=false;active="";host.hidden=true;host.onsubmit=null;host.replaceChildren()}}
 }
 
-async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample){
+async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample,performanceReport=null){
  const cash=figures(a,transactions,day);
  const date=s=>new Date(s+"T12:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"});
  const tasks=Array.from(benefits?.values()||[]).filter(t=>t.state!=="Cancelled").map(t=>t.title+"  ·  "+t.state+(t.due?"  ·  Due "+date(t.due):""));
@@ -1448,7 +1456,7 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  function text(s,x,y,size=11,color=navy,bold=false,width=515,align="left"){
   c.fillStyle=color;c.font=(bold?"bold ":"")+size+"px Arial,sans-serif";c.textAlign=align;c.fillText(s,x,y,width)
  }
- function page(title="Partnership details"){
+ function page(title=performanceReport?"Sponsor performance":"Partnership details"){
   if(pages.length>=16)throw Error("limit");
   const canvas=document.createElement("canvas");canvas.width=1488;canvas.height=2105;pages.push(canvas);
   c=canvas.getContext("2d");c.scale(2.5,2.5);
@@ -1483,6 +1491,43 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  }
  function section(label){
   room(64);y+=13;box(38,y-11,3,14,blue);text(label,48,y,14,navy,true);y+=22
+ }
+ if(performanceReport){
+  const {rows,done}=performanceReport;
+  page();
+  line(a.name,18,true);
+  line(PACKAGES[a.packageId].name+"   /   "+date(a.start)+" – "+date(a.end),11,true,blue);
+  line("Agreement "+a.id+"  ·  Prepared "+date(day),10);
+  y+=12;
+  for(const [i,label,n] of [[0,"ACTIVITIES",String(rows.length)],[1,"VIEWS",totals90(rows,"views")],[2,"INTERACTIONS",totals90(rows,"interactions")]]){
+   const x=38+i*175;box(x,y-7,168,49,i===2?navy:pale);
+   text(label,x+10,y+9,9,i===2?"#ffc380":blue,true);text(n,x+10,y+30,16,i===2?"white":navy,true,146)
+  }
+  y+=60;
+  line("Manually recorded figures. Views may include repeat viewers. A dash means no figure was supplied. Totals include only reported counts.",10);
+  if(rows.length)room(127);section("Promotional activity");
+  function columns(){
+   box(38,y-11,518,18,navy);
+   text("DATE  /  CHANNEL",45,y+1,9,"white",true);text("VIEWS",436,y+1,9,"white",true,90,"right");text("INTERACTIONS",548,y+1,9,"white",true,100,"right");y+=23
+  }
+  if(!rows.length)line("No promotions recorded for this agreement.");
+  else{room(94);columns()}
+  for(const r of rows){
+   if(y+77>726){page();section("Promotional activity continued");columns()}
+   text(date(r.day)+"  /  "+r.channel,44,y,11,blue,true,275);
+   text(r.views?.toLocaleString("en-GB")??"—",436,y,11,navy,true,85,"right");
+   text(r.interactions?.toLocaleString("en-GB")??"—",548,y,11,navy,true,96,"right");y+=15;
+   line(r.title,10,false,navy,6);box(38,y-7,518,1,"#d4e3ed");y+=1
+  }
+  section("Sponsorship benefits"+(tasks.length?"   /   "+done+" of "+tasks.length+" completed":""));
+  if(!tasks.length)line("No benefits recorded.");
+  for(const task of tasks)line("•  "+task);
+  room(65+positions.length*17);section("Branding & placements");
+  if(brand?.places?.length)line("Agreed channels  ·  "+brand.places.join("  /  "),11,true,blue);
+  for(const pos of positions)line(pos);
+  if(!positions.length)line("No clothing positions recorded.");
+  if(positions.length)line("Placement approvals describe the plan. They do not confirm that kit was worn.",10,false,rust);
+  return pdfPage(pages)
  }
  let partner=null;
  if(brand?.approval==="Approved"&&brand.logo){
@@ -1723,6 +1768,117 @@ function centre87(host,pick,root,sample){
  clear();return {clear,render,dirty:()=>edited}
 }
 
+let activity90=new Map();
+const channels90=["Instagram","Facebook","TikTok","YouTube","Team app","Event","Other"];
+function add90(log,id,item,seq){
+ if(!item||typeof item!=="object")return false;
+ const rows=log.get(id)||new Map();
+ if(item.remove)return rows.delete(item.remove);
+ if(!dateValid(item.day)||!channels90.includes(item.channel)||typeof item.title!=="string"||!item.title.trim()||item.title.length>120||![item.views,item.interactions].every(v=>v===null||(Number.isSafeInteger(v)&&v>=0&&v<=999999999)))return false;
+ if(item.key&&!rows.has(item.key))return false;
+ rows.set(item.key||seq,{...item,key:item.key||seq});log.set(id,rows);return true
+}
+function totals90(rows,key){
+ const measured=rows.filter(r=>r[key]!==null);
+ return measured.length?measured.reduce((n,r)=>n+r[key],0).toLocaleString("en-GB"):"—"
+}
+function performance90(host,root,sample,branding,unsaved){
+ const panel=node(host,"div","");panel.id=root+"Performance";panel.className="profileBlock performance90";
+ let active="",draft=false,editing=0,revision=0,examples=new Map(),form,list,notice,button,fields,epoch=0;
+ const source=()=>sample?examples:activity90;
+ function clear(){
+  examples.clear();revision=0;hide();
+  if(sample){
+   [["Instagram","Welcome post featuring the sponsor",2840,176],["TikTok","Training clip with a sponsor mention",6350,412],["Facebook","Fight night announcement",1210,68],["Event","Sponsor banner at the open training session",null,null]].forEach(([channel,title,views,interactions],i)=>add90(examples,"DEMO-0",{channel,title,views,interactions,day:"2027-01-"+(10+i*5)},++revision))
+  }
+ }
+ function hide(){epoch++;active="";draft=false;editing=0;panel.replaceChildren();panel.hidden=true;panel.inert=false;form=list=notice=button=fields=null}
+ function render(a,day,benefits){
+  if(!a||!["signed","ended"].includes(a.agreementStatus)){hide();return}
+  const changed=active!==a.id;
+  if(changed){
+   hide();active=a.id;panel.hidden=false;
+   node(panel,"h3",sample?"Demo · Sponsor performance":"Sponsor performance");
+   node(panel,"p","Record each promotion once. Update existing entries as platform figures change. Leave unknown figures blank. Titles appear in the sponsor PDF.");
+   const controls=node(panel,"details","");node(controls,"summary","Record promotional activity");
+   form=node(controls,"form","");form.className="profileGrid";
+   fields={};
+   for(const [k,label,type] of [["day","Activity date","date"],["channel","Channel","select"],["title","Sponsor-facing description","text"],["views","Views (optional)","number"],["interactions","Interactions (optional)","number"]]){
+    const el=node(node(form,"label",label),type==="select"?"select":"input","");fields[k]=el;el.id=root+"90"+k;
+    if(type==="select")channels90.forEach(v=>el.add(new Option(v,v)));else el.type=type;
+    if(type==="number"){el.min="0";el.max="999999999";el.step="1"}else el.required=true
+   }
+   fields.title.maxLength=120;
+   const actions=node(form,"div","");actions.className="actions";
+   const save=node(actions,"button","Save activity");save.type="submit";save.id=root+"90Save";
+   const reset=node(actions,"button","Clear");reset.type="button";reset.onclick=resetForm;
+   form.oninput=()=>{draft=true;notice.textContent="Unsaved activity"};
+   notice=node(panel,"p","");notice.setAttribute("role","status");
+   list=node(panel,"div","");
+   button=node(panel,"button",sample?"Download demo performance PDF":"Download performance PDF");button.type="button";button.id=root+"90PDF";
+   resetForm()
+  }
+  function resetForm(){form.reset();editing=0;draft=false;notice.textContent="";fields.day.value=day<a.start?"":day>a.end?a.end:day}
+  fields.day.min=a.start;fields.day.max=day<a.end?day:a.end;
+  const cursor=epoch,versionAtRender=version;
+  const ready=()=>cursor===epoch&&permitted()&&loaded&&(sample?demo.open:online&&!dirty&&version===versionAtRender);
+  const all=[...(source().get(a.id)?.values()||[])].sort((x,y)=>y.day.localeCompare(x.day)||y.key-x.key);
+  const rows=all.filter(r=>r.day>=a.start&&r.day<=a.end&&r.day<=day);
+  const tasks=[...(benefits?.values()||[])].filter(t=>t.state!=="Cancelled");
+  const done=tasks.filter(t=>t.state==="Completed").length;
+  async function write(item){
+   if(!ready()){notice.textContent="Reconnect or finish saving first.";return}
+   if(editing&&JSON.stringify(source().get(a.id)?.get(editing))!==form.dataset.original){notice.textContent="Activity changed. Clear the form and reopen the entry.";return}
+   panel.inert=true;
+   const ok=sample?add90(examples,a.id,item,++revision):await commit("agreement",{...a,activity90:item});
+   if(cursor!==epoch)return;
+   panel.inert=false;
+   if(!ok){notice.textContent="Save unconfirmed. Review the history before retrying.";return}
+   resetForm();if(sample)render(a,day,benefits);notice.textContent=item.remove?"Removed from reports.":"Activity saved."
+  }
+  form.onsubmit=e=>{
+   e.preventDefault();const item={key:editing};
+   for(const [k,el] of Object.entries(fields))item[k]=el.type==="number"?(el.value===""?null:el.valueAsNumber):el.value.trim();
+   if(!item.title||item.day<a.start||item.day>a.end||item.day>day){notice.textContent="Use a description and a past or current date within the agreement.";return}
+   if(all.some(r=>r.key!==editing&&r.day===item.day&&r.channel===item.channel&&r.title.toLowerCase()===item.title.toLowerCase())){notice.textContent="Already recorded. Edit the existing entry.";return}
+   write(item)
+  };
+  list.replaceChildren();
+  const tiles=node(list,"div","");tiles.className="finTiles";
+  for(const [title,n] of [["Benefits completed",tasks.length?done+" / "+tasks.length:"—"],["Activities",rows.length],["Views",totals90(rows,"views")],["Interactions",totals90(rows,"interactions")]]){
+   const tile=node(tiles,"div","");node(tile,"span",title);node(tile,"strong",String(n))
+  }
+  node(list,"p","Totals use recorded counts only. Views may include repeat viewers. Review titles before sharing.");
+  for(const r of all){
+   const line=node(list,"div","");line.className="noticeCard";
+   node(line,"strong",r.day+" · "+r.channel+" · "+r.title);
+   node(line,"div",rows.includes(r)?"Views "+(r.views??"—")+" · Interactions "+(r.interactions??"—"):"Outside the reporting period · excluded");
+   const edit=node(line,"button","Edit"),remove=node(line,"button","Remove");
+   edit.type=remove.type="button";
+   edit.onclick=()=>{
+    if(draft&&!confirm("Discard unsaved activity edits?"))return;
+    form.parentElement.open=true;editing=r.key;draft=true;form.dataset.original=JSON.stringify(r);
+    for(const [k,el] of Object.entries(fields))el.value=r[k]??"";
+    fields.title.focus();notice.textContent="Editing activity"
+   };
+   remove.onclick=()=>{if(draft){notice.textContent="Save or clear the form first.";return}if(confirm("Remove this activity from reports? Its ledger history will remain."))write({remove:r.key})}
+  }
+  button.onclick=async()=>{
+   const rev=revision;
+   if(!ready()||draft||unsaved()){notice.textContent="Save or discard edits and check your connection.";return}
+   button.disabled=true;notice.textContent="Preparing report…";
+   try{
+    const pdf=await welcome85(a,null,[],benefits,branding.saved(a.id),branding.plans(),day,sample,{rows,done});
+    if(!ready()||draft||unsaved()||rev!==revision){if(cursor===epoch)notice.textContent="Details changed. Download again.";return}
+    download((sample?"DEMO-":"")+"Wolfpack-Performance-"+a.id.replace(/[^a-z0-9_-]/gi,"-")+".pdf",pdf,"application/pdf");
+    notice.textContent="Download requested."
+   }catch{if(cursor===epoch)notice.textContent="Report unavailable. Check your connection and report length."}
+   finally{if(cursor===epoch)button.disabled=false}
+  }
+ }
+ clear();return {render,clear,dirty:()=>draft}
+}
+
 function profilePanel(root,sample=false){
  const host=$(root);
  let selectedId="",base=0,changed=false,example,fields82={},token=0;
@@ -1731,10 +1887,11 @@ function profilePanel(root,sample=false){
  const info=node(host,"div",""),editor=node(host,"form",""),art=node(host,"form",""),history=node(host,"div","");
  editor.className="profileEditor";art.className="profileEditor brand83";const branding=brandPanel(art,root,sample);
  const comm=centre87(host,pick,root,sample);art.before($(root+"Comms"));
+ const perf=performance90(host,root,sample,branding,()=>changed||branding.dirty());$(root+"Comms").before($(root+"Performance"));
  const entries=()=>sample?example.profiles:profileLog;
  function clear(){
   editor.inert=false;token++;changed=false;selectedId="";base=0;example=null;editor.onsubmit=null;fields82={};
-  comm.clear();branding.clear();pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
+  perf.clear();comm.clear();branding.clear();pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
  }
  function exampleData(){
   const a={...illustrativeYear().agreements[0],packageId:"2027-gold",renewalStatus:"not_contacted"};
@@ -1753,6 +1910,7 @@ function profilePanel(root,sample=false){
   pick.value=selectedId;
   const a=options.find(x=>x.id===selectedId);
   info.replaceChildren();history.replaceChildren();
+  perf.render(a,today,(sample?example.benefits:benefitLog).get(a?.id));
   comm.render(a,data,log.get(a?.id)?.data,today);
   if(!a){branding.hide();token++;changed=false;editor.inert=false;editor.onsubmit=null;fields82={};editor.replaceChildren();return}
   branding.show(a);
@@ -1838,7 +1996,7 @@ function profilePanel(root,sample=false){
   section("Sponsorship benefits",related.flatMap(x=>Array.from((sample?example.benefits:benefitLog).get(x.id)?.values()||[],b=>[x.id+" · "+b.title,b.state+(b.due?" · "+b.due:"")])));
   section("Certificates",related.flatMap(x=>((sample?example.certs:book).get(x.id)||[]).map(c=>[x.id+" · Issue "+(c.index+1)+" · "+ukDate(c.at),statusOf(x,c,today)])))
  }
- pick.onchange=()=>{if((changed||branding.dirty()||comm.dirty())&&!confirm("Discard unsaved profile, branding and communication changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
+ pick.onchange=()=>{if((changed||branding.dirty()||comm.dirty()||perf.dirty())&&!confirm("Discard unsaved profile, branding, performance and communication changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
  return {render,clear}
 }
 const profiles82=profilePanel("profiles82"),demo82=profilePanel("demo82",true);
@@ -2230,7 +2388,7 @@ function controls(){
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
- const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),plans=new Map(),communications=new Map(),termsLog=new Map(),log=[];
+ const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),plans=new Map(),communications=new Map(),activities=new Map(),termsLog=new Map(),log=[];
  for(let i=1;i<=count;i++){
   const e=entries["r"+i];
   if(!e||e.seq!==i||!admins.has(e.by))throw Error("Invalid revision");
@@ -2264,7 +2422,8 @@ function applyHistory(snapshot){
     }
     revise84(plans,record,prev,formerBrand,brands.get(record.id)?.data);
     if(data.placement84&&same(prev,record)&&apply84(plans,brands,target,record,data.placement84))label="Placement · "+record.id+" · "+data.placement84.state;
-    if(prev.name!==record.name){profileData.delete(record.id);communications.delete(record.id)}
+    if(prev.name!==record.name){profileData.delete(record.id);communications.delete(record.id);activities.delete(record.id)}
+    if(same(prev,record)&&add90(activities,record.id,data.activity90,i))label="Promotional activity · "+record.id;
     if(same(prev,record)&&record87(communications,record.id,data.communication87,i,"Admin "+([...admins].indexOf(e.by)+1),e.at))label="Contact history · "+record.id;
     if(valid82(data.profile82)&&same(prev,record)){
      profileData.set(record.id,{data:data.profile82,seq:i});label="Sponsor profile · "+record.id
@@ -2291,13 +2450,13 @@ function applyHistory(snapshot){
   }
   if(fresh)selected=fresh
  }
- contactLog87=communications;planLog=plans;brandLog=brands;profileLog=profileData; savedTerms=termsLog;
+ activity90=activities;contactLog87=communications;planLog=plans;brandLog=brands;profileLog=profileData; savedTerms=termsLog;
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- profiles82.clear();contactLog87.clear();planLog.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
+ profiles82.clear();activity90.clear();contactLog87.clear();planLog.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
  closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
@@ -2407,10 +2566,10 @@ function ledgerTabs88(){
  const jump=node($("profiles82"),"div","");jump.className="short88";jump.hidden=true;
  const pick=$("profiles82Pick");
  pick.parentElement.after(jump);
- for(const [label,selector] of [["Contact details",".profileEditor"],["Branding",".brand83"],["Placements",".plan84"],["Communication",".comm87"],["History",".plan84 + div"]]){
+ for(const [label,selector] of [["Contact details",".profileEditor"],["Branding",".brand83"],["Placements",".plan84"],["Performance",".performance90"],["Communication",".comm87"],["History",".plan84 + div"]]){
   const b=node(jump,"button",label);b.type="button";b.onclick=()=>{
    const block=$("profiles82").querySelector(selector);
-   if(block){block.style.scrollMarginTop=(bar.offsetHeight+12)+"px";block.tabIndex=-1;block.focus({preventScroll:true});block.scrollIntoView({block:"start"})}
+   if(block?.hidden){alert("Select a signed or ended agreement to view performance.");return}if(block){block.style.scrollMarginTop=(bar.offsetHeight+12)+"px";block.tabIndex=-1;block.focus({preventScroll:true});block.scrollIntoView({block:"start"})}
   }
  }
  const update=()=>{jump.hidden=!pick.value};
