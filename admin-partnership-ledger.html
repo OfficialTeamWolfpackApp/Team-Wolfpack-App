@@ -129,6 +129,19 @@ input,select,button,label{max-width:100%}input[type=file]{width:100%}.grid label
 .plan84 button{margin:3px}
 .choice84{padding:14px 0 8px}
 @container(max-width:560px){.garments84{grid-template-columns:1fr}}
+
+.fin .comm87[hidden]{display:none}
+.fin .comm87{background:linear-gradient(125deg,#092638,#081521 70%,#261c19)}
+.comm87 .draft87 summary{color:#ffba7b}
+.comm87 .preview87{margin:10px 0;padding:14px;border-left:3px solid #6bd9ff;background:#061521;line-height:1.5}
+.fin .comm87 form.log87{display:block;margin:16px 0}
+.comm87 label{display:block;margin-bottom:10px}
+.comm87 textarea{width:100%;padding:12px;min-height:80px;color:white;background:#04111c;border-radius:8px;border:1px solid #476779;font:inherit}
+.comm87 .actions{align-items:center}
+.comm87 .stream87{max-height:420px;overflow:auto}
+.comm87 .stream87 p{margin:8px 0}
+.comm87 .actions label{flex:1 1 175px;min-width:0}
+.comm87 .profileGrid input,.comm87 .actions input{min-width:0;width:100%}
 </style></head>
 <body><main><header><div class="muted">TEAM WOLFPACK / 2027</div><h1>PAYMENTS &amp; <span>ANNUAL RENEWALS</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><a href="admin-dashboard.html">← Admin dashboard</a> · <a href="admin-sponsorship-enquiries.html">Partnership management</a></header>
 <section class="notice" style="margin-top:16px">Saving a record shares it with authorised administrators. Check payments independently. No money moves here. Do not enter card details, bank details or unnecessary personal information.</section>
@@ -1535,6 +1548,134 @@ async function welcome85(a,contact,transactions,benefits,brand,plans,day,sample)
  return pdfPage(pages)
 }
 
+let contactLog87=new Map();
+const channels87=["Private note","Email sent","Email received","Phone call","Meeting","Message"];
+function record87(log,id,item,seq,by,at){
+ if(!item||typeof item!=="object")return false;
+ const rows=log.get(id)||[];
+ if(item.done){
+  const target=rows.find(x=>x.seq===item.done&&x.due&&!x.closed);
+  if(!target)return false;
+  target.closed={at,by}
+ }else{
+  if(!channels87.includes(item.channel)||typeof item.note!=="string"||!item.note.trim()||item.note.length>900||!dateValid(item.day)||(item.due!==""&&(!dateValid(item.due)||item.due<item.day)))return false;
+  rows.push({channel:item.channel,note:item.note,day:item.day,due:item.due,seq,by,at})
+ }
+ log.set(id,rows);return true
+}
+function centre87(host,pick,root,sample){
+ const queue=document.createElement("div");pick.parentElement.before(queue);
+ const panel=node(host,"div","");panel.className="profileBlock comm87";panel.id=root+"Comms";
+ let active="",examples=new Map(),seq=0,form,stream,status,edited=false,generation=0;
+ const log=()=>sample?examples:contactLog87;
+ const fmt=d=>new Date(d+"T12:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+ function clear(){generation++;active="";edited=false;examples.clear();seq=0;panel.inert=false;panel.hidden=true;panel.replaceChildren();queue.replaceChildren();form=stream=status=null}
+ function button(parent,label,fn){const b=node(parent,"button",label);b.type="button";b.onclick=fn;return b}
+ function render(a,data,profile,today){
+  const upcoming=[];
+  for(const entry of data.agreements)for(const r of log().get(entry.id)||[])if(r.due&&!r.closed)upcoming.push({entry,r});
+  upcoming.sort((x,y)=>x.r.due.localeCompare(y.r.due));
+  queue.replaceChildren();
+  if(upcoming.length){
+   const box=node(queue,"details","");box.className="profileBlock";box.open=upcoming[0].r.due<=today;
+   node(box,"summary","Follow-ups · "+upcoming.filter(x=>x.r.due<=today).length+" due or overdue · "+upcoming.length+" open");
+   for(const {entry,r} of upcoming){
+    const row=node(box,"div","");row.className="finHead";
+    node(row,"span",fmt(r.due)+" · "+entry.name+" · "+entry.id).style.color=r.due<=today?"#ffbb85":"white";
+    button(row,"View history",()=>{if(pick.value!==entry.id){pick.value=entry.id;pick.onchange()}if(active===entry.id)stream.scrollIntoView({block:"center"})})
+   }
+  }
+  if(!a){generation++;active="";edited=false;panel.replaceChildren();panel.hidden=true;return}
+  const switched=active!==a.id;
+  if(switched){
+   generation++;active=a.id;edited=false;panel.replaceChildren();panel.hidden=false;panel.inert=false;
+   node(panel,"h3",sample?"Demo · Communication centre":"Communication centre");
+   node(panel,"p",sample?"Fictional history resets when the demo closes. Email previews only.":"Private to authorised ledger admins. Saved entries remain in the shared history. Leave out sensitive details.");
+   const drafts=node(panel,"details","");drafts.className="draft87";
+   node(drafts,"summary","Email templates");
+   form=node(panel,"form","");form.className="log87";
+   node(form,"h3","Log a conversation or note");
+   const grid=node(form,"div","");grid.className="profileGrid";
+   const channel=node(node(grid,"label","Contact type"),"select","");channel.id=root+"Channel";
+   for(const name of channels87)channel.add(new Option(name,name));
+   const day=node(node(grid,"label","Contact date"),"input","");day.type="date";day.value=today;day.required=true;day.id=root+"Day";
+   const note=node(node(form,"label","Private summary"),"textarea","");note.required=true;note.maxLength=900;note.id=root+"Summary";note.placeholder="What was discussed? What happens next?";
+   const footer=node(form,"div","");footer.className="actions";
+   const due=node(node(footer,"label","Follow-up date (optional)"),"input","");due.type="date";due.id=root+"Follow";
+   const save=node(footer,"button",sample?"Save demo entry":"Save entry");save.type="submit";save.id=root+"Log";
+   status=node(form,"span","");status.setAttribute("role","status");
+   form.oninput=()=>{edited=true;status.textContent="Unsaved entry";due.min=day.value};
+   stream=node(panel,"div","");stream.className="stream87"
+  }
+  const run=generation,ready=()=>run===generation&&loaded&&permitted()&&(sample?demo.open:online&&!dirty);
+  async function write(item){
+   if(!ready()){status.textContent="Reconnect or finish saving first.";return}
+   const payload={...a,communication87:item};
+   if(new Blob([JSON.stringify(payload)]).size>4096){status.textContent="Shorten the summary before saving.";return}
+   panel.inert=true;
+   const ok=sample?record87(examples,a.id,item,++seq,"Demo admin",Date.parse(today)):await commit("agreement",payload);
+   if(run!==generation)return;
+   panel.inert=false;
+   if(!ok){status.textContent="Save not confirmed. Review the history and try again.";return}
+   if(!item.done){edited=false;form.reset();$(root+"Day").value=today;$(root+"Follow").min=today}
+   if(sample)render(a,data,profile,today);
+   status.textContent=item.done?"Follow-up completed.":"Entry saved."
+  }
+  $(root+"Day").max=today;
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const item={channel:value(root+"Channel"),day:value(root+"Day"),due:value(root+"Follow"),note:value(root+"Summary")};
+   if(!item.note.trim()||item.day>today||(item.due&&item.due<item.day)){status.textContent="Enter a summary and check both dates.";return}
+   write(item)
+  };
+  const drafts=panel.querySelector(".draft87"),previous=drafts.querySelector("select")?.value;
+  drafts.querySelectorAll(":scope > :not(summary)").forEach(el=>el.remove());
+  const templates=new Map([
+   ["Welcome","Thank you for supporting Team Wolfpack. We’re looking forward to working with you. Please let me know who we should contact about your branding."],
+   ["Artwork","Could you send us your preferred logo in a print-ready format and any guidelines for using it?"],
+   ["Follow-up","I’m following up on our last conversation. Are there any questions or next steps you’d like to discuss?"],
+   ["Thank you","Thank you for backing Mrs Wolfie and the team. We’d love to hear how the partnership is working for you."]
+  ]);
+  if(a.agreementStatus==="signed"&&!["renewed","not_renewing"].includes(a.renewalStatus))templates.set("Renewal","Your partnership "+(today>a.end?"ended":"ends")+" on "+fmt(a.end)+". Would you like to discuss another term with Team Wolfpack?");
+  const choice=node(node(drafts,"label","Template"),"select","");choice.id=root+"Template";
+  for(const k of templates.keys())choice.add(new Option(k,k));
+  if(templates.has(previous))choice.value=previous;
+  const preview=node(drafts,"div","");preview.className="preview87";
+  function compose(){
+   const mail=profile?.email||"",recipient=/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(mail)?mail:"";
+   const subject="Team Wolfpack · "+choice.value+" · "+a.id.replace(/[\r\n]/g," ");
+   const body="Hello "+(profile?.contact||a.name)+",\n\n"+templates.get(choice.value)+"\n\nBest wishes,\nChris James\nTeam Wolfpack";
+   preview.replaceChildren();
+   node(preview,"strong",subject);
+   node(preview,"p",body).style.whiteSpace="pre-wrap";
+   if(!sample){
+    node(preview,"p",recipient?"Saved recipient · "+recipient:"Add the recipient in your email app.");
+    button(preview,"Open email draft",()=>{
+     if(!ready()||!preview.isConnected)return;
+     location.href="mailto:"+recipient+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)
+    });
+    node(preview,"p","Review the recipient and message before sending. Log the email separately after sending.")
+   }
+  }
+  choice.onchange=compose;compose();
+  const rows=log().get(a.id)||[];
+  stream.replaceChildren();node(stream,"h3","Contact history · "+a.id);
+  if(!rows.length)node(stream,"p","No entries for this agreement yet.");
+  for(const r of [...rows].sort((x,y)=>y.day.localeCompare(x.day)||y.seq-x.seq)){
+   const card=node(stream,"div","");card.className="noticeCard";
+   node(card,"strong",r.channel+" · "+fmt(r.day)+" · "+r.by);
+   node(card,"p",r.note).style.whiteSpace="pre-wrap";
+   if(r.closed)node(card,"span","Follow-up completed · "+ukDate(r.closed.at)+" · "+r.closed.by);
+   else if(r.due){
+    const line=node(card,"div","");line.className="finHead";
+    node(line,"b",(r.due<today?"Overdue":r.due===today?"Due today":"Follow up")+" · "+fmt(r.due)).style.color=r.due<=today?"#ffba83":"white";
+    button(line,"Mark complete",()=>write({done:r.seq}))
+   }
+  }
+ }
+ clear();return {clear,render,dirty:()=>edited}
+}
+
 function profilePanel(root,sample=false){
  const host=$(root);
  let selectedId="",base=0,changed=false,example,fields82={},token=0;
@@ -1542,10 +1683,11 @@ function profilePanel(root,sample=false){
  const pick=node(node(host,"label","Choose an agreement"),"select","");pick.id=root+"Pick";
  const info=node(host,"div",""),editor=node(host,"form",""),art=node(host,"form",""),history=node(host,"div","");
  editor.className="profileEditor";art.className="profileEditor brand83";const branding=brandPanel(art,root,sample);
+ const comm=centre87(host,pick,root,sample);art.before($(root+"Comms"));
  const entries=()=>sample?example.profiles:profileLog;
  function clear(){
   editor.inert=false;token++;changed=false;selectedId="";base=0;example=null;editor.onsubmit=null;fields82={};
-  branding.clear();pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
+  comm.clear();branding.clear();pick.replaceChildren();info.replaceChildren();editor.replaceChildren();history.replaceChildren()
  }
  function exampleData(){
   const a={...illustrativeYear().agreements[0],packageId:"2027-gold",renewalStatus:"not_contacted"};
@@ -1564,6 +1706,7 @@ function profilePanel(root,sample=false){
   pick.value=selectedId;
   const a=options.find(x=>x.id===selectedId);
   info.replaceChildren();history.replaceChildren();
+  comm.render(a,data,log.get(a?.id)?.data,today);
   if(!a){branding.hide();token++;changed=false;editor.inert=false;editor.onsubmit=null;fields82={};editor.replaceChildren();return}
   branding.show(a);
   const saved=log.get(a.id),v=saved?.data||{},seq=saved?.seq||0;
@@ -1648,7 +1791,7 @@ function profilePanel(root,sample=false){
   section("Sponsorship benefits",related.flatMap(x=>Array.from((sample?example.benefits:benefitLog).get(x.id)?.values()||[],b=>[x.id+" · "+b.title,b.state+(b.due?" · "+b.due:"")])));
   section("Certificates",related.flatMap(x=>((sample?example.certs:book).get(x.id)||[]).map(c=>[x.id+" · Issue "+(c.index+1)+" · "+ukDate(c.at),statusOf(x,c,today)])))
  }
- pick.onchange=()=>{if((changed||branding.dirty())&&!confirm("Discard unsaved profile and branding changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
+ pick.onchange=()=>{if((changed||branding.dirty()||comm.dirty())&&!confirm("Discard unsaved profile, branding and communication changes?")){pick.value=selectedId;return}selectedId=pick.value;render(true)};
  return {render,clear}
 }
 const profiles82=profilePanel("profiles82"),demo82=profilePanel("demo82",true);
@@ -2040,7 +2183,7 @@ function controls(){
 }
 function applyHistory(snapshot){
  const entries=snapshot.val()||{},count=Object.keys(entries).length;
- const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),plans=new Map(),termsLog=new Map(),log=[];
+ const agreements=new Map(),transactions=new Map(),records=new Map(),tasks=new Map(),profileData=new Map(),brands=new Map(),plans=new Map(),communications=new Map(),termsLog=new Map(),log=[];
  for(let i=1;i<=count;i++){
   const e=entries["r"+i];
   if(!e||e.seq!==i||!admins.has(e.by))throw Error("Invalid revision");
@@ -2074,7 +2217,8 @@ function applyHistory(snapshot){
     }
     revise84(plans,record,prev,formerBrand,brands.get(record.id)?.data);
     if(data.placement84&&same(prev,record)&&apply84(plans,brands,target,record,data.placement84))label="Placement · "+record.id+" · "+data.placement84.state;
-    if(prev.name!==record.name)profileData.delete(record.id);
+    if(prev.name!==record.name){profileData.delete(record.id);communications.delete(record.id)}
+    if(same(prev,record)&&record87(communications,record.id,data.communication87,i,"Admin "+([...admins].indexOf(e.by)+1),e.at))label="Contact history · "+record.id;
     if(valid82(data.profile82)&&same(prev,record)){
      profileData.set(record.id,{data:data.profile82,seq:i});label="Sponsor profile · "+record.id
     }
@@ -2100,13 +2244,13 @@ function applyHistory(snapshot){
   }
   if(fresh)selected=fresh
  }
- planLog=plans;brandLog=brands;profileLog=profileData; savedTerms=termsLog;
+ contactLog87=communications;planLog=plans;brandLog=brands;profileLog=profileData; savedTerms=termsLog;
  benefitLog=tasks;dismiss();book=records;version=count;loaded=true;register();
  $("history").replaceChildren(...log.reverse().map(line=>{const item=document.createElement("li");item.textContent=line;return item}));
  render();controls();
 }
 function stopSync(){
- profiles82.clear();planLog.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
+ profiles82.clear();contactLog87.clear();planLog.clear();brandLog.clear();profileLog.clear();alerts81.clear();finance.reset();
  closeContract();savedTerms.clear();benefitLog.clear();benefits.reset();dismiss();book.clear();paint++;$("cards").replaceChildren();$("counts").textContent=$("cq").value="";$("cf").value="All";session++;
  for(const stop of stops)stop();
  stops=[];loaded=false;online=false;version=0;agreementDraft=null;editing=null;
