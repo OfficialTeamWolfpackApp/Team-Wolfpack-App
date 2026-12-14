@@ -56,6 +56,46 @@ footer{text-align:center;font-weight:700;font-size:12px;letter-spacing:2px;margi
 footer span{color:var(--fire)}
 @media(max-width:480px){header{padding:6px 14px}header a{font-size:11px;gap:6px}main{padding:20px 0}.intro img{width:62px;height:62px}footer{margin-top:18px}}
 @media(max-height:730px){main{padding:14px 0}.intro img{display:none}h1{margin-top:0}article{padding-block:22px}form{margin-top:14px}}
+:root{--ice:#54caff;--fire:#ff924e}
+body{background:radial-gradient(ellipse at 0 25%,#0b2e49,transparent 52%),radial-gradient(ellipse at 100% 90%,#331c14,transparent 50%),#070e18}
+.home-link{color:#c7eaff}
+main{width:min(960px,94%);padding:28px 0}
+article{display:grid;grid-template-columns:46% 54%;padding:0;background:#0e1929;border-color:#314257;overflow:hidden}
+article:before{left:0;width:100%;top:0;z-index:1}
+.brand{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;text-align:center;padding:32px 18px;overflow:hidden;background:radial-gradient(circle at 8% 28%,#00497888,transparent 56%),radial-gradient(circle at 94% 78%,#87300266,transparent 50%),#060d18;border-right:1px solid #314257}
+.brand:before{content:"";position:absolute;inset:0;z-index:-1;transform:skew(-25deg);background:linear-gradient(90deg,transparent 18%,#008fff15 18% 33%,transparent 33% 42%,#b3dfff09 42% 57%,transparent 57% 66%,#ff6e0012 66% 81%,transparent 81%)}
+.brand img{width:156px;height:auto;border-radius:32px;box-shadow:-10px 0 45px #009aff22,10px 0 45px #ff680024;margin-bottom:24px}
+.brand strong{font-size:clamp(24px,3vw,34px);font-weight:900;letter-spacing:-1px;line-height:1.2}
+.brand p,.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--ice);text-transform:uppercase}
+.brand p{display:flex;align-items:center;gap:10px;margin-top:12px;color:white}
+.brand p:before,.brand p:after{content:"";width:32px;height:2px;background:var(--ice)}
+.brand p:after{background:var(--fire)}
+.entry{min-width:0;padding:clamp(26px,4vw,46px)}
+.intro{text-align:left}
+h1{font-size:34px;margin:6px 0}
+.intro p,#help{color:#e2eafa}
+#password{padding-right:96px}
+#reveal{gap:6px;width:86px;right:4px}
+#reveal svg{flex:none}
+#caps{color:#ffb889;margin-top:8px}
+#help{font-size:14px}
+#loginButton{font-size:17px}
+#loginButton:disabled:before{content:"";width:15px;height:15px;border:2px solid #3f210433;border-top-color:#311806;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loginButton:disabled:before{animation:none}}
+#loginMessage.success{background:#0c342e;border-color:#63e5bd}
+#loginMessage.error{background:#362327;border-color:var(--fire)}
+@media(max-width:740px){
+main{width:min(460px,93%);padding:18px 0}
+article{grid-template-columns:1fr}
+.brand{display:none}
+.entry{padding:24px 20px}
+h1{font-size:28px}
+form{margin-top:18px}
+.eyebrow{font-size:11px}
+footer{font-size:11px}
+}
+@media(max-width:360px),(max-height:640px){.entry{padding:17px}.remember{font-size:14px}.field{margin-top:10px}#loginButton{margin-top:14px}main{padding:12px 0}.home-link{font-size:12px}}
 </style>
 </head>
 <body>
@@ -65,8 +105,9 @@ footer span{color:var(--fire)}
 </header>
 <main>
 <article>
-<div class="intro">
-<img src="icon-192.png" alt="" width="80" height="80">
+<div class="brand" aria-hidden="true"><img src="icon-192.png" alt="" width="156" height="156"><strong>TEAM WOLFPACK</strong><p>Strength in unity</p></div>
+<div class="entry"><div class="intro">
+<div class="eyebrow">Admin control centre</div>
 <h1>Admin sign-in</h1>
 <p>Authorised administrators only.</p>
 </div>
@@ -79,13 +120,14 @@ footer span{color:var(--fire)}
 <label class="field" for="password">Password</label>
 <div class="password">
 <input type="password" id="password" autocomplete="current-password" required>
-<button type="button" id="reveal" aria-controls="password" aria-label="Show password">Show</button>
+<button type="button" id="reveal" aria-controls="password" aria-label="Show password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Show</span></button>
 </div>
+<p id="caps" role="status" hidden>Caps Lock is on.</p>
 <label class="remember"><input type="checkbox" id="adminRememberMe" aria-describedby="help">Remember me on this device</label>
 <p id="help">Leave unchecked on shared devices. Sign out when you finish.</p>
 <button type="submit" id="loginButton" disabled>Sign in <span aria-hidden="true">→</span></button>
 </div>
-</form>
+</form></div>
 </article>
 <footer>ONE PACK <span>•</span> ONE PURPOSE</footer>
 </main>
@@ -94,15 +136,31 @@ footer span{color:var(--fire)}
  const input=document.getElementById("password"),toggle=document.getElementById("reveal");
  function display(visible){
   input.type=visible?"text":"password";
-  toggle.textContent=visible?"Hide":"Show";
+  toggle.querySelector("span").textContent=visible?"Hide":"Show";
   toggle.setAttribute("aria-label",toggle.textContent+" password");
  }
+ const caps=document.getElementById("caps");
+ for(const name of ["keydown","keyup"])input.addEventListener(name,e=>{caps.hidden=!e.getModifierState("CapsLock")});
+ input.addEventListener("blur",()=>{caps.hidden=true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)display(false)});
+ const submit=document.getElementById("loginButton");
+ function updateButton(){
+  const busy=submit.disabled;
+  submit.setAttribute("aria-busy",String(busy));
+  submit.textContent=busy?(document.getElementById("loginMessage").textContent==="Verifying your account…"?"Signing in…":"Connecting…"):"Sign in →";
+ }
+ new MutationObserver(updateButton).observe(submit,{attributes:true,attributeFilter:["disabled"]});
+ updateButton();
  toggle.onclick=()=>display(input.type==="password");
  document.getElementById("loginForm").addEventListener("submit",event=>{event.preventDefault();display(false)});
  window.addEventListener("pagehide",()=>display(false));
  window.setTimeout(()=>{
   const message=document.getElementById("loginMessage");
-  if(message.textContent==="Connecting to sign-in…")message.textContent="Sign-in is taking longer than usual. Check your connection and reload the page.";
+  if(message.textContent==="Connecting to sign-in…"){
+   message.className="login-message error";
+   message.textContent="Sign-in is taking longer than usual. Check your connection and reload the page.";
+   submit.textContent="Waiting for connection…";
+  }
  },12000);
 })();
 </script>
@@ -259,7 +317,10 @@ loginForm.addEventListener("submit",async event=>{
    window.location.replace("admin-dashboard.html");
   }
  }catch(error){
-  showMessage(auth.currentUser?"We couldn’t verify your session. Sign out and sign in again.":"Couldn’t sign in. Check your email, password and connection.","error");
+  const reason=error?.code==="auth/network-request-failed"?"Couldn’t connect. Check your internet connection and try again.":
+   error?.code==="auth/too-many-requests"?"Too many attempts. Wait a while before trying again.":
+   ["auth/invalid-credential","auth/user-not-found","auth/wrong-password","auth/invalid-login-credentials"].includes(error?.code)?"Couldn’t sign in. Check your email address and password.":"Couldn’t sign in. Check your details and try again.";
+  showMessage(auth.currentUser?"We couldn’t verify your session. Sign out and sign in again.":reason,"error");
  }finally{passwordInput.value="";loginBusy=false;showExistingAdminAccount(auth.currentUser)}
 });
 window.addEventListener("pagehide",()=>{passwordInput.value=""});
@@ -269,4 +330,5 @@ window.addEventListener("pagehide",()=>{passwordInput.value=""});
 
 </body>
 </html>
+
 
