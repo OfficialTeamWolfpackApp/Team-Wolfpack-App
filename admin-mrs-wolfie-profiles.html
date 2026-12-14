@@ -1,27 +1,69 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080811"><title>Mrs Wolfie | Team Member Profiles</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#07364b,#080811 55%,#2c0823);color:#fff;font-family:Arial,sans-serif}header{text-align:center;padding:28px 16px;background:linear-gradient(90deg,#00bfff22,#ff008022);border-bottom:1px solid #ffffff22}h1{font-size:clamp(22px,4vw,32px);margin:8px 0}.blue{color:#89dcff}.pink{color:#ff8fd3}p{color:#c8c8d5;line-height:1.6}main{max-width:850px;margin:auto;padding:22px 15px 60px}.panel{border:1px solid #89dcff44;border-radius:16px;background:#080b17dd;padding:20px;margin:17px 0;box-shadow:0 12px 35px #0004}.panel h2{font-size:17px;color:#ff8fd3;margin-top:0}label{display:block;margin:16px 0 7px;font-weight:bold;font-size:12px;color:#89dcff;letter-spacing:.6px}input,textarea,select{width:100%;border:1px solid #89dcff66;background:#080a12;color:white;border-radius:10px;padding:13px;font-size:16px}textarea{min-height:155px;resize:vertical}input[type=checkbox]{width:auto;accent-color:#ff8fd3}button,.link{display:inline-block;border:1px solid #ff8fd3aa;border-radius:10px;background:linear-gradient(110deg,#005c83,#b50069);color:white;font-weight:bold;padding:13px 19px;text-decoration:none;cursor:pointer;font-size:14px}button:disabled{opacity:.5;cursor:not-allowed}.uploadbox{border:1px dashed #89dcff77;border-radius:12px;padding:13px;margin:12px 0;background:#89dcff0a}.uploadbox input{padding:9px}.uploadbox .note{margin:7px 0}.progress{font-size:12px;color:#ff8fd3;margin:8px 0}.previews img{background:#000}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row>*{flex:1 1 180px}.note{font-size:12px;color:#aab4c5}.status{border-radius:10px;border:1px solid #89dcff55;padding:14px;margin:15px 0;white-space:pre-wrap}.previews{display:grid;grid-template-columns:1fr 1fr;gap:15px}.previews img{display:block;max-width:100%;max-height:260px;object-fit:contain;object-position:center top;border-radius:10px;margin:10px auto}.previews div{min-width:0;text-align:center;border:1px solid #ffffff22;border-radius:12px;padding:10px}@media(max-width:520px){.previews{grid-template-columns:1fr}}[hidden]{display:none!important}
-</style></head><body>
-<header><div class="blue">TEAM WOLFPACK ADMIN CONTROL CENTRE</div><h1><span class="blue">MRS WOLFIE</span> <span class="pink">TEAM MEMBER PROFILES</span></h1><p>Manage Mrs Wolfie profiles independently of Team Wolfpack.</p></header>
-<main><a class="link" href="admin-dashboard.html#admin-mrs-wolfie">← BACK TO ADMIN DASHBOARD</a><div id="authStatus" class="status" role="status">Checking administrator access…</div>
+<style>body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#98deff;--p:#ff93d6;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#341934);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#98deff50 22%,transparent 22% 38%,#cbc4ff55 38% 60%,transparent 60% 77%,#ff93d675 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+.hero p,h2,h3,p{margin:0}.hero p{max-width:70%}.hero:after{pointer-events:none}
+#authStatus{padding:14px 0;color:#e3ebff;font-size:14px}
+.row{margin:12px 0 18px}
+button,.link,input,textarea{font:inherit;border:1px solid var(--mw-border);border-radius:10px;background:#0b1324;color:white;min-height:46px;padding:10px 14px}
+button,.link{cursor:pointer;font-weight:700;font-size:14px;text-decoration:none}
+.link{display:inline-block}
+.primary,.filters [aria-pressed=true]{background:var(--b);color:#071223;border-color:transparent}
+#create,#saveButton{background:var(--p);color:#101022;border-color:transparent}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+#cards,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+article,form,.uploadbox{padding:20px;border:1px solid var(--mw-border);border-radius:18px;background:linear-gradient(130deg,#142138,#151526)}
+article{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+article button{width:100%;margin-top:auto}
+article p{color:var(--b);margin-bottom:8px}
+.badge{background:#253750;color:#c9eaff;font-size:12px;font-weight:700;border-radius:30px;padding:5px 12px;align-self:flex-start}
+.visible{background:#163832;color:#94ffda}.hidden{background:#44223e;color:#ffbce1}
+.avatar{width:98px;height:98px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;background:#263351;border:2px solid var(--b);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;grid-area:1/1}.avatar span{grid-area:1/1}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{font-weight:600;display:block;font-size:15px}
+input,textarea{width:100%;display:block;margin:6px 0 10px}textarea{min-height:140px}
+input[readonly]{color:#c7d6ec}
+input[type=checkbox]{display:inline-block;width:22px;height:22px;min-height:0;vertical-align:middle;accent-color:var(--p)}
+.note,.progress,#saveStatus{font-size:14px;color:#eff4ff;margin:8px 0}
+.uploadbox{background:#10192d;padding:16px}
+.uploadbox img{display:block;width:100%;height:160px;object-fit:contain;margin:10px 0;background:#080e1a;border-radius:10px}
+.uploadbox button{width:100%;color:var(--b)}.uploadbox input[type=file]{padding:9px;font-size:14px}
+button:hover,.link:hover{border-color:var(--p);filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+main{padding-bottom:50px!important}
+@media(max-width:930px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.top,.hero,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.hero p{font-size:14px}.hero:after{right:2%;opacity:.6}.row h2{font-size:20px}.filters{grid-template-columns:1fr 1fr}.grid,#cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:74px 1fr;gap:5px 14px;text-align:left;padding:16px}.avatar{width:74px;height:74px;grid-row:1/4}.badge{justify-self:start}article button{grid-column:1/-1}article h3{font-size:17px}article p{font-size:14px}form{padding:14px}.uploadbox{padding:12px}.row button{flex:auto}.hero div{letter-spacing:1px}}
+.avatar{grid-template:100% / 100%}
+@media(min-width:681px){article{position:relative}.badge{position:absolute;top:12px;left:12px}article .avatar{margin-top:16px}}
+</style></head><body><nav class="top"><a href="admin-mrs-wolfie.html"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Control Centre</a><a href="admin-dashboard.html#admin-mrs-wolfie">Admin dashboard ↗</a></nav>
+<header class="hero"><div>MRS WOLFIE &nbsp; / &nbsp; TEAM WOLFIE</div><h1>Team <span>Profiles</span></h1><p>Manage photos, roles and biographies.</p></header>
+<main class="content"><div id="authStatus" role="status">Checking administrator access…</div>
+<a class="link" hidden id="login" href="admin-login.html">Admin sign-in</a>
 <div id="editor" hidden>
-<section class="panel"><h2>🐺 Select or create a team member</h2><label for="memberSelect">EXISTING MRS WOLFIE PROFILES</label><select id="memberSelect"><option value="">— Create a new profile —</option></select><p class="note">All six existing Mrs Wolfie homepage members are available below. Unsaved starter profiles are labelled NEW; select one to load its details, then SAVE to create its independent Mrs Wolfie record. Saved profiles load their latest Firebase information. Team Wolfpack profile records are never edited.</p></section>
-<form id="profileForm" class="panel"><h2>🩷 Edit team member profile</h2>
-<label for="memberId">PROFILE ID (NEW PROFILES ONLY)</label><input id="memberId" required pattern="[a-z0-9-]+" placeholder="e.g. kelly-mcsporran" autocomplete="off"><p class="note">Use lowercase letters, numbers and hyphens. Profile ID cannot be changed after saving.</p>
-<label for="name">FULL NAME</label><input id="name" required maxlength="120" placeholder="Kelly McSporran">
-<label for="nickname">NICKNAME</label><input id="nickname" maxlength="100" placeholder="Bossgal">
-<label for="team">TEAM</label><input id="team" value="Team Wolfie" required maxlength="100">
-<label for="role">ROLE</label><input id="role" placeholder="Corner Team" required maxlength="100">
-<label for="representing">REPRESENTING</label><input id="representing" value="Team Wolfpack" maxlength="100">
-<label for="photo">PROFILE PHOTOGRAPH URL</label><input id="photo" type="url" placeholder="https://.../images/Kelly.jpeg"><p class="note">Paste an existing public image URL, or choose a photograph below and upload it.</p><div class="uploadbox"><label for="photoFile">UPLOAD PROFILE PHOTOGRAPH</label><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"><p class="note">JPG, PNG or WebP • Maximum 8 MB</p><button type="button" id="photoUpload">⬆ UPLOAD PHOTOGRAPH</button><div id="photoProgress" class="progress" aria-live="polite"></div></div>
-<label for="banner">PROFILE BANNER URL</label><input id="banner" type="url" placeholder="https://.../images/kelly-banner.png"><div class="uploadbox"><label for="bannerFile">UPLOAD PROFILE BANNER</label><input type="file" id="bannerFile" accept="image/jpeg,image/png,image/webp"><p class="note">JPG, PNG or WebP • Maximum 8 MB</p><button type="button" id="bannerUpload">⬆ UPLOAD BANNER</button><div id="bannerProgress" class="progress" aria-live="polite"></div></div>
-<div class="previews"><div>PHOTO PREVIEW<img id="photoPreview" alt="Photograph preview" hidden></div><div>BANNER PREVIEW<img id="bannerPreview" alt="Banner preview" hidden></div></div>
-<label for="biography">BIOGRAPHY</label><textarea id="biography" placeholder="Team member biography..."></textarea>
-<label><input id="visible" type="checkbox" checked> Show in Mrs Wolfie Meet The Pack (once the public page is connected)</label>
-<div class="row" style="margin-top:20px"><button id="saveButton" type="submit">💾 SAVE MRS WOLFIE PROFILE</button><button id="newButton" type="button">＋ NEW PROFILE</button></div><div id="saveStatus" class="status" role="status" aria-live="polite">Select a member or create a new profile.</div>
-</form><section class="panel"><h2>ℹ️ Public app connection</h2><p>Profiles are saved under <strong>mrsWolfieTeamMembers</strong> in Firebase Realtime Database, separately from Team Wolfpack records. Mrs Wolfie’s public pages can read these profiles. Uploaded images are stored in Firebase Storage under <strong>mrs-wolfie/team-members/</strong>. After uploading an image, press <strong>SAVE MRS WOLFIE PROFILE</strong> to publish its new URL.</p><p class="note">Firebase Storage rules must allow uploads to mrs-wolfie/team-members/{profileId}/{fileName} for the two authorised administrators. A rule for mrs-wolfie-profiles/{fileName} does not cover this uploader. A Storage permission-denied error means the Storage rules still need updating; Realtime Database rules alone do not enable uploads.</p></section></div></main>
-<script type="module">
+<section id="directory"><div class="row"><h2>Team members</h2><button id="create">+ New profile</button></div>
+<div class="filters" role="group" aria-label="Filter profiles"></div>
+<p class="note">Starter profiles use the original team details. Save one to create its own Mrs Wolfie record. Visible and hidden reflect the saved visibility setting.</p>
+<div id="cards"></div></section>
+<form hidden id="profileForm"><div class="row"><h2 id="heading">New profile</h2><button type="button" id="back">‹ All profiles</button></div>
+<p class="note">Changes apply only to Mrs Wolfie. Team Wolfpack profiles stay separate.</p>
+<div class="grid">
+<div><label for="memberId">PROFILE ID (NEW PROFILES ONLY)</label><input id="memberId" required pattern="[a-z0-9-]+" placeholder="e.g. kelly-mcsporran" autocomplete="off"><p class="note">Use lowercase letters, numbers and hyphens. Profile ID cannot be changed after saving.</p></div><div><label for="name">FULL NAME</label><input id="name" required maxlength="120" placeholder="Kelly McSporran"></div><div><label for="nickname">NICKNAME</label><input id="nickname" maxlength="100" placeholder="Bossgal"></div><div><label for="team">TEAM</label><input id="team" value="Team Wolfie" required maxlength="100"></div><div><label for="role">ROLE</label><input id="role" placeholder="Corner Team" required maxlength="100"></div><div><label for="representing">REPRESENTING</label><input id="representing" value="Team Wolfpack" maxlength="100"></div></div><h3>Profile images</h3><p class="note">Use an existing image URL or select a file, check the preview and upload it before saving.</p><div class="grid"><div class="uploadbox"><label for="photo">PROFILE PHOTOGRAPH URL</label><input id="photo" type="url" placeholder="https://.../images/Kelly.jpeg"><label for="photoFile">UPLOAD PROFILE PHOTOGRAPH</label><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"><p class="note">JPG, PNG or WebP • Maximum 8 MB</p><img id="photoPreview" alt="photo preview" hidden><button type="button" id="photoUpload">Upload photo</button><div id="photoProgress" class="progress" aria-live="polite"></div></div>
+<div class="uploadbox"><label for="banner">PROFILE BANNER URL</label><input id="banner" type="url" placeholder="https://.../images/kelly-banner.png"><label for="bannerFile">UPLOAD PROFILE BANNER</label><input type="file" id="bannerFile" accept="image/jpeg,image/png,image/webp"><p class="note">JPG, PNG or WebP • Maximum 8 MB</p><img id="bannerPreview" alt="banner preview" hidden><button type="button" id="bannerUpload">Upload banner</button><div id="bannerProgress" class="progress" aria-live="polite"></div></div>
+</div><label for="biography">BIOGRAPHY</label><textarea id="biography" placeholder="Team member biography..."></textarea>
+<label><input id="visible" type="checkbox" checked> Show in Mrs Wolfie Meet The Pack</label>
+<div class="row" style="margin-top:20px"><button id="saveButton" type="submit">Save profile</button><button id="newButton" type="button">+ New profile</button></div><div id="saveStatus" class="status" role="status" aria-live="polite">Select a member or create a new profile.</div>
+</form></div></main><script type="module">
 import {currentRole} from './team-roles-v101.js';
 
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
@@ -48,7 +90,7 @@ function message(t){el('saveStatus').textContent=t}
 function preview(field,img){const value=el(field).value.trim();const target=el(img);target.hidden=!value; if(value)target.src=value;else target.removeAttribute('src')}
 for(const [field,img] of [['photo','photoPreview'],['banner','bannerPreview']]){el(field).addEventListener('input',()=>preview(field,img));el(img).addEventListener('error',()=>{el(img).hidden=true})}
 // Upload images into a dedicated Mrs Wolfie Storage folder; never modify Team Wolfpack images.
-async function uploadImage(kind){
+async function uploadImage(kind){const uploadSession=session;
  const id=el('memberId').value.trim(), file=el(kind+'File').files[0], progress=el(kind+'Progress'), button=el(kind+'Upload');
  if(!authorised){progress.textContent='Administrator access required.';return}
  if(!/^[a-z0-9-]{1,80}$/.test(id)){progress.textContent='Enter a valid profile ID before uploading.';return}
@@ -56,7 +98,7 @@ async function uploadImage(kind){
  const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
  if(!types[file.type]){progress.textContent='Use JPG, PNG or WebP.';return}
  if(file.size>8*1024*1024){progress.textContent='Image exceeds 8 MB.';return}
- button.disabled=true;
+ lock(true);
  progress.textContent='Uploading… 0%';
  try{
   const path='mrs-wolfie/team-members/'+id+'/'+kind+'-'+Date.now()+'.'+types[file.type];
@@ -64,30 +106,111 @@ async function uploadImage(kind){
   const task=uploadBytesResumable(target,file,{contentType:file.type});
   await new Promise((resolve,reject)=>task.on('state_changed',snap=>{progress.textContent='Uploading… '+Math.round(snap.bytesTransferred/snap.totalBytes*100)+'%'},reject,resolve));
   const downloadURL=await getDownloadURL(task.snapshot.ref);
-  el(kind).value=downloadURL;
+  if(uploadSession!==session||!authorised||el('memberId').value.trim()!==id)return;
+  el(kind+'File').value='';release(kind);dirty=true;el(kind).value=downloadURL;
   preview(kind,kind+'Preview');
-  progress.textContent='✓ Uploaded. Press SAVE MRS WOLFIE PROFILE to publish this image.';
+  progress.textContent='✓ Uploaded. Save the profile to apply this image.';
  }catch(err){progress.textContent='Upload failed: '+err.message+' — Check Firebase Storage rules.'}
- finally{button.disabled=false}
+ finally{lock(false)}
 }
 for(const kind of ['photo','banner']){
  el(kind+'Upload').addEventListener('click',()=>uploadImage(kind));
- el(kind+'File').addEventListener('change',()=>{el(kind+'Progress').textContent='Image selected. Click UPLOAD to transfer it.'});
+ el(kind+'File').onchange=()=>{
+  release(kind);
+  const file=el(kind+'File').files[0];
+  if(!file){preview(kind,kind+'Preview');el(kind+'Progress').textContent='';return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8388608){
+   el(kind+'File').value='';preview(kind,kind+'Preview');el(kind+'Progress').textContent='Choose a JPG, PNG or WebP up to 8 MB.';return
+  }
+  urls[kind]=URL.createObjectURL(file);
+  el(kind+'Preview').src=urls[kind];el(kind+'Preview').hidden=false;
+  el(kind+'Progress').textContent='Preview only. Upload before saving.';
+ };
+ el(kind).addEventListener('input',()=>{release(kind);el(kind+'File').value='';el(kind+'Progress').textContent=''});
 }
-function clear(){el('profileForm').reset();for(const kind of ['photo','banner'])el(kind+'Progress').textContent='';el('memberSelect').value='';el('memberId').readOnly=false;el('memberId').value='';el('team').value='Team Wolfie';el('representing').value='Team Wolfpack';el('visible').checked=true;preview('photo','photoPreview');preview('banner','bannerPreview');message('New profile ready. Enter a unique profile ID and save.')}
-function load(id){if(!id){clear();return}for(const kind of ['photo','banner']){el(kind+'File').value='';el(kind+'Progress').textContent=''}const saved=Object.prototype.hasOwnProperty.call(records,id);const p=saved?records[id]:starterProfiles[id];if(!p){message('Profile not found.');return}el('memberId').value=id;el('memberId').readOnly=true;for(const f of fields)el(f).value=f==='role'?currentRole(id,p.role):p[f]||'';el('visible').checked=p.visible!==false;preview('photo','photoPreview');preview('banner','bannerPreview');el('memberSelect').value=id;message((saved?'Editing saved profile: ':'Starter profile (not yet saved): ')+(p.name||id)+'. Make your changes, then press SAVE MRS WOLFIE PROFILE.')}
-function populate(selected=''){
- const select=el('memberSelect');select.replaceChildren(new Option('— Create a new profile —',''));
- const allIds=new Set([...Object.keys(starterProfiles),...Object.keys(records)]);
- [...allIds].sort((a,b)=>(records[a]?.name||starterProfiles[a]?.name||a).localeCompare(records[b]?.name||starterProfiles[b]?.name||b)).forEach(id=>{
-  const p=records[id]||starterProfiles[id];
-  const suffix=Object.prototype.hasOwnProperty.call(records,id)?'':' [NEW — SAVE TO ACTIVATE]';
-  select.add(new Option((p.name||id)+(p.nickname?' “'+p.nickname+'”':'')+suffix,id));
- });
- select.value=selected;
+let selected='',dirty=false,filter='All',busy=false,session=0;
+const urls={},form=el('profileForm');
+function release(k){if(urls[k])URL.revokeObjectURL(urls[k]);delete urls[k]}
+function lock(value){busy=value;form.inert=value;form.setAttribute('aria-busy',String(value))}
+function node(tag,text,cls=''){const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
+function render(){
+ const cards=el('cards'),tabs=document.querySelector('.filters');
+ cards.replaceChildren();tabs.replaceChildren();
+ const list=Object.entries({...starterProfiles,...records}).map(([id,p])=>({id,p,state:!Object.hasOwn(records,id)?'Starter':p.visible===false?'Hidden':'Visible'})).sort((a,b)=>String(a.p.name||a.id).localeCompare(b.p.name||b.id));
+ for(const key of ['All','Visible','Hidden','Starter']){
+  const b=node('button',key+' · '+list.filter(x=>key==='All'||key===x.state).length);
+  b.setAttribute('aria-pressed',String(key===filter));b.onclick=()=>{filter=key;render();document.querySelector('[aria-pressed=true]').focus()};tabs.append(b)
+ }
+ for(const {id,p,state} of list){
+  if(filter!=='All'&&filter!==state)continue;
+  const card=node('article',''),name=p.name||id,avatar=node('div','','avatar');
+  avatar.append(node('span',name.split(/\s+/).map(s=>s[0]).slice(0,2).join('')));
+  if(p.photo){
+   const img=new Image();img.alt='';img.onload=()=>avatar.firstChild.hidden=true;img.onerror=()=>img.remove();
+   img.src=state==='Starter'?id+(['kelly-mcsporran','richard-davies'].includes(id)?'.jpeg':'.jpg'):p.photo;
+   avatar.append(img)
+  }
+  const edit=node('button',state==='Starter'?'Set up profile':'Edit profile','primary');
+  edit.setAttribute('aria-label',edit.textContent+' for '+name);edit.onclick=()=>openProfile(id);
+  card.append(avatar,node('span',state,'badge '+state.toLowerCase()),node('h3',name),node('p',currentRole(id,p.role)||'Role to confirm'),edit);cards.append(card)
+ }
+ if(!cards.children.length)cards.append(node('p','No profiles in this group.'))
 }
-el('memberSelect').addEventListener('change',e=>load(e.target.value));el('newButton').addEventListener('click',clear);
-async function refresh(selected=''){const snap=await get(ref(db,root));records=snap.val()||{};populate(selected);if(selected)load(selected)}
-el('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!authorised)return;const id=el('memberId').value.trim();if(!/^[a-z0-9-]{1,80}$/.test(id)){message('Use lowercase letters, numbers and hyphens for the profile ID.');return}const selected=el('memberSelect').value;if(!selected&&records[id]){message('That profile ID already exists. Select it from the list to edit.');return}const data={};for(const f of fields)data[f]=el(f).value.trim();if(currentRole(id,data.role)!==data.role){message('Use the current role: '+currentRole(id,data.role));return}data.visible=el('visible').checked;data.updatedAt=Date.now();el('saveButton').disabled=true;message('Saving profile…');try{await set(ref(db,root+'/'+id),data);await refresh(id);message('✓ Saved Mrs Wolfie profile: '+data.name+'\nTeam Wolfpack profiles were not changed.')}catch(err){message('Save failed: '+err.message+'\nCheck Firebase rules for '+root+'.')}finally{el('saveButton').disabled=false}});
-onAuthStateChanged(auth,async user=>{authorised=!!(user&&admins[user.uid]);el('editor').hidden=!authorised;if(!authorised){el('authStatus').textContent='ADMIN ACCESS REQUIRED — Sign in using an authorised Team Wolfpack administrator account.';return}el('authStatus').textContent='✓ '+admins[user.uid]+' — AUTHORISED MRS WOLFIE PROFILE ADMIN';try{await refresh();clear();message('Choose one of the six existing members from the dropdown to edit their full profile, or create a new member.')}catch(err){message('Unable to load profiles: '+err.message+'\nCheck Firebase read rules for '+root+'.')}});
+form.oninput=()=>dirty=true;
+function reset(){
+ form.reset();dirty=false;selected='';
+ for(const k of ['photo','banner']){release(k);preview(k,k+'Preview');el(k+'Progress').textContent=''}
+}
+function openProfile(id){
+ if(busy||dirty&&!confirm('Discard unsaved profile changes?'))return;
+ reset();selected=id;
+ const p=records[id]||starterProfiles[id];
+ el('memberId').value=id;el('memberId').readOnly=!!id;
+ if(p){
+  for(const f of fields)el(f).value=f==='role'?currentRole(id,p.role):p[f]||'';
+  el('visible').checked=p.visible!==false;
+  for(const k of ['photo','banner'])preview(k,k+'Preview')
+ }
+ el('heading').textContent=!id?'New profile':Object.hasOwn(records,id)?'Edit profile':'Set up profile';
+ el('directory').hidden=true;form.hidden=false;message('');
+ el(id?'name':'memberId').focus({preventScroll:true});form.scrollIntoView();
+}
+el('create').onclick=el('newButton').onclick=()=>openProfile('');
+el('back').onclick=()=>{
+ if(busy||dirty&&!confirm('Discard unsaved profile changes?'))return;
+ reset();form.hidden=true;el('directory').hidden=false;el('create').focus()
+};
+form.onsubmit=async e=>{
+ e.preventDefault();if(!authorised||busy)return;
+ const id=el('memberId').value.trim(),token=session;
+ if(!/^[a-z0-9-]{1,80}$/.test(id))return message('Use 1–80 lowercase letters, numbers or hyphens.');
+ if(!selected&&(Object.hasOwn(records,id)||Object.hasOwn(starterProfiles,id)))return message('That ID already exists. Open the profile from All profiles.');
+ if(['photo','banner'].some(k=>el(k+'File').files.length))return message('Upload the selected images before saving.');
+ const data=Object.fromEntries(fields.map(f=>[f,el(f).value.trim()]));
+ if(!data.name||!data.role||!data.team)return message('Enter a name, role and team.');
+ if(currentRole(id,data.role)!==data.role)return message('Use the current role — '+currentRole(id,data.role));
+ data.visible=el('visible').checked;data.updatedAt=Date.now();
+ lock(true);message('Saving profile…');
+ try{
+  const target=ref(db,root+'/'+id);
+  if(!Object.hasOwn(records,id)&&(await get(target)).exists())return message('This ID has just been saved elsewhere. Reload before editing.');
+  if(token!==session)return;
+  await set(target,data);
+  if(token!==session)return;
+  records[id]=data;selected=id;dirty=false;el('memberId').readOnly=true;filter='All';render();
+  el('heading').textContent='Edit profile';message('Saved '+data.name+' to Mrs Wolfie profiles.');
+ }catch(err){message('Save failed. '+err.message)}finally{lock(false)}
+};
+onAuthStateChanged(auth,async user=>{
+ const token=++session;
+ authorised=!!(user&&admins[user.uid]);el('editor').hidden=true;el('login').hidden=authorised;
+ reset();records={};el('cards').replaceChildren();form.hidden=true;el('directory').hidden=false;
+ if(!authorised){el('authStatus').textContent='Sign in with an authorised administrator account.';return}
+ el('authStatus').textContent='Loading team profiles…';
+ try{
+  const snap=await get(ref(db,root));if(token!==session)return;
+  records=snap.val()||{};filter='All';render();el('editor').hidden=false;
+  el('authStatus').textContent=admins[user.uid]+' · Administrator';
+ }catch(err){if(token===session)el('authStatus').textContent='Could not load profiles. Refresh to retry. '+err.message}
+});
 </script></body></html>
