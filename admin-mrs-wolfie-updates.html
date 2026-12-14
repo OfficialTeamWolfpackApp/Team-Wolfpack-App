@@ -592,76 +592,51 @@ textarea:focus{
 .button,.small-button,.nav-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
 /* POST-LAUNCH UI READABILITY END */
 </style>
+<style>body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#98deff;--p:#ff93d6;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+body{font-family:system-ui,sans-serif;line-height:1.5;color-scheme:dark}
+[hidden]{display:none!important}
+.mast{width:94%;max-width:1120px;margin:auto;display:grid;grid-template-columns:48% 1fr;align-items:center;background:linear-gradient(115deg,#102944,#29172f);border:1px solid var(--mw-border);border-radius:18px;overflow:hidden}
+.mast img{width:100%;display:block}.mast div{padding:20px 30px}.mast strong{color:var(--b);font-size:12px;letter-spacing:1.8px}.mast h1{font-size:clamp(27px,3vw,42px);letter-spacing:-1px;margin:5px 0}.mast p{margin:0;color:#eef2ff;font-size:15px}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a,a{color:var(--b)}
+.status.admin{background:none;border:none;color:#e9efff;padding:12px 0;margin:0}
+.row{margin:12px 0 20px}.row h2,.panel h2{font-size:24px;margin:0}
+button,.nav-button,.button,.small-button{cursor:pointer;min-height:46px;border-radius:10px;font:700 14px system-ui;padding:10px 14px;background:#151f33;color:white;border:1px solid var(--mw-border)}
+#compose,.button.primary{background:var(--p);color:#111324;border:none;scroll-margin:12px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.filters [aria-pressed=true],.small-button.blue{background:var(--b);color:#071223;border-color:transparent}
+.filters button{white-space:pre}.help,.panel p{font-size:14px;line-height:1.6;margin:16px 0;color:#eff4ff}
+.update-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.update-card,.panel{display:flex;flex-direction:column;gap:12px;background:linear-gradient(130deg,#121e31,#141426);border:1px solid var(--mw-border);border-radius:16px;padding:22px;box-shadow:none}
+.panel{gap:0;margin-bottom:20px}.empty,.update-card:only-child{grid-column:1/-1}
+.update-title{font-size:21px;line-height:1.25;margin:6px 0}.update-type{color:var(--b);font-size:12px;letter-spacing:1.2px}
+.update-date,.update-button-info{color:#e1e7fa;font-size:14px}.update-message{white-space:pre-line;margin:0 0 8px;font-size:16px;color:white;line-height:1.55}
+.publish-status,.publish-status.hidden{background:#123436;color:#91f4d7;border:0;padding:7px 12px;border-radius:20px;font-size:12px;align-self:start}
+.publish-status.hidden{background:#392439;color:#ffb7df}
+.card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;border-top:1px solid var(--mw-border);padding-top:16px}
+.small-button{padding:8px 4px;font-size:12px}.small-button.pink{color:#ffe6f6;background:#321e38;border-color:#624060}
+.small-button.notify{grid-column:1/-1;grid-row:2;color:var(--b);background:#102337;border-color:#376380}
+.small-button.red{background:#341e30;color:#ffb3c0}.nav-grid{margin-bottom:48px}
+label,.checkbox-text{font-size:14px;letter-spacing:0;color:white}
+input,textarea,select{font-size:16px;max-width:100%;background:#090f1c;border-color:#425675}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--p)}
+button:hover,.nav-button:hover{filter:brightness(1.15);border-color:#fff}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+@media(max-width:840px){.mast,.update-list{grid-template-columns:1fr}.mast div{padding:16px}.mast p{font-size:14px}}
+@media(max-width:650px){.top,.mast,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.row h2{font-size:20px}.filters{gap:5px}.filters button,#compose{padding:6px;font-size:13px}.panel,.update-card{padding:15px}.update-top{flex-direction:column-reverse;gap:10px}.card-actions{gap:5px}.small-button{font-size:11px;letter-spacing:0}.form-grid{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:1}.form-actions,.nav-grid{display:grid;grid-template-columns:1fr}.form-actions .button{width:100%}}
+.top,.content{width:92%;max-width:1120px;margin:auto;padding:0}.top{padding:12px 0}
+@media(min-width:841px){.card-actions{min-height:117px;align-content:start}}
+#updateImageStatus{color:#fff!important;opacity:1!important;font-size:13px!important}
+</style>
 </head>
 
 <body>
 
-<header class="header">
-
-<a href="admin-mrs-wolfie.html">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-</a>
-
-<div class="brand">
-TEAM WOLFPACK ADMIN
-</div>
-
-<h1 class="title">
-
-<span class="ice">
-MRS WOLFIE
-</span>
-
-<span class="pink">
-UPDATES
-</span>
-
-</h1>
-
-<p class="subtitle">
-Create and manage news and announcements for the Mrs Wolfie app.
-</p>
-
-<div class="line"></div>
-
-</header>
-
-<!-- =========================================
-     MRS WOLFIE APP UPDATES BANNER
-========================================= -->
-
-<div
-  class="mrs-wolfie-updates-banner"
-  style="
-    width:calc(100% - 32px);
-    max-width:700px;
-    margin:20px auto 25px;
-    text-align:center;
-  "
->
-
-  <img
-    src="admin-mrs-wolfie-updates-banner.jpeg"
-    alt="Mrs Wolfie App Updates"
-    style="
-      display:block;
-      width:100%;
-      height:auto;
-      object-fit:contain;
-      border-radius:14px;
-      border:1px solid rgba(255,143,211,.35);
-      box-shadow:0 12px 35px rgba(0,0,0,.45);
-    "
-  >
-
-</div>
-
+<nav class="top"><a href="admin-mrs-wolfie.html"><img width="32" height="32" alt="" src="icon-192.png"> ‹ Control Centre</a><a href="admin-dashboard.html">Admin dashboard ↗</a></nav>
+<header class="mast"><img src="admin-mrs-wolfie-updates-banner.jpeg" alt="Mrs Wolfie App Updates"><div><strong>MRS WOLFIE &nbsp; / &nbsp; TEAM WOLFIE</strong><h1>Updates Manager</h1><p>News and announcements for the Mrs Wolfie app</p></div></header>
 <main class="content">
 
 <div
@@ -709,46 +684,11 @@ ADMIN DASHBOARD
   class="manager"
 >
 
-<div class="admin-bar">
-
-<div class="admin-name">
-
-<span id="adminName"></span>
-
-<span class="admin-badge">
-ADMIN
-</span>
-
-</div>
-
-<div class="admin-label">
-UPDATE MANAGER
-</div>
-
-</div>
-
-<div class="section-title">
-
-<span class="ice">
-CREATE / EDIT
-</span>
-
-<span class="pink">
-UPDATE
-</span>
-
-</div>
-
-<div class="panel">
-
-<div class="info-box">
-<strong>PUBLIC APP UPDATE:</strong>
-Updates created here are for the Mrs Wolfie public app. Fight results are generated automatically from Fight Management and do not need to be entered here.
-<br><br>
-<strong>PUSH NOTIFICATIONS:</strong>
-Publishing or editing an update does not automatically send a notification. Use SEND NOTIFICATION on a published update when you want to alert registered Mrs Wolfie devices.
-</div>
-
+<span hidden id="adminName"></span>
+<div class="row"><h2>App updates</h2><button id="compose" aria-expanded="false" aria-controls="editor">+ New update</button></div>
+<section id="editor" class="panel" hidden>
+<h2 id="editorTitle">New update</h2>
+<p>Fight results appear automatically from <a href="admin-mrs-wolfie-fights.html">Fight Manager</a>.</p>
 <form id="updateForm">
 
 <div class="form-grid">
@@ -1018,12 +958,11 @@ PUBLISHING
 <input
   id="updateActive"
   type="checkbox"
-  checked
 >
 
-<div class="checkbox-text">
-PUBLISHED — SHOW THIS UPDATE IN THE MRS WOLFIE APP
-</div>
+<label for="updateActive" class="checkbox-text">
+Publish this update in the Mrs Wolfie app. Leave unticked to save a draft.
+</label>
 
 </div>
 
@@ -1038,7 +977,7 @@ PUBLISHED — SHOW THIS UPDATE IN THE MRS WOLFIE APP
   class="button primary"
   type="submit"
 >
-PUBLISH UPDATE
+Save draft
 </button>
 
 <button
@@ -1053,26 +992,16 @@ CANCEL EDIT
 </div>
 
 <div
-  id="formMessage"
+  id="formMessage" role="status"
   class="message"
 ></div>
 
 </form>
 
-</div>
+</section>
 
-<div class="section-title">
-
-<span class="ice">
-MRS WOLFIE
-</span>
-
-<span class="pink">
-UPDATE DATABASE
-</span>
-
-</div>
-
+<div class="filters" role="group" aria-label="Filter updates"><button disabled>All</button><button disabled>Published</button><button disabled>Drafts</button></div>
+<p class="help">Drafts include previously unpublished updates. Publishing does not send a push notification. Use Send notification on a published post to alert supporters.</p>
 <div
   id="updateList"
   class="update-list"
@@ -1656,7 +1585,24 @@ function setDefaultDate(){
 
 }
 
+const compose=document.querySelector('#compose'),editor=document.querySelector('#editor');
+const tabs=[...document.querySelectorAll('.filters button')],labels=['All','Published','Drafts'];
+let dirty=false;updateForm.addEventListener("input",()=>dirty=true);
+let view=0,originallyLive=false;
+function syncEditor(){
+ document.querySelector('#editorTitle').textContent=editingId?'Edit update':'New update';
+ compose.textContent=!editor.hidden?'Hide editor':editingId?'Resume edit':updateTitle.value||updateMessage.value||updateImageFile.files.length?'Resume draft':'+ New update';
+ saveButton.textContent=updateActive.checked?(originallyLive?'Save changes':'Publish update'):(originallyLive?'Unpublish and save draft':'Save draft');
+}
+function openEditor(open){
+ editor.hidden=!open;
+ compose.setAttribute('aria-expanded',String(open));
+ syncEditor();
+}
+compose.onclick=()=>openEditor(editor.hidden);
+updateActive.onchange=syncEditor;
 function resetForm(){
+  originallyLive=false;
 
   editingId =
     null;
@@ -1709,18 +1655,17 @@ updateImagePosition();
   updateType.value =
     "NEWS";
 
-  updateActive.checked =
-    true;
+  updateActive.checked = false;
 
   setDefaultDate();
 
   saveButton.textContent =
-    "PUBLISH UPDATE";
+    "Save draft";
 
   cancelEditButton.hidden =
     true;
 
-  clearMessage();
+  clearMessage();syncEditor();dirty=false;
 
 }
 
@@ -1738,21 +1683,20 @@ function getUpdate(
 
 }
 
+tabs.forEach((tab,i)=>tab.onclick=()=>{view=i;renderUpdates()});
 function renderUpdates(){
-
-  if(
-    updates.length === 0
-  ){
-
-    updateList.innerHTML =
-      '<div class="empty">NO MRS WOLFIE APP UPDATES HAVE BEEN ADDED YET.</div>';
-
-    return;
-
-  }
-
-  const sorted =
-    [...updates]
+ const drafts=updates.filter(item=>item.active===false).length;
+ const counts=[updates.length,updates.length-drafts,drafts];
+ tabs.forEach((tab,i)=>{
+  tab.disabled=false;
+  tab.textContent=labels[i]+'  '+counts[i];
+  tab.setAttribute('aria-pressed',String(view===i));
+ });
+ if(!counts[view]){
+  updateList.innerHTML='<div class="empty">'+['No updates yet. Choose New update to get started.','No published updates.','No drafts.'][view]+'</div>';
+  return;
+ }
+ const sorted=updates.filter(item=>!view||(view===2)===(item.active===false))
       .sort(
         function(a,b){
 
@@ -1809,13 +1753,13 @@ function renderUpdates(){
             </div>
 
             <div class="update-date">
-              ${formatDate(item.date)}
+              ${escapeHtml(formatDate(item.date))}
             </div>
 
           </div>
 
           <div class="publish-status${active ? "" : " hidden"}">
-            ${active ? "PUBLISHED" : "HIDDEN"}
+            ${active ? "PUBLISHED" : "DRAFT"}
           </div>
 
         </div>
@@ -1864,7 +1808,7 @@ ${
             class="small-button blue"
             type="button"
             data-action="edit"
-            data-id="${item.id}"
+            data-id="${escapeHtml(item.id)}"
           >
             EDIT
           </button>
@@ -1876,7 +1820,7 @@ ${
                   class="small-button notify"
                   type="button"
                   data-action="notify"
-                  data-id="${item.id}"
+                  data-id="${escapeHtml(item.id)}"
                 >
                   SEND NOTIFICATION
                 </button>
@@ -1888,7 +1832,7 @@ ${
             class="small-button pink"
             type="button"
             data-action="toggle"
-            data-id="${item.id}"
+            data-id="${escapeHtml(item.id)}"
           >
             ${active ? "UNPUBLISH" : "PUBLISH"}
           </button>
@@ -1897,7 +1841,7 @@ ${
             class="small-button red"
             type="button"
             data-action="delete"
-            data-id="${item.id}"
+            data-id="${escapeHtml(item.id)}"
           >
             DELETE
           </button>
@@ -1931,8 +1875,10 @@ function editUpdate(
 
   }
 
-  editingId =
-    id;
+  if(dirty&&!confirm("Discard unsaved changes and open this update?"))return;
+  resetForm();
+  originallyLive=item.active!==false;
+  editingId = id;
 
   updateType.value =
     item.type || "NEWS";
@@ -2013,13 +1959,9 @@ updateImagePosition();
 
   clearMessage();
 
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
-
+  openEditor(true);
+  compose.scrollIntoView({block:"start"});
 }
-
 async function toggleUpdate(
   id
 ){
@@ -2337,6 +2279,7 @@ updateList.addEventListener(
 
     }
 
+    if(saveButton.disabled)return;
     const id =
       button.dataset.id;
 
@@ -2442,7 +2385,10 @@ updateForm.addEventListener(
 
     }
 
-       saveButton.disabled = true;
+    if(saveButton.disabled)return;
+    if(originallyLive&&!updateActive.checked&&!confirm("Unpublish this update and save it as a draft?"))return;
+    saveButton.disabled = true;
+    updateForm.inert=true;compose.disabled=true;
 
     try {
 
@@ -2551,7 +2497,7 @@ buttonText:
         showMessage(
           data.active
             ? "APP UPDATE PUBLISHED SUCCESSFULLY."
-            : "APP UPDATE SAVED AS HIDDEN.",
+            : "DRAFT SAVED.",
           "success"
         );
 
@@ -2572,8 +2518,8 @@ buttonText:
 
     }
 
-    saveButton.disabled =
-      false;
+    updateForm.inert=false;compose.disabled=false;
+    saveButton.disabled=false;
 
   }
 );
@@ -2629,6 +2575,7 @@ function startUpdateListener(){
           error
         );
 
+        tabs.forEach(tab=>tab.disabled=true);
         updateList.innerHTML =
           '<div class="empty">UPDATES COULD NOT BE LOADED. CHECK FIRESTORE PERMISSIONS.</div>';
 
@@ -2660,7 +2607,7 @@ onAuthStateChanged(
       status.textContent =
         "● " +
         name +
-        " • ADMIN CONNECTED";
+        " • Administrator";
 
       status.className =
         "status admin";
@@ -2684,8 +2631,10 @@ onAuthStateChanged(
 
     }
 
-    currentUser =
-      null;
+    currentUser=null;
+    view=0;updates=[];updateList.replaceChildren();
+    tabs.forEach((tab,i)=>{tab.disabled=true;tab.textContent=labels[i];tab.removeAttribute('aria-pressed')});
+    resetForm();openEditor(false);
 
     if(
       unsubscribeUpdates
@@ -2758,3 +2707,4 @@ if(
 
 </body>
 </html>
+
