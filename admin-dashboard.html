@@ -115,6 +115,52 @@ main{margin-top:12px}
 @media(max-width:380px){.tw-admin-nav-bar{gap:8px;padding-inline:10px}.tw-admin-nav-bar>a{font-size:11px}}
 </style>
 
+<style>
+:root{--ice:#54caff;--fire:#ff924e;--edge:#283e55}
+body{background:radial-gradient(ellipse at 5% 0,#0a2945,transparent 45%),radial-gradient(ellipse at 100% 8%,#2d1914,transparent 35%),#070e18;background-attachment:fixed}
+main{width:min(1200px,94%);margin-top:20px}
+header{background:linear-gradient(110deg,#10283c,#101a28 70%,#231c1d);margin-bottom:18px;gap:0}
+.admin-session-panel{padding:20px 28px}
+.admin-name{font-size:24px}
+.admin-session-actions button{flex:1}
+#refreshAdminSession{color:#c6edff;border-color:#326283;background:#102b42}
+#signOutAdminSession{color:#ffc7a3}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 24px}
+.quick a{display:flex;align-items:center;gap:12px;background:linear-gradient(125deg,#11304a,#0d1b2c);padding:18px 15px;border:1px solid #275a80;border-radius:14px;font-size:15px}
+.quick a:nth-child(n+3){background:linear-gradient(125deg,#30211e,#161b25);border-color:#634033;--ice:var(--fire)}
+.quick span{margin-left:auto;color:var(--ice)}
+svg{color:var(--ice);flex:none}
+.workspace{grid-template-columns:268px minmax(0,1fr);gap:22px}
+.sections{padding:12px;background:#0e1928}
+.sections button{font-size:14px;padding:9px 10px;gap:6px}
+.sections span{font-size:12px;background:#192d43;border-radius:8px;min-width:26px;padding:3px;color:#fff;text-align:center}
+.sections [aria-pressed=true]{background:#123e60;border-color:#258ecd}
+.sections [aria-pressed=true] span{color:#07101b;background:var(--ice)}
+.admin-tool-search,#noMatches{background:#0d1927;border:1px solid var(--edge);border-radius:15px;padding:18px}
+.admin-tool-search label{font-size:20px}
+.admin-tool-search-row button{min-width:94px}
+#noMatches{margin-top:18px}#noMatches p{margin:8px 0 18px}
+h2:before{display:none}h2{gap:9px;font-size:20px}
+.control-section{margin-top:24px}
+.control-card{background:linear-gradient(120deg,#122338,#0e1a2a);padding:17px 58px 18px 17px;border-radius:14px}
+.control-card-name{color:#fff;line-height:1.35}
+.control-card-description{color:#e6effb;font-size:14px;line-height:1.5}
+.control-card span{background:#133653;color:#83d8ff;top:15px;right:14px}
+#admin-sponsors,#admin-enquiries,#admin-merchandise,#admin-tickets{--ice:var(--fire)}
+#admin-mrs-wolfie{--ice:#ff94d4}
+.control-card span{color:var(--ice);background:color-mix(in srgb,var(--ice) 13%,#0b1827)}
+[role=note] nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+[role=note] a{padding:10px}
+@media(hover:hover){.quick a:hover,main button:hover,.control-card:hover,[role=note] a:hover,.nav-button:hover{border-color:var(--ice);filter:brightness(1.15)}}
+@media(max-width:1000px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick a{padding:12px}}
+@media(max-width:760px){main{width:93%;margin-top:10px}.admin-session-panel{padding:14px 16px}.admin-name{font-size:20px}.admin-session-panel p{font-size:14px;margin:6px 0 12px}.quick{gap:8px;margin-bottom:14px}.quick a{font-size:14px;padding:12px 10px;gap:8px}.quick span{display:none}.quick svg{width:19px}.sections{margin-bottom:10px;gap:8px;padding:10px}.sections label{font-size:12px}.admin-tool-search{padding:13px}.admin-tool-search-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.admin-tool-search-row input{grid-column:1/-1;width:100%;padding-inline:10px}.control-section{margin-top:20px}.control-card{padding:15px 54px 15px 15px}.control-card-name{font-size:16px}.control-grid{gap:10px}h2{font-size:18px}.admin-session-actions button{padding-inline:7px}}
+@media(max-width:385px){.quick a{display:grid;align-content:start;gap:5px;font-size:13px}.sections label{display:none}.admin-tool-search label{font-size:17px}.admin-name{font-size:18px}}
+.tw-admin-nav-bar{background:#03090e}
+.tw-admin-nav-bar>a img{display:block;width:32px;height:32px;object-fit:contain}
+.control-card:last-child:nth-child(odd){grid-column:1/-1}
+.control-grid:has([hidden]) .control-card{grid-column:auto}
+.control-grid:has([hidden]) .control-card:nth-child(odd of .control-card:not([hidden])):nth-last-child(1 of .control-card:not([hidden])){grid-column:1/-1}
+</style>
 </head>
 
 
@@ -150,12 +196,12 @@ HOME
 <!-- ADMIN BAR -->
 
 <!-- DASHBOARD -->
-<div class="dashboard" id="dashboard"><div class="workspace"><nav aria-label="Filter tools" class="sections"><strong>Categories</strong><button aria-pressed="true" data-category="all" type="button">All tools<span>27</span></button><button aria-pressed="false" data-category="admin-notifications" type="button">Updates &amp; notifications<span>3</span></button><button aria-pressed="false" data-category="admin-wolfpack-app" type="button">Fights &amp; gallery<span>3</span></button><button aria-pressed="false" data-category="admin-merchandise" type="button">Merchandise<span>2</span></button><button aria-pressed="false" data-category="admin-tickets" type="button">Tickets<span>1</span></button><button aria-pressed="false" data-category="admin-profiles" type="button">Team profiles<span>3</span></button><button aria-pressed="false" data-category="admin-badges" type="button">Member badges<span>1</span></button><button aria-pressed="false" data-category="admin-community" type="button">Community<span>4</span></button><button aria-pressed="false" data-category="admin-sponsors" type="button">Sponsorship<span>5</span></button><button aria-pressed="false" data-category="admin-enquiries" type="button">Enquiries<span>1</span></button><button aria-pressed="false" data-category="admin-mrs-wolfie" type="button">Mrs Wolfie<span>4</span></button><label for="category">Category</label><select id="category"><option value="all">All tools (27)</option><option value="admin-notifications">Updates &amp; notifications (3)</option><option value="admin-wolfpack-app">Fights &amp; gallery (3)</option><option value="admin-merchandise">Merchandise (2)</option><option value="admin-tickets">Tickets (1)</option><option value="admin-profiles">Team profiles (3)</option><option value="admin-badges">Member badges (1)</option><option value="admin-community">Community (4)</option><option value="admin-sponsors">Sponsorship (5)</option><option value="admin-enquiries">Enquiries (1)</option><option value="admin-mrs-wolfie">Mrs Wolfie (4)</option></select></nav><div class="directory"><form class="admin-tool-search" id="adminToolSearchForm" role="search">
+<div class="dashboard" id="dashboard"><nav class="quick" aria-label="Quick access"><a href="admin-fights.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5h14v16H5z M5 10h14M9 3v4M15 3v4M9 14h2M14 14h1M9 17h2"/></svg><strong>Fight management</strong><span aria-hidden="true">→</span></a><a href="admin-updates.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Live updates</strong><span aria-hidden="true">→</span></a><a href="admin-sponsorship-enquiries.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><strong>Partnership applications</strong><span aria-hidden="true">→</span></a><a href="admin-mrs-wolfie.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M7 11l3 4 6-6"/></svg><strong>Mrs Wolfie</strong><span aria-hidden="true">→</span></a></nav><div class="workspace"><nav aria-label="Filter tools" class="sections"><strong>Tool categories</strong><button aria-pressed="true" data-category="all" type="button">All tools<span>27</span></button><button aria-pressed="false" data-category="admin-notifications" type="button">Updates &amp; notifications<span>3</span></button><button aria-pressed="false" data-category="admin-wolfpack-app" type="button">Fights &amp; gallery<span>3</span></button><button aria-pressed="false" data-category="admin-merchandise" type="button">Merchandise<span>2</span></button><button aria-pressed="false" data-category="admin-tickets" type="button">Tickets<span>1</span></button><button aria-pressed="false" data-category="admin-profiles" type="button">Team profiles<span>3</span></button><button aria-pressed="false" data-category="admin-badges" type="button">Member badges<span>1</span></button><button aria-pressed="false" data-category="admin-community" type="button">Community<span>4</span></button><button aria-pressed="false" data-category="admin-sponsors" type="button">Sponsorship<span>5</span></button><button aria-pressed="false" data-category="admin-enquiries" type="button">Enquiries<span>1</span></button><button aria-pressed="false" data-category="admin-mrs-wolfie" type="button">Mrs Wolfie<span>4</span></button><label for="category">Category</label><select id="category"><option value="all">All tools (27)</option><option value="admin-notifications">Updates &amp; notifications (3)</option><option value="admin-wolfpack-app">Fights &amp; gallery (3)</option><option value="admin-merchandise">Merchandise (2)</option><option value="admin-tickets">Tickets (1)</option><option value="admin-profiles">Team profiles (3)</option><option value="admin-badges">Member badges (1)</option><option value="admin-community">Community (4)</option><option value="admin-sponsors">Sponsorship (5)</option><option value="admin-enquiries">Enquiries (1)</option><option value="admin-mrs-wolfie">Mrs Wolfie (4)</option></select></nav><div class="directory"><form class="admin-tool-search" id="adminToolSearchForm" role="search">
 <label for="adminToolSearch">Find a tool</label>
-<div class="admin-tool-search-row"><input id="adminToolSearch" maxlength="100" placeholder="Search fights, profiles, badges, enquiries…" type="search"/><button type="submit">Search</button><button id="clearAdminToolSearch" type="button">Clear</button></div>
+<div class="admin-tool-search-row"><input id="adminToolSearch" maxlength="100" placeholder="Search tools…" type="search"/><button type="submit">Search</button><button id="clearAdminToolSearch" type="button">Clear</button></div>
 <p aria-live="polite" id="adminToolResults" role="status"></p>
-</form><section aria-labelledby="admin-notifications-title" class="control-section notifications" id="admin-notifications">
-<h2 class="control-section-title" id="admin-notifications-title">Updates &amp; notifications</h2>
+</form><div id="noMatches" hidden><strong>No matching tools</strong><p>Try another keyword or clear the search to see all categories.</p><button type="button" id="resetTools">Show all tools</button></div><section aria-labelledby="admin-notifications-title" class="control-section notifications" id="admin-notifications">
+<h2 class="control-section-title" id="admin-notifications-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9l8-5v16l-8-5H2V9z M16 8q3 4 0 8M19 5q6 7 0 14"/></svg>Updates &amp; notifications</h2>
 <div class="control-grid">
 <!-- NOTIFICATION MANAGER -->
 <a class="control-card" href="./admin-notifications.html?source=admin-dashboard&amp;v=2">
@@ -176,7 +222,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-wolfpack-app-title" class="control-section wolfpack" id="admin-wolfpack-app">
-<h2 class="control-section-title" id="admin-wolfpack-app-title">Fights &amp; gallery</h2>
+<h2 class="control-section-title" id="admin-wolfpack-app-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5h14v16H5z M5 10h14M9 3v4M15 3v4M9 14h2M14 14h1M9 17h2"/></svg>Fights &amp; gallery</h2>
 <div class="control-grid">
 <!-- FIGHT MANAGEMENT -->
 <a class="control-card" href="admin-fights.html">
@@ -198,11 +244,11 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-merchandise-title" class="control-section wolfpack" id="admin-merchandise">
-<h2 class="control-section-title" id="admin-merchandise-title">Merchandise</h2>
+<h2 class="control-section-title" id="admin-merchandise-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16l1 14H3z M8 10V6a4 4 0 0 1 8 0v4"/></svg>Merchandise</h2>
 
 <div class="control-grid"><a class="control-card" href="merch.html"><div class="control-card-name">Public catalogue</div><div class="control-card-description">Preview the public collections, colour editions, personalisation and sizing enquiry planner.</div><span aria-hidden="true">→</span></a><a class="control-card" href="admin-contact.html"><div class="control-card-name">Merchandise enquiries</div><div class="control-card-description">Review clothing enquiries in the shared contact inbox.</div><span aria-hidden="true">→</span></a></div>
 <div class="admin-partnership-notice" role="note"><strong>Manual merchandise enquiries</strong><p>There is no live shop, stock system, order database or payment processing. Confirm garment sizes, supplier costs, artwork permission, delivery and final pricing directly with the customer before agreeing an order.</p></div></section><section aria-labelledby="admin-tickets-title" class="control-section wolfpack" id="admin-tickets">
-<h2 class="control-section-title" id="admin-tickets-title">Tickets</h2>
+<h2 class="control-section-title" id="admin-tickets-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4z M15 6v2m0 3v2m0 3v2"/></svg>Tickets</h2>
 <div class="control-grid">
 <!-- TICKET MANAGER -->
 <a class="control-card" href="admin-tickets.html">
@@ -212,7 +258,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-profiles-title" class="control-section wolfpack" id="admin-profiles">
-<h2 class="control-section-title" id="admin-profiles-title">Team profiles</h2>
+<h2 class="control-section-title" id="admin-profiles-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 8 0 0 1 16 0"/></svg>Team profiles</h2>
 <div class="control-grid">
 <!-- OFFICIAL TEAM ACCOUNT LINKING -->
 <a aria-label="Official team account linking" class="control-card" href="admin-team-account-links.html">
@@ -234,7 +280,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-badges-title" class="control-section wolfpack" id="admin-badges">
-<h2 class="control-section-title" id="admin-badges-title">Member badges</h2>
+<h2 class="control-section-title" id="admin-badges-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M7 11l3 4 6-6"/></svg>Member badges</h2>
 <div class="control-grid">
 <!-- BADGE MANAGEMENT CARD -->
 <a aria-label="Open Badge Management" class="control-card" href="admin-badges.html">
@@ -244,7 +290,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-community-title" class="control-section wolfpack" id="admin-community">
-<h2 class="control-section-title" id="admin-community-title">Community</h2>
+<h2 class="control-section-title" id="admin-community-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v13H9l-6 4z M7 9h10M7 13h6"/></svg>Community</h2>
 <div class="control-grid">
 <a aria-label="Registered supporters" class="control-card" href="admin-supporters.html" style="text-decoration:none;color:inherit;">
 <div class="control-card-name">Registered supporters</div>
@@ -268,7 +314,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-sponsors-title" class="control-section wolfpack" id="admin-sponsors">
-<h2 class="control-section-title" id="admin-sponsors-title">Sponsorship</h2>
+<h2 class="control-section-title" id="admin-sponsors-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h18v14H3z M8 7V3h8v4M3 12h18M10 12v2h4v-2"/></svg>Sponsorship</h2>
 <!-- WOLFPACK PARTNERSHIP ADMIN START -->
 
 <!-- WOLFPACK PARTNERSHIP ADMIN END -->
@@ -295,8 +341,8 @@ HOME
 
 <span aria-hidden="true">→</span></a>
 </div>
-<div class="admin-partnership-notice" role="note"><strong>2027 partnerships</strong><p>Use the applications inbox for online enquiries. Verify payments independently before recording them in the ledger. No money moves here.</p><nav aria-label="Partnership public previews"><a href="sponsors.html">Public sponsor showcase ↗</a><a href="sponsorship-application.html">Compare packages ↗</a><a href="sponsorship-apply.html">Manual enquiry page ↗</a></nav></div></section><section aria-labelledby="admin-enquiries-title" class="control-section wolfpack" id="admin-enquiries">
-<h2 class="control-section-title" id="admin-enquiries-title">Enquiries</h2>
+<div class="admin-partnership-notice" role="note"><strong>2027 partnerships</strong><p>Use the applications inbox for online enquiries. Verify payments independently before recording them in the ledger. No money moves here.</p><nav aria-label="Partnership public previews"><a href="sponsors.html">Public sponsor showcase ↗</a><a href="sponsorship-application.html">Compare packages ↗</a><a href="sponsorship-apply.html">Partnership enquiry form ↗</a></nav></div></section><section aria-labelledby="admin-enquiries-title" class="control-section wolfpack" id="admin-enquiries">
+<h2 class="control-section-title" id="admin-enquiries-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>Enquiries</h2>
 <div class="control-grid">
 <!-- CONTACT ENQUIRIES MANAGER -->
 <a class="control-card" href="admin-contact.html">
@@ -306,7 +352,7 @@ HOME
 <span aria-hidden="true">→</span></a>
 </div>
 </section><section aria-labelledby="admin-mrs-wolfie-title" class="control-section mrs-wolfie" id="admin-mrs-wolfie">
-<h2 class="control-section-title" id="admin-mrs-wolfie-title">Mrs Wolfie</h2>
+<h2 class="control-section-title" id="admin-mrs-wolfie-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M7 11l3 4 6-6"/></svg>Mrs Wolfie</h2>
 
 <div class="control-grid">
 <!-- V46 dedicated published fight controls -->
@@ -745,23 +791,28 @@ if(
  let category="all";
  function choose(value){
   category=picker.value=value;
-  input.placeholder=value==="all"?"Search fights, profiles, badges, enquiries…":"Search this category…";
+  input.placeholder=value==="all"?"Search tools…":"Search this category…";
   filters.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.category===value)));
   input.value="";
   applySearch();
  }
  function jump(){
   const target=sections.find(section=>location.hash==="#"+section.id);
-  if(target){choose(target.id);target.scrollIntoView({block:"start"})}
+  if(target){choose(target.id);form.scrollIntoView({block:"start"})}
  }
  filters.forEach(button=>button.addEventListener("click",()=>{
-  choose(button.dataset.category);
+  selectCategory(button.dataset.category);
   form.scrollIntoView({block:"start"});
  }));
- picker.addEventListener("change",()=>choose(picker.value));
+ function selectCategory(value){
+  choose(value);
+  history.replaceState(history.state,"",location.pathname+location.search+(value==="all"?"":"#"+value));
+ }
+ picker.addEventListener("change",()=>selectCategory(picker.value));
  dashboard.querySelectorAll('a[href^="#admin-"]').forEach(link=>link.addEventListener("click",()=>choose(link.hash.slice(1))));
  window.addEventListener("hashchange",jump);
  new MutationObserver(()=>{if(dashboard.classList.contains("show"))jump()}).observe(dashboard,{attributes:true,attributeFilter:["class"]});
+ document.getElementById("resetTools").onclick=()=>{selectCategory("all");input.focus()};
  input.addEventListener("input",applySearch);
  function applySearch(){
   const terms=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -775,10 +826,11 @@ if(
    }
    section.hidden=count===0;
   }
-  status.textContent=shown+" of "+cards.length+" tools shown"+(shown?"":". Try another search or clear the filter.");
+  status.textContent=shown+" of "+cards.length+" tools";
+  document.getElementById("noMatches").hidden=shown!==0;
  }
  form.addEventListener("submit",event=>{event.preventDefault();applySearch()});
- document.getElementById("clearAdminToolSearch").addEventListener("click",()=>{choose("all");input.focus()});
+ document.getElementById("clearAdminToolSearch").addEventListener("click",()=>{selectCategory("all");input.focus()});
 
  applySearch();
 })();
@@ -787,4 +839,5 @@ if(
 </body>
 
 </html>
+
 
