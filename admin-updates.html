@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 
 <head>
 
@@ -23,574 +23,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body{
-  min-height:100vh;
-  min-height:100dvh;
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  color:#fff;
-
-  background:
-    radial-gradient(
-      circle at 0% 15%,
-      rgba(0,190,255,.22),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 100% 35%,
-      rgba(255,85,0,.22),
-      transparent 30%
-    ),
-    linear-gradient(
-      115deg,
-      #02090d 0%,
-      #050505 50%,
-      #150802 100%
-    );
-}
-
-.header{
-  text-align:center;
-  padding:25px 18px 18px;
-}
-
-.logo{
-  width:95px;
-  height:95px;
-  object-fit:contain;
-}
-
-.brand{
-  margin-top:5px;
-  color:#67dcff;
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:4px;
-}
-
-.title{
-  margin-top:18px;
-  font-size:29px;
-  font-weight:900;
-}
-
-.ice{
-  color:#67dcff;
-}
-
-.fire{
-  color:#ff751c;
-}
-
-.subtitle{
-  margin-top:8px;
-  color:#999;
-  font-size:11px;
-  line-height:1.5;
-}
-
-.line{
-  width:100%;
-  max-width:650px;
-  height:2px;
-  margin:20px auto 0;
-
-  background:
-    linear-gradient(
-      90deg,
-      #4bd8ff,
-      transparent,
-      #ff6200
-    );
-}
-
-.content{
-  width:100%;
-  max-width:700px;
-  margin:auto;
-  padding:8px 16px 70px;
-}
-
-.status{
-  margin-bottom:15px;
-  padding:10px;
-  text-align:center;
-  color:#aaa;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.status.admin{
-  color:#67dcff;
-}
-
-.status.error{
-  color:#ff7957;
-}
-
-.access-denied{
-  display:none;
-  padding:25px 18px;
-  border-radius:14px;
-  text-align:center;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    rgba(50,10,0,.35);
-}
-
-.access-denied.show{
-  display:block;
-}
-
-.access-title{
-  color:#ff751c;
-  font-size:18px;
-  font-weight:900;
-}
-
-.access-text{
-  margin-top:10px;
-  color:#aaa;
-  font-size:11px;
-  line-height:1.6;
-}
-
-.manager{
-  display:none;
-}
-
-.manager.show{
-  display:block;
-}
-
-.admin-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-
-  margin-bottom:18px;
-  padding:14px 16px;
-
-  border-radius:12px;
-
-  border:
-    1px solid rgba(255,117,28,.35);
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,150,210,.12),
-      rgba(255,90,0,.16)
-    );
-}
-
-.admin-name{
-  font-size:11px;
-  font-weight:900;
-}
-
-.admin-badge{
-  display:inline-block;
-  margin-left:6px;
-  padding:4px 7px;
-  border-radius:20px;
-  background:#ff751c;
-  color:#050505;
-  font-size:8px;
-  font-weight:900;
-}
-
-.section-title{
-  margin:23px 0 11px;
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.form-card,
-.update-card{
-  position:relative;
-  overflow:hidden;
-
-  padding:18px;
-
-  border-radius:14px;
-
-  border:
-    1px solid rgba(255,255,255,.12);
-
-  background:
-    rgba(8,8,8,.82);
-}
-
-.form-card::before,
-.update-card::before{
-  content:"";
-  position:absolute;
-  left:0;
-  top:0;
-  bottom:0;
-  width:3px;
-  background:#4bd8ff;
-}
-
-.form-card::after,
-.update-card::after{
-  content:"";
-  position:absolute;
-  right:0;
-  top:0;
-  bottom:0;
-  width:3px;
-  background:#ff6500;
-}
-
-.field{
-  margin-bottom:14px;
-}
-
-label{
-  display:block;
-  margin-bottom:7px;
-
-  color:#aaa;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:.8px;
-}
-
-input,
-select,
-textarea{
-  width:100%;
-
-  padding:13px;
-
-  border-radius:10px;
-
-  border:
-    1px solid rgba(255,255,255,.14);
-
-  outline:none;
-
-  color:#fff;
-
-  background:#090b0d;
-
-  font-family:inherit;
-  font-size:12px;
-}
-
-input:focus,
-select:focus,
-textarea:focus{
-  border-color:#67dcff;
-}
-
-textarea{
-  min-height:120px;
-  resize:vertical;
-  line-height:1.5;
-}
-
-.form-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-
-.publish-button{
-  width:100%;
-
-  min-height:50px;
-
-  border:none;
-  border-radius:11px;
-
-  cursor:pointer;
-
-  color:#050505;
-
-  background:
-    linear-gradient(
-      90deg,
-      #67dcff,
-      #ff751c
-    );
-
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.7px;
-}
-
-.publish-button:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-.form-message{
-  min-height:18px;
-  margin-top:12px;
-
-  text-align:center;
-
-  color:#67dcff;
-
-  font-size:10px;
-  font-weight:900;
-}
-
-.form-message.error{
-  color:#ff7957;
-}
-
-.update-list{
-  display:grid;
-  gap:10px;
-}
-
-.update-card{
-  padding:16px;
-}
-
-.update-top{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  align-items:flex-start;
-}
-
-.update-type{
-  display:inline-block;
-
-  padding:5px 8px;
-
-  border-radius:20px;
-
-  color:#050505;
-  background:#67dcff;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.update-type.result,
-.update-type.announcement{
-  background:#ff751c;
-}
-
-.update-title{
-  margin-top:10px;
-  font-size:14px;
-  font-weight:900;
-}
-
-.update-date{
-  color:#888;
-  font-size:9px;
-  font-weight:900;
-}
-
-.update-message{
-  margin-top:8px;
-  color:#aaa;
-  font-size:10px;
-  line-height:1.55;
-}
-
-.update-meta{
-  margin-top:10px;
-  color:#67dcff;
-  font-size:9px;
-  font-weight:900;
-}
-
-.update-actions{
-  display:flex;
-  gap:8px;
-  margin-top:14px;
-}
-
-.small-button{
-  flex:1;
-
-  padding:10px;
-
-  border-radius:9px;
-
-  cursor:pointer;
-
-  font-size:9px;
-  font-weight:900;
-}
-
-.edit-button{
-  border:1px solid #67dcff;
-
-  color:#67dcff;
-
-  background:
-    rgba(0,180,255,.08);
-}
-
-.delete-button{
-  border:1px solid #ff751c;
-
-  color:#ff751c;
-
-  background:
-    rgba(255,90,0,.08);
-}
-
-.empty{
-  padding:25px 15px;
-
-  text-align:center;
-
-  color:#777;
-
-  font-size:10px;
-}
-
-.nav-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:8px;
-  margin-top:20px;
-}
-
-.nav-button{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-
-  min-height:48px;
-
-  padding:12px 8px;
-
-  text-align:center;
-  text-decoration:none;
-
-  color:#fff;
-
-  border:
-    1px solid #59d9ff;
-
-  border-radius:11px;
-
-  font-size:9px;
-  font-weight:900;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0,160,220,.10),
-      rgba(255,90,0,.10)
-    );
-}
-
-
-/* =========================================
-   IMAGE EDITOR
-========================================= */
-
-.image-tools{
-  margin-top:14px;
-}
-
-.frame-title{
-  margin-bottom:9px;
-
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.frame-selector{
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:7px;
-}
-
-.frame-button{
-  min-height:45px;
-
-  padding:8px 5px;
-
-  cursor:pointer;
-
-  border-radius:9px;
-
-  border:
-    1px solid rgba(255,255,255,.15);
-
-  color:#aaa;
-
-  background:#080a0c;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.frame-button.active{
-  color:#050505;
-
-  border-color:#67dcff;
-
-  background:
-    linear-gradient(
-      90deg,
-      #67dcff,
-      #ff751c
-    );
-}
-
-.frame-name{
-  display:block;
-  margin-top:3px;
-
-  font-size:7px;
-  opacity:.8;
-}
-
-.crop-editor{
-  display:none;
-  margin-top:14px;
-}
-
-.crop-editor.show{
-  display:block;
-}
-
-.crop-title{
-  margin-bottom:9px;
-
-  color:#67dcff;
-
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
 .crop-frame-wrap{
   display:flex;
   justify-content:center;
@@ -723,95 +155,6 @@ textarea{
 
   margin-top:14px;
 }
-
-.crop-control-row{
-  display:grid;
-
-  grid-template-columns:
-    90px 1fr 48px;
-
-  gap:10px;
-
-  align-items:center;
-}
-
-.crop-control-label{
-  color:#aaa;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.crop-control-value{
-  color:#67dcff;
-
-  text-align:right;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.crop-range{
-  width:100%;
-  padding:0;
-
-  accent-color:#67dcff;
-}
-
-.crop-buttons{
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:8px;
-
-  margin-top:14px;
-}
-
-.crop-button{
-  min-height:40px;
-
-  padding:8px;
-
-  border-radius:9px;
-
-  cursor:pointer;
-
-  border:
-    1px solid rgba(103,220,255,.35);
-
-  background:
-    rgba(0,160,220,.08);
-
-  color:#fff;
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.crop-button.fire-button{
-  border-color:
-    rgba(255,117,28,.40);
-
-  background:
-    rgba(255,90,0,.08);
-}
-
-.crop-help{
-  margin-top:10px;
-
-  color:#777;
-
-  font-size:8px;
-  line-height:1.5;
-}
-
-
-/* =========================================
-   SAVED UPDATE IMAGE
-========================================= */
-
 .update-image-shell{
   display:flex;
   justify-content:center;
@@ -876,725 +219,127 @@ textarea{
 
   object-fit:cover;
 }
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--line:#2b4256;--ice:#87e3ff;--fire:#ffa35d}
+body{margin:0;color:#f6f9ff;background:radial-gradient(ellipse at 4% 5%,#092338,transparent 48%),radial-gradient(ellipse at 100% 10%,#241710,transparent 42%),#050a11;background-attachment:fixed;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#060d16;border-bottom:1px solid var(--line)}
+nav,main{width:min(1180px,94%);margin:auto}
+nav,.line,.update-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{min-height:64px}
+nav a{display:flex;align-items:center;gap:10px;min-height:46px;color:white;font-weight:700;font-size:14px;text-decoration:none}
+nav img{width:34px;border-radius:8px}
+nav a:last-child{color:var(--ice)}
+.hero,.panel,.update-card,.access-denied,.empty{border-radius:18px;background:#0c1622;border:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:40% 1fr;align-items:center;background:linear-gradient(115deg,#071521,#102030 63%,#271a17);overflow:hidden;margin:24px 0}
+.hero img{width:100%;display:block}
+.hero div{padding:20px 7%}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3vw,42px);line-height:1.13;letter-spacing:-.04em;margin:7px 0 12px}
+.kicker,.update-type,.publication-state{font-weight:800;letter-spacing:1.2px;font-size:12px;color:var(--ice);text-transform:uppercase}
+.status{color:#ecf5ff;font-size:15px}
+.manager,.access-denied,.crop-editor{display:none}
+.show{display:block}
+.columns{display:grid;grid-template-columns:1.08fr 1fr;align-items:start;gap:22px}
+.panel,.access-denied,.empty,.update-card{padding:clamp(16px,2vw,26px)}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.025em}
+.line{margin-bottom:20px}
+.jump{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;color:var(--ice);font-weight:700;text-underline-offset:4px}
+label,.frame-title,.crop-title,summary{display:block;font-weight:650;font-size:15px;color:white}
+input,textarea,select,button{font:inherit;color:inherit}
+input:not([type=range]),textarea,select{display:block;width:100%;max-width:100%;min-height:48px;border:1px solid #40566a;border-radius:10px;padding:10px 12px;margin-top:6px;background:#060e18;color:white}
+input[type=hidden]{display:none!important}
+input::placeholder,textarea::placeholder{color:#afbfce}
+textarea{resize:vertical;min-height:130px}
+.field,.form-row,details,.admin-update-options,.admin-update-filter-actions{margin-top:16px}
+.form-row,.admin-update-options,.update-actions,.nav-grid,.admin-update-filter-actions,.publish-row,.crop-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-row .field{margin:0}
+details{border:1px solid var(--line);border-radius:12px;background:#101f2e;padding:0 15px}
+details[open]{padding-bottom:16px}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--ice);font-size:22px}
+details[open] summary::after{content:'−'}
+small,.help,.crop-help,.form-message,.publication-note,#adminUpdateResults,.update-date,.update-meta,.empty{font-size:14px;color:#e7eff9}
+small{float:right;font-weight:400}
+.help,.crop-help,.publication-note,.form-message:not(:empty),#adminUpdateResults,.update-meta{margin-top:10px}
+fieldset{border:0;padding:0;margin:0}
+button,.nav-button,.admin-public-update-link,.update-card a{border:1px solid #40617a;border-radius:10px;padding:11px 12px;background:#162c40;color:#fff;min-height:46px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;line-height:1.4}
+button:hover:not(:disabled),a:hover,summary:hover{filter:brightness(1.2);text-decoration:underline}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+.publish-row{grid-template-columns:1fr auto;margin-top:22px}
+.publish-button,.nav-button:first-child{background:var(--fire);border-color:var(--fire);color:#1b0d06}
+.admin-update-filter-actions button:first-child,.edit-button,.frame-button.active{background:#123e53;border-color:#5ebdda}
+.delete-button{background:#301a24;border-color:#8c4a5a;color:#ffccd0}
+.form-message.error{color:#ffb9bd}
+.update-list{display:grid;gap:16px;margin-top:16px}
+.update-card{background:linear-gradient(125deg,#0f2030,#0b1420 74%);overflow:hidden}
+.update-type{padding:5px 10px;background:#123548;border-radius:6px}
+.update-type.result,.update-type.announcement{color:#ffbf89;background:#37251c}
+.update-title{font-size:21px;font-weight:750;margin:14px 0 5px;line-height:1.3}
+.publication-state{color:#91ead1}
+.update-message{margin-top:14px;white-space:pre-line}
+.update-actions{padding-top:18px;border-top:1px solid var(--line);margin-top:18px}
+.update-card a{display:block;margin-top:12px;color:var(--ice);background:#0a1824}
+.update-card a:not(.admin-public-update-link){background:#d0f1ff;color:#031526}
+.frame-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:8px 0}
+.frame-name{display:block;font-weight:500;font-size:13px}
+.image-tools,.crop-title,.crop-frame-wrap,.crop-buttons,.nav-grid{margin-top:16px}
+.crop-control-row{display:grid;grid-template-columns:95px 1fr 48px;gap:8px;align-items:center;font-size:14px}
+.crop-range{width:100%;min-height:44px;accent-color:var(--ice);margin:0}
+.crop-buttons{grid-template-columns:1fr 1.6fr 1fr}
+input[type=file]::file-selector-button{background:#20425a;color:white;border:0;padding:8px;border-radius:6px;margin-right:10px}
+.access-title{font-size:21px;font-weight:750;margin-bottom:8px}
+.access-denied{max-width:600px;margin:auto}
+footer{padding:32px 0;text-align:center;letter-spacing:2px;font-size:12px;font-weight:700}
+@media(max-width:920px){nav,main{max-width:700px}.columns{grid-template-columns:100%}.hero{grid-template-columns:42% 1fr}.hero div{padding:18px}}
+@media(max-width:640px){.hero{grid-template-columns:100%;margin:15px 0}.hero div{padding:16px}.hero img{max-height:195px;object-fit:contain;background:#050a11}.form-row,.admin-update-options{grid-template-columns:100%}.crop-buttons{grid-template-columns:1fr}.crop-control-row{grid-template-columns:1fr 45px}.crop-control-label{grid-column:1/-1}.publish-row{grid-template-columns:100%}nav img{display:none}nav a,.jump{font-size:13px}h2{font-size:20px}.line{margin-bottom:12px}.panel,.update-card{padding:15px}.admin-update-filter-actions{grid-template-columns:1.35fr 1fr}}
 
-
-@media(max-width:520px){
-
-  .form-row{
-    grid-template-columns:1fr;
-  }
-
-  .frame-selector{
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .crop-control-row{
-    grid-template-columns:
-      72px 1fr 42px;
-  }
-
-  .crop-buttons{
-    grid-template-columns:1fr;
-  }
-
-  .crop-frame[data-ratio="4:5"]{
-    width:82%;
-  }
-
-  .crop-frame[data-ratio="1:1"]{
-    width:90%;
-  }
-
-  .crop-frame[data-ratio="9:16"]{
-    width:68%;
-  }
-
-  .update-image-frame.ratio-4-5{
-    width:82%;
-  }
-
-  .update-image-frame.ratio-1-1{
-    width:90%;
-  }
-
-  .update-image-frame.ratio-9-16{
-    width:68%;
-  }
-
-}
-
-.admin-update-filter{padding:15px;margin:14px 0 20px;border:1px solid #67dcff45;border-radius:12px;background:#0c1b27}.admin-update-filter label{display:block;color:#a7e8ff;font-size:12px;font-weight:800;margin:0 0 6px}.admin-update-filter input,.admin-update-filter select{width:100%;min-width:0;min-height:44px;font-size:16px}.admin-update-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.admin-update-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.admin-update-filter button,.admin-public-update-link{min-height:44px;padding:10px 14px;color:#eafaff;border:1px solid #47869c;border-radius:9px;background:#102b3a;font-weight:800;cursor:pointer}.admin-public-update-link{display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;font-size:12px}.admin-update-filter p,.publication-note{color:#b9d8e5;font-size:12px}.publication-state{color:#ffba86;font-size:11px;font-weight:900}.update-title,.update-message{overflow-wrap:anywhere}.admin-update-filter :focus-visible{outline:3px solid #a8edff;outline-offset:2px}@media(max-width:400px){.admin-update-options{grid-template-columns:1fr}}
-
-/* POST-LAUNCH UI READABILITY START */
-.publish-button,.small-button,.nav-button,.frame-button,.crop-button{min-height:44px;max-width:100%;font-size:13px;line-height:1.35;letter-spacing:.25px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
-/* POST-LAUNCH UI READABILITY END */
-</style>
-
-</head>
-
-<body>
-
-<header class="header">
-
-<a href="home.html">
-
-<img
-  src="icon-512.png"
-  class="logo"
-  alt="Team Wolfpack"
->
-
-</a>
-
-<div class="brand">
-TEAM WOLFPACK
+</style></head><body>
+<header><nav><a href="admin-dashboard.html"><img src="icon-192.png" alt="">‹ Admin dashboard</a><a href="updates.html">View live updates ↗︎</a></nav></header>
+<main>
+<section class="hero"><img src="wolfpack-live-banner.png" alt="Team Wolfpack Live">
+<div><p class="kicker">Team Wolfpack · Admin</p><h1>Live Updates Manager</h1>
+<p class="status" id="status" role="status">Checking administrator access…</p></div></section>
+<section class="access-denied" id="accessDenied"><h2 class="access-title">Administrator sign-in</h2>Use an authorised Team Wolfpack account to manage live updates.
+<div class="nav-grid"><a class="nav-button" href="admin-login.html">Sign in</a><a class="nav-button" href="home.html">Home</a></div></section>
+<div class="manager" id="manager"><div class="columns">
+<section class="panel" id="compose"><div class="line"><h2 id="mode">New update</h2><a class="jump" href="#posts">Browse posts ↓</a></div>
+<form id="updateForm"><fieldset id="controls">
+<input type="hidden" id="editId"><input type="hidden" id="originalTimestamp">
+<div class="form-row"><div class="field"><label for="type">Category</label>
+<select id="type" required><option value="news">News</option><option value="result">Result</option><option value="fight">Fight</option><option value="announcement">Announcement</option></select></div>
+<div class="field"><label for="date">Date</label><input id="date" lang="en-GB" type="date" required></div></div>
+<div class="field"><label for="title"><small id="titleCount">0 / 100</small>Title</label>
+<input id="title" maxlength="100" placeholder="Write a headline" required></div>
+<div class="field"><label for="message"><small id="messageCount">0 / 1,000</small>Message</label>
+<textarea id="message" maxlength="1000" placeholder="What’s happening with the team?" required></textarea></div>
+<div class="form-row"><div class="field"><label for="fighter">Fighter or team</label><input id="fighter" maxlength="100" placeholder="Optional"></div>
+<div class="field"><label for="venue">Venue or location</label><input id="venue" maxlength="150" placeholder="Optional"></div></div>
+<details id="media"><summary>Photo or video</summary>
+<label for="imageFile">Photo · JPG, PNG or WebP · up to 10 MB</label>
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="help" role="status" id="imageStatus"></div><input type="hidden" id="image">
+<div id="tools" hidden>
+<div class="image-tools"><div class="frame-title"> IMAGE FRAME </div><div id="frameSelector" class="frame-selector" ><button class="frame-button active" type="button" data-ratio="16:9" > 16:9 <span class="frame-name"> LANDSCAPE </span></button><button class="frame-button" type="button" data-ratio="4:5" > 4:5 <span class="frame-name"> PORTRAIT </span></button><button class="frame-button" type="button" data-ratio="1:1" > 1:1 <span class="frame-name"> SQUARE </span></button><button class="frame-button" type="button" data-ratio="9:16" > 9:16 <span class="frame-name"> STORY </span></button><button class="frame-button" type="button" data-ratio="full" > FULL <span class="frame-name"> IMAGE </span></button></div></div><div id="cropEditor" class="crop-editor" ><div class="crop-title"> IMAGE POSITION &amp; CROP </div><div class="crop-frame-wrap"><div id="cropFrame" class="crop-frame" data-ratio="16:9" ><img id="imagePreview" class="crop-image" alt="Post image crop preview" draggable="false" ><div class="crop-guide"></div></div></div><div class="crop-controls"><div class="crop-control-row"><div class="crop-control-label"> ZOOM </div><input id="imageZoom" aria-label="Zoom" class="crop-range" type="range" min="100" max="300" value="100" step="1" ><div id="imageZoomValue" class="crop-control-value" > 100% </div></div><div class="crop-control-row"><div class="crop-control-label"> LEFT / RIGHT </div><input id="imagePositionX" aria-label="Horizontal position" class="crop-range" type="range" min="0" max="100" value="50" step="1" ><div id="imagePositionXValue" class="crop-control-value" > 50% </div></div><div class="crop-control-row"><div class="crop-control-label"> UP / DOWN </div><input id="imagePositionY" aria-label="Vertical position" class="crop-range" type="range" min="0" max="100" value="50" step="1" ><div id="imagePositionYValue" class="crop-control-value" > 50% </div></div></div><div class="crop-buttons"><button id="cropResetButton" class="crop-button" type="button" > RESET </button><button id="cropPortraitButton" class="crop-button" type="button" > PORTRAIT POSITION </button><button id="cropCentreButton" class="crop-button fire-button" type="button" > CENTRE </button></div><div class="crop-help"> Drag the image inside the preview or use the controls above. Changing the frame does not alter the original uploaded image.</div></div>
 </div>
-
-<h1 class="title">
-
-<span class="ice">
-LIVE UPDATES
-</span>
-
-<span class="fire">
-MANAGER
-</span>
-
-</h1>
-
-<p class="subtitle">
-Publish Team Wolfpack news, fight results, fight updates and announcements.
-</p>
-
-<div class="line"></div>
-
-</header>
-
-
-<main class="content">
-
-<div
-  id="status"
-  class="status"
->
-CHECKING ADMIN ACCESS...
-</div>
-
-
-<div
-  id="accessDenied"
-  class="access-denied"
->
-
-<div class="access-title">
-ADMIN ACCESS REQUIRED
-</div>
-
-<div class="access-text">
-Sign in using an authorised Team Wolfpack administrator account to manage live updates.
-</div>
-
-<div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="admin-login.html"
->
-ADMIN LOGIN
-</a>
-
-<a
-  class="nav-button"
-  href="home.html"
->
-HOME
-</a>
-
-</div>
-
-</div>
-<!-- END ACCESS DENIED -->
-
-<div
-  id="manager"
-  class="manager"
->
-
-<div class="admin-bar">
-
-<div class="admin-name">
-
-<span id="adminName"></span>
-
-<span class="admin-badge">
-ADMIN
-</span>
-
-</div>
-
-<div class="ice">
-LIVE CONTROL
-</div>
-
-</div>
-
-
-<div class="section-title">
-
-<span class="ice">
-PUBLISH
-</span>
-
-<span class="fire">
-UPDATE
-</span>
-
-</div>
-
-
-<div class="form-card">
-
-<form id="updateForm">
-
-<input
-  type="hidden"
-  id="editId"
->
-
-<input
-  type="hidden"
-  id="originalTimestamp"
->
-
-
-<div class="field">
-
-<label for="type">
-UPDATE TYPE
-</label>
-
-<select id="type" required>
-
-<option value="news">
-NEWS
-</option>
-
-<option value="result">
-RESULT
-</option>
-
-<option value="fight">
-FIGHT
-</option>
-
-<option value="announcement">
-ANNOUNCEMENT
-</option>
-
-</select>
-
-</div>
-
-
-<div class="field">
-
-<label for="title">
-TITLE
-</label>
-
-<input
-  id="title"
-  type="text"
-  maxlength="100"
-  placeholder="Example: Fight Result"
-  required
->
-
-</div>
-
-
-<div class="field">
-
-<label for="message">
-MESSAGE
-</label>
-
-<textarea
-  id="message"
-  maxlength="1000"
-  placeholder="Enter the update..."
-  required
-></textarea>
-
-</div>
-
-
-<div class="form-row">
-
-<div class="field">
-
-<label for="date">
-DATE
-</label>
-
-<input
-  id="date"
-  type="date"
-  required
->
-
-</div>
-
-
-<div class="field">
-
-<label for="fighter">
-FIGHTER / TEAM
-</label>
-
-<input
-  id="fighter"
-  type="text"
-  maxlength="100"
-  placeholder="Optional"
->
-
-</div>
-
-</div>
-
-
-<div class="field">
-
-<label for="venue">
-VENUE / LOCATION
-</label>
-
-<input
-  id="venue"
-  type="text"
-  maxlength="150"
-  placeholder="Optional"
->
-
-</div>
-
-
-<div class="field">
-
-<label for="imageFile">
-POST IMAGE
-</label>
-
-<input
-  id="imageFile"
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
->
-
-<div
-  id="imageStatus"
-  style="
-    margin-top:8px;
-    color:#888;
-    font-size:9px;
-    line-height:1.5;
-  "
->
-Choose a JPG, PNG or WEBP image for this update.
-</div>
-
-<input
-  id="image"
-  type="hidden"
->
-
-<!-- =====================================
-     TEAM WOLFPACK VIDEO UPLOAD
-===================================== -->
-
-<div class="field">
-
-  <label for="videoFile">
-    POST VIDEO
-  </label>
-
-  <input
-    id="videoFile"
-    type="file"
-    accept="video/mp4,video/webm"
-  >
-
-  <div
-    id="videoStatus"
-    style="
-      margin-top:8px;
-      color:#888;
-      font-size:9px;
-      line-height:1.5;
-    "
-  >
-    Choose an MP4 or WEBM video.
-  </div>
-
-  <input
-    id="video"
-    type="hidden"
-  >
-
-</div>  
-
-<!-- =====================================
-     TEAM WOLFPACK CLICKABLE URL LINKS
-===================================== -->
-
-<div class="field">
-
-  <label for="linkURL">
-    WEBSITE / URL LINK
-  </label>
-
-  <input
-    id="linkURL"
-    type="url"
-    placeholder="https://example.com"
-    autocomplete="url"
-  >
-
-  <div
-    style="
-      margin-top:7px;
-      color:#888;
-      font-size:9px;
-      line-height:1.5;
-    "
-  >
-    Optional: Add a website link to this update.
-  </div>
-
-</div>
-
-<div class="field">
-
-  <label for="linkText">
-    LINK BUTTON TEXT
-  </label>
-
-  <input
-    id="linkText"
-    type="text"
-    maxlength="50"
-    placeholder="Example: GET TICKETS"
-  >
-
-  <div
-    style="
-      margin-top:7px;
-      color:#888;
-      font-size:9px;
-      line-height:1.5;
-    "
-  >
-    Choose the text visitors will see on the button.
-  </div>
-
-</div>
-  
-<div class="image-tools">
-
-<div class="frame-title">
-IMAGE FRAME
-</div>
-
-<div
-  id="frameSelector"
-  class="frame-selector"
->
-
-<button
-  class="frame-button active"
-  type="button"
-  data-ratio="16:9"
->
-16:9
-<span class="frame-name">
-LANDSCAPE
-</span>
-</button>
-
-<button
-  class="frame-button"
-  type="button"
-  data-ratio="4:5"
->
-4:5
-<span class="frame-name">
-PORTRAIT
-</span>
-</button>
-
-<button
-  class="frame-button"
-  type="button"
-  data-ratio="1:1"
->
-1:1
-<span class="frame-name">
-SQUARE
-</span>
-</button>
-
-<button
-  class="frame-button"
-  type="button"
-  data-ratio="9:16"
->
-9:16
-<span class="frame-name">
-STORY
-</span>
-</button>
-
-<button
-  class="frame-button"
-  type="button"
-  data-ratio="full"
->
-FULL
-<span class="frame-name">
-IMAGE
-</span>
-</button>
-
-</div>
-
-</div>
-
-
-<div
-  id="cropEditor"
-  class="crop-editor"
->
-
-<div class="crop-title">
-IMAGE POSITION &amp; CROP
-</div>
-
-
-<div class="crop-frame-wrap">
-
-<div
-  id="cropFrame"
-  class="crop-frame"
-  data-ratio="16:9"
->
-
-<img
-  id="imagePreview"
-  class="crop-image"
-  alt="Post image crop preview"
-  draggable="false"
->
-
-<div class="crop-guide"></div>
-
-</div>
-
-</div>
-
-
-<div class="crop-controls">
-
-<div class="crop-control-row">
-
-<div class="crop-control-label">
-ZOOM
-</div>
-
-<input
-  id="imageZoom"
-  class="crop-range"
-  type="range"
-  min="100"
-  max="300"
-  value="100"
-  step="1"
->
-
-<div
-  id="imageZoomValue"
-  class="crop-control-value"
->
-100%
-</div>
-
-</div>
-
-
-<div class="crop-control-row">
-
-<div class="crop-control-label">
-LEFT / RIGHT
-</div>
-
-<input
-  id="imagePositionX"
-  class="crop-range"
-  type="range"
-  min="0"
-  max="100"
-  value="50"
-  step="1"
->
-
-<div
-  id="imagePositionXValue"
-  class="crop-control-value"
->
-50%
-</div>
-
-</div>
-
-
-<div class="crop-control-row">
-
-<div class="crop-control-label">
-UP / DOWN
-</div>
-
-<input
-  id="imagePositionY"
-  class="crop-range"
-  type="range"
-  min="0"
-  max="100"
-  value="50"
-  step="1"
->
-
-<div
-  id="imagePositionYValue"
-  class="crop-control-value"
->
-50%
-</div>
-
-</div>
-
-</div>
-
-
-<div class="crop-buttons">
-
-<button
-  id="cropResetButton"
-  class="crop-button"
-  type="button"
->
-RESET
-</button>
-
-<button
-  id="cropPortraitButton"
-  class="crop-button"
-  type="button"
->
-PORTRAIT POSITION
-</button>
-
-<button
-  id="cropCentreButton"
-  class="crop-button fire-button"
-  type="button"
->
-CENTRE
-</button>
-
-</div>
-
-
-<div class="crop-help">
-Drag the image inside the preview or use the controls above.
-Changing the frame does not alter the original uploaded image.
-</div>
-
-</div>
-
-</div>
-
-
-<button
-  id="publishButton"
-  class="publish-button"
-  type="submit"
->
-PUBLISH LIVE UPDATE
-</button>
-
-<div
-  id="formMessage"
-  class="form-message"
-></div>
-
-</form>
-
-</div>
-
-
-<div class="section-title">
-
-<span class="ice">
-LIVE
-</span>
-
-<span class="fire">
-UPDATES
-</span>
-
-</div>
-
-
+<div class="field"><label for="videoFile">Video · MP4 or WebM · up to 100 MB</label>
+<input id="videoFile" type="file" accept="video/mp4,video/webm"><input type="hidden" id="video"><div id="videoStatus" class="help" role="status"></div></div>
+</details>
+<details id="links"><summary>Website link</summary><label for="linkURL">Website address</label>
+<input id="linkURL" type="url" placeholder="https://example.com">
+<div class="field"><label for="linkText">Button text</label><input id="linkText" maxlength="50" placeholder="Get tickets"></div></details>
+<div class="publish-row"><button class="publish-button" id="publishButton" type="submit">Publish live update</button><button type="button" id="discard">Clear form</button></div>
+</fieldset><div id="formMessage" class="form-message" role="status"></div></form></section>
+<section id="posts"><div class="panel"><div class="line"><h2>Manage updates</h2><a class="jump" href="#compose">Go to editor ↑</a></div>
 <form id="adminUpdateFilter" class="admin-update-filter" role="search">
- <label for="adminUpdateSearch">SEARCH ANNOUNCEMENTS</label><input id="adminUpdateSearch" type="search" maxlength="100" placeholder="Title, message, fighter or venue">
- <div class="admin-update-options"><div><label for="adminUpdateType">CATEGORY</label><select id="adminUpdateType"><option value="all">All categories</option><option value="news">News</option><option value="result">Results</option><option value="fight">Fights</option><option value="announcement">Announcements</option></select></div><div><label for="adminUpdatePublication">PUBLICATION</label><select id="adminUpdatePublication"><option value="published">Published</option><option value="unpublished">Unpublished (read-only)</option><option value="all">All records</option></select></div></div>
- <div class="admin-update-filter-actions"><button type="submit">SEARCH / FILTER</button><button type="button" id="clearAdminUpdateFilter">CLEAR</button></div><p id="adminUpdateResults" role="status" aria-live="polite">Loading updates…</p>
+ <label for="adminUpdateSearch">Search posts</label><input id="adminUpdateSearch" type="search" maxlength="100" placeholder="Title, message, fighter or venue">
+ <div class="admin-update-options"><div><label for="adminUpdateType">Category</label><select id="adminUpdateType"><option value="all">All categories</option><option value="news">News</option><option value="result">Results</option><option value="fight">Fights</option><option value="announcement">Announcements</option></select></div><div><label for="adminUpdatePublication">Visibility</label><select id="adminUpdatePublication"><option value="published">Published</option><option value="unpublished">Unpublished (read-only)</option><option value="all">All records</option></select></div></div>
+ <div class="admin-update-filter-actions"><button type="submit">Apply filters</button><button type="button" id="clearAdminUpdateFilter">Reset</button></div><p id="adminUpdateResults" role="status" aria-live="polite">Loading updates…</p>
 </form>
-<div
-  id="updateList"
-  class="update-list"
->
 
-<div class="empty">
-LOADING UPDATES...
-</div>
-
-</div>
-
-
-<div class="nav-grid">
-
-<a
-  class="nav-button"
-  href="admin-dashboard.html"
->
-‹ ADMIN DASHBOARD
-</a>
-
-<a
-  class="nav-button"
-  href="updates.html"
->
-VIEW LIVE UPDATES
-</a>
-
-</div>
-
-</div>
-
-</main>
-
-
+</div><div id="updateList" class="update-list"></div></section></div></div>
+<footer>ONE PACK • ONE PURPOSE</footer></main>
 <script type="module">
 
 import {
@@ -1686,8 +431,7 @@ const accessDenied =
 const manager =
   document.getElementById("manager");
 
-const adminName =
-  document.getElementById("adminName");
+
 
 const updateForm =
   document.getElementById("updateForm");
@@ -1937,6 +681,7 @@ function setFrameRatio(ratio){
   buttons.forEach(
     function(button){
 
+      button.setAttribute("aria-pressed",String(button.dataset.ratio===selectedRatio));
       button.classList.toggle(
         "active",
         button.dataset.ratio ===
@@ -2454,7 +1199,7 @@ imageFileInput.addEventListener(
    FIREBASE STORAGE UPLOAD
 ========================================= */
 
-async function uploadPostImage(){
+async function uploadPostImage(owner){
 
   const file =
     imageFileInput.files[0];
@@ -2529,8 +1274,9 @@ async function uploadPostImage(){
       fileRef
     );
 
-  imageInput.value =
-    downloadURL;
+  if(currentUser?.uid!==owner)throw new Error('Sign in again before saving.');
+  imageFileInput.value='';
+  imageInput.value=downloadURL;
 
   imageStatus.textContent =
     "IMAGE UPLOADED";
@@ -2543,7 +1289,7 @@ async function uploadPostImage(){
    TEAM WOLFPACK VIDEO UPLOAD
 ========================================= */
 
-async function uploadPostVideo() {
+async function uploadPostVideo(owner) {
 
   const file = videoFileInput.files[0];
 
@@ -2603,6 +1349,8 @@ async function uploadPostVideo() {
     fileRef
   );
 
+  if(currentUser?.uid!==owner)throw new Error('Sign in again before saving.');
+  videoFileInput.value='';
   videoInput.value = downloadURL;
 
   videoStatus.textContent =
@@ -2685,11 +1433,16 @@ function selectAdminUpdates(data,query,category,publication){
   (category==="all"||String(u.type||"news").trim().toLowerCase()===category)&&terms.every(t=>[u.title,u.message,u.fighter,u.venue].map(x=>String(x||"")).join(" ").toLowerCase().includes(t)))
   .sort((a,b)=>time(b[1])-time(a[1]));
 }
+function displayDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return escapeHTML(value);
+  const day=new Date(value+'T12:00:00Z');
+  return Number.isFinite(day.getTime())?day.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):escapeHTML(value);
+}
 function renderUpdates(){
  if(!adminUpdatesReady||adminUpdatesFailed)return;
  const entries=selectAdminUpdates(updates,document.getElementById("adminUpdateSearch").value,document.getElementById("adminUpdateType").value,document.getElementById("adminUpdatePublication").value);
  const total=Object.values(updates||{}).filter(u=>u&&typeof u==="object").length;
- document.getElementById("adminUpdateResults").textContent=entries.length+" of "+total+" announcements shown";
+ document.getElementById("adminUpdateResults").textContent=entries.length+" of "+total+" posts shown";
  if(!entries.length){updateList.innerHTML='<div class="empty">'+(total?"NO ANNOUNCEMENTS MATCH YOUR FILTERS":"NO UPDATES YET")+'</div>';return;}
 
   updateList.innerHTML =
@@ -2775,7 +1528,7 @@ function renderUpdates(){
               "%;";
 
         const date =
-          escapeHTML(
+          displayDate(
             item.date || ""
           );
 
@@ -2885,9 +1638,7 @@ ${
     : ""
 }
   
-            <div class="update-message">
-              ${message}
-            </div>
+            <div class="update-message">${message}</div>
 
             ${
               meta
@@ -2907,23 +1658,6 @@ ${
         href="${escapeHTML(item.linkURL)}"
         target="_blank"
         rel="noopener noreferrer"
-        style="
-          display:block;
-          margin-top:14px;
-          padding:13px 18px;
-          border-radius:10px;
-          text-align:center;
-          text-decoration:none;
-          font-size:11px;
-          font-weight:900;
-          letter-spacing:1px;
-          color:#050505;
-          background:linear-gradient(
-            90deg,
-            #67dcff,
-            #ff751c
-          );
-        "
       >
         ${escapeHTML(item.linkText || "VIEW LINK")}
       </a>
@@ -2936,7 +1670,7 @@ ${
                 type="button"
                 data-edit="${escapeHTML(id)}"
               >
-                EDIT
+                Edit
               </button>
 
               <button
@@ -2944,10 +1678,10 @@ ${
                 type="button"
                 data-delete="${escapeHTML(id)}"
               >
-                DELETE
+                Delete
               </button>
 
-            </div>${/./.test(id)&&/^[A-Za-z0-9_-]{1,128}$/.test(id)?`<a class="admin-public-update-link" href="updates.html?update=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">VIEW PUBLIC UPDATE ↗</a>`:""}`}
+            </div>${/./.test(id)&&/^[A-Za-z0-9_-]{1,128}$/.test(id)?`<a class="admin-public-update-link" href="updates.html?update=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">View public post ↗︎</a>`:""}`}
 
           </article>
         `;
@@ -3007,7 +1741,39 @@ function listenForUpdates(){
    RESET FORM
 ========================================= */
 
+const [mode,media,links,controls,discard,tools]=['mode','media','links','controls','discard','tools'].map(id=>document.getElementById(id));
+let dirty=false;
+function sync(){
+  document.getElementById('titleCount').textContent=titleInput.value.length+' / 100';
+  document.getElementById('messageCount').textContent=messageInput.value.length.toLocaleString('en-GB')+' / 1,000';
+  tools.hidden=!cropEditor.classList.contains('show');
+}
+function mayDiscard(){return !dirty||confirm('Discard your unsaved changes?')}
+updateForm.addEventListener('input',()=>{dirty=true;sync();formMessage.textContent=''});
+updateForm.addEventListener('invalid',e=>{const panel=e.target.closest('details');if(panel)panel.open=true},true);
+imageFileInput.addEventListener('change',()=>{
+  if(!imageFileInput.files.length){
+    revokeCurrentObjectURL();
+    if(imageInput.value)imagePreview.src=imageInput.value;
+    else imagePreview.removeAttribute('src');
+    cropEditor.classList.toggle('show',!!imageInput.value);
+  }
+  sync();
+});
+for(const event of ['click','pointermove'])tools.addEventListener(event,e=>{
+ if((event==='click'&&e.target.closest('button'))||cropDragging)dirty=true;
+});
+discard.onclick=()=>{if(mayDiscard()){resetUpdateForm();formMessage.textContent='';titleInput.focus()}};
+window.addEventListener('beforeunload',e=>{if(dirty||controls.disabled){e.preventDefault();e.returnValue=''}});
+setFrameRatio('16:9');
+sync();
+
 function resetUpdateForm(){
+  dirty=false;
+  media.open=links.open=false;
+  mode.textContent="New update";
+  discard.textContent="Clear form";
+  videoStatus.textContent="";
 
   updateForm.reset();
 
@@ -3043,14 +1809,13 @@ function resetUpdateForm(){
     100
   );
 
-  imageStatus.textContent =
-    "Choose a JPG, PNG or WEBP image for this update.";
+  imageStatus.textContent="";
 
   publishButton.textContent =
-    "PUBLISH LIVE UPDATE";
+    "Publish live update";
 
   setToday();
-
+  sync();
 }
 
 
@@ -3073,14 +1838,26 @@ updateForm.addEventListener(
     }
 
 
-    publishButton.disabled =
-      true;
+    if(controls.disabled)return;
+    if(!titleInput.value.trim()||!messageInput.value.trim()){
+      formMessage.textContent="Add a title and message before publishing.";
+      (!titleInput.value.trim()?titleInput:messageInput).focus();return;
+    }
+    if((linkURLInput.value&&!/^https?:\/\//i.test(linkURLInput.value))||(linkTextInput.value.trim()&&!linkURLInput.value)){
+      links.open=true;formMessage.textContent="Enter a website address starting with https:// or http://.";linkURLInput.focus();return;
+    }
+    const selectedVideo=videoFileInput.files[0];
+    if(selectedVideo&&(!['video/mp4','video/webm'].includes(selectedVideo.type)||selectedVideo.size>100*1024*1024)){
+      media.open=true;formMessage.textContent='Choose an MP4 or WebM file up to 100 MB.';videoFileInput.focus();return;
+    }
+    const owner=currentUser.uid;
+    controls.disabled=true;
 
     formMessage.className =
       "form-message";
 
     formMessage.textContent =
-      "SAVING...";
+      "Saving…";
 
 
     try{
@@ -3089,10 +1866,10 @@ updateForm.addEventListener(
         editId.value.trim();
 
       const imageURL =
-        await uploadPostImage();
+        await uploadPostImage(owner);
 
       const videoURL =
-  await uploadPostVideo();
+  await uploadPostVideo(owner);
 
       const savedOriginalTimestamp =
         Number(
@@ -3179,7 +1956,9 @@ imageRatio:
       };
 
 
+      if(currentUser?.uid!==owner)throw new Error("Sign in again before saving.");
       if(existingId){
+        if(!updates[existingId]||updates[existingId].published===false)throw new Error("This post is no longer available to edit.");
 
         await set(
           ref(
@@ -3233,8 +2012,8 @@ imageRatio:
     }
 
 
-    publishButton.disabled =
-      false;
+    if(currentUser?.uid!==owner){resetUpdateForm();formMessage.textContent=''}
+    controls.disabled=false;
 
   }
 );
@@ -3248,6 +2027,7 @@ updateList.addEventListener(
   "click",
   async function(event){
     if(!currentUser||!ADMINS[currentUser.uid])return;
+    if(controls.disabled)return;
     const editButton =
       event.target.closest(
         "[data-edit]"
@@ -3274,8 +2054,9 @@ updateList.addEventListener(
       }
 
 
-      editId.value =
-        id;
+      if(!mayDiscard())return;
+      dirty=false;
+      editId.value=id;
 
       originalTimestamp.value =
         Number(
@@ -3396,7 +2177,7 @@ linkTextInput.value =
 
 
       publishButton.textContent =
-        "SAVE CHANGES";
+        "Save changes";
 
       formMessage.className =
         "form-message";
@@ -3405,10 +2186,9 @@ linkTextInput.value =
         "EDITING LIVE UPDATE";
 
 
-      window.scrollTo({
-        top:0,
-        behavior:"smooth"
-      });
+      media.open=!!(item.video||item.image);links.open=!!(item.linkURL||item.linkText);
+      mode.textContent="Edit update";discard.textContent="Cancel edit";
+      sync();titleInput.focus({preventScroll:true});document.getElementById("compose").scrollIntoView();
 
       return;
 
@@ -3431,6 +2211,10 @@ if(deleteButton){
     return;
   }
 
+  if(editId.value===id&&dirty){
+    window.alert("Save your changes or cancel the edit before deleting this post.");
+    return;
+  }
   const confirmed =
     window.confirm(
       'Delete "' +
@@ -3470,6 +2254,7 @@ if(deleteButton){
     return;
   }
 
+  if(editId.value===id){resetUpdateForm();formMessage.textContent="Update deleted."}
   // Only attempt video cleanup after the update
   // has been successfully deleted.
   if(videoURL){
@@ -3516,6 +2301,7 @@ onAuthStateChanged(
       user &&
       ADMINS[user.uid]
     ){
+      if(currentUser && user.uid!==currentUser.uid){resetUpdateForm();formMessage.textContent="";}
 
       currentUser =
         user;
@@ -3523,16 +2309,7 @@ onAuthStateChanged(
       const name =
         ADMINS[user.uid];
 
-      status.textContent =
-        "● " +
-        name +
-        " • LIVE UPDATES ADMIN";
-
-      status.className =
-        "status admin";
-
-      adminName.textContent =
-        name;
+      status.textContent = "Signed in as "+name+". Published posts appear immediately."; 
 
       accessDenied.classList.remove(
         "show"
@@ -3549,6 +2326,7 @@ onAuthStateChanged(
     }
 
 
+    resetUpdateForm();formMessage.textContent="";
     currentUser =
       null;
     if(unsubscribeAdminUpdates){unsubscribeAdminUpdates();unsubscribeAdminUpdates=null}
