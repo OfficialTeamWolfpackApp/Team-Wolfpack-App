@@ -654,41 +654,60 @@ input:focus,select:focus,textarea:focus { border-color:var(--mw-ice); box-shadow
 /* POST-LAUNCH UI READABILITY END */
 </style>
   <link rel="stylesheet" href="admin-mrs-wolfie-fights-refresh.css">
+<style>body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#98deff;--p:#ff93d6;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#341934);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#98deff50 22%,transparent 22% 38%,#cbc4ff55 38% 60%,transparent 60% 77%,#ff93d675 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+.hero p,.hint{font-size:15px;color:#eef1ff;margin:0;line-height:1.55}
+.status.admin{background:none;border:none;color:#e9efff;padding:12px 0;margin:0}
+.row{margin:10px 0 18px}.row h2{font-size:24px;margin:0}
+button,.nav-button{cursor:pointer;min-height:46px;border-radius:10px;font:700 14px system-ui;padding:10px 16px;background:#141b2c;color:white;border:1px solid var(--mw-border)}
+#toggle,.filters [aria-pressed=true],.small-button.blue{background:var(--b);color:#071223;border-color:transparent}
+#toggle{background:var(--p);scroll-margin:16px}
+.filters{margin:18px 0}.filters button{flex:1 1 135px;white-space:pre}
+.hint,#matchCount{font-size:14px;margin:14px 0}
+#matchCount{color:var(--b);font-weight:600}
+.fight-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.empty,.fight-card:only-child{grid-column:1/-1}
+.fight-card{display:flex;flex-direction:column;gap:12px;background:linear-gradient(130deg,#121e31,#141426);margin:0;padding:20px}
+.fight-top{flex:1}.fight-event{color:var(--b);font-size:13px}.fight-meta{font-size:15px;color:#eff4ff}
+.fight-status,.fight-status.completed,.fight-status.cancelled,.fight-status.postponed{font-size:12px;letter-spacing:.3px;color:var(--b);background:#16334a;border:none;padding:8px 12px;border-radius:20px}
+.fight-status.completed{background:#123436;color:#91f4d7}.fight-status.cancelled{background:#421e33;color:#ffafc4}.fight-status.postponed{background:#42311c;color:#ffd98d}
+.card-actions,.notification-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:8px}
+.notification-actions{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.notification-label{grid-column:1/-1;color:white;font-size:12px}
+.small-button{font-size:12px;min-height:46px;padding:8px 4px;white-space:normal;line-height:1.35}
+.small-button.pink{color:#ffe6f6;background:#321e38;border-color:#624060}
+.small-button.notify{color:var(--b);background:#102337;border-color:#376380}
+.small-button.red{background:#341e30;color:#ffb3c0}
+button:hover,.nav-button:hover{filter:brightness(1.18);border-color:var(--b)}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.field label,.private-note-help,.mw-media-footnote,.editor-subtitle{color:#f7f8ff;font-size:14px}
+input,select,textarea{font-size:16px;max-width:100%}
+.nav-grid{margin-bottom:40px}
+@media(max-width:960px){.fight-list{grid-template-columns:1fr}}
+@media(max-width:700px){.top,.hero,.content{width:92%}.top a{font-size:12px;gap:5px}.top img{width:24px;height:24px}.hero:after{opacity:.25;right:-4%}.hero p{font-size:14px}.row h2{font-size:19px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters button:first-child{grid-column:1/-1}.filters button,#toggle{font-size:13px;padding:8px}.fight-card{padding:15px}.card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.notification-actions{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.fight-status{align-self:start}.form-grid{grid-template-columns:minmax(0,1fr)}}
+input[type=date]{color-scheme:dark}
+.notification-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.notification-actions button:only-of-type{grid-column:1/-1}
+@media(max-width:380px){.notification-actions{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
 
-<header class="header">
-
-  <a href="admin-mrs-wolfie.html">
-    <img
-      src="icon-512.png"
-      class="logo"
-      alt="Team Wolfpack"
-    >
-  </a>
-
-  <div class="brand">
-    TEAM WOLFPACK ADMIN
-  </div>
-
-  <h1 class="title">
-    <span class="ice">MRS WOLFIE</span>
-    <span class="pink">FIGHTS</span>
-  </h1>
-
-  <p class="subtitle">
-    Create and manage Mrs Wolfie's boxing schedule and results.
-  </p>
-
-  <div class="line"></div>
-
-</header>
-
-
+<nav class="top"><a href="admin-mrs-wolfie.html"><img src="icon-192.png" alt="" width="34" height="34"> ‹ Control Centre</a><a href="admin-dashboard.html">Admin dashboard ↗</a></nav>
+<header class="hero"><div>TEAM WOLFIE &nbsp; / &nbsp; MRS WOLFIE</div><h1>Fight <span>Manager</span></h1><p>Manage opponents, dates and results.</p></header>
 <main class="content">
 
-  <div id="status" class="status">
+  <div role="status" id="status" class="status">
     CHECKING ADMIN ACCESS...
   </div>
 
@@ -720,28 +739,9 @@ input:focus,select:focus,textarea:focus { border-color:var(--mw-ice); box-shadow
 
   <div id="manager" class="manager">
 
-    <div class="admin-bar">
-
-      <div class="admin-name">
-        <span id="adminName"></span>
-        <span class="admin-badge">ADMIN</span>
-      </div>
-
-      <div class="admin-label">● LIVE CONTROL</div>
-
-    </div>
-
-
-    <div class="notification-info">
-      <strong>FIGHT NOTIFICATIONS:</strong>
-      Adding, editing, completing or cancelling a fight updates the
-      Mrs Wolfie app automatically but does not send a push notification.
-      Use the notification buttons on a fight when you deliberately want
-      to notify registered Mrs Wolfie devices.
-    </div>
-
-
-    <div class="panel fight-editor">
+    <div class="row"><h2>Fight schedule</h2><span id="adminName" hidden></span>
+<button id="toggle" aria-expanded="false" aria-controls="editor">+ Add fight</button></div>
+<div id="editor" hidden><div class="panel fight-editor">
       <h2 class="editor-title"><span class="ice">ADD / EDIT</span> <span class="pink">FIGHT</span></h2>
       <p class="editor-subtitle">Manage Mrs Wolfie’s fight schedule, opponents and results from one place. Changes to saved fights are reflected in the Mrs Wolfie app.</p>
 
@@ -980,13 +980,11 @@ input:focus,select:focus,textarea:focus { border-color:var(--mw-ice); box-shadow
     </div>
 
 
-    <div class="section-title">
-      <span class="ice">MRS WOLFIE</span>
-      <span class="pink">FIGHT DATABASE</span>
     </div>
-
-
-    <div id="fightList" class="fight-list">
+<div class="filters" role="group" aria-label="Filter fights"></div>
+<p class="hint">Saving updates the Mrs Wolfie app. Push notifications are sent only when you choose a send button and confirm.</p>
+<div id="matchCount" aria-live="polite"></div>
+<div id="fightList" class="fight-list">
 
       <div class="empty">
         LOADING FIGHTS...
@@ -1502,6 +1500,8 @@ function capturePublicFightForm() {
 }
 
 function resetForm() {
+  document.querySelector('.editor-title').textContent='Add fight';
+  if(editor.hidden)toggle.textContent='+ Add fight';
   configureImageRemovalControls();
 
   editingId = null;
@@ -1734,7 +1734,7 @@ async function sendFightNotification(
       "Send " +
       notificationName +
       " notification for:\n\n" +
-      "MRS WOLFIE vs " +
+      "Mrs Wolfie vs " +
       (fight.opponent || "TBA") +
       "?"
     );
@@ -1919,33 +1919,43 @@ async function sendFightNotification(
    RENDER FIGHTS
 ========================================================= */
 
-function renderFights() {
-
-  if (fights.length === 0) {
-
-    fightList.innerHTML =
-      '<div class="empty">NO MRS WOLFIE FIGHTS HAVE BEEN ADDED YET.</div>';
-
-    return;
-  }
-
-
-  const sorted =
-    [...fights]
-      .sort(
-        function(a, b) {
-
-          return String(a.date || "")
-            .localeCompare(
-              String(b.date || "")
-            );
-        }
-      );
-
-
-  fightList.innerHTML = "";
-
-
+const editor=document.querySelector('#editor'),toggle=document.querySelector('#toggle');
+function openEditor(open){
+ editor.hidden=!open;
+ if(open)fightForm.append(formMessage);else editor.after(formMessage);
+ toggle.textContent=open?'Hide form':editingId?'Resume edit':'+ Add fight';
+ toggle.setAttribute('aria-expanded',String(open));
+ if(open) document.querySelector('.editor-title').textContent=editingId?'Edit fight':'Add fight';
+}
+toggle.onclick=()=>openEditor(editor.hidden);
+const filters=document.querySelector('.filters'), count=document.querySelector('#matchCount');
+let selected='All',loaded=false;
+const groups=['All','Upcoming','Completed','Postponed','Cancelled'];
+const kind=f=>String(f.status||'UPCOMING').toUpperCase();
+for(const name of groups){
+ const b=document.createElement('button');
+ b.disabled=true;b.textContent=name;
+ b.onclick=()=>{selected=name;renderFights()};
+ filters.append(b);
+}
+function renderFights(){
+ if(!loaded)return;
+ const matches=(f,name)=>name==='All'||kind(f)===name.toUpperCase();
+ Array.from(filters.children).forEach((b,i)=>{
+  b.disabled=false;
+  b.setAttribute('aria-pressed',String(selected===groups[i]));
+  b.textContent=groups[i]+'  '+fights.filter(f=>matches(f,groups[i])).length;
+ });
+ const rank=f=>({UPCOMING:0,POSTPONED:1,COMPLETED:2,CANCELLED:3}[kind(f)]??4);
+ const sorted=fights.filter(f=>matches(f,selected)).sort((a,b)=>{
+  if(rank(a)!==rank(b))return rank(a)-rank(b);
+  const x=a.dateTba?'':String(a.date||''),y=b.dateTba?'':String(b.date||'');
+  if(!x||!y)return Number(!x)-Number(!y);
+  return x.localeCompare(y)*(rank(a)>=2?-1:1);
+ });
+ count.textContent=sorted.length?'Showing '+sorted.length+' of '+fights.length+' fights':'';
+ fightList.innerHTML='';
+ if(!sorted.length)fightList.innerHTML='<div class="empty">'+(fights.length?'No '+selected.toLowerCase()+' fights.':'No fights yet. Choose Add fight to get started.')+'</div>';
   sorted.forEach(
     function(fight) {
 
@@ -2010,12 +2020,12 @@ function renderFights() {
             </div>
 
             <div class="fight-opponent">
-              MRS WOLFIE vs ${escapeHtml(fight.opponent || "TBA")}
+              Mrs Wolfie vs ${escapeHtml(fight.opponent || "TBA")}
             </div>
 
             <div class="fight-meta">
 
-              ${escapeHtml(fight.displayDate || formatDate(fight.date))}
+              ${escapeHtml(fight.dateTba ? "Date TBA" : fight.displayDate || formatDate(fight.date))}
 
               ${
                 fight.dateEnd
@@ -2057,7 +2067,7 @@ function renderFights() {
             class="small-button blue"
             type="button"
             data-action="edit"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             EDIT
           </button>
@@ -2066,7 +2076,7 @@ function renderFights() {
             class="small-button pink"
             type="button"
             data-action="win"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             WIN
           </button>
@@ -2075,7 +2085,7 @@ function renderFights() {
             class="small-button pink"
             type="button"
             data-action="loss"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             LOSS
           </button>
@@ -2084,7 +2094,7 @@ function renderFights() {
             class="small-button pink"
             type="button"
             data-action="draw"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             DRAW
           </button>
@@ -2093,7 +2103,7 @@ function renderFights() {
             class="small-button"
             type="button"
             data-action="cancel"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             CANCEL FIGHT
           </button>
@@ -2102,7 +2112,7 @@ function renderFights() {
             class="small-button red"
             type="button"
             data-action="delete"
-            data-id="${fight.id}"
+            data-id="${escapeHtml(fight.id)}"
           >
             DELETE
           </button>
@@ -2123,7 +2133,7 @@ function renderFights() {
                   class="small-button notify"
                   type="button"
                   data-action="notify-new"
-                  data-id="${fight.id}"
+                  data-id="${escapeHtml(fight.id)}"
                 >
                   SEND NEW FIGHT
                 </button>
@@ -2138,7 +2148,7 @@ function renderFights() {
                   class="small-button notify"
                   type="button"
                   data-action="notify-update"
-                  data-id="${fight.id}"
+                  data-id="${escapeHtml(fight.id)}"
                 >
                   SEND UPDATE
                 </button>
@@ -2153,7 +2163,7 @@ function renderFights() {
                   class="small-button notify"
                   type="button"
                   data-action="notify-result"
-                  data-id="${fight.id}"
+                  data-id="${escapeHtml(fight.id)}"
                 >
                   SEND RESULT
                 </button>
@@ -2168,7 +2178,7 @@ function renderFights() {
                   class="small-button cancel-notify"
                   type="button"
                   data-action="notify-cancelled"
-                  data-id="${fight.id}"
+                  data-id="${escapeHtml(fight.id)}"
                 >
                   SEND CANCELLATION
                 </button>
@@ -2179,7 +2189,7 @@ function renderFights() {
           ${
             canSendPostponement
               ? `<button class="small-button notify" type="button"
-                  data-action="notify-postponed" data-id="${fight.id}">
+                  data-action="notify-postponed" data-id="${escapeHtml(fight.id)}">
                   SEND POSTPONEMENT
                 </button>`
               : ""
@@ -2277,12 +2287,8 @@ async function editFight(id) {
   clearMessage();
 
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-
+  openEditor(true);
+  toggle.scrollIntoView({block:'start'});
   await loadPrivateNote(id);
 }
 
@@ -3131,7 +3137,7 @@ function startFightListener() {
         );
 
 
-        renderFights();
+        loaded=true;renderFights();
       },
 
 
@@ -3143,6 +3149,7 @@ function startFightListener() {
         );
 
 
+        loaded=false;count.textContent="";Array.from(filters.children).forEach(b=>b.disabled=true);
         fightList.innerHTML =
           '<div class="empty">FIGHTS COULD NOT BE LOADED. CHECK FIRESTORE PERMISSIONS.</div>';
       }
@@ -3174,7 +3181,7 @@ onAuthStateChanged(
       status.textContent =
         "● " +
         name +
-        " • ADMIN CONNECTED";
+        " • Administrator";
 
 
       status.className =
@@ -3202,6 +3209,9 @@ onAuthStateChanged(
 
 
     currentUser = null;
+    loaded=false;selected='All';fights=[];fightList.replaceChildren();count.textContent='';
+    Array.from(filters.children).forEach((b,i)=>{b.disabled=true;b.textContent=groups[i];b.removeAttribute('aria-pressed')});
+    editor.hidden=true;toggle.setAttribute('aria-expanded','false');
 
     resetForm();
 
@@ -3274,3 +3284,4 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
+
