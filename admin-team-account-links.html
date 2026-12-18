@@ -1,18 +1,218 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Official Team Account Linking | Team Wolfpack</title><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#06304a,transparent 40%),radial-gradient(circle at bottom right,#3d1907,transparent 45%),#050608;color:#fff;font:14px Arial,sans-serif}main{max-width:850px;margin:auto;padding:24px 16px 70px}h1{font-size:26px;margin:12px 0;color:#8ee9ff}h2{font-size:17px;margin:0 0 8px}p{color:#b4c0c8;line-height:1.55}a{color:#8ee9ff}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.panel,.member{border:1px solid #244354;border-radius:14px;background:#0b1118;padding:16px;margin:15px 0}.member{border-left:3px solid #00bfff;border-right:3px solid #ff5a00}.member-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}.status{font-size:12px;font-weight:bold;color:#ffb366}.status.linked{color:#80f7b0}.details{font-size:12px;color:#a7bbc7;overflow-wrap:anywhere}label{display:block;font-size:12px;font-weight:bold;margin:14px 0 6px}input{width:100%;background:#05090d;border:1px solid #3b677d;border-radius:8px;padding:12px;color:white;font:inherit}button{cursor:pointer;border:0;border-radius:8px;background:#00bfff;color:#03121b;padding:11px 15px;font-weight:900;margin:10px 8px 0 0}button:disabled{opacity:.5;cursor:not-allowed}.danger{background:#ff8050}.muted{font-size:12px}.hidden{display:none!important}#notice{min-height:22px;color:#9be8ff}.tip{border-color:#835027}code{color:#c4ecff;overflow-wrap:anywhere}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-
-.top a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
-</style></head><body><main><div class="top"><a href="admin-dashboard.html">← ADMIN DASHBOARD</a><a href="pack.html">MEET THE PACK ↗</a></div><h1>🔗 OFFICIAL TEAM ACCOUNT LINKING</h1><p>Connect verified Team Wolfpack sign-in accounts to official Meet the Pack identities. Only authorised administrators can change links.</p><div id="notice" role="status" aria-live="polite">Checking administrator access…</div><div class="panel tip"><strong>🔐 Before linking</strong><p class="muted">Find the member's exact Firebase Authentication UID in Firebase Authentication or your existing Registered Supporters admin page. Confirm the account belongs to that person. Do not use an email address or display name as proof of identity. Each UID may be linked to only one official profile.</p></div><section id="members" class="hidden"></section><div id="denied" class="panel hidden">Administrator sign-in required. <a href="supporter-account.html">Sign in</a> with an authorised account.</div></main><script type="module">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Official Team Account Linking | Team Wolfpack</title><style>body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#54caff;--p:#ff924e;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#392019);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#54caff50 22%,transparent 22% 38%,#cce5ff44 38% 60%,transparent 60% 77%,#ff924e75 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+h2,p{margin:0}.hero p{max-width:75%}.hero:after{pointer-events:none}
+#status{font-size:14px;padding:14px 0;color:#e6efff}
+button,input,select,.signin{min-height:46px;border-radius:10px;background:#091320;color:#fff;border:1px solid #405774;padding:10px 12px;font:inherit;width:100%}
+button,.signin{font-size:14px;cursor:pointer;font-weight:700;background:#102942;border-color:#31587c;color:#c8ecff;text-decoration:none}
+.signin{display:inline-block;width:auto}
+button:hover{border-color:var(--b)}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+#members,.tabs,.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tabs{margin:16px 0}
+.tabs [aria-pressed=true],.primary{background:var(--b);color:#091320}
+article,dialog{border:1px solid var(--mw-border);border-radius:16px;background:linear-gradient(130deg,#13253b,#101726);padding:18px}
+article{display:flex;flex-direction:column;gap:12px}
+.person{display:flex;align-items:center;gap:14px;flex:1}
+.avatar{flex:none;width:72px;height:72px;border:2px solid var(--b);border-radius:50%;object-fit:cover;object-position:center 25%}
+h3{font-size:17px;margin:0 0 5px}
+.flag{display:inline-block;font-weight:700;font-size:12px;background:#44291d;color:#ffc8a1;padding:4px 10px;border-radius:24px}
+.linked{background:#143932;color:#89f4ce}
+article a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;font-size:14px;color:#e9f5ff;text-decoration:none}
+article a:hover{text-decoration:underline}
+.actions{grid-template-columns:1fr 1fr;gap:8px}
+#members{margin-bottom:22px}
+main{padding-bottom:44px!important}
+.note,#found,#feedback,small{font-size:14px;color:#edf4ff}
+dialog{width:min(500px,94%);color:#fff;overflow-wrap:anywhere;max-height:90dvh}
+dialog::backdrop{background:#040911cc}
+dialog p,dialog input,#matches{margin:8px 0}
+label{display:block;font-size:14px;font-weight:650;margin-top:14px}
+#matches button{display:block;text-align:left;margin:5px 0}
+#matches small{display:block;font-weight:400}
+#matches{max-height:210px;overflow:auto}
+#feedback{color:#ffc292}
+#remove{margin-top:14px;background:#341f2c;border-color:#784050;color:#ffbfcc}
+#commit{background:var(--p);color:#08101c}
+code{font-size:14px;word-break:break-all;color:#9fe1ff}
+#current,#review{padding:12px;background:#080f1e;border-radius:10px;margin:12px 0}
+#review{white-space:pre-line}
+@media(max-width:1080px){#members{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#members{grid-template-columns:1fr}.top,.hero,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.hero{padding:17px}.hero h1{font-size:clamp(23px,6vw,30px)}.hero p{font-size:14px}.hero:after{opacity:.4;right:-4%}.hero div{font-size:10px;letter-spacing:1px}.tabs{gap:6px}.tabs button{font-size:13px;padding-inline:3px}article,dialog{padding:14px}.avatar{width:62px;height:62px}.actions button{padding-inline:5px}h2{font-size:20px}}
+</style></head><body><nav class="top"><a href="admin-dashboard.html#admin-profiles"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="pack.html">Meet the Pack ↗</a></nav>
+<header class="hero"><div>TEAM WOLFPACK &nbsp; / &nbsp; PROFILES</div><h1>Team <span>Account Linking</span></h1><p>Connect sign-in accounts to official team profiles.</p></header>
+<main class="content">
+<p id="status" role="status">Checking administrator access…</p>
+<a id="login" class="signin" href="admin-login.html" hidden>Admin sign-in</a>
+<section id="workspace" hidden>
+<h2>Official team</h2>
+<div class="tabs" role="group" aria-label="Filter team profiles"></div>
+<div id="members"></div>
+<p class="note">Each account can link to one official profile. Confirm who owns the account before linking it.</p>
+</section>
+<dialog id="modal" aria-labelledby="title">
+<h2 id="title"></h2>
+<div id="current">Current account ID<br><code id="old"></code></div>
+<div id="pick">
+<p class="note">Verify ownership independently. A matching name or email alone does not prove who owns the account.</p>
+<label for="search">Find a registered supporter</label>
+<input id="search" type="search" autocomplete="off" placeholder="Name, email or account ID">
+<p id="found" role="status"></p><div id="matches"></div>
+<label for="uid">Firebase account ID</label>
+<input id="uid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Select a result or paste a verified ID">
+<button id="remove">Review unlinking</button>
+</div>
+<p id="review" hidden></p>
+<p id="feedback" role="status"></p>
+<div class="actions"><button id="cancel">Cancel</button><button id="commit">Review link</button></div>
+</dialog></main>
+<script type="module">
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
-import {getDatabase,ref,onValue,runTransaction} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js';
+import {getDatabase,ref,get,onValue,runTransaction} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js';
 const config={apiKey:'AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY',authDomain:'team-wolfpack-app.firebaseapp.com',databaseURL:'https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app',projectId:'team-wolfpack-app',storageBucket:'team-wolfpack-app.firebasestorage.app',messagingSenderId:'1070414578856',appId:'1:1070414578856:web:df14e7d387e658eeae2e9d'};
 const app=getApps().length?getApp():initializeApp(config),auth=getAuth(app),db=getDatabase(app);
 const ADMIN_UIDS=new Set(['PRGa9TsCW0QDn1QtoUXyYjEi7YB3','SlpEQYl94DaH6j42QUyl8Kv2ujJ3']);
 const MEMBERS=[['mr-wolfie','Chris “Mr Wolfie” James','mr-wolfie.html'],['mrs-wolfie','Zoey “Mrs Wolfie” James','mrs-wolfie.html'],['greig-sloan','Greig Sloan','greig-sloan.html'],['bry-kelly','Bry Kelly','bry-kelly.html'],['billy-burton','Billy “Bossman” Burton','billy-burton.html'],['kelly-mcsporran','Kelly “Bossgal” McSporran','kelly-mcsporran.html'],['richard-davies','Richard Davies','richard-davies.html']];
-const $=id=>document.getElementById(id);let links={},unsub=null,busy=false;
-function say(t){$('notice').textContent=t}
-function render(){const box=$('members');box.replaceChildren();for(const [slug,name,page] of MEMBERS){const uid=links[slug]||'';const section=document.createElement('section');section.className='member';const header=document.createElement('div');header.className='member-head';const title=document.createElement('h2');title.textContent=name;const state=document.createElement('span');state.className='status'+(uid?' linked':'');state.textContent=uid?'● LINKED':'○ NOT LINKED';header.append(title,state);section.append(header);const link=document.createElement('a');link.href=page;link.textContent='VIEW OFFICIAL PROFILE ↗';section.append(link);if(uid){const d=document.createElement('p');d.className='details';d.textContent='Linked Firebase UID: '+uid;section.append(d)}const label=document.createElement('label');label.textContent='FIREBASE AUTHENTICATION UID';label.htmlFor='uid-'+slug;const input=document.createElement('input');input.id='uid-'+slug;input.autocomplete='off';input.spellcheck=false;input.placeholder='Paste verified member UID';input.value=uid;input.maxLength=128;section.append(label,input);const save=document.createElement('button');save.textContent=uid?'UPDATE LINK':'LINK ACCOUNT';save.onclick=()=>change(slug,input.value.trim(),false);section.append(save);if(uid){const remove=document.createElement('button');remove.className='danger';remove.textContent='UNLINK';remove.onclick=()=>change(slug,'',true);section.append(remove)}box.append(section)}}
-async function change(slug,uid,remove){if(busy)return;if(!auth.currentUser||!ADMIN_UIDS.has(auth.currentUser.uid))return say('Administrator access required.');if(!remove&&!/^[A-Za-z0-9_-]{10,128}$/.test(uid))return say('Enter a valid Firebase Authentication UID.');const name=MEMBERS.find(x=>x[0]===slug)?.[1];if(!confirm((remove?'Unlink':'Link/update')+' '+name+'?'+(uid?'\nAccount UID: '+uid:'')))return;busy=true;say('Saving link…');try{let conflict='';const result=await runTransaction(ref(db,'officialTeamAccountLinks'),current=>{const next=current&&typeof current==='object'?{...current}:{};if(!remove){const used=Object.entries(next).find(([k,v])=>k!==slug&&v===uid);if(used){conflict='That UID is already linked to '+used[0];return}next[slug]=uid}else{delete next[slug]}return next},{applyLocally:false});if(!result.committed){say(conflict||'No change saved. Please retry.');return}say('✓ Link saved successfully.');}catch(e){say('Unable to save: '+(e.code||e.message)+'. Check Firebase Database Rules.')}finally{busy=false}}
-onAuthStateChanged(auth,user=>{if(unsub){unsub();unsub=null}const allowed=!!user&&ADMIN_UIDS.has(user.uid);$('members').classList.toggle('hidden',!allowed);$('denied').classList.toggle('hidden',allowed);if(!allowed){say('Administrator access required.');return}say('Administrator connected. Loading account links…');unsub=onValue(ref(db,'officialTeamAccountLinks'),snapshot=>{links=snapshot.val()||{};render();say('● ADMIN CONNECTED • Account links ready');},e=>say('Unable to read account links: '+(e.code||e.message)+'. Apply the supplied database rules.'))});
+const $=id=>document.getElementById(id);
+const modal=$('modal'),tabs=document.querySelector('.tabs');
+let links={},stop=null,session=0,filter='All',editor=null,busy=false,lookup=0,ready=false;
+const node=(tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el};
+const say=text=>$('status').textContent=text;
+const allowed=()=>ADMIN_UIDS.has(auth.currentUser?.uid);
+const valid=uid=>/^[A-Za-z0-9_-]{10,128}$/.test(uid);
+function render(){
+ const box=$('members');box.replaceChildren();
+ for(const key of ['All','Linked','Unlinked']){
+  const rows=MEMBERS.filter(([slug])=>key==='All'||!!links[slug]===(key==='Linked'));
+  const btn=tabs.querySelector('[data-key="'+key+'"]')||node('button','');
+  btn.dataset.key=key;btn.textContent=key+' · '+rows.length;
+  btn.setAttribute('aria-pressed',String(filter===key));
+  btn.onclick=()=>{filter=key;render()};
+  if(!btn.parentNode)tabs.append(btn);
+  if(key!==filter)continue;
+  if(!rows.length)box.append(node('p','No '+key.toLowerCase()+' profiles.'));
+  for(const [slug,name,page] of rows){
+   const card=node('article',''),person=node('div','','person'),info=node('div',''),img=new Image();
+   const linked=!!links[slug];
+   img.alt='';img.className='avatar';img.onerror=()=>img.remove();
+   img.src=slug==='mrs-wolfie'?'zoey-james.jpg':slug+(['kelly-mcsporran','richard-davies'].includes(slug)?'.jpeg':'.jpg');
+   info.append(node('h3',name),node('span',linked?'✓ Linked':'Unlinked',linked?'flag linked':'flag'));
+   person.append(img,info);
+   const actions=node('div','','actions'),profile=node('a','View profile ↗'),manage=node('button',linked?'Manage link':'Link account',linked?'':'primary');
+   profile.href=page;profile.setAttribute('aria-label','View profile for '+name);
+   manage.setAttribute('aria-label',manage.textContent+' for '+name);
+   manage.onclick=()=>openEditor(slug,name);
+   actions.append(profile,manage);card.append(person,actions);box.append(card);
+  }
+ }
+}
+function closeEditor(){
+ lookup++;editor=null;modal.close();$('matches').replaceChildren();
+ for(const id of ['search','uid'])$(id).value='';
+ for(const id of ['review','feedback','found','old'])$(id).textContent='';
+}
+function pick(){
+ editor.next=null;$('pick').hidden=false;$('review').hidden=true;
+ $('cancel').textContent='Cancel';$('commit').textContent=editor.old?'Review change':'Review link';
+ $('feedback').textContent='';
+}
+function openEditor(slug,name){
+ if(!ready||busy||!allowed())return;
+ editor={slug,name,old:links[slug]||'',next:null};
+ $('title').textContent=name;$('current').hidden=$('remove').hidden=!editor.old;$('old').textContent=editor.old;
+ pick();modal.showModal();$('search').focus();
+}
+function search(){
+ const q=$('search').value.trim().toLowerCase(),box=$('matches');
+ box.replaceChildren();$('found').textContent='';
+ if(q.length<2){if(q)$('found').textContent='Enter at least two characters.';return}
+ if(!editor.rows)return;
+ const rows=editor.rows.filter(([id,p])=>[id,p?.name,p?.email].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('found').textContent=rows.length>6?'Showing six matches. Refine your search.':rows.length?'Select the verified account.':'No matching profiles. You can still enter an ID below.';
+ for(const [uid,p] of rows.slice(0,6)){
+  const used=Object.values(links).includes(uid);
+  const b=node('button',String(p?.name||'Supporter')+(used?' · Already linked':''));
+  b.append(node('small',p?.email||''),node('small',uid));b.disabled=used||!valid(uid);
+  b.onclick=()=>{$('uid').value=uid;$('feedback').textContent='';$('uid').focus()};box.append(b);
+ }
+}
+$('search').oninput=async()=>{
+ if(!editor)return;
+ $('uid').value='';search();
+ if(editor.rows||editor.loading||$('search').value.trim().length<2)return;
+ const token=lookup;editor.loading=true;$('found').textContent='Searching…';
+ try{
+  const snap=await get(ref(db,'supporterProfiles'));
+  if(token!==lookup||!editor)return;
+  editor.rows=Object.entries(snap.val()||{});search();
+ }catch{
+  if(token===lookup&&editor){editor.loading=false;$('found').textContent='Directory unavailable. Enter a verified ID below.'}
+ }
+};
+function review(uid){
+ if(!editor||busy)return;
+ if(uid&&!valid(uid))return $('feedback').textContent='Enter a valid Firebase account ID.';
+ if(uid===editor.old)return $('feedback').textContent='Choose a different account.';
+ if(uid&&Object.values(links).includes(uid))return $('feedback').textContent='That account is already linked.';
+ editor.next=uid;$('pick').hidden=true;$('review').hidden=false;
+ $('feedback').textContent='';$('cancel').textContent='Back';
+ $('commit').textContent=uid?(editor.old?'Replace link':'Confirm link'):'Unlink account';
+ $('review').textContent=uid?'New account ID\n'+uid+'\n\nConfirm that you verified this account belongs to '+editor.name+'.':'Remove this link from '+editor.name+'? The sign-in account will remain intact.';
+ $('cancel').focus();
+}
+$('cancel').onclick=()=>{if(!busy)editor.next===null?closeEditor():pick()};
+modal.oncancel=e=>{e.preventDefault();if(!busy)closeEditor()};
+$('remove').onclick=()=>{if(editor?.old)review('')};
+$('commit').onclick=async()=>{
+ if(!editor||busy||!ready||!allowed())return;
+ if(editor.next===null){
+  const uid=$('uid').value.trim();
+  if(!uid)return $('feedback').textContent='Select an account or enter its ID.';
+  return review(uid);
+ }
+ const {slug,old,next,name}=editor,token=session;
+ busy=true;$('commit').disabled=$('cancel').disabled=true;$('feedback').textContent='Saving…';
+ try{
+  let conflict='';
+  const result=await runTransaction(ref(db,'officialTeamAccountLinks'),current=>{
+   if(token!==session||!allowed()||!ready)return;
+   const data={...(current||{})};
+   if((data[slug]||'')!==old){conflict='This link changed. Check the latest details and try again.';return}
+   if(next&&Object.values(data).includes(next)){conflict='This account is already linked.';return}
+   if(next)data[slug]=next;else delete data[slug];
+   return data;
+  },{applyLocally:false});
+  if(token!==session||!ready)return;
+  if(!result.committed){closeEditor();say(conflict||'No changes saved.');return}
+  links=result.snapshot.val()||{};closeEditor();render();say(name+(next?' linked successfully.':' unlinked successfully.'));
+ }catch{if(token===session&&ready)$('feedback').textContent='Unable to save. Check your connection and administrator permissions.'}
+ finally{if(token===session){busy=false;$('commit').disabled=$('cancel').disabled=false}}
+};
+function clear(){
+ ready=false;links={};closeEditor();$('workspace').hidden=true;tabs.replaceChildren();$('members').replaceChildren();
+}
+function connect(user){
+ const token=++session;
+ if(stop)stop();stop=null;clear();filter='All';busy=false;$('commit').disabled=$('cancel').disabled=false;
+ $('login').hidden=!!user&&ADMIN_UIDS.has(user.uid);
+ if(!$('login').hidden)return say('Sign in with an authorised administrator account.');
+ say('Loading account links…');
+ stop=onValue(ref(db,'officialTeamAccountLinks'),snap=>{
+  if(token!==session||auth.currentUser?.uid!==user.uid)return;
+  links=snap.val()||{};ready=true;$('workspace').hidden=false;render();
+  if(!busy&&editor&&(links[editor.slug]||'')!==editor.old){closeEditor();say('This link changed elsewhere. Review the latest details.')}
+  else if(!busy){say('Administrator access verified');if(editor?.rows)search()}
+ },()=>{if(token===session){clear();say('Unable to load links. Refresh to retry.')}});
+}
+onAuthStateChanged(auth,connect,()=>connect(null));
 </script></body></html>
