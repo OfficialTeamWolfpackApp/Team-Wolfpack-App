@@ -1,15 +1,155 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Comments Management | Team Wolfpack</title><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#092b3b,transparent 45%),radial-gradient(circle at top right,#381b0d,transparent 45%),#050709;color:#f5faff;font-family:Arial,sans-serif;min-height:100vh}.wrap{max-width:1000px;margin:auto;padding:24px 16px 70px}a{color:#79dbff}.back{display:inline-block;margin-bottom:22px;text-decoration:none;font-weight:bold}h1{font-size:clamp(25px,5vw,40px);margin:0 0 8px}h1 span{color:#69d8ff}.sub{color:#b4c7d3;margin:0 0 24px}.status{border:1px solid #426277;background:#071821;padding:16px;border-radius:12px;margin-bottom:18px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.stat{background:#0d1b24;border:1px solid #375064;border-radius:12px;padding:16px;flex:1;min-width:140px}.stat strong{display:block;font-size:26px;color:#70d8ff}.card{border:1px solid #355267;border-radius:14px;background:#0c151c;padding:18px;margin:14px 0;overflow-wrap:anywhere}.title{color:#77d8ff;font-size:18px;font-weight:bold}.meta{color:#afbfca;font-size:12px;margin:9px 0}.message{white-space:pre-wrap;line-height:1.55}.delete{border:1px solid #f98049;background:#431a0d;color:white;border-radius:8px;padding:10px 15px;cursor:pointer;font-weight:bold}.delete:disabled{opacity:.5}.empty{padding:20px;color:#bed2df}#content[hidden]{display:none}
-
-a.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
-</style></head><body><main class="wrap"><a class="back" href="admin-dashboard.html">← ADMIN DASHBOARD</a><h1>💬 <span>COMMENTS</span> MANAGEMENT</h1><p class="sub">Team Wolfpack • Live Updates moderation</p><div id="status" class="status">Checking administrator access…</div><section id="content" hidden><div class="stats"><div class="stat"><strong id="total">0</strong>COMMENTS</div><div class="stat"><strong id="posts">0</strong>UPDATES WITH COMMENTS</div></div><div id="list" aria-live="polite"></div></section></main><script type="module">
+body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#54caff;--p:#ff924e;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#392019);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#54caff50 22%,transparent 22% 38%,#cce5ff44 38% 60%,transparent 60% 77%,#ff924e75 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+h2,p{margin:0}.hero p{max-width:75%}.hero:after{pointer-events:none}
+#status{font-size:14px;padding:14px 0;color:#e6efff}
+button,input,select,.signin{min-height:46px;border-radius:10px;background:#091320;color:#fff;border:1px solid #405774;padding:10px 12px;font:inherit;width:100%}
+button,.signin{font-size:14px;cursor:pointer;font-weight:700;background:#102942;border-color:#31587c;color:#c8ecff;text-decoration:none}
+.signin{display:inline-block;width:auto}
+button:hover{border-color:var(--b)}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.hero>*{position:relative;z-index:1}
+.tools,article,dialog{border:1px solid var(--mw-border);border-radius:16px;background:linear-gradient(130deg,#13253b,#101726);padding:18px}
+.tools{display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:14px;align-items:end}
+label{font-weight:600;font-size:14px}
+input,select{display:block;margin-top:6px;font-size:16px;font-weight:400}
+input::placeholder{color:#bbc9dd}
+button{width:auto}
+#summary{margin:20px 0 12px;font-size:18px;font-weight:bold}
+article{margin-bottom:12px}
+h2{font-size:17px;color:var(--b)}
+time,.meta{font-size:14px;color:#d5e2f7}
+.message{white-space:pre-wrap;margin:14px 0}
+.author{display:flex;align-items:center;gap:10px;font-weight:bold}
+.initial{flex:none;display:grid;place-items:center;width:36px;height:36px;background:#193b57;border-radius:50%;color:#9be2ff}
+.remove{color:#ffb68c;background:#291d20;border-color:#875137}
+.remove:hover{border-color:var(--p)}
+dialog{color:white;width:min(94%,480px);max-width:none}
+dialog::backdrop{background:#020612d9}
+dialog h2{font-size:22px;color:white}
+#preview{background:#070f1e;border-radius:10px;padding:14px;margin:16px 0;max-height:40vh;overflow:auto}
+#confirm{background:var(--p);color:#171019}
+#notice{color:#ffc391;margin-top:10px}
+.content{padding-bottom:48px}
+@media(max-width:760px){.tools{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.hero:after{opacity:.25}.hero p{max-width:100%}.tools,article{padding:14px}.remove{width:100%}}
+@media(max-width:420px){.hero h1{font-size:28px}dialog button{width:100%}}
+@media(max-width:360px){.hero h1{font-size:24px}}
+</style></head><body>
+<nav class="top"><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="updates.html">Live Updates ↗</a></nav>
+<header class="hero"><div>TEAM WOLFPACK / LIVE UPDATES</div><h1>Comments <span>Management</span></h1><p>Review supporter comments on Live Updates.</p></header>
+<main class="content">
+<p role="status" id="status">Checking administrator access…</p>
+<a class="signin" id="login" hidden href="admin-login.html">Admin sign-in</a>
+<section id="content" hidden>
+<div class="tools">
+<label class="wide">Search comments<input id="query" type="search" placeholder="Supporter, message or update"></label>
+<label class="wide">Live update<select id="post"></select></label>
+<label>Sort by<select id="sort"><option>Newest first</option><option>Oldest first</option></select></label>
+<button id="reset">Reset filters</button></div>
+<p role="status" id="notice"></p><p id="summary" aria-live="polite"></p>
+<div id="list"></div>
+</section></main>
+<dialog aria-labelledby="question" aria-describedby="warning"><h2 id="question">Delete this comment?</h2><p id="warning">This will permanently remove the comment from Live Updates. You can’t undo this.</p>
+<div id="preview"></div><div class="row"><button id="cancel" autofocus>Cancel</button><button id="confirm">Delete permanently</button></div></dialog>
+<script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import{getDatabase,ref,onValue,remove}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 const config={apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"};
 const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);
-const status=document.getElementById("status"),content=document.getElementById("content"),list=document.getElementById("list");let unsubs=[],comments={},updates={};
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function render(){list.replaceChildren();let count=0,posts=0;for(const [updateId,group]of Object.entries(comments)){const entries=Object.entries(group||{});if(!entries.length)continue;posts++;for(const [commentId,c]of entries){count++;const card=el("article","card");const update=updates[updateId]||{};card.append(el("div","title",String(update.title||"Live Update").slice(0,150)),el("div","meta",String(c.name||"Supporter").slice(0,40)+" • "+(Number.isFinite(c.createdAt)?new Date(c.createdAt).toLocaleString("en-GB"):"Date unavailable")),el("p","message",String(c.message||"")));const btn=el("button","delete","DELETE COMMENT");btn.type="button";btn.onclick=async()=>{if(!confirm("Permanently delete this comment?"))return;btn.disabled=true;try{await remove(ref(db,"updateComments/"+updateId+"/"+commentId))}catch(err){alert("Unable to delete comment: "+(err.code||err.message));btn.disabled=false}};card.append(btn);list.append(card)}}document.getElementById("total").textContent=count;document.getElementById("posts").textContent=posts;if(!count)list.append(el("p","empty","No comments have been posted yet."))}
-onAuthStateChanged(auth,user=>{unsubs.forEach(fn=>fn());unsubs=[];content.hidden=true;if(!user||!admins.has(user.uid)){status.textContent="Administrator access required. Sign in with an authorised Team Wolfpack admin account.";return}status.textContent="ADMIN ACCESS VERIFIED • LIVE COMMENTS";content.hidden=false;unsubs.push(onValue(ref(db,"updates"),snap=>{updates=snap.val()||{};render()},err=>{status.textContent="Could not load updates: "+err.code}));unsubs.push(onValue(ref(db,"updateComments"),snap=>{comments=snap.val()||{};render()},err=>{status.textContent="Could not load comments: "+err.code}))});
+const $=id=>document.getElementById(id), modal=document.querySelector('dialog');
+let unsub=[],session=0,comments=null,updates={},pending=null,saving=false;
+function el(tag,cls,text){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e
+}
+function reset(){
+ $('query').value='';$('post').value='';$('sort').selectedIndex=0;render()
+}
+function row(...items){const r=el('div','row','');r.append(...items);return r}
+function describe(x,box){
+ const author=el('div','author','');
+ author.append(el('span','initial',Array.from(x.name)[0]?.toUpperCase()||'?'),el('span','',x.name));
+ box.append(row(el('h2','',x.title),el('time','',x.date)),el('p','message',x.message));
+ return author
+}
+function current(x){return x && comments?.[x.id]?.[x.key]===x.raw}
+function render(){
+ if(!comments)return;
+ const post=$('post'),selected=post.value,term=$('query').value.trim().toLowerCase();
+ const all=[],options=[new Option('All updates','')];
+ for(const [id,group] of Object.entries(comments)){
+  const title=String(updates[id]?.title||'Live Update').slice(0,150);
+  const entries=Object.entries(group||{}).filter(([,c])=>c&&typeof c==='object');
+  if(entries.length)options.push(new Option(title+' ('+entries.length+')',id));
+  for(const [key,c] of entries){
+   const ts=Number.isFinite(c.createdAt)?new Date(c.createdAt).getTime():NaN;
+   all.push({id,key,title,raw:c,name:String(c.name||'Supporter'),message:String(c.message||''),ts,
+    date:isNaN(ts)?'Date unavailable':new Date(ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})})
+  }
+ }
+ post.replaceChildren(...options);post.value=options.some(o=>o.value===selected)?selected:'';
+ const rows=all.filter(x=>(!post.value||x.id===post.value)&&[x.title,x.name,x.message].some(v=>v.toLowerCase().includes(term)));
+ rows.sort((a,b)=>isNaN(a.ts)||isNaN(b.ts)?Number(isNaN(a.ts))-Number(isNaN(b.ts)):($('sort').selectedIndex?1:-1)*(a.ts-b.ts));
+ $('summary').textContent=rows.length+' of '+all.length+(all.length===1?' comment':' comments')+' · '+(options.length-1)+(options.length===2?' update':' updates');
+ const list=$('list');list.replaceChildren();
+ if(!rows.length)list.append(el('p','',all.length?'No matches. Try resetting the filters.':'No comments yet.'));
+ for(const x of rows){
+  const card=el('article','',''),author=describe(x,card),btn=el('button','remove','Delete comment');
+  btn.disabled=saving;
+  btn.onclick=()=>{
+   pending=x;$('preview').replaceChildren();$('preview').append(describe(x,$('preview')));modal.showModal()
+  };
+  card.append(row(author,btn));list.append(card)
+ }
+}
+$('query').oninput=render;$('sort').onchange=$('post').onchange=render;$('reset').onclick=reset;
+$('cancel').onclick=()=>modal.close();
+modal.onclose=()=>{pending=null;$('preview').replaceChildren()};
+$('confirm').onclick=async()=>{
+ const x=pending,epoch=session;
+ if(!modal.open||saving||!current(x))return;
+ modal.close();saving=true;$('notice').textContent='Deleting comment…';render();
+ try{
+  await remove(ref(db,'updateComments/'+x.id+'/'+x.key));
+  if(session===epoch)$('notice').textContent='Comment deleted.'
+ }catch{
+  if(session===epoch)$('notice').textContent='Could not delete the comment. Check your connection and permissions.'
+ }finally{if(session===epoch){saving=false;render()}}
+};
+onAuthStateChanged(auth,user=>{
+ const epoch=++session;
+ unsub.forEach(stop=>stop());unsub=[];modal.close();pending=null;saving=false;
+ comments=null;updates={};$('content').hidden=true;reset();
+ for(const id of ['preview','list','summary','post','notice'])$(id).replaceChildren();
+ const allowed=admins.has(user?.uid);$('login').hidden=allowed;
+ const status=$('status');
+ if(!allowed){status.textContent='Sign in with an authorised administrator account.';return}
+ status.textContent='Loading comments…';
+ let missing=false;
+ unsub.push(onValue(ref(db,'updates'),snap=>{
+  if(session!==epoch)return;updates=snap.val()||{};render()
+ },()=>{if(session===epoch){missing=true;status.textContent='Update titles unavailable.'}}));
+ unsub.push(onValue(ref(db,'updateComments'),snap=>{
+  if(session!==epoch)return;
+  comments=snap.val()||{};
+  if(modal.open){
+   const next=comments[pending.id]?.[pending.key];
+   if(JSON.stringify(next)!==JSON.stringify(pending.raw)){
+    modal.close();$('notice').textContent='Comment changed or removed. Review the list again.'
+   }else pending.raw=next
+  }
+  status.textContent=missing?'Update titles unavailable.':'Live comments · Administrator access verified';
+  $('content').hidden=false;render()
+ },()=>{if(session===epoch){modal.close();comments=null;$('content').hidden=true;$('list').replaceChildren();status.textContent='Unable to load comments. Refresh to retry.'}}))
+});
 </script></body></html>
