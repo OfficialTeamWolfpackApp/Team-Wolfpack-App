@@ -1,9 +1,185 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supporter Activity | Team Wolfpack</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top left,#0a3c54,transparent 44%),radial-gradient(circle at top right,#46210c,transparent 44%),#050709;color:#f3f9ff;font:16px Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 16px 65px}a{color:#7bddff}.back{display:inline-block;margin-bottom:24px;text-decoration:none;font-weight:bold}h1{font-size:clamp(27px,5vw,40px);margin:0 0 8px}h1 span{color:#7bdcff}.sub,.note{color:#b5c7d3}.status,.card,.stat{background:#0b1922;border:1px solid #38576b;border-radius:13px;padding:16px}.status{margin:20px 0}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}.stat{flex:1;min-width:150px}.stat strong{display:block;color:#7bddff;font-size:29px}.search{width:100%;padding:13px;background:#0b1922;color:white;border:1px solid #45697d;border-radius:9px;font-size:16px;margin:4px 0 18px}.card{margin:12px 0;overflow-wrap:anywhere}.card summary{cursor:pointer;list-style:none}.card summary::-webkit-details-marker{display:none}.card summary h2{font-size:19px;color:#8fe3ff;margin:0 0 8px}.meta{font-size:13px;color:#b5c7d3;margin:7px 0}.counts{display:flex;flex-wrap:wrap;gap:16px;font-weight:bold}.activity{border-top:1px solid #345265;margin-top:15px;padding-top:12px}.activity h3{font-size:15px;color:#9be6ff}.item{background:#09141d;border:1px solid #284356;border-radius:8px;padding:12px;margin:8px 0}.item strong{display:block;margin-bottom:6px}.item p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.note{font-size:13px;line-height:1.5}#content[hidden]{display:none}
-a.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
-</style></head><body><main class="wrap"><a href="admin-dashboard.html" class="back">← ADMIN DASHBOARD</a><h1>📊 SUPPORTER <span>ACTIVITY</span></h1><p class="sub">Team Wolfpack • Individual likes and comments</p><div class="status" id="status">Checking administrator access…</div><section id="content" hidden><div class="stats"><div class="stat"><strong id="supporters">0</strong>REGISTERED SUPPORTERS</div><div class="stat"><strong id="likes">0</strong>RECORDED LIKES</div><div class="stat"><strong id="comments">0</strong>RECORDED COMMENTS</div></div><input id="search" class="search" type="search" placeholder="Search supporter name or email" aria-label="Search supporter name or email"><div id="list"></div><p class="note">Activity is matched using saved Firebase user IDs. Only registered supporter profiles appear here. Historic activity without a matching user ID cannot be attributed. This page is for authorised administrators only.</p></section></main><script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supporter Activity | Team Wolfpack</title><style>
+body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#54caff;--p:#ff924e;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#392019);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#54caff50 22%,transparent 22% 38%,#cce5ff44 38% 60%,transparent 60% 77%,#ff924e75 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+h2,p{margin:0}.hero p{max-width:75%}.hero:after{pointer-events:none}
+#status{font-size:14px;padding:14px 0;color:#e6efff}
+button,input,select,.signin{min-height:46px;border-radius:10px;background:#091320;color:#fff;border:1px solid #405774;padding:10px 12px;font:inherit;width:100%}
+button,.signin{font-size:14px;cursor:pointer;font-weight:700;background:#102942;border-color:#31587c;color:#c8ecff;text-decoration:none}
+.signin{display:inline-block;width:auto}
+button:hover{border-color:var(--b)}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.hero>*{position:relative;z-index:1}
+.tools,details{border:1px solid var(--mw-border);border-radius:16px;background:linear-gradient(130deg,#13253b,#101726);padding:18px}
+.tools{display:grid;grid-template-columns:2fr 1fr 1.25fr auto;gap:14px;align-items:end}
+label{font-weight:600;font-size:14px}
+input,select{display:block;margin-top:6px;font-size:16px;font-weight:400}
+input::placeholder{color:#bbc9dd}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+.stats div{border:1px solid #344962;background:#111d30;border-radius:14px;padding:16px;font-weight:600;font-size:14px}
+strong{display:block;font-size:clamp(26px,3vw,36px);color:var(--b);font-variant-numeric:tabular-nums}
+.stats div:last-child{background:linear-gradient(120deg,#251e24,#391f17);border-color:#885130}
+.stats div:last-child strong,.orange{color:#ffad75}
+#list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+h2{font-size:19px;margin-bottom:auto}
+small,#summary,footer{font-size:14px;color:#e0eaff}
+#summary{margin:16px 0;font-weight:700}
+footer{padding:18px 0 40px}
+.tag{background:#143852;color:#90e3ff;font-weight:bold;font-size:13px;border-radius:8px;padding:4px 9px}
+.other{background:#40281e;color:#ffc39c}
+.counts{font-size:14px;font-weight:600}.counts span:first-child{color:#80dbff}
+input::placeholder{color:#c0cfe4}.hero>*{position:relative;z-index:1}
+@media(max-width:840px){.tools,.stats{grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}#list{grid-template-columns:1fr}.hero:after{opacity:.25}.hero p{max-width:100%}.tools,details,.stats div{padding:12px}}
+@media(max-width:510px){.tools{grid-template-columns:1fr}.counts{font-size:13px;gap:6px}.hero h1{font-size:28px}.stats div{font-size:13px}}
+#list{align-items:start}
+details{padding:0!important}
+summary{list-style:none;cursor:pointer;padding:16px;border-radius:16px}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open] summary{background:#203450}
+.person{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.avatar{background:#153e60;border:1px solid #33678d;color:#9be4ff;display:grid;place-items:center;border-radius:50%;flex:none;width:44px;height:44px;font-weight:750}
+.person b{display:block;font-size:18px}
+.open{margin-left:auto;color:white}
+.open:before{content:'View +'}
+details[open] .open:before{content:'Close −'}
+.history{padding:0 16px 16px}
+h3{font-size:15px;color:var(--b);margin:18px 0 6px}
+.item{padding:10px 0;border-top:1px solid #36465d;font-size:15px}
+.item p{white-space:pre-wrap;margin:6px 0}
+@media(max-width:440px){.counts{justify-content:flex-start}.open{margin-left:0}summary{padding:13px}}
+.open{margin-left:auto;background:#102942;border:1px solid #426584;padding:5px 10px;border-radius:8px}
+</style></head><body>
+<nav class="top"><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="admin-comments.html">Manage comments ↗</a></nav>
+<header class="hero"><div>TEAM WOLFPACK / LIVE UPDATES</div><h1>Supporter <span>Activity</span></h1><p>Explore likes and comments by registered supporter.</p></header>
+<main class="content">
+<p role="status" id="status">Checking administrator access…</p>
+<a class="signin" id="login" hidden href="admin-login.html">Admin sign-in</a>
+<section id="content" hidden>
+<div class="stats" aria-label="Overall totals">
+<div>Registered supporters<strong id="posts"></strong></div><div>Total likes<strong id="likes"></strong></div><div>Total comments<strong id="comments"></strong></div><div>With activity<strong id="total"></strong></div>
+</div>
+<div class="tools">
+<label class="wide">Find a supporter<input id="search" type="search" placeholder="Search by name or email"></label>
+<label>Activity<select id="filter"><option value="">All supporters</option><option>Has likes</option><option>Has comments</option><option>No activity</option></select></label>
+<label>Sort by<select id="order"><option value="total">Most activity</option><option value="likes">Most likes</option><option value="comments">Most comments</option><option value="name">Name (A–Z)</option></select></label>
+<button class="wide" id="reset">Reset filters</button></div>
+<p id="summary" role="status"></p><div id="list"></div>
+<footer id="note"></footer>
+</section></main>
+<script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";import{getDatabase,ref,onValue}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
-const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"}),auth=getAuth(app),db=getDatabase(app),admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);const status=document.getElementById("status"),content=document.getElementById("content"),list=document.getElementById("list"),search=document.getElementById("search");let profiles={},updates={},likes={},comments={},unsubs=[],loaded=new Set();
-function el(tag,cls,t){const n=document.createElement(tag);if(cls)n.className=cls;if(t!==undefined)n.textContent=String(t);return n}
-function render(){const rows=Object.entries(profiles).map(([uid,p])=>({uid,...(p||{})}));document.getElementById("supporters").textContent=rows.length;const byUid=new Map(rows.map(p=>[p.uid,{p,liked:[],commented:[]}]));let likeCount=0,commentCount=0;for(const [updateId,users]of Object.entries(likes)){for(const [uid,value]of Object.entries(users||{})){if(value!==true)continue;likeCount++;if(byUid.has(uid))byUid.get(uid).liked.push({updateId,title:updates[updateId]?.title||"Removed announcement"})}}for(const [updateId,items]of Object.entries(comments)){for(const [id,c]of Object.entries(items||{})){if(!c||typeof c!=="object")continue;commentCount++;if(byUid.has(c.uid))byUid.get(c.uid).commented.push({updateId,id,title:updates[updateId]?.title||"Removed announcement",message:String(c.message||""),createdAt:c.createdAt})}}document.getElementById("likes").textContent=likeCount;document.getElementById("comments").textContent=commentCount;const q=search.value.trim().toLowerCase();const sorted=[...byUid.values()].filter(({p})=>(String(p.name||"")+" "+String(p.email||"")).toLowerCase().includes(q)).sort((a,b)=>(b.liked.length+b.commented.length)-(a.liked.length+a.commented.length));list.replaceChildren();if(!sorted.length){list.append(el("p","note","No matching registered supporters."));return}for(const {p,liked,commented}of sorted){const card=el("details","card"),head=el("summary");head.append(el("h2","",p.name||"Supporter"),el("p","meta",p.email||"Email unavailable"));const counts=el("div","counts");counts.append(el("span","","❤️ "+liked.length+" Likes"),el("span","","💬 "+commented.length+" Comments"));head.append(counts);card.append(head);const activity=el("div","activity");activity.append(el("h3","","❤️ Liked announcements"));if(!liked.length)activity.append(el("p","meta","No recorded likes."));for(const x of liked){const item=el("div","item");item.append(el("strong","",x.title));activity.append(item)}activity.append(el("h3","","💬 Comments posted"));if(!commented.length)activity.append(el("p","meta","No recorded comments."));for(const x of commented){const item=el("div","item");item.append(el("strong","",x.title),el("p","",x.message));if(Number.isFinite(x.createdAt))item.append(el("p","meta",new Date(x.createdAt).toLocaleString("en-GB")));activity.append(item)}card.append(activity);list.append(card)}}
-search.addEventListener("input",render);onAuthStateChanged(auth,user=>{unsubs.forEach(fn=>fn());unsubs=[];loaded.clear();content.hidden=true;if(!user||!admins.has(user.uid)){status.textContent="Administrator access required. Sign in with an authorised Team Wolfpack admin account.";return}status.textContent="Loading supporter activity…";content.hidden=false;for(const [path,cb]of [["supporterProfiles",v=>profiles=v],["updates",v=>updates=v],["updateLikes",v=>likes=v],["updateComments",v=>comments=v]]){unsubs.push(onValue(ref(db,path),snap=>{cb(snap.val()||{});loaded.add(path);if(loaded.size===4)status.textContent="ADMIN ACCESS VERIFIED • LIVE SUPPORTER ACTIVITY";render()},err=>{status.textContent="Unable to load "+path+": "+(err.code||err.message)}))}});
+const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"}),auth=getAuth(app),db=getDatabase(app),admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-GB');
+const count=(n,label)=>fmt(n)+' '+label+(n===1?'':'s');
+let stops=[],epoch=0,rows=[];
+function el(tag,cls,text){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e
+}
+function historyBox(r){
+ const box=el('div','history','');
+ for(const [label,items] of [['Liked updates',r.likes],['Comments',r.comments]]){
+  box.append(el('h3','',label));
+  if(!items.length)box.append(el('small','','None recorded.'));
+  for(const x of items){
+   const item=el('div','item','');item.append(el('b','',x.title));
+   if(x.message!==undefined)item.append(el('p','',x.message));
+   if(Number.isFinite(x.ts))item.append(el('small','',new Date(x.ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})));
+   box.append(item)
+  }
+ }
+ return box
+}
+function draw(){
+ const term=$('search').value.trim().toLowerCase(),filter=$('filter').selectedIndex,key=$('order').value;
+ const shown=rows.filter(r=>[true,r.likes.length,r.comments.length,!r.total][filter]&&
+  (r.name+' '+r.email).toLowerCase().includes(term));
+ const score=r=>key==='name'?0:key==='total'?r.total:r[key].length;
+ shown.sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'en'));
+ $('summary').textContent=shown.length?'Showing '+shown.length+' of '+count(rows.length,'supporter'):
+ rows.length?'No matches. Try resetting the filters.':'No registered supporters yet.';
+ const expanded=new Set([...$('list').querySelectorAll('details[open]')].map(d=>d.dataset.uid));
+ const focus=document.activeElement.closest('details')?.dataset.uid;
+ const fragment=document.createDocumentFragment();let target;
+ for(const r of shown){
+  const card=el('details','',''),head=el('summary','',''),person=el('div','person',''),info=el('div','','');
+  card.dataset.uid=r.uid;
+  info.append(el('b','',r.name),el('small','',r.email||'Email unavailable'));
+  const initials=r.name.split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase();
+  person.append(el('span','avatar',initials),info);
+  const stats=el('div','row counts','');
+  stats.append(el('span','',count(r.likes.length,'like')),el('span','orange',count(r.comments.length,'comment')),el('span','open',''));
+  head.append(person,stats);card.append(head);
+  card.ontoggle=()=>{if(card.open&&!card.querySelector('.history'))card.append(historyBox(r))};
+  if(expanded.has(r.uid)){card.open=true;card.append(historyBox(r))}
+  if(focus===r.uid)target=head;
+  fragment.append(card)
+ }
+ $('list').replaceChildren(fragment);target?.focus({preventScroll:true})
+}
+function render({supporterProfiles,updates,updateLikes,updateComments}){
+ rows=Object.entries(supporterProfiles).filter(([,p])=>p&&typeof p==='object').map(([uid,p])=>({
+  uid,name:String(p.name||'').trim()||'Supporter',email:String(p.email||''),likes:[],comments:[]}));
+ const people=new Map(rows.map(r=>[r.uid,r]));
+ let likes=0,comments=0,unmatched=0;
+ const title=id=>String(updates[id]?.title||'Removed announcement');
+ for(const [id,users] of Object.entries(updateLikes)){
+  for(const [uid,value] of Object.entries(users||{})){
+   if(value!==true)continue;
+   likes++;
+   if(people.has(uid))people.get(uid).likes.push({title:title(id)});else unmatched++
+  }
+ }
+ for(const [id,items] of Object.entries(updateComments)){
+  for(const c of Object.values(items||{})){
+   if(!c||typeof c!=='object')continue;
+   comments++;
+   if(people.has(c.uid))people.get(c.uid).comments.push({title:title(id),message:String(c.message||''),ts:Number.isFinite(c.createdAt)?new Date(c.createdAt).getTime():NaN});else unmatched++
+  }
+ }
+ for(const r of rows){
+  r.total=r.likes.length+r.comments.length;
+  r.comments.sort((a,b)=>(b.ts||0)-(a.ts||0))
+ }
+ $('posts').textContent=fmt(rows.length);$('likes').textContent=fmt(likes);$('comments').textContent=fmt(comments);
+ $('total').textContent=fmt(rows.filter(r=>r.total).length);
+ $('note').textContent='Overall totals include all saved likes and comments. Cards show activity matched by account ID. Unmatched records: '+fmt(unmatched)+'.';
+ draw()
+}
+function reset(){$('filter').value='';$('search').value='';$('order').selectedIndex=0;draw()}
+$('search').oninput=draw;$('filter').onchange=$('order').onchange=draw;$('reset').onclick=reset;
+function clear(){
+ ++epoch;stops.splice(0).forEach(stop=>stop());$('content').hidden=true;
+ rows=[];reset();
+ for(const id of ['posts','likes','comments','total','summary','note'])$(id).textContent=''
+}
+onAuthStateChanged(auth,user=>{
+ clear();
+ const allowed=admins.has(user?.uid),status=$('status');
+ $('login').hidden=allowed;
+ if(!allowed){status.textContent='Sign in with an authorised administrator account.';return}
+ status.textContent='Loading supporter activity…';
+ const session=epoch,data={};
+ for(const path of ['supporterProfiles','updates','updateLikes','updateComments']){
+  if(session!==epoch)break;
+  const stop=onValue(ref(db,path),snap=>{
+   if(session!==epoch)return;
+   data[path]=snap.val()||{};
+   if(Object.keys(data).length!==4)return;
+   render(data);$('content').hidden=false;status.textContent='Live activity · Overall totals across all updates'
+  },()=>{
+   if(session!==epoch)return;
+   clear();status.textContent='Unable to load all activity. Refresh to retry.'
+  });
+  if(session===epoch)stops.push(stop);else stop()
+ }
+});
 </script></body></html>
