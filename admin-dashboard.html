@@ -632,15 +632,18 @@ function setSystemValue(element, value, connected){
   element.style.color = connected ? "#67dcff" : "#ffb347";
 }
 
+let updatesAttempt = 0;
+let updatesTimer;
+function stopUpdatesCheck(){
+  ++updatesAttempt;
+  clearTimeout(updatesTimer);
+  if (unsubscribeUpdates) unsubscribeUpdates();
+  unsubscribeUpdates = null;
+}
 function stopDashboard(){
-  if (unsubscribeConnection){
-    unsubscribeConnection();
-    unsubscribeConnection = null;
-  }
-  if (unsubscribeUpdates){
-    unsubscribeUpdates();
-    unsubscribeUpdates = null;
-  }
+  if (unsubscribeConnection) unsubscribeConnection();
+  unsubscribeConnection = null;
+  stopUpdatesCheck();
   setSystemValue(firebaseStatus, "NOT CHECKED", false);
   setSystemValue(liveUpdatesStatus, "NOT CHECKED", false);
 }
@@ -649,43 +652,38 @@ function startDashboard(user,generation){
   stopDashboard();
   setSystemValue(firebaseStatus, "CHECKING...", false);
   setSystemValue(liveUpdatesStatus, "CHECKING...", false);
-
-  // Realtime Database's built-in connection state for this browser.
-  unsubscribeConnection = onValue(
-    ref(db, ".info/connected"),
-    (snapshot) => {
-      if(!dashboardSessionCurrent(user,generation))return;
-      const connected = snapshot.val() === true;
-      setSystemValue(firebaseStatus,
-        connected ? "CONNECTED" : "DISCONNECTED", connected);
-      if (!connected){
-        setSystemValue(liveUpdatesStatus, "OFFLINE", false);
-      } else {
-        setSystemValue(liveUpdatesStatus, "CHECKING...", false);
-      }
-    },
-    (error) => {
-      if(!dashboardSessionCurrent(user,generation))return;
-      console.error("Database connection monitor:", error);
-      setSystemValue(firebaseStatus, "CHECK FAILED", false);
+  unsubscribeConnection = onValue(ref(db, ".info/connected"), snapshot => {
+    if (!dashboardSessionCurrent(user,generation)) return;
+    stopUpdatesCheck();
+    const online = snapshot.val() === true;
+    setSystemValue(firebaseStatus, online ? "CONNECTED" : "DISCONNECTED", online);
+    if (!online) {
+      setSystemValue(liveUpdatesStatus, "OFFLINE", false);
+      return;
     }
-  );
-
-  // Checks read access to the latest Live Update; does not test posting.
-  unsubscribeUpdates = onValue(
-    query(ref(db, "updates"), limitToLast(1)),
-    () => {
-      if(!dashboardSessionCurrent(user,generation))return;
-      if (firebaseStatus.textContent === "CONNECTED") {
-        setSystemValue(liveUpdatesStatus, "ACCESSIBLE", true);
-      }
-    },
-    (error) => {
-      if(!dashboardSessionCurrent(user,generation))return;
+    // Subscribe after each connection so unchanged data still triggers an initial read.
+    const attempt = updatesAttempt;
+    const current = () => attempt === updatesAttempt && dashboardSessionCurrent(user,generation);
+    updatesTimer = setTimeout(() => {
+      if (current()) setSystemValue(liveUpdatesStatus, "TIMED OUT · VERIFY SESSION", false);
+    }, 15000);
+    unsubscribeUpdates = onValue(query(ref(db,"updates"), limitToLast(1)), () => {
+      if (!current()) return;
+      clearTimeout(updatesTimer);
+      setSystemValue(liveUpdatesStatus, "ACCESSIBLE", true);
+    }, error => {
+      if (!current()) return;
+      clearTimeout(updatesTimer);
       console.error("Live Updates read check:", error);
       setSystemValue(liveUpdatesStatus, "READ ERROR", false);
-    }
-  );
+    });
+  }, error => {
+    if (!dashboardSessionCurrent(user,generation)) return;
+    stopUpdatesCheck();
+    console.error("Database connection monitor:", error);
+    setSystemValue(firebaseStatus, "CHECK FAILED", false);
+    setSystemValue(liveUpdatesStatus, "CHECK FAILED", false);
+  });
 }
 
 /* =========================
