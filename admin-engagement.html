@@ -1,13 +1,138 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Likes & Engagement | Team Wolfpack</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#093c54,transparent 45%),radial-gradient(circle at top right,#44210b,transparent 45%),#050709;color:#fff;font-family:Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 16px 70px}.back{display:inline-block;color:#7bddff;text-decoration:none;font-weight:bold;margin-bottom:25px}h1{font-size:clamp(27px,5vw,40px);margin:0 0 8px}h1 span{color:#71dcff}.sub{color:#b5c7d3}.status,.card,.stat{background:#0b1922;border:1px solid #38576b;border-radius:13px;padding:16px}.status{margin:20px 0}.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}.stat{flex:1;min-width:150px}.stat strong{display:block;font-size:29px;color:#72d9ff}.card{margin:12px 0}.card h2{font-size:18px;margin:0 0 10px;color:#8fe3ff}.meta{font-size:13px;color:#bed0dc;margin:8px 0}.counts{display:flex;gap:18px;flex-wrap:wrap;font-weight:bold}.counts span:first-child{color:#ffad83}.counts span:last-child{color:#a5e7ff}.search{padding:12px;width:100%;border-radius:9px;background:#0d1d28;color:#fff;border:1px solid #426277;font-size:16px;margin:5px 0 16px}.note{color:#aebfca;font-size:13px;line-height:1.5}#content[hidden]{display:none}
-a.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.4;padding-inline:8px}
-</style></head><body><main class="wrap"><a class="back" href="admin-dashboard.html">← ADMIN DASHBOARD</a><h1>❤️ LIKES <span>& ENGAGEMENT</span></h1><p class="sub">Team Wolfpack • Live Updates performance</p><div id="status" class="status">Checking administrator access…</div><section id="content" hidden><div class="stats"><div class="stat"><strong id="posts">0</strong>LIVE UPDATES</div><div class="stat"><strong id="likes">0</strong>TOTAL LIKES</div><div class="stat"><strong id="comments">0</strong>TOTAL COMMENTS</div><div class="stat"><strong id="engagement">0</strong>TOTAL ENGAGEMENTS</div></div><input class="search" id="search" type="search" placeholder="Search announcements" aria-label="Search announcements"><div id="list"></div><p class="note">Engagement is calculated from saved likes and comments, not unique visitors. Counts include saved activity on all announcements, including unpublished ones. Likes cannot be removed through this dashboard.</p></section></main><script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Likes & Engagement | Team Wolfpack</title><style>
+body{background:radial-gradient(ellipse at top left,#122942,transparent 55%),#090c17;color:#f6f7ff;--b:#54caff;--p:#ff924e;--mw-muted:#dbe2f5;--mw-border:#34405a;overflow-wrap:anywhere}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+.top,.top a,.row,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top,.hero,.content{width:94%;max-width:1120px;margin:auto;padding:0}
+.top{padding:12px 0}.top a{min-height:44px;text-decoration:none;font-size:14px;font-weight:700;color:#fff}.top a+a{color:var(--b)}
+.hero{background:linear-gradient(120deg,#152e47,#14172a 56%,#392019);border:1px solid #38435a;border-radius:20px;position:relative;overflow:hidden;padding:clamp(20px,3vw,36px)}
+.hero:after{content:"";position:absolute;right:8%;top:0;height:100%;width:16%;transform:skew(-26deg);background:linear-gradient(90deg,#54caff50 22%,transparent 22% 38%,#cce5ff44 38% 60%,transparent 60% 77%,#ff924e75 77%)}
+.hero div{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--b)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0;letter-spacing:-1.5px}.hero span{color:var(--p)}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+h2,p{margin:0}.hero p{max-width:75%}.hero:after{pointer-events:none}
+#status{font-size:14px;padding:14px 0;color:#e6efff}
+button,input,select,.signin{min-height:46px;border-radius:10px;background:#091320;color:#fff;border:1px solid #405774;padding:10px 12px;font:inherit;width:100%}
+button,.signin{font-size:14px;cursor:pointer;font-weight:700;background:#102942;border-color:#31587c;color:#c8ecff;text-decoration:none}
+.signin{display:inline-block;width:auto}
+button:hover{border-color:var(--b)}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.hero>*{position:relative;z-index:1}
+.tools,article,dialog{border:1px solid var(--mw-border);border-radius:16px;background:linear-gradient(130deg,#13253b,#101726);padding:18px}
+.tools{display:grid;grid-template-columns:2fr 1fr 1.25fr auto;gap:14px;align-items:end}
+label{font-weight:600;font-size:14px}
+input,select{display:block;margin-top:6px;font-size:16px;font-weight:400}
+input::placeholder{color:#bbc9dd}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+.stats div{border:1px solid #344962;background:#111d30;border-radius:14px;padding:16px;font-weight:600;font-size:14px}
+strong{display:block;font-size:clamp(26px,3vw,36px);color:var(--b);font-variant-numeric:tabular-nums}
+.stats div:last-child{background:linear-gradient(120deg,#251e24,#391f17);border-color:#885130}
+.stats div:last-child strong,.orange{color:#ffad75}
+#list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+article{display:flex;flex-direction:column;gap:12px}
+h2{font-size:19px;margin-bottom:auto}
+small,#summary,footer{font-size:14px;color:#e0eaff}
+#summary{margin:16px 0;font-weight:700}
+footer{padding:18px 0 40px}
+.tag{background:#143852;color:#90e3ff;font-weight:bold;font-size:13px;border-radius:8px;padding:4px 9px}
+.other{background:#40281e;color:#ffc39c}
+.track{background:#38475e;border-radius:6px;height:8px;overflow:hidden;display:flex}
+.track i{background:var(--b)}.track i+i{background:var(--p)}
+.counts{font-size:14px;font-weight:600}.counts span:first-child{color:#80dbff}
+input::placeholder{color:#c0cfe4}.hero>*{position:relative;z-index:1}
+@media(max-width:840px){.tools,.stats{grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}#list{grid-template-columns:1fr}.hero:after{opacity:.25}.hero p{max-width:100%}.tools,article,.stats div{padding:12px}}
+@media(max-width:510px){.tools{grid-template-columns:1fr}.counts{font-size:13px;gap:6px}.hero h1{font-size:28px}.stats div{font-size:13px}}
+</style></head><body>
+<nav class="top"><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="admin-comments.html">Manage comments ↗</a></nav>
+<header class="hero"><div>TEAM WOLFPACK / LIVE UPDATES</div><h1>Likes &amp; <span>Engagement</span></h1><p>See which updates get the most likes and comments.</p></header>
+<main class="content">
+<p role="status" id="status">Checking administrator access…</p>
+<a class="signin" id="login" hidden href="admin-login.html">Admin sign-in</a>
+<section id="content" hidden>
+<div class="stats" aria-label="Overall totals">
+<div>Current updates<strong id="posts"></strong></div><div>Total likes<strong id="likes"></strong></div><div>Total comments<strong id="comments"></strong></div><div>Total engagements<strong id="total"></strong></div>
+</div>
+<div class="tools">
+<label class="wide">Find an update<input id="search" type="search" placeholder="Search by title or ID"></label>
+<label>Update status<select id="filter"><option value="">All statuses</option><option>Published</option><option>Unpublished</option><option>Removed</option></select></label>
+<label>Sort by<select id="order"><option value="total">Most engagement</option><option value="likes">Most likes</option><option value="comments">Most comments</option><option value="least">Least engagement</option></select></label>
+<button class="wide" id="reset">Reset filters</button></div>
+<p id="summary" role="status"></p><div id="list"></div>
+<footer>Each bar shows the share of likes and comments on one update. Overall totals include saved activity on unpublished and removed updates. Each like or comment counts once, so one supporter can contribute several engagements. This dashboard is read-only.</footer>
+</section></main>
+<script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import{getDatabase,ref,onValue}from"https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",storageBucket:"team-wolfpack-app.firebasestorage.app",messagingSenderId:"1070414578856",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"}),auth=getAuth(app),db=getDatabase(app),admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);
-const status=document.getElementById("status"),content=document.getElementById("content"),list=document.getElementById("list"),search=document.getElementById("search");let updates={},likes={},comments={},unsubs=[];
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
-function render(){const ids=new Set([...Object.keys(updates),...Object.keys(likes),...Object.keys(comments)]);let totalLikes=0,totalComments=0;const rows=[...ids].map(id=>{const l=Object.keys(likes[id]||{}).length,c=Object.keys(comments[id]||{}).length;totalLikes+=l;totalComments+=c;return{id,title:String(updates[id]?.title||"Removed announcement"),date:updates[id]?.date||"",l,c}}).sort((a,b)=>(b.l+b.c)-(a.l+a.c));document.getElementById("posts").textContent=Object.keys(updates).length;document.getElementById("likes").textContent=totalLikes;document.getElementById("comments").textContent=totalComments;document.getElementById("engagement").textContent=totalLikes+totalComments;list.replaceChildren();const filtered=rows.filter(row=>row.title.toLowerCase().includes(search.value.trim().toLowerCase()));if(!filtered.length){list.append(el("p","note","No matching announcements."));return}for(const row of filtered){const card=el("article","card");card.append(el("h2","",row.title),el("p","meta",row.date?"Published date: "+row.date:"Announcement ID: "+row.id));const counts=el("div","counts");counts.append(el("span","","❤️ "+row.l+" Likes"),el("span","","💬 "+row.c+" Comments"));card.append(counts);list.append(card)}}
-search.oninput=render;
-onAuthStateChanged(auth,user=>{unsubs.forEach(fn=>fn());unsubs=[];content.hidden=true;if(!user||!admins.has(user.uid)){status.textContent="Administrator access required. Sign in with an authorised Team Wolfpack admin account.";return}status.textContent="ADMIN ACCESS VERIFIED • LIVE ENGAGEMENT";content.hidden=false;for(const [path,cb]of [["updates",v=>updates=v],["updateLikes",v=>likes=v],["updateComments",v=>comments=v]]){unsubs.push(onValue(ref(db,path),snap=>{cb(snap.val()||{});render()},err=>{status.textContent="Unable to load "+path+": "+(err.code||err.message)}))}});
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-GB');
+const count=(n,label)=>fmt(n)+' '+label+(n===1?'':'s');
+let stops=[],epoch=0,rows=[];
+function el(tag,cls,text){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e
+}
+function draw(){
+ const term=$('search').value.trim().toLowerCase(),state=$('filter').value,key=$('order').value;
+ const shown=rows.filter(r=>(!state||state===r.state)&&[r.title,r.id].some(v=>v.toLowerCase().includes(term)));
+ shown.sort((a,b)=>(key==='least'?a.total-b.total:b[key]-a[key])||a.title.localeCompare(b.title));
+ $('summary').textContent=shown.length?
+  'Showing '+fmt(shown.length)+' of '+count(rows.length,'update')+' · '+count(shown.reduce((s,r)=>s+r.total,0),'engagement'):
+  rows.length?'No matches. Try resetting the filters.':'No updates or activity yet.';
+ const fragment=document.createDocumentFragment();
+ for(const r of shown){
+  const card=el('article','',''),meta=el('div','row',''),bar=el('div','track',''),stats=el('div','row counts','');
+  meta.append(el('span',r.state==='Published'?'tag':'tag other',r.state),el('small','',r.date||'ID '+r.id));
+  bar.setAttribute('aria-hidden','true');
+  for(const n of [r.likes,r.comments]){
+   const part=el('i','','');part.style.width=(r.total?100*n/r.total:0)+'%';bar.append(part)
+  }
+  stats.append(el('span','',count(r.likes,'like')),el('span','orange',count(r.comments,'comment')),el('span','',fmt(r.total)+' total'));
+  card.append(meta,el('h2','',r.title),bar,stats);fragment.append(card)
+ }
+ $('list').replaceChildren(fragment)
+}
+function render({updates,updateLikes,updateComments}){
+ const ids=new Set([updates,updateLikes,updateComments].flatMap(Object.keys));
+ let likes=0,comments=0;
+ rows=Array.from(ids,id=>{
+  const u=Object.hasOwn(updates,id)?updates[id]:null;
+  const l=Object.keys(updateLikes[id]||{}).length,c=Object.keys(updateComments[id]||{}).length;
+  likes+=l;comments+=c;
+  return {id,title:u?String(u.title||'Untitled update'):'Removed update',date:String(u?.date||''),
+   state:!u?'Removed':u.published===false?'Unpublished':'Published',likes:l,comments:c,total:l+c}
+ });
+ $('posts').textContent=fmt(Object.keys(updates).length);
+ $('likes').textContent=fmt(likes);$('comments').textContent=fmt(comments);$('total').textContent=fmt(likes+comments);
+ draw()
+}
+function reset(){$('filter').value='';$('search').value='';$('order').selectedIndex=0;draw()}
+$('search').oninput=draw;$('filter').onchange=$('order').onchange=draw;$('reset').onclick=reset;
+function clear(){
+ ++epoch;stops.splice(0).forEach(stop=>stop());$('content').hidden=true;
+ rows=[];reset();
+ for(const id of ['posts','likes','comments','total','summary'])$(id).textContent=''
+}
+onAuthStateChanged(auth,user=>{
+ clear();
+ const allowed=admins.has(user?.uid),status=$('status');
+ $('login').hidden=allowed;
+ if(!allowed){status.textContent='Sign in with an authorised administrator account.';return}
+ status.textContent='Loading engagement…';
+ const session=epoch,data={};
+ for(const path of ['updates','updateLikes','updateComments']){
+  if(session!==epoch)break;
+  const stop=onValue(ref(db,path),snap=>{
+   if(session!==epoch)return;
+   data[path]=snap.val()||{};
+   if(Object.keys(data).length!==3)return;
+   render(data);$('content').hidden=false;status.textContent='Live activity · Overall totals across all statuses'
+  },()=>{
+   if(session!==epoch)return;
+   clear();status.textContent='Unable to load all activity. Refresh to retry.'
+  });
+  if(session===epoch)stops.push(stop);else stop()
+ }
+});
 </script></body></html>
