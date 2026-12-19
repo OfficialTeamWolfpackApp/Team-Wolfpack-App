@@ -279,12 +279,12 @@ function render(){
   el('testLink').hidden=!link;
   if(link)el('testLink').href=link;else el('testLink').removeAttribute('href');
 }
-function load(id){
+function load(id,preserveFeedback=false){
   selected=id;
   const fields=values(records[id]||{});
   [price.value,state.value,url.value,info.value]=fields;
   original=JSON.stringify(fields);
-  feedback('');
+  if(!preserveFeedback)feedback('');
 }
 function refresh(){
   const entries=filterTicketFights(records,search.value,filter.value);
@@ -354,7 +354,7 @@ onAuthStateChanged(auth,user=>{
     records={...Object.fromEntries(Object.entries(legacy).filter(([id])=>!knownLegacy.has(id))),...published};
     ready=rtReady&&fsReady;
     if(selected&&!Object.hasOwn(records,selected)){load('');feedback('This fight is no longer available.','error')}
-    else if(selected&&!keep)load(selected);
+    else if(selected&&!keep)load(selected,true);
     refresh();
   }
   function fail(){if(generation!==session)return;ready=false;refresh();el('fightCount').textContent='Could not load both fight sources. Reconnect and reload.';}

@@ -9518,6 +9518,48 @@ function renderNextFight(f){
 
     if(nextFightCard){
       nextFightCard.style.display = "none";
+
+      // V126: Remove stale fight details while preserving the card layout.
+      [
+        "nextFightLabel",
+        "nextFightFighter",
+        "nextFightFighterTeam",
+        "nextFightOpponent",
+        "nextFightEvent",
+        "nextFightTitle",
+        "nextFightDetails",
+        "homeTicketPrice",
+        "homeTicketStatus"
+      ].forEach(id=>{
+        const element=document.getElementById(id);
+        if(element)element.textContent="";
+      });
+
+      if(nextFightPromotion){
+        nextFightPromotion.replaceChildren();
+        if(nextFightEvent)nextFightPromotion.append(nextFightEvent);
+      }
+
+      const right=document.getElementById("nextFightRight");
+      right?.querySelector("img.fighter-photo")?.remove();
+
+      if(nextFightImage){
+        nextFightImage.removeAttribute("src");
+        nextFightImage.alt="";
+      }
+
+      const ticketInfo=document.getElementById("homeTicketInfo");
+      if(ticketInfo)ticketInfo.style.display="none";
+
+      if(homeTicketButton){
+        homeTicketButton.removeAttribute("href");
+        homeTicketButton.removeAttribute("target");
+        homeTicketButton.classList.remove("show");
+        homeTicketButton.textContent="";
+      }
+
+      if(nextFightButton)nextFightButton.onclick=null;
+
     }
 
     return;
@@ -9633,7 +9675,21 @@ if(nextFightFighterTeam){
     nextFightOpponent.textContent = opponent;
   }
 
-  const ticketUrl = String(f.ticketUrl || "").trim();
+
+
+  let ticketUrl="";
+  try{
+    const parsed=new URL(String(f.ticketUrl||"").trim());
+
+    if(
+      ["http:","https:"].includes(parsed.protocol) &&
+      !parsed.username &&
+      !parsed.password
+    ){
+      ticketUrl=parsed.href;
+    }
+  }catch{}
+
 
   const ticketPrice = f.ticketPrice;
 const ticketStatus = String(f.ticketStatus || "").trim();
@@ -10144,20 +10200,14 @@ function isPastHomeFightDate(f) {
 
 function updateHomepageFights() {
 
-  if (
-    !fightsLoaded ||
-    !fighterStatusesLoaded ||
-    !sharedFightsLoaded
-  ) {
-    return;
-  }
+  if (!sharedFightsLoaded) { return; }
 
   /*
    * Mrs Wolfie's Firestore records are authoritative.
    * Older Mrs Wolfie RTDB records are excluded.
    */
 
-  const wolfpackUpcoming = latestFights.filter(function(f) {
+  const wolfpackUpcoming = (fightsLoaded && fighterStatusesLoaded ? latestFights : []).filter(function(f) {
     // Mrs Wolfie's announced fights are managed exclusively in Firestore.
     // Never resurrect stale RTDB fights when their opponent or date changes.
     if (["mrs-wolfie","greig-sloan"].includes(getFightFighterId(f))) return false;
@@ -10165,7 +10215,7 @@ function updateHomepageFights() {
   });
 
   const wolfpackPostponed =
-    latestPostponedFights.filter(function(f) {
+    (fightsLoaded ? latestPostponedFights : []).filter(function(f) {
       return getFightFighterId(f) !== "mrs-wolfie";
     });
 
