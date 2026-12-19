@@ -731,7 +731,7 @@ body.menu-open{
 
   line-height:1.15;
 }
-  
+
 /* =========================================
    LIVE UPDATE IMAGE / SAVED CROP
 ========================================= */
@@ -1133,7 +1133,7 @@ MAIN
 <span>LIVE UPDATES</span>
 <span class="menu-arrow">›</span>
 </a>
-  
+
 <!-- TEAM WOLFPACK LIVE VIDEO -->
 
 <a class="menu-link" href="live.html">
@@ -1141,16 +1141,16 @@ MAIN
   <span>WOLFPACK LIVE</span>
   <span class="menu-arrow">›</span>
 </a>  
-  
+
 <a class="menu-link" href="pack.html">
 <span class="menu-icon">◆</span>
 <span>MEET THE PACK</span>
 <span class="menu-arrow">›</span>
 </a>
 
-<a class="menu-link" href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">
+<a class="menu-link" href="mrs-wolfie.html">
 <span class="menu-icon">♥</span>
-<span>MRS WOLFIE APP</span>
+<span>MRS WOLFIE PROFILE</span>
 <span class="menu-arrow">›</span>
 </a>
 
@@ -1880,7 +1880,7 @@ function renderUpdates(){
         document.createElement(
           "h2"
         );
-       
+
       title.className =
         "update-title";
 
@@ -1992,7 +1992,7 @@ if(imageURL){
   image.addEventListener("error",()=>{imageFrame.replaceChildren();imageFrame.classList.add("media-unavailable");imageFrame.textContent="Image temporarily unavailable.";},{once:true});
 
 }
-      
+
       const message =
         document.createElement(
           "p"
@@ -2048,7 +2048,7 @@ if(videoURL){
   card.appendChild(video);
 
 }      
-      
+
 card.appendChild(message);
 
 /* =========================================
@@ -2116,7 +2116,7 @@ if(update.linkURL){
   }
 
 }
-      
+
      if(
   update.fighter ||
   update.venue

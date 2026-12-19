@@ -666,7 +666,7 @@ box-shadow:
   }
 
 }
-  
+
 /* =========================================
    NOTIFICATIONS
 ========================================= */
@@ -777,7 +777,7 @@ box-shadow:
 .notification-button:not(:disabled):active{
   transform:translateY(0) scale(.98);
 }
-  
+
 /* =========================================
    TEAM WOLFPACK PREMIUM HOMEPAGE WIDTH
 ========================================= */
@@ -1110,7 +1110,7 @@ box-shadow:
   font-weight:900;
 
   line-height:1.35;
-  
+
   letter-spacing:1px;
 
   text-shadow:
@@ -1191,7 +1191,7 @@ box-shadow:
 .fight-button:active{
   transform:translateY(0) scale(.985);
 }
-  
+
 .home-ticket-button{
   margin-top:8px;
 
@@ -1270,7 +1270,7 @@ box-shadow:
 .home-ticket-button:active{
   transform:translateY(0) scale(.985);
 }
-  
+
 .fighter-name{
   position:absolute;
 
@@ -1494,7 +1494,7 @@ box-shadow:
   }
 
 }
-  
+
 /* =========================================
    SECTION TITLES
 ========================================= */
@@ -2025,7 +2025,7 @@ a.home-pack-member:active{
 
   letter-spacing:.1px;
 }
-  
+
 .next-event{
   margin-top:6px;
 
@@ -2052,7 +2052,7 @@ a.home-pack-member:active{
       rgba(255,90,0,.10)
     );
 }
-  
+
 .next-ticket{
   display:inline-flex;
   align-items:center;
@@ -2106,7 +2106,7 @@ text-shadow:
   gap:12px;
   margin-top:8px;
 }
-  
+
 .home-update-card{
   position:relative;
   overflow:hidden;
@@ -2231,7 +2231,7 @@ text-shadow:
   font-weight:700;
   line-height:1.4;
 }
-  
+
 @media(max-width:600px){
 
   .home-update-card{
@@ -2516,7 +2516,7 @@ text-shadow:
 .live-all-button:active{
   transform:translateY(0) scale(.99);
 }
-  
+
 /* =========================================
    HOME DASHBOARD
 ========================================= */
@@ -2588,7 +2588,7 @@ text-shadow:
 .website-text{
   text-align:center;
 }
-  
+
 .website-label{
   color:#67dcff;
 
@@ -2708,7 +2708,7 @@ background:
 .website-button:active{
   transform:translateY(0) scale(.99);
 }
-  
+
 /* =========================================
    POSTPONED FIGHTS — HOMEPAGE
 ========================================= */
@@ -2822,7 +2822,7 @@ background:
       rgba(255,90,0,.10)
     );
 }
-  
+
 .quick-access-link{
   transition:
     transform .18s ease,
@@ -3015,7 +3015,7 @@ background:
   }
 
 }
-  
+
 /* =========================================
    FOOTER
 ========================================= */
@@ -3040,7 +3040,7 @@ background:
 
   letter-spacing:1.2px;
 }
- 
+
 /* =========================================
    COPYRIGHT
 ========================================= */
@@ -5889,7 +5889,7 @@ span:last-child{
 }
 
 /* =========================================
-   CARD 3 — MRS WOLFIE APP
+   CARD 3 — FIGHTER PROFILE
    ELECTRIC BLUE + NEON PINK
 ========================================= */
 
@@ -7457,7 +7457,7 @@ span:last-child{
   text-transform:uppercase;
   overflow-wrap:break-word;
 }
-  
+
 
 /* Personalised member welcome */
 .wolf-member-card{margin:0 0 22px;padding:19px;border:1px solid rgba(80,205,255,.4);border-radius:18px;background:linear-gradient(110deg,rgba(0,155,255,.17),rgba(5,10,17,.96) 48%,rgba(255,105,0,.15));box-shadow:0 8px 28px rgba(0,0,0,.3)}
@@ -7721,7 +7721,7 @@ MAIN
 <span>LIVE UPDATES</span>
 <span class="menu-arrow">›</span>
 </a>
-  
+
 <!-- TEAM WOLFPACK LIVE VIDEO -->
 
 <a class="menu-link" href="live.html">
@@ -7729,16 +7729,16 @@ MAIN
   <span>WOLFPACK LIVE</span>
   <span class="menu-arrow">›</span>
 </a>  
-  
+
 <a class="menu-link" href="pack.html">
 <span class="menu-icon">◆</span>
 <span>MEET THE PACK</span>
 <span class="menu-arrow">›</span>
 </a>
 
-<a class="menu-link" href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" target="_blank" rel="noopener noreferrer">
+<a class="menu-link" href="mrs-wolfie.html">
 <span class="menu-icon">♥</span>
-<span>MRS WOLFIE APP</span>
+<span>MRS WOLFIE PROFILE</span>
 <span class="menu-arrow">›</span>
 </a>
 
@@ -7910,9 +7910,9 @@ ADMIN
     role="status"
     aria-live="polite"
   ></p>
-  
+
 </section>
-  
+
 <!-- =========================================
      TEAM WOLFPACK
      THREE-CARD CHAMPIONSHIP NEXT FIGHT
@@ -8170,14 +8170,12 @@ VIEW ALL FIGHTS →
     <a href="mrs-wolfie.html" class="quick-access-link">
       <span>MRS WOLFIE • FIGHTER PROFILE</span><span aria-hidden="true">→</span>
     </a>
-    <a href="https://officialteamwolfpackapp.github.io/Mrs-Wolfie/index.html" class="quick-access-link" target="_blank" rel="noopener noreferrer" aria-label="Mrs Wolfie app (opens in a new tab)">
-      <span>MRS WOLFIE APP</span><span aria-hidden="true">↗</span>
-    </a>
+
   </div>
 </section>
 
 
-  
+
 </div>
 
 <div class="home-dashboard">
@@ -8723,7 +8721,7 @@ import {
   limitToLast,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
-  
+
 import {
   getFirestore,
   collection,
@@ -8731,7 +8729,7 @@ import {
   query as firestoreQuery, where
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 
-  
+
 
 const firebaseConfig = {
 
@@ -8887,7 +8885,7 @@ function checkWolfpackCelebration(totalLikes) {
   showWolfpackCelebration(milestone);
 
 }
-  
+
 function showWolfpackCelebration(milestone) {
 
   const overlay = document.createElement("div");
@@ -9043,7 +9041,7 @@ function updateWolfpackLikes() {
     Object.keys(wolfpackLikes).length;
 
   checkWolfpackCelebration(totalLikes);
- 
+
   /* =========================================
    WOLFPACK SUPPORTER MILESTONES
 ========================================= */
@@ -9328,7 +9326,7 @@ if (wolfpackLikeButton) {
 
 }
 
-  
+
 
 const ADMIN_UIDS =
   new Set([
@@ -9592,7 +9590,7 @@ if(rightSide){
   // updates nextFightOpponent automatically.
 
 }
-  
+
   if(nextFightPromotion){
     nextFightPromotion.replaceChildren(document.createTextNode(promotion + "\n"));
     if(nextFightEvent)nextFightPromotion.append(nextFightEvent);
@@ -9630,7 +9628,7 @@ if(nextFightDetails){
 if(nextFightFighterTeam){
   nextFightFighterTeam.textContent = team;
 }
-  
+
   if(nextFightOpponent){
     nextFightOpponent.textContent = opponent;
   }
@@ -9670,7 +9668,7 @@ if(homeTicketInfo && homeTicketPrice && homeTicketStatus){
       ? "block"
       : "none";
 }
-  
+
 if(homeTicketButton){
 
   const ticketsUnavailable =
@@ -9788,7 +9786,7 @@ const ticketStatusLabels = {
   "sold-out": "🔴 SOLD OUT",
   "coming-soon": "🔵 COMING SOON"
 };
-    
+
     return `
       <a class="next-item" href="fights.html">
         <div class="date-box">
@@ -10273,7 +10271,7 @@ const nextFightCard =
   document.getElementById("nextFightCard");
 
 /* STEP 557: Legacy RTDB visibility override removed. */
-    
+
   },
   function(error){
     console.error("Home fights:",error);
@@ -10732,7 +10730,7 @@ onValue(
 ========================================= */
 
 
-  
+
 </script>
 
 <!-- SERVICE WORKER -->
@@ -10762,7 +10760,7 @@ if("serviceWorker" in navigator){
 }
 
 </script>
-  
+
 <style>  
 /* =========================================================
    TEAM WOLFPACK IN-APP PUSH BANNER
@@ -10923,7 +10921,7 @@ if("serviceWorker" in navigator){
 .notification-panel .wolfpack-support-buttons button{min-width:0}.wolfpack-three-card .wolfpack-fight-centre .fight-button,.wolfpack-three-card .wolfpack-fight-centre .home-ticket-button{min-height:48px}.quick-access-link{line-height:1.4}
 /* POST-LAUNCH UI READABILITY END */
 </style> 
-  
+
 <!-- TEAM WOLFPACK IN-APP NOTIFICATION -->
 <div
   id="teamWolfpackPushBanner"
@@ -10964,7 +10962,7 @@ if("serviceWorker" in navigator){
 
   </div>
 </div>  
-  
+
 <!-- TEAM WOLFPACK PUSH NOTIFICATIONS -->
 <script type="module" src="./notifications.js"></script>
 <script>
@@ -11002,7 +11000,7 @@ if("serviceWorker" in navigator){
 })();
 // WOLFPACK NOTIFICATION STATUS END
 </script>
-  
+
 <script>
 // WOLFPACK NOTIFICATION PREFERENCES START
 (function(){
@@ -11116,7 +11114,7 @@ if("serviceWorker" in navigator){
 })();
 
 </script>
-  
+
 <script type="module">
 // Automatically list verified members using their existing public supporter profile.
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
