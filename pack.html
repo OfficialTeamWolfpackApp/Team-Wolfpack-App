@@ -2079,9 +2079,44 @@ function render(profiles,badges){
     view.append(arrow);card.append(view);grid.append(card);
   }
 }
+/* V121 OFFICIAL DIRECTORY EXCLUSIONS START */
 let currentProfiles=null,currentBadges=null;
-let profileReady=false,badgeReady=false;
-function update(){if(profileReady && badgeReady)render(currentProfiles,currentBadges);}
+let currentExclusions={};
+let profileReady=false,badgeReady=false,exclusionReady=false;
+
+function update(){
+  if(!exclusionReady){
+    message("Registered member directory is temporarily unavailable.");
+    return;
+  }
+
+  if(!profileReady || !badgeReady)return;
+
+  const visibleProfiles=Object.fromEntries(
+    Object.entries(currentProfiles||{}).filter(
+      ([uid])=>currentExclusions[uid]!==true
+    )
+  );
+
+  render(visibleProfiles,currentBadges);
+}
+
+onValue(
+  ref(db,"officialDirectoryExclusions"),
+  snap=>{
+    const state=snap.val();
+    exclusionReady=state?.ready===true;
+    currentExclusions=state?.excluded||{};
+    update();
+  },
+  error=>{
+    exclusionReady=false;
+    currentExclusions={};
+    update();
+    console.warn("Official directory exclusions unavailable:",error);
+  }
+);
+/* V121 OFFICIAL DIRECTORY EXCLUSIONS END */
 onValue(ref(db,"publicSupporterProfiles"),snap=>{currentProfiles=snap.val();profileReady=true;update();},err=>message("Unable to load public supporters. Check Firebase read permissions for publicSupporterProfiles."));
 onValue(ref(db,"memberBadges"),snap=>{currentBadges=snap.val();badgeReady=true;update();},err=>{currentBadges=null;badgeReady=true;update();console.warn("Public badges unavailable:",err.code);});
 </script>

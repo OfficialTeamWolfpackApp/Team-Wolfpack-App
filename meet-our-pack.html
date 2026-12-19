@@ -413,9 +413,20 @@ a.back{display:inline-flex;align-items:center;justify-content:center;min-height:
 
       try {
 
-        const snapshot = await get(
-          ref(db, "publicSupporterProfiles")
-        );
+        /* V121 OFFICIAL DIRECTORY EXCLUSIONS START */
+        const [snapshot, exclusionSnapshot] = await Promise.all([
+          get(ref(db, "publicSupporterProfiles")),
+          get(ref(db, "officialDirectoryExclusions"))
+        ]);
+
+        const exclusionState = exclusionSnapshot.val();
+
+        if(exclusionState?.ready !== true){
+          throw new Error("Registered member directory temporarily unavailable.");
+        }
+
+        const excluded = exclusionState.excluded || {};
+        /* V121 OFFICIAL DIRECTORY EXCLUSIONS END */
 
         const members = Object.entries(
           snapshot.val() || {}
@@ -424,8 +435,14 @@ a.back{display:inline-flex;align-items:center;justify-content:center;min-height:
         .filter(([uid, profile]) => {
 
           return (
+            excluded[uid] !== true &&
             /^[A-Za-z0-9]{10,128}$/.test(uid) &&
             profile &&
+            typeof profile === "object" &&
+            profile.public !== false &&
+            profile.active !== false &&
+            profile.isPublic !== false &&
+            profile.accountStatus !== "inactive" &&
             typeof profile.name === "string" &&
             Number.isFinite(profile.joinedAt)
           );

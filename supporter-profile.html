@@ -121,8 +121,51 @@ function displayPublicDetails(p){
 function publicActivityUpdateIds(data){return Object.entries(data||{}).filter(([,value])=>value&&typeof value==="object"&&value.published!==false).map(([id])=>id)}
 /* V48 PUBLIC ACTIVITY SCOPE END */
 async function load(){if(!uid||!/^[a-zA-Z0-9]{10,128}$/.test(uid)){$("status").textContent="Profile not found.";return}
-try{const snap=await get(ref(db,"publicSupporterProfiles/"+uid));if(!snap.exists()){$("name").textContent="Profile not available";$("status").textContent="This supporter has not activated their public profile yet.";return}
-const p=snap.val();if(!p||typeof p!=="object")throw Error("Invalid profile");displayPublicDetails(p);$("name").textContent=String(p.name||"Supporter").slice(0,40);$("photoName").textContent=$("name").textContent;$("aboutName").textContent=$("name").textContent;$("joined").textContent=Number.isFinite(p.joinedAt)?"Created "+new Date(p.joinedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"Date unavailable";
+try{
+/* V121 OFFICIAL DIRECTORY EXCLUSIONS START */
+$("publicProfileContent").hidden=true;
+
+const exclusionSnapshot=await get(
+  ref(db,"officialDirectoryExclusions")
+);
+
+const exclusionState=exclusionSnapshot.val();
+
+if(exclusionState?.ready!==true){
+  throw new Error("Public directory temporarily unavailable.");
+}
+
+if(exclusionState.excluded?.[uid]===true){
+  $("name").textContent="Official Team Member";
+  $("status").textContent="This account uses an official Meet the Pack profile.";
+
+  const link=document.createElement("a");
+  link.href="pack.html";
+  link.textContent=" VIEW MEET THE PACK";
+  $("status").appendChild(link);
+  return;
+}
+/* V121 OFFICIAL DIRECTORY EXCLUSIONS END */
+
+const snap=await get(ref(db,"publicSupporterProfiles/"+uid));if(!snap.exists()){$("name").textContent="Profile not available";$("status").textContent="This supporter has not activated their public profile yet.";return}
+const p=snap.val();
+
+if(!p||typeof p!=="object"){
+  throw Error("Invalid profile");
+}
+
+if(
+  p.public===false ||
+  p.active===false ||
+  p.isPublic===false ||
+  p.accountStatus==="inactive"
+){
+  $("publicProfileContent").hidden=true;
+  $("status").textContent="This public supporter profile is unavailable.";
+  return;
+}
+
+displayPublicDetails(p);$("name").textContent=String(p.name||"Supporter").slice(0,40);$("photoName").textContent=$("name").textContent;$("aboutName").textContent=$("name").textContent;$("joined").textContent=Number.isFinite(p.joinedAt)?"Created "+new Date(p.joinedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"Date unavailable";
 $("publicProfileContent").hidden=false;$("status").textContent="";
 getDownloadURL(storageRef(storage,"supporter-avatars/"+uid+"/profile.webp")).then(url=>{$("avatarImage").src=url;$("avatarImage").classList.remove("hidden");$("avatarDefault").classList.add("hidden")}).catch(()=>{});
 // Badge retrieval is independent of activity totals; an unavailable badge read cannot break the profile.
