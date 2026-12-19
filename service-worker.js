@@ -9,6 +9,32 @@
    FIREBASE CLOUD MESSAGING
 ========================================================= */
 
+// V125 NOTIFICATION CLICK PRIORITY
+self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+
+  const notificationData = event.notification.data || {};
+
+  const absoluteURL = resolveNotificationTarget(notificationData,self.registration.scope);
+
+  event.waitUntil(
+    clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then((windowClients) => {
+
+      for (const client of windowClients) {
+        if ("navigate" in client) {
+          return client.navigate(absoluteURL).then(navigated => navigated ? navigated.focus() : clients.openWindow(absoluteURL)).catch(() => clients.openWindow(absoluteURL));
+        }
+      }
+
+      return clients.openWindow(absoluteURL);
+    })
+  );
+});
+
 importScripts(
   "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"
 );
@@ -151,29 +177,7 @@ messaging.onBackgroundMessage(
    NOTIFICATION CLICK
 ========================================================= */
 
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
 
-  const notificationData = event.notification.data || {};
-
-  const absoluteURL = resolveNotificationTarget(notificationData,self.registration.scope);
-
-  event.waitUntil(
-    clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then((windowClients) => {
-
-      for (const client of windowClients) {
-        if ("navigate" in client) {
-          return client.navigate(absoluteURL).then(navigated => navigated ? navigated.focus() : clients.openWindow(absoluteURL)).catch(() => clients.openWindow(absoluteURL));
-        }
-      }
-
-      return clients.openWindow(absoluteURL);
-    })
-  );
-});
 
 
 /* =========================================================

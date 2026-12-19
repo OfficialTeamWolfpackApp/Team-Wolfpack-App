@@ -1,3 +1,23 @@
+// V125 NOTIFICATION CLICK PRIORITY
+self.addEventListener(
+  "notificationclick",
+  function(event){
+
+    event.stopImmediatePropagation();
+    event.notification.close();
+
+    const target = resolveNotificationTarget(
+      event.notification.data || {},
+      self.registration.scope
+    );
+
+    event.waitUntil(
+      clients.openWindow(target)
+    );
+
+  }
+);
+
 importScripts(
   "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"
 );
@@ -89,22 +109,3 @@ messaging.onBackgroundMessage(function(payload){
   );
 
 });
-
-
-self.addEventListener(
-  "notificationclick",
-  function(event){
-
-    event.notification.close();
-
-    const target = resolveNotificationTarget(
-      event.notification.data || {},
-      self.registration.scope
-    );
-
-    event.waitUntil(
-      clients.openWindow(target)
-    );
-
-  }
-);
