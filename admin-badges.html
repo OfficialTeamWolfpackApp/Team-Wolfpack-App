@@ -52,27 +52,56 @@ button:disabled{opacity:.6;cursor:default}
 .stat strong{font-size:18px;font-weight:700;color:var(--b)}
 #pointsPanel label{display:block;margin:12px 0 6px}
 #awardPoints{margin:14px 0}
-.toolbar{position:sticky;bottom:8px;background:#101e30;box-shadow:0 0 24px #05091188}
+.toolbar{position:static;background:#101e30;box-shadow:0 4px 16px #05091155}
 .bad,.notice.bad,#saveMessage{color:#ffd1aa}
 @media(max-width:940px){.member-list,.grid,.feature-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.top,.hero,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.hero{padding:17px}.hero h1{font-size:28px}.hero div{font-size:10px}.hero p{font-size:14px}.hero:after{opacity:.4;right:-3%}.section,.member,.toolbar{padding:14px}.member-list,.grid,.feature-list,.reward-stats{grid-template-columns:1fr}.row>button,.row>a,#tabs button{flex:auto}#filters{grid-template-columns:1fr auto}#search{grid-column:1/-1}.toolbar{bottom:0}h2{font-size:19px}.stat{padding:10px}.notice{padding:10px 0}}
-.choice,.feature{scroll-margin-bottom:140px}
+.choice,.feature{scroll-margin-bottom:20px}
 .toolbar{margin-bottom:22px}
 .toolbar:has(#saveMessage:empty) #saveMessage{display:none}
 @media(max-width:680px){.toolbar{padding:10px;font-size:13px}.toolbar button{flex:1 0 120px}}
+/* V122 RESPONSIVE ADMIN IMPROVEMENTS */
+#filters{grid-template-columns:minmax(0,1fr) minmax(210px,270px) auto}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#saveMessage{flex-basis:100%;margin:0}
+.member small{line-height:1.5}
+@media(max-width:680px){
+ #filters{grid-template-columns:minmax(0,1fr) auto}
+ #search{grid-column:1/-1}
+ .toolbar button{width:100%}
+ .toolbar strong{width:100%}
+}
+.profile-actions{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:10px;
+}
+#switchProfile{
+ background:#123b50;
+ border-color:#54caff;
+ color:#e5f7ff;
+}
+@media(max-width:680px){
+ .profile-actions{width:100%}
+ .profile-actions button{flex:1 1 100%}
+}
 </style></head><body><nav class="top"><a href="admin-dashboard.html#admin-badges"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Admin dashboard</a><a href="home.html">Wolfpack home ↗</a></nav>
 <header class="hero"><div>TEAM WOLFPACK &nbsp; / &nbsp; COMMUNITY</div><h1>Badges <span>&amp; Points</span></h1><p>Manage awards and featured badges.</p></header>
 <main class="content"><div id="status" role="status" class="notice">Checking administrator access…</div><a class="btn" id="login" hidden href="admin-login.html">Admin sign-in</a>
 <div id="workspace" hidden>
 <section id="directory"><h2>Choose a member</h2>
-<div id="filters"><input id="search" type="search" aria-label="Search members" placeholder="Search by name or ID" autocomplete="off"><select id="filter" aria-label="Profile type"><option value="all">All profiles</option><option value="team">Official team</option><option value="supporter">Supporters</option></select><button id="clear">Clear</button></div>
+<div id="filters"><input id="search" type="search" aria-label="Search members" placeholder="Search by name or ID" autocomplete="off"><select id="filter" aria-label="Profile type"><option value="all">All profiles</option><option value="team">Official team</option><option value="linked">Linked official accounts</option><option value="supporter">Supporters</option></select><button id="clear">Clear</button></div>
 <p class="mini" role="status" id="count"></p>
 <div id="results" class="member-list"></div>
 <button id="more" hidden>Show more members</button>
 </section>
 <section class="section row" id="recognition"><div><h2>2027 Partnership recognition</h2><p class="muted">Prepare a package badge and certificate draft without changing awards.</p></div><a class="btn" href="admin-partnership-recognition.html">Prepare recognition →</a></section>
 <div id="editor" hidden>
-<section class="section"><div class="row"><div><h2 id="selectedName"></h2><p id="selectedUid" class="mini"></p></div><button id="back">Change member</button></div>
+<section class="section"><div class="row"><div><h2 id="selectedName"></h2><p id="selectedUid" class="mini"></p></div><div class="profile-actions">
+<button id="switchProfile" hidden>Switch linked profile</button>
+<button id="back">Change member</button>
+</div></div>
 <div id="tabs"><button id="badgeTab">Badges</button><button id="pointsTab">Points</button></div>
 <div id="summary"><strong>Featured badge preview</strong><div id="preview"></div><p class="mini">Select up to four in Featured badges below. Save to apply your changes.</p></div></section>
 <section class="section" id="pointsPanel"><h2>Wolfpack points</h2><p class="muted">Points are saved separately from badges.</p><div class="reward-stats"><div class="stat"><small>CURRENT POINTS</small><strong id="currentPoints">—</strong></div><div class="stat"><small>CURRENT RANK</small><strong id="currentRank">Awaiting connection</strong></div><div class="stat"><small>NEXT RANK</small><strong id="nextRank">—</strong></div></div><label for="pointsAmount" class="mini">POINTS TO AWARD</label><input class="field" id="pointsAmount" type="number" min="1" max="10000" step="1" placeholder="e.g. 50"><label for="pointsReason" class="mini">REASON FOR AWARD</label><input class="field" id="pointsReason" maxlength="160" placeholder="e.g. Outstanding team support"><button class="btn" id="awardPoints">Award points</button><p class="mini" id="pointsStatus">Select a registered supporter to view their points.</p><p class="mini">Ranks: Pack Starter 0 • Pack Member 150 • Loyal Wolf 500 • Wolfpack Warrior 1,000 • Pack Legend 2,500 • Wolfpack Elite 5,000 • Wolfpack Immortal 10,000.</p></section><div id="badgePanel"><section class="section"><h2>Official team badges</h2><p class="muted">Official badges are granted only by authorised administrators. The Administrator badge is recognition only and never grants access.</p><div class="grid" id="official"></div></section>
@@ -80,7 +109,7 @@ button:disabled{opacity:.6;cursor:default}
 <section class="section" id="communityPanel"><h2>Community Achievements</h2><p class="muted">Manually awarded by Team Wolfpack administrators to registered supporters.</p><div class="grid" id="community"></div></section><section class="section" id="exclusivePanel"><h2>Exclusive Recognition</h2><p class="muted">Special awards controlled by Team Wolfpack management.</p><div class="grid" id="exclusive"></div></section><section class="section"><h2>Featured badges</h2><p class="muted">Choose up to four from the badges awarded above. Removing an award automatically removes it from the featured selection.</p><div id="features" class="feature-list"></div><p class="mini" id="featuredCount">0 of 4 featured badges selected</p></section><section class="toolbar row"><strong id="summaryCount"></strong><button id="save" class="btn">Save badges</button><p id="saveMessage" class="muted" aria-live="polite"></p></section></div></div></div><footer>ONE PACK • ONE PURPOSE</footer></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
-import {getDatabase,ref,get,set,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js';
+import {getDatabase,ref,get,set,runTransaction,serverTimestamp,onValue} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js';
 const firebaseConfig={apiKey:'AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY',authDomain:'team-wolfpack-app.firebaseapp.com',databaseURL:'https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app',projectId:'team-wolfpack-app',storageBucket:'team-wolfpack-app.firebasestorage.app',messagingSenderId:'1070414578856',appId:'1:1070414578856:web:df14e7d387e658eeae2e9d',measurementId:'G-6JTCE2N9LZ'};
 const ADMINS={'PRGa9TsCW0QDn1QtoUXyYjEi7YB3':'MR WOLFIE','SlpEQYl94DaH6j42QUyl8Kv2ujJ3':'MRS WOLFIE'};
 const badges=[
@@ -106,7 +135,7 @@ function errorMessage(e){return e?.code==='PERMISSION_DENIED'||e?.code==='permis
 let generation=0,limit=12,dirty=false,busy=false,failed=false;
 function lock(value){busy=value;$('workspace').inert=value}
 function resetEditor(){
- selected=null;dirty=false;awarded=new Set();featured=[];pointsControls(false);
+ selected=null;dirty=false;awarded=new Set();featured=[];pointsControls(false);updateProfileSwitch();
  $('editor').hidden=true;$('directory').hidden=$('recognition').hidden=false;
  $('results').replaceChildren();$('search').value='';$('filter').value='all';limit=12;
  for(const key of ['pointsReason','pointsAmount'])$(key).value='';
@@ -116,9 +145,33 @@ async function loadMembers(){
  const request=++generation;
  status('Loading members…');
  try{
-  const snap=await get(ref(db,'supporterProfiles'));if(request!==generation)return;
-  members=Object.entries(snap.val()||{}).map(([uid,p])=>({uid,name:typeof p?.name==='string'?p.name:'Unnamed member'})).sort((a,b)=>a.name.localeCompare(b.name));
-  failed=false;status('Administrator access verified','good');
+  /* V122 LINKED ACCOUNT RECOGNITION */
+const [snap,linkSnap]=await Promise.all([
+ get(ref(db,'supporterProfiles')),
+ get(ref(db,'officialTeamAccountLinks'))
+]);
+if(request!==generation)return;
+const links=linkSnap.val()||{};
+const linkedByUid=new Map();
+for(const member of officialTeam){
+ const uid=links[member.uid];
+ if(typeof uid==='string'&&uid.trim()){
+  if(linkedByUid.has(uid))throw Error('Conflicting official account links.');
+  linkedByUid.set(uid,member);
+ }
+}
+  members=Object.entries(snap.val()||{}).map(([uid,p])=>{
+ const official=linkedByUid.get(uid);
+ return {
+  uid,
+  name:typeof p?.name==='string'&&p.name.trim()?p.name:'Unnamed member',
+  type:official?'linked':'supporter',
+  role:official?.role||'Supporter',
+  officialName:official?.name||'',
+  officialSlug:official?.uid||''
+ };
+}).sort((a,b)=>a.name.localeCompare(b.name));
+  failed=false;refreshAccountRoles(links);directoryLoaded=true;linksAvailable=false;if(databaseConnected)startLinkMonitor();
  }catch(e){
   if(request!==generation)return;failed=true;members=[];
   status('Supporter directory unavailable. '+errorMessage(e),'bad');
@@ -126,8 +179,14 @@ async function loadMembers(){
  $('workspace').hidden=false;searchMembers()
 }
 function searchMembers(){
+ if(!connectionReady()){
+  $('results').replaceChildren();
+  $('count').textContent='Waiting for verified account links.';
+  $('more').hidden=true;
+  return;
+ }
  const q=$('search').value.trim().toLowerCase(),type=$('filter').value;
- const matches=[...officialTeam,...members].filter(m=>(type==='all'||(m.type||'supporter')===type)&&[m.name,m.uid,m.role||''].some(v=>v.toLowerCase().includes(q)));
+ const matches=[...officialTeam,...members].filter(m=>(type==='all'||(m.type||'supporter')===type)&&[m.name,m.uid,m.role||'',m.officialName||'',m.officialSlug||''].some(v=>v.toLowerCase().includes(q)));
  const box=$('results');box.replaceChildren();
  $('count').textContent=matches.length?'Showing '+Math.min(limit,matches.length)+' of '+matches.length+' profiles':failed&&type==='supporter'?'Supporter directory unavailable.':'No matching profiles. Try another name or clear the filter.';
  $('more').hidden=matches.length<=limit;
@@ -135,7 +194,7 @@ function searchMembers(){
   const b=document.createElement('button'),avatar=document.createElement('span'),text=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
   b.className='member';avatar.className='avatar';avatar.setAttribute('aria-hidden','true');
   avatar.textContent=m.name.replace(/“[^”]*”/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  title.textContent=m.name;detail.textContent=m.type==='team'?m.role+' · Official team':'Supporter · '+m.uid;
+  title.textContent=m.name;detail.textContent=m.type==='linked'?m.role+' | Linked official account':m.type==='team'?m.role+' · Official team':'Supporter · '+m.uid;
   text.append(title,detail);b.append(avatar,text);b.onclick=()=>selectMember(m);box.append(b);
  }
 }
@@ -150,11 +209,251 @@ function tab(points){
 $('badgeTab').onclick=()=>tab(false);$('pointsTab').onclick=()=>tab(true);
 $('back').onclick=()=>{
  if(busy||((dirty||$('pointsAmount').value||$('pointsReason').value)&&!confirm('Discard unsaved changes and choose another member?')))return;
- selected=null;dirty=false;$('editor').hidden=true;$('directory').hidden=$('recognition').hidden=false;
- status(failed?'Supporter directory unavailable.':'Administrator access verified');$('search').focus()
+ selected=null;
+ dirty=false;
+ identityChanged=false;
+ $('pointsAmount').value='';
+ $('pointsReason').value='';
+ $('editor').hidden=true;$('directory').hidden=$('recognition').hidden=false;
+ status(!connectionReady()?'Firebase connection or account links unavailable.':failed?'Supporter directory unavailable.':'Administrator access verified');$('search').focus()
 };
+/* V122 QUICK PROFILE SWITCHING */
+/* V122 LIVE ACCOUNT LINK MONITORING */
+let stopLinkMonitor=null;
+/* V122 SESSION SAFETY */
+let linksAvailable=false;
+let linkSession=0;
+let identityChanged=false;
+
+/* V122 FINAL ACCOUNT SAFETY */
+let pointsLoaded=false;
+let databaseConnected=false, stopConnectionMonitor=null, connectionEpoch=0, directoryLoaded=false;
+function connectionReady(){return databaseConnected&&linksAvailable&&Object.hasOwn(ADMINS,auth.currentUser?.uid);}
+function invalidateConnection(){
+ databaseConnected=false;linksAvailable=false;linkSession++;
+ if(stopLinkMonitor){stopLinkMonitor();stopLinkMonitor=null;}
+ if(selected||busy)identityChanged=true;
+ $('save').disabled=true;pointsControls(false);searchMembers();updateProfileSwitch();refreshSelectedIdentity();
+ status('Firebase connection unavailable. Saving is disabled. Reopen any active profile after reconnecting.','bad');
+}
+function startConnectionMonitor(){
+ const epoch=++connectionEpoch;
+ stopConnectionMonitor=onValue(ref(db,'.info/connected'),snapshot=>{
+  if(epoch!==connectionEpoch||!Object.hasOwn(ADMINS,auth.currentUser?.uid))return;
+  if(snapshot.val()!==true){invalidateConnection();return;}
+  databaseConnected=true;
+  if(directoryLoaded)startLinkMonitor();else if(failed&&!busy)loadMembers();
+ },()=>{if(epoch===connectionEpoch)invalidateConnection();});
+}
+
+
+function restorePointsControls(){
+ pointsControls(
+  !!selected&&selected.type!=='team'&&
+  pointsLoaded&&connectionReady()&&!selected.linkOnly&&
+  !identityChanged&&!busy&&
+  Object.hasOwn(ADMINS,auth.currentUser?.uid)
+ );
+}
+
+/* V122 BADGE PRESERVATION */
+let originalAwarded=new Set();
+let originalFeatured=[];
+
+function readFeatured(value){
+ const raw=value?.featured||{};
+ return Array.isArray(raw)
+  ?raw.filter(v=>typeof v==='string')
+  :Object.keys(raw)
+   .sort((a,b)=>Number(a)-Number(b))
+   .map(k=>raw[k])
+   .filter(v=>typeof v==='string');
+}
+
+function sameFeatured(a,b){
+ return JSON.stringify(a)===JSON.stringify(b);
+}
+
+/* V122 PROFILE RECOVERY */
+function refreshAccountRoles(links){
+ const linkedByUid=new Map();
+ const previousSlug=selected?.officialSlug||'';
+
+ for(const profile of officialTeam){
+  const uid=links?.[profile.uid];
+
+  if(typeof uid==='string'&&uid.trim()){
+   if(linkedByUid.has(uid)){
+    throw Error('Conflicting official account links.');
+   }
+   linkedByUid.set(uid,profile);
+  }
+ }
+
+ for(const [uid,official] of linkedByUid){
+  if(!members.some(member=>member.uid===uid)){
+   members.push({
+    uid,
+    name:official.name,
+    type:'linked',
+    role:official.role,
+    officialName:official.name,
+    officialSlug:official.uid,
+    linkOnly:true
+   });
+  }
+ }
+
+ for(let i=members.length-1;i>=0;i--){
+  const member=members[i];
+  if(member.linkOnly&&!linkedByUid.has(member.uid)){
+   if(member===selected){
+    identityChanged=true;
+    pointsControls(false);
+    $('save').disabled=true;
+   }
+   members.splice(i,1);
+  }
+ }
+
+ for(const member of members){
+  const official=linkedByUid.get(member.uid);
+
+  member.type=official?'linked':'supporter';
+  member.role=official?.role||'Supporter';
+  member.officialName=official?.name||'';
+  member.officialSlug=official?.uid||'';
+
+  if(member.linkOnly&&official){
+   member.name=official.name;
+  }
+ }
+
+ members.sort((a,b)=>a.name.localeCompare(b.name));
+
+ if(selected&&selected.type!=='team'
+  &&previousSlug!==(selected.officialSlug||'')){
+  identityChanged=true;
+  $('save').disabled=true;
+  pointsControls(false);
+  status('Account identity changed. Reopen this profile before saving.','bad');
+ }
+}
+function refreshSelectedIdentity(){
+ if(!selected)return;
+
+ if(identityChanged){
+  $('selectedUid').textContent=
+   'Account identity changed | Reopen profile | Account ID: '+selected.uid;
+  $('save').disabled=true;
+  pointsControls(false);
+  return;
+ }
+
+ if(!connectionReady()){
+  $('selectedUid').textContent=
+   'Account link unverified | Account ID: '+selected.uid;
+  $('save').disabled=true;
+  pointsControls(false);
+  return;
+ }
+
+ if(selected.linkOnly){$('selectedUid').textContent=selected.role+' | Linked account — registered supporter profile required for awards | Account ID: '+selected.uid;return;}
+ $('selectedUid').textContent=selected.type==='team'
+  ?'Official team profile: '+selected.uid
+  :selected.type==='linked'
+   ?selected.role+' | Linked to '+selected.officialName+' | Account ID: '+selected.uid
+   :'Registered supporter | Account ID: '+selected.uid;
+}
+
+function startLinkMonitor(){if(!databaseConnected)return;
+ if(stopLinkMonitor)stopLinkMonitor();
+
+ linksAvailable=false;
+ const monitorSession=++linkSession;
+
+ stopLinkMonitor=onValue(
+  ref(db,'officialTeamAccountLinks'),
+  snapshot=>{
+   if(!databaseConnected||monitorSession!==linkSession||
+ !Object.hasOwn(ADMINS,auth.currentUser?.uid))return;
+
+   try{
+    refreshAccountRoles(snapshot.val()||{});
+    linksAvailable=databaseConnected;if(!identityChanged)status('Administrator access verified','good');
+    searchMembers();
+    refreshSelectedIdentity();
+    updateProfileSwitch();
+    if(selected){
+     preview();
+     restorePointsControls();
+     if(identityChanged){
+      status('Account identity changed. Reopen this profile before saving.','bad');
+     }
+    }
+   }catch(error){
+    linksAvailable=false;
+    $('results').replaceChildren();
+    $('count').textContent='Account links require review.';
+    $('more').hidden=true;
+    updateProfileSwitch();
+    refreshSelectedIdentity();
+    status('Official account links require administrator review.','bad');
+   }
+  },
+  error=>{
+   if(monitorSession!==linkSession)return;
+   linksAvailable=false;
+   $('results').replaceChildren();
+   $('count').textContent='Account links unavailable.';
+   $('more').hidden=true;
+   updateProfileSwitch();
+   refreshSelectedIdentity();
+   status('Unable to verify official account links.','bad');
+  }
+ );
+}
+
+function linkedCounterpart(m){
+ if(identityChanged)return null;
+ if(!connectionReady())return null;
+ if(!m)return null;
+ if(m.type==='team'){
+  return members.find(
+   account=>account.type==='linked'&&account.officialSlug===m.uid
+  )||null;
+ }
+ if(m.type==='linked'){
+  return officialTeam.find(
+   profile=>profile.uid===m.officialSlug
+  )||null;
+ }
+ return null;
+}
+
+function updateProfileSwitch(){
+ const button=$('switchProfile');
+ const target=linkedCounterpart(selected);
+ button.hidden=!target;
+ button.textContent=selected?.type==='team'
+  ?'View linked account'
+  :'View official profile';
+}
+
+$('switchProfile').onclick=()=>{
+ if(busy||!selected)return;
+ const target=linkedCounterpart(selected);
+ if(!target)return;
+ if((dirty||$('pointsAmount').value||$('pointsReason').value)
+  &&!confirm('Discard unsaved changes and switch profile?'))return;
+ dirty=false;
+ selectMember(target);
+};
+
 function preview(){
- document.getElementById("save").disabled=!dirty;
+ document.getElementById("save").disabled=
+ !dirty||identityChanged||
+ (!connectionReady()||selected?.linkOnly);
  $('preview').replaceChildren();
  if(!featured.length)$('preview').textContent='No badges featured yet.';
  for(const id of featured){
@@ -164,17 +463,257 @@ function preview(){
 }
 function renderBadges(){for(const group of ['official','achievements','community','exclusive'])$(group).replaceChildren();for(const [id,icon,label,description,color,group] of badges){const article=document.createElement('article');article.className='badge '+color+(awarded.has(id)?' selected':'');const i=document.createElement('span');i.className='icon';i.textContent=icon;const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=description;const choice=document.createElement('label');choice.className='choice';const check=document.createElement('input');check.type='checkbox';check.checked=awarded.has(id);check.setAttribute('aria-label','Award '+label);check.addEventListener('change',()=>{if(check.checked)awarded.add(id);else{awarded.delete(id);featured=featured.filter(v=>v!==id)};dirty=true;$('saveMessage').textContent="";article.classList.toggle("selected",check.checked);renderFeatures()});choice.append(check,document.createTextNode('Award badge'));article.append(i,strong,small,choice);$(group==='achievement'?'achievements':group).append(article)}}
 function renderFeatures(){preview();const box=$('features');box.replaceChildren();for(const id of [...awarded]){const b=byId[id];if(!b)continue;const label=document.createElement('label');label.className='feature';const input=document.createElement('input');input.type='checkbox';input.checked=featured.includes(id);input.setAttribute('aria-label','Feature '+b[2]);input.addEventListener('change',()=>{if(input.checked){if(featured.length>=4){input.checked=false;$('saveMessage').textContent='Maximum of four featured badges.';return}featured.push(id)}else featured=featured.filter(v=>v!==id);dirty=true;$('saveMessage').textContent='';renderFeatures();box.querySelectorAll('input')[[...awarded].indexOf(id)]?.focus({preventScroll:true})});label.append(input,document.createTextNode(`${b[1]} ${b[2]}`));box.append(label)}if(!awarded.size){const p=document.createElement('p');p.className='muted';p.textContent='Award a badge above to make it available here.';box.append(p)}$('featuredCount').textContent=`${featured.length} of 4 featured badges selected`}
-async function selectMember(m){if(busy)return;const request=++generation;lock(true);selected=null;$('editor').hidden=true;status('⏳ Loading badge assignments for '+m.name+'…');try{const path=m.type==='team'?'officialTeamBadges/'+m.uid:'memberBadges/'+m.uid;const snap=await get(ref(db,path));if(request!==generation)return;const value=snap.val()||{};awarded=new Set(Object.entries(value.awarded||{}).filter(([k,v])=>v===true&&byId[k]).map(([k])=>k));const raw=value.featured||{};featured=(Array.isArray(raw)?raw:Object.keys(raw).sort((a,b)=>Number(a)-Number(b)).map(k=>raw[k])).filter(v=>awarded.has(v)).slice(0,4);selected=m;$('communityPanel').hidden=m.type==='team';$('exclusivePanel').hidden=m.type==='team';pointsControls(false);$('pointsAmount').value='';$('pointsReason').value='';if(m.type==='team'){$('currentPoints').textContent='—';$('currentRank').textContent='Not applicable';$('nextRank').textContent='—';$('pointsStatus').textContent='Points are available for registered supporter accounts only.';}else{try{const ps=await get(ref(db,'wolfpackPoints/'+m.uid));if(request!==generation)return;const total=ps.exists()?ps.val()?.total:0;if(!Number.isSafeInteger(total)||total<0)throw Error('Invalid saved points total');renderPoints(total);pointsControls(true);$('pointsStatus').textContent='✅ Points ready. Enter a positive amount and reason to award points.';}catch(e){if(request!==generation)return;renderPoints(0);for(const key of ['currentPoints','currentRank','nextRank'])$(key).textContent='Unavailable';$('pointsStatus').textContent='❌ Points could not load: '+errorMessage(e);}}$('selectedName').textContent=m.name;$('selectedUid').textContent=m.type==='team'?'Official team profile: '+m.uid:'Firebase UID: '+m.uid;$('saveMessage').textContent='';$('editor').hidden=false;renderBadges();renderFeatures();$('pointsTab').hidden=m.type==='team';tab(false);$('directory').hidden=$('recognition').hidden=true;$('editor').scrollIntoView();status('🔒 Editing badges for '+m.name,'good')}catch(e){if(request===generation)status('Could not load badges. '+errorMessage(e),'bad')}finally{if(request===generation)lock(false)}}
-async function saveMember(){if(!dirty||!selected||busy||!Object.hasOwn(ADMINS,auth.currentUser?.uid))return;const request=generation;lock(true);const m=selected;const button=$('save');button.disabled=true;$('saveMessage').textContent='Saving…';try{if(featured.length>4||featured.some(id=>!awarded.has(id)))throw Error('Featured badges must be awarded and limited to four.');if(m.type==='team'&&[...awarded].some(id=>byId[id]?.[5]==='community'||byId[id]?.[5]==='exclusive'))throw Error('New achievements can only be awarded to registered supporters.');const payload=awarded.size?{awarded:Object.fromEntries([...awarded].map(id=>[id,true]))}:{empty:true};if(featured.length)payload.featured=Object.fromEntries(featured.map((id,i)=>[String(i),id]));if(m.type==='team'){await set(ref(db,'officialTeamBadges/'+m.uid),payload);}else{const result=await runTransaction(ref(db,'memberBadges/'+m.uid),current=>{const next={...payload};if(current&&typeof current==='object'&&current.autoHistory&&typeof current.autoHistory==='object')next.autoHistory=current.autoHistory;return next;},{applyLocally:false});if(!result.committed)throw Error('Badge save transaction was not committed.');}if(request!==generation)return;dirty=false;preview();$('saveMessage').textContent='✅ Badges saved successfully for '+m.name;status('✅ Badge changes saved to Firebase.','good')}catch(e){if(request!==generation)return;$('saveMessage').textContent='❌ Save failed: '+errorMessage(e);status('⚠️ Badge changes were not saved.','bad')}finally{if(request===generation){button.disabled=!dirty;lock(false)}}}
-async function awardPoints(){const m=selected;if(!m||m.type==='team'||!ADMINS[auth.currentUser?.uid])return;const amount=Number($('pointsAmount').value);const reason=$('pointsReason').value.trim();if(!Number.isSafeInteger(amount)||amount<1||amount>10000){$('pointsStatus').textContent='❌ Enter a whole number from 1 to 10,000.';return}if(reason.length<1||reason.length>160){$('pointsStatus').textContent='❌ Enter an award reason (maximum 160 characters).';return}if(busy||!confirm('Award '+amount+' points to '+m.name+' ('+m.uid+')?'))return;const request=generation;lock(true);pointsControls(false);$('pointsStatus').textContent='⏳ Saving points securely…';try{const uid=auth.currentUser.uid;const result=await runTransaction(ref(db,'wolfpackPoints/'+m.uid),old=>{const prior=old?.total??0;if(!Number.isSafeInteger(prior)||prior<0||prior+amount>1000000)return;return {total:prior+amount,lastAwardReason:reason,updatedBy:uid,updatedAt:serverTimestamp()};},{applyLocally:false});if(!result.committed)throw Error('Award cancelled: points total must not exceed 1,000,000.');if(request===generation&&selected===m){renderPoints(result.snapshot.val().total);$('pointsAmount').value='';$('pointsReason').value='';$('pointsStatus').textContent='✅ '+amount.toLocaleString('en-GB')+' points awarded to '+m.name+'.';}}catch(e){if(request!==generation)return;renderPoints(0);for(const key of ['currentPoints','currentRank','nextRank'])$(key).textContent='Unavailable';$('pointsStatus').textContent='❌ Award failed: '+errorMessage(e)}finally{if(request===generation&&selected===m){pointsControls(true);lock(false)}}}
+async function selectMember(m){
+ if(busy||!connectionReady())return;
+ identityChanged=false;
+ dirty=false;
+ pointsLoaded=false;
+ const originalSlug=m.officialSlug||'';const request=++generation;lock(true);selected=null;$('editor').hidden=true;status('⏳ Loading badge assignments for '+m.name+'…');try{const path=m.type==='team'?'officialTeamBadges/'+m.uid:'memberBadges/'+m.uid;const snap=await get(ref(db,path));if(request!==generation)return;const value=snap.val()||{};awarded=new Set(Object.entries(value.awarded||{}).filter(([k,v])=>v===true&&byId[k]).map(([k])=>k));const raw=value.featured||{};featured=(Array.isArray(raw)?raw:Object.keys(raw).sort((a,b)=>Number(a)-Number(b)).map(k=>raw[k])).filter(v=>awarded.has(v)).slice(0,4);originalAwarded=new Set(awarded);
+originalFeatured=readFeatured(value);
+selected=m;
+if(!connectionReady()||(m.type!=='team'&&(!members.includes(m)||originalSlug!==(m.officialSlug||'')))){
+ identityChanged=true;
+}
+updateProfileSwitch();$('communityPanel').hidden=m.type==='team';$('exclusivePanel').hidden=m.type==='team';pointsControls(false);$('pointsAmount').value='';$('pointsReason').value='';if(m.type==='team'){$('currentPoints').textContent='—';$('currentRank').textContent='Not applicable';$('nextRank').textContent='—';$('pointsStatus').textContent='Points are available for registered supporter accounts only.';}else{try{const ps=await get(ref(db,'wolfpackPoints/'+m.uid));if(request!==generation)return;const total=ps.exists()?ps.val()?.total:0;if(!Number.isSafeInteger(total)||total<0)throw Error('Invalid saved points total');renderPoints(total);pointsLoaded=true;restorePointsControls();$('pointsStatus').textContent='✅ Points ready. Enter a positive amount and reason to award points.';}catch(e){if(request!==generation)return;renderPoints(0);for(const key of ['currentPoints','currentRank','nextRank'])$(key).textContent='Unavailable';$('pointsStatus').textContent='❌ Points could not load: '+errorMessage(e);}}$('selectedName').textContent=m.name;$('selectedUid').textContent=m.type==='team'?'Official team profile: '+m.uid:m.type==='linked'?m.role+' | Linked to '+m.officialName+' | Account ID: '+m.uid:'Registered supporter | Account ID: '+m.uid;$('saveMessage').textContent='';$('editor').hidden=false;renderBadges();renderFeatures();$('pointsTab').hidden=m.type==='team';tab(false);$('directory').hidden=$('recognition').hidden=true;$('editor').scrollIntoView();refreshSelectedIdentity();
+if(identityChanged){
+ status('Account identity changed. Reopen this profile before saving.','bad');
+}else if(!connectionReady()){
+ status('Account links unavailable. Editing temporarily restricted.','bad');
+}else{
+ status('Editing badges for '+m.name,'good');
+}}catch(e){if(request===generation){
+ selected=null;
+ dirty=false;
+ identityChanged=false;
+ $('pointsAmount').value='';
+ $('pointsReason').value='';
+ $('editor').hidden=true;
+ $('directory').hidden=$('recognition').hidden=false;
+ updateProfileSwitch();
+ searchMembers();
+ status('Could not load badges. '+errorMessage(e),'bad');
+}}finally{
+ if(request===generation){
+  lock(false);
+  restorePointsControls();
+ }
+}}
+async function saveMember(){
+ if(!dirty||!selected||busy||identityChanged||
+  (!connectionReady()||selected.linkOnly)||
+  !Object.hasOwn(ADMINS,auth.currentUser?.uid))return;
+
+ const request=generation;
+ const m=selected;
+ const button=$('save');
+
+ const added=[...awarded].filter(id=>!originalAwarded.has(id));
+ const removed=[...originalAwarded].filter(id=>!awarded.has(id));
+ const desiredFeatured=[...featured];
+ const baselineFeatured=[...originalFeatured];
+
+ const visibleBaseline=baselineFeatured
+  .filter(id=>originalAwarded.has(id))
+  .slice(0,4);
+
+ const featuredChanged=!sameFeatured(
+  desiredFeatured,visibleBaseline
+ );
+
+ lock(true);
+ button.disabled=true;
+ $('saveMessage').textContent='Saving securely...';
+
+ try{
+  if(desiredFeatured.length>4||
+   desiredFeatured.some(id=>!awarded.has(id))){
+   throw Error('Featured badges must be awarded and limited to four.');
+  }
+
+  if(m.linkOnly)throw Error('A registered supporter profile is required.');if(m.type==='team'&&added.some(id=>
+   byId[id]?.[5]==='community'||
+   byId[id]?.[5]==='exclusive')){
+   throw Error('These achievements require a registered account.');
+  }
+
+  const path=m.type==='team'
+   ?'officialTeamBadges/'+m.uid
+   :'memberBadges/'+m.uid;
+
+  let conflict=false; let result;
+  const badgeRef=ref(db,path);
+
+  // V122: Initialize transaction data with an active listener.
+  let stopBadgeListener=()=>{};
+  let badgeReadTimer;
+
+  try{
+   await new Promise((resolve,reject)=>{
+    badgeReadTimer=setTimeout(
+     ()=>reject(Error('Badge data could not be verified. Please retry.')),
+     15000
+    );
+
+    stopBadgeListener=onValue(
+     badgeRef,
+     ()=>{
+      clearTimeout(badgeReadTimer);
+      resolve();
+     },
+     error=>{
+      clearTimeout(badgeReadTimer);
+      reject(error);
+     }
+    );
+   });
+
+   if(request!==generation||selected!==m||
+    identityChanged||
+    (!connectionReady()||m.linkOnly)||
+    !Object.hasOwn(ADMINS,auth.currentUser?.uid)){
+    throw Error('Profile identity changed. Reopen this profile.');
+   }
+
+  result=await runTransaction(
+   badgeRef,
+   current=>{if(!connectionReady()||identityChanged||request!==generation||selected!==m)return;
+    conflict=false;
+
+    const existing=current&&typeof current==='object'
+     ?current:{};
+
+    const next={...existing};
+    const latestAwards={...(existing.awarded||{})};
+    const latestFeatured=readFeatured(existing);
+
+    if(featuredChanged&&
+     !sameFeatured(latestFeatured,baselineFeatured)){
+     conflict=true;
+     return;
+    }
+
+    for(const id of added)latestAwards[id]=true;
+    for(const id of removed)delete latestAwards[id];
+
+    let nextFeatured;
+
+    if(featuredChanged){
+     const unknownFeatured=latestFeatured.filter(
+      id=>!Object.hasOwn(byId,id)
+     );
+
+     nextFeatured=[...new Set([
+      ...desiredFeatured,
+      ...unknownFeatured
+     ])];
+    }else{
+     nextFeatured=[...latestFeatured];
+    }
+
+    nextFeatured=nextFeatured.filter(
+     id=>latestAwards[id]===true
+    );
+
+    if(nextFeatured.length>4){
+     conflict=true;
+     return;
+    }
+
+    if(Object.values(latestAwards).some(v=>v===true)){
+     next.awarded=latestAwards;
+     delete next.empty;
+    }else{
+     delete next.awarded;
+     next.empty=true;
+    }
+
+    if(nextFeatured.length){
+     next.featured=Object.fromEntries(
+      nextFeatured.map((id,i)=>[String(i),id])
+     );
+    }else{
+     delete next.featured;
+    }
+
+    return next;
+   },
+   {applyLocally:false}
+  );
+
+  }finally{
+   clearTimeout(badgeReadTimer);
+   stopBadgeListener();
+  }
+
+  if(!result.committed){
+   throw Error(conflict
+    ?'Badge selections changed or conflict with existing featured badges. Reopen this profile and review.'
+    :'Badge save transaction was not committed.');
+  }
+
+  if(request!==generation)return;
+
+  const saved=result.snapshot.val()||{};
+
+  awarded=new Set(
+   Object.entries(saved.awarded||{})
+    .filter(([id,value])=>value===true&&Object.hasOwn(byId,id))
+    .map(([id])=>id)
+  );
+
+  originalAwarded=new Set(awarded);
+  originalFeatured=readFeatured(saved);
+
+  featured=originalFeatured
+   .filter(id=>awarded.has(id))
+   .slice(0,4);
+
+  dirty=false;
+  renderBadges();
+  renderFeatures();
+
+  $('saveMessage').textContent=
+   'Badges saved successfully for '+m.name;
+
+  if(connectionReady()&&!identityChanged)status('Badge changes saved to Firebase.','good');
+
+ }catch(e){
+  if(request!==generation)return;
+
+  $('saveMessage').textContent=
+   'Save failed: '+errorMessage(e);
+
+  if(connectionReady()&&!identityChanged)status('Badge changes were not saved.','bad');
+
+ }finally{
+  if(request===generation){
+   button.disabled=!dirty||identityChanged||
+    (!connectionReady()||selected?.linkOnly);
+
+   lock(false);restorePointsControls();
+  }
+ }
+}
+async function awardPoints(){const m=selected;if(!m||m.type==='team'||m.linkOnly||!pointsLoaded||identityChanged||!connectionReady()||!Object.hasOwn(ADMINS,auth.currentUser?.uid))return;const amount=Number($('pointsAmount').value);const reason=$('pointsReason').value.trim();if(!Number.isSafeInteger(amount)||amount<1||amount>10000){$('pointsStatus').textContent='❌ Enter a whole number from 1 to 10,000.';return}if(reason.length<1||reason.length>160){$('pointsStatus').textContent='❌ Enter an award reason (maximum 160 characters).';return}if(busy||!confirm('Award '+amount+' points to '+m.name+' ('+m.uid+')?'))return;const request=generation;lock(true);pointsControls(false);$('pointsStatus').textContent='⏳ Saving points securely…';try{const uid=auth.currentUser.uid;const result=await runTransaction(ref(db,'wolfpackPoints/'+m.uid),old=>{if(!connectionReady()||identityChanged||request!==generation||selected!==m)return;const prior=old?.total??0;if(!Number.isSafeInteger(prior)||prior<0||prior+amount>1000000)return;return {total:prior+amount,lastAwardReason:reason,updatedBy:uid,updatedAt:serverTimestamp()};},{applyLocally:false});if(!result.committed)throw Error('Award cancelled: points total must not exceed 1,000,000.');if(request===generation&&selected===m){renderPoints(result.snapshot.val().total);$('pointsAmount').value='';$('pointsReason').value='';$('pointsStatus').textContent='✅ '+amount.toLocaleString('en-GB')+' points awarded to '+m.name+'.';}}catch(e){if(request!==generation)return;renderPoints(0);for(const key of ['currentPoints','currentRank','nextRank'])$(key).textContent='Unavailable';$('pointsStatus').textContent='❌ Award failed: '+errorMessage(e)}finally{if(request===generation&&selected===m){lock(false);
+ restorePointsControls()}}}
 
 $('awardPoints').onclick=awardPoints;
 $('save').onclick=saveMember;
 function session(user){
+ connectionEpoch++;databaseConnected=false;directoryLoaded=false;
+ if(stopConnectionMonitor){stopConnectionMonitor();stopConnectionMonitor=null;}
+ pointsLoaded=false;
+ linkSession++;
+ identityChanged=false;
+ if(stopLinkMonitor){
+  stopLinkMonitor();
+  stopLinkMonitor=null;
+ }
+ linksAvailable=false;
  generation++;lock(false);resetEditor();members=[];$('save').disabled=false;$('workspace').hidden=true;
  $('login').hidden=!!user&&Object.hasOwn(ADMINS,user.uid);
  if(!$('login').hidden){status('Sign in with an authorised administrator account.');return}
- loadMembers();
+ startConnectionMonitor();loadMembers();
 }
 onAuthStateChanged(auth,session,()=>{session(null);status('Unable to verify administrator access.','bad')});
 </script></body></html>
