@@ -937,11 +937,11 @@ textarea:focus-visible {
 <div class="field full">
 
   <label for="ticketUrl">
-    🎟 TICKET LINK / BOOKING URL — OPTIONAL
+    🎟 TICKET LINK — MANAGE IN TICKET MANAGEMENT
   </label>
 
   <input
-    id="ticketUrl"
+    id="ticketUrl" readonly
     type="url"
     placeholder="https://example.com/tickets"
   >
@@ -2791,8 +2791,7 @@ fightForm.addEventListener(
           .trim()
           .toUpperCase(),
 
-     ticketUrl:
-  ticketUrl.value.trim(),
+     ...(editingId ? {} : {ticketUrl: ""}),
 
       status:
         fightStatus.value,

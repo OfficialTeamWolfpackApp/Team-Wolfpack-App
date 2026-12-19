@@ -181,6 +181,8 @@ import {
   update
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
+import { getFirestore, collection, doc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
 const firebaseConfig = {
 
   apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",
@@ -197,6 +199,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const database = getDatabase(app);
+const firestore = getFirestore(app);
 
 const ADMINS = {
   "PRGa9TsCW0QDn1QtoUXyYjEi7YB3":"MR WOLFIE",
@@ -216,7 +219,7 @@ function ticketPresentation(fight){
  let url="";
  try{const parsed=new URL(String(fight.ticketUrl||"").trim());if(["https:","http:"].includes(parsed.protocol)&&!parsed.username&&!parsed.password)url=parsed.href}catch{}
  const price=fight.ticketPrice!==null&&fight.ticketPrice!==undefined&&String(fight.ticketPrice).trim()!==""&&Number.isFinite(Number(fight.ticketPrice))&&Number(fight.ticketPrice)>=0?"£"+Number(fight.ticketPrice).toFixed(2):"";
- const upcoming=String(fight.status||"").trim().toLowerCase()==="upcoming";
+ const upcoming=String(fight.status||"").trim().toLowerCase()==="upcoming" && (fight.source!=="firestore" || (fight.published===true && !["draft","unpublished","archived"].includes(fight.visibility)));
  const bookable=upcoming&&!!url&&["available","limited","unknown"].includes(state);
  const label={"available":"TICKETS AVAILABLE","limited":"LIMITED AVAILABILITY","sold-out":"SOLD OUT","coming-soon":"COMING SOON","unknown":url?"BOOKING LINK PROVIDED":"TICKET INFORMATION TBC"}[state];
  const note=!upcoming?"Ticket booking is not available for this fight.":state==="sold-out"?"Tickets are marked sold out.":state==="coming-soon"?"Booking details will be announced when available.":bookable?"Booking is handled by the external ticket provider.":url?"Booking is not currently available.":"No booking link has been provided yet.";
@@ -287,7 +290,7 @@ function refresh(){
   const entries=filterTicketFights(records,search.value,filter.value);
   picker.replaceChildren(new Option('Choose a fight',''));
   function add(id,f){
-    const opt=new Option((f.fighterName||'Fighter')+' vs '+(f.opponent||'TBA')+' · '+(f.displayDate||f.fightDate||'Date TBA')+(f.eventName?' · '+f.eventName:''),id);
+    const opt=new Option((f.fighterName||'Fighter')+' vs '+(f.opponent||'TBA')+' · '+(f.displayDate||f.fightDate||'Date TBA')+(f.eventName?' · '+f.eventName:'')+(f.source==='firestore'?' · '+(f.visibility||(f.published===true?'published':'draft')).toUpperCase():''),id);
     picker.add(opt);return opt;
   }
   for(const [id,f] of entries)add(id,f);
@@ -314,7 +317,17 @@ form.onsubmit=async e=>{
   const changes={ticketPrice:price.value===''?null:Number(price.value),ticketStatus:state.value,ticketUrl:url.value.trim(),ticketInfo:info.value.trim(),ticketUpdatedAt:Date.now(),ticketUpdatedBy:owner.uid};
   saving=true;render();feedback('Saving…');
   try{
-    await update(ref(database,'fights/'+id),changes);
+    if(id.startsWith('fs:')){
+      const expected=original;
+      await runTransaction(firestore,async tx=>{
+        if(generation!==session||!valid())throw new Error('Session changed');
+        const target=doc(firestore,'mrsWolfieFights',id.slice(3));
+        const snap=await tx.get(target);
+        if(!snap.exists()||JSON.stringify(values(snap.data()))!==expected)throw new Error('Fight changed');
+        if(generation!==session||!valid())throw new Error('Session changed');
+        tx.update(target,changes);
+      });
+    }else await update(ref(database,'fights/'+id),changes);
     if(generation!==session||!valid()||selected!==id||!records[id])return;
     records[id]={...records[id],...changes};
     load(id);feedback('Ticket details saved.','success');
@@ -333,17 +346,25 @@ onAuthStateChanged(auth,user=>{
   el('login').hidden=!!valid();
   el('authStatus').textContent=valid()?'● Administrator signed in':'Sign in with an administrator account to manage tickets.';
   if(!valid())return;
-  stop=onValue(ref(database,'fights'),snap=>{
+  let legacy={}, published={}, rtReady=false, fsReady=false;
+  const knownLegacy=new Set(['-P1eRQMXfWA2_PE6UFLU','-P1eS8nBTB0JoEpTSCo5','-P4ZFNys2r8kRu7Yjlio']);
+  function combine(){
     if(generation!==session||!valid())return;
     const keep=dirty()||saving;
-    records=snap.val()||{};ready=true;
+    records={...Object.fromEntries(Object.entries(legacy).filter(([id])=>!knownLegacy.has(id))),...published};
+    ready=rtReady&&fsReady;
     if(selected&&!Object.hasOwn(records,selected)){load('');feedback('This fight is no longer available.','error')}
     else if(selected&&!keep)load(selected);
     refresh();
-  },()=>{
-    if(generation!==session)return;
-    ready=false;refresh();el('fightCount').textContent='Could not load fights. Reconnect and reload the page.';
-  });
+  }
+  function fail(){if(generation!==session)return;ready=false;refresh();el('fightCount').textContent='Could not load both fight sources. Reconnect and reload.';}
+  const stopRT=onValue(ref(database,'fights'),snap=>{legacy=snap.val()||{};rtReady=true;combine()},()=>{rtReady=false;fail()});
+  const stopFS=onSnapshot(collection(firestore,'mrsWolfieFights'),snap=>{
+    published={};
+    snap.forEach(d=>{const f=d.data();published['fs:'+d.id]={...f,source:'firestore',fighterName:'MRS WOLFIE',eventName:f.eventName||f.event||'',fightDate:f.date||f.fightDate||'',dateTimestamp:Date.parse(f.date||f.fightDate||'')};});
+    fsReady=true;combine();
+  },()=>{fsReady=false;fail()});
+  stop=()=>{stopRT();stopFS()};
 });
 </script>
 </body>
