@@ -19,6 +19,36 @@
 /* V117 readability and layout */
 .filters select,.manage-row select{min-height:46px;font-size:16px;max-width:100%;min-width:0}.brand,.stat small{color:#fff;font-size:13px;letter-spacing:.6px;line-height:1.45;overflow-wrap:anywhere}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head><body><main><header><div class="brand">🐺 TEAM WOLFPACK</div><h1><span>2027 PARTNERSHIP</span> <em>MANAGEMENT CENTRE</em></h1><p class="muted">Review applications, prepare agreements and organise partnership benefits for Mrs Wolfie.</p><p class="warning" style="max-width:750px;margin:14px auto;text-align:left">Direct applications appear in the private inbox below. Existing records remain separate.</p><p><a class="btn" href="admin-partnership-ledger.html">PARTNERSHIP LEDGER →</a> <a class="btn" href="admin-partnership-recognition.html">PARTNER RECOGNITION →</a></p><div class="divider"></div><p class="status" id="adminStatus">🔒 CHECKING ADMIN ACCESS…</p></header><section class="panel" id="directInbox" hidden style="overflow-wrap:anywhere"></section><section class="panel"><h2>Earlier applications</h2><div class="stats"><div class="stat">📩<div class="num" id="countTotal">—</div><small>TOTAL APPLICATIONS</small></div><div class="stat">🔵<div class="num" id="countNew">—</div><small>NEW</small></div><div class="stat">🟠<div class="num" id="countProgress">—</div><small>IN PROGRESS</small></div><div class="stat">🟢<div class="num" id="countCompleted">—</div><small>COMPLETED</small></div></div><div class="stats category-stats" aria-label="Programme counts"><div class="stat"><div class="num" id="countBusiness">—</div><small>BUSINESS</small></div><div class="stat"><div class="num" id="countPersonal">—</div><small>SUPPORTERS</small></div><div class="stat"><div class="num" id="countCreator">—</div><small>CREATORS</small></div><div class="stat"><div class="num" id="countBrand">—</div><small>BRAND PARTNERS</small></div></div><p class="muted">Counts cover authorised records, including approved and declined applications. Legacy or unclassified records remain in the total.</p><hr style="border:0;border-top:1px solid #27414b;margin:30px 0"><h2>INCOMING <span style="color:var(--fire)">APPLICATIONS</span></h2><div class="filters"><label for="statusFilter">Filter by status <select id="statusFilter"><option value="all">All applications</option><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="completed">Completed</option></select></label><label for="programmeFilter">Programme <select id="programmeFilter"><option value="all">All programmes</option><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partner</option><option value="other">Unclassified</option></select></label><label for="applicationSearch">Search <input id="applicationSearch" type="search" placeholder="Name, email or package"></label></div><p id="loadStatus" class="muted" role="status">Sign in as an administrator to view applications.</p><div id="liveApplications" hidden aria-live="polite"></div><p class="muted">Status updates are restricted to authorised administrators and saved to Firebase.</p></section><section class="panel draft-panel" id="agreementPanel" hidden aria-labelledby="agreementHeading"><h2 id="agreementHeading">PREPARE AGREEMENT DRAFT</h2><p class="warning">Private preparation only. The draft is downloaded to this device; it is not a signed agreement, payment, saved database record or automatic renewal. Do not share private contact information publicly.</p><p id="draftOrigin" class="warning" hidden></p><form id="agreementForm"><div class="draft-grid"><label>Application reference (optional)<input id="draftReference" maxlength="150"></label><label>Applicant / organisation name *<input id="draftName" maxlength="150" required></label><label>Contact email (optional)<input id="draftEmail" type="email" maxlength="254"></label><label>Programme *<select id="draftProgramme" required><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Proposed package *<select id="draftPackage" required></select></label><label>Agreement status<select id="draftStatus"><option value="draft">Draft / under discussion</option><option value="sent">Sent for review (manual record)</option></select></label><label>Proposed cash contribution (£)<input id="draftCash" type="number" min="0" max="100000" step="0.01"></label><label>Proposed product / service value (£)<input id="draftInKind" type="number" min="0" max="100000" step="0.01"></label><label>Proposed start date *<input id="draftStart" type="date" required></label><label>Proposed end date *<input id="draftEnd" type="date" required></label><label class="wide">Benefits to agree *<textarea id="draftBenefits" required maxlength="3000" placeholder="List only the benefits being discussed; kit placements and ticket access are subject to agreement."></textarea></label><label class="wide">Internal notes (private text file only)<textarea id="draftNotes" maxlength="1500"></textarea></label></div><p>Open the branded HTML draft and choose Print to save a PDF. Only the private text download includes internal notes.</p><p id="draftPackageHint" class="muted" role="status"></p><div class="manage-row"><button type="submit" id="brandedDraft">Download branded draft ↓</button><button type="submit" id="privateText">Private text with notes ↓</button><button id="draftClear" type="reset">CLEAR DRAFT</button></div><p id="draftStatusMessage" role="status" class="muted"></p></form></section><p><a class="btn" href="admin-dashboard.html">← ADMIN DASHBOARD</a></p></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";

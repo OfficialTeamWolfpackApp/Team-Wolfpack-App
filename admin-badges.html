@@ -86,7 +86,37 @@ button:disabled{opacity:.6;cursor:default}
  .profile-actions{width:100%}
  .profile-actions button{flex:1 1 100%}
 }
-</style></head><body><nav class="top"><a href="admin-dashboard.html#admin-badges"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Admin dashboard</a><a href="home.html">Wolfpack home ↗</a></nav>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body><nav class="top"><a href="admin-dashboard.html#admin-badges"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Admin dashboard</a><a href="home.html">Wolfpack home ↗</a></nav>
 <header class="hero"><div>TEAM WOLFPACK &nbsp; / &nbsp; COMMUNITY</div><h1>Badges <span>&amp; Points</span></h1><p>Manage awards and featured badges.</p></header>
 <main class="content"><div id="status" role="status" class="notice">Checking administrator access…</div><a class="btn" id="login" hidden href="admin-login.html">Admin sign-in</a>
 <div id="workspace" hidden>

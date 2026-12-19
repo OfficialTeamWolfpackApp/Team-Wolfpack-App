@@ -5,6 +5,36 @@ header>a{display:inline-flex;align-items:center;justify-content:center;min-heigh
 header nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}header nav a{margin:0;flex:1 1 180px}
 header a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;margin:4px 0;min-height:46px;border:1px solid #46738b;background:#102739;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:700}header a:hover,header a:focus-visible{border-color:#ff994f}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head><body><main><header><p class="muted">TEAM WOLFPACK / 2027</p><h1>RECOGNITION <span>PREPARATION</span></h1><p id="authStatus" role="status">Checking administrator sign-in…</p><nav aria-label="Partnership tools"><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-badges.html">Existing badge management</a><a href="partnership-recognition.html">Recognition catalogue</a></nav></header><p class="notice">Draft preparation only. No badge is awarded, profile published or certificate issued by this tool. The existing badge system remains unchanged. Review signed agreement and benefits before preparing recognition.</p><div id="workspace" hidden><section class="panel"><h2>Prepare recognition</h2><form id="draftForm"><div class="grid"><label>Agreement reference *<input id="ref" maxlength="100" required></label><label>Certificate reference *<input id="certRef" maxlength="100" required></label><label>Recipient name / organisation *<input id="name" maxlength="150" required></label><label>Programme *<select id="programme"><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Package *<select id="packageId" required></select></label><label>Validity starts *<input id="start" type="date" required></label><label>Validity ends *<input id="end" type="date" required></label><label class="checkbox-label wide"><input id="verified" type="checkbox" required> I have reviewed the signed agreement and agreed recognition benefits.</label><label class="checkbox-label wide"><input id="consent" type="checkbox"> Permission to prepare public profile recognition has been obtained.</label><label id="displayWrap" hidden>Approved public display name *<input id="displayName" maxlength="100"></label></div><div class="actions"><button type="submit">Prepare draft</button><button type="reset">Clear</button></div><p id="message" role="status"></p></form></section><section class="panel" id="artPanel"><h2>Certificate artwork reference</h2><img id="template" class="art" src="assets/recognition-2027/business-certificate.webp" alt="Certificate template reference, with placeholder name"><p class="muted">Artwork reference only. The personalised printable draft below is a separate layout; original artwork is not personalised automatically.</p></section><section class="panel" id="preview" hidden><h2>Private draft preview</h2><article class="certificate"><img src="icon-192.png" alt="Team Wolfpack emblem"><p>TEAM WOLFPACK / 2027</p><p class="draft-mark">DRAFT — NOT ISSUED</p><h2 id="certTitle"></h2><p>Proposed recognition for</p><p class="name" id="certName"></p><p id="certPackage"></p><p>In recognition of your support for Mrs Wolfie and Team Wolfpack.</p><p id="certDates"></p><footer><p id="certNumber"></p><p>ONE PACK ONE PURPOSE</p><p>Subject to management approval. No signature or award is implied.</p></footer></article><p id="profileStatus" class="muted"></p><div class="actions"><button id="print" type="button">Print / save draft PDF</button><button id="download" type="button">Download private recognition plan</button></div></section></div></main><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";

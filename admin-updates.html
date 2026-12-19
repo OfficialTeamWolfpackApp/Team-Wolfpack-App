@@ -295,7 +295,37 @@ footer{padding:32px 0;text-align:center;letter-spacing:2px;font-size:12px;font-w
 @media(max-width:920px){nav,main{max-width:700px}.columns{grid-template-columns:100%}.hero{grid-template-columns:42% 1fr}.hero div{padding:18px}}
 @media(max-width:640px){.hero{grid-template-columns:100%;margin:15px 0}.hero div{padding:16px}.hero img{max-height:195px;object-fit:contain;background:#050a11}.form-row,.admin-update-options{grid-template-columns:100%}.crop-buttons{grid-template-columns:1fr}.crop-control-row{grid-template-columns:1fr 45px}.crop-control-label{grid-column:1/-1}.publish-row{grid-template-columns:100%}nav img{display:none}nav a,.jump{font-size:13px}h2{font-size:20px}.line{margin-bottom:12px}.panel,.update-card{padding:15px}.admin-update-filter-actions{grid-template-columns:1.35fr 1fr}}
 
-</style></head><body>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body>
 <header><nav><a href="admin-dashboard.html"><img src="icon-192.png" alt="">‹ Admin dashboard</a><a href="updates.html">View live updates ↗︎</a></nav></header>
 <main>
 <section class="hero"><img src="wolfpack-live-banner.png" alt="Team Wolfpack Live">

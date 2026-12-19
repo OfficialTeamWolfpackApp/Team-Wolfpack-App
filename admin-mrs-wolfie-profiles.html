@@ -46,7 +46,37 @@ main{padding-bottom:50px!important}
 @media(max-width:680px){.top,.hero,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.hero p{font-size:14px}.hero:after{right:2%;opacity:.6}.row h2{font-size:20px}.filters{grid-template-columns:1fr 1fr}.grid,#cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:74px 1fr;gap:5px 14px;text-align:left;padding:16px}.avatar{width:74px;height:74px;grid-row:1/4}.badge{justify-self:start}article button{grid-column:1/-1}article h3{font-size:17px}article p{font-size:14px}form{padding:14px}.uploadbox{padding:12px}.row button{flex:auto}.hero div{letter-spacing:1px}}
 .avatar{grid-template:100% / 100%}
 @media(min-width:681px){article{position:relative}.badge{position:absolute;top:12px;left:12px}article .avatar{margin-top:16px}}
-</style></head><body><nav class="top"><a href="admin-mrs-wolfie.html"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Control Centre</a><a href="admin-dashboard.html#admin-mrs-wolfie">Admin dashboard ↗</a></nav>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body><nav class="top"><a href="admin-mrs-wolfie.html"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Control Centre</a><a href="admin-dashboard.html#admin-mrs-wolfie">Admin dashboard ↗</a></nav>
 <header class="hero"><div>MRS WOLFIE &nbsp; / &nbsp; TEAM WOLFIE</div><h1>Team <span>Profiles</span></h1><p>Manage photos, roles and biographies.</p></header>
 <main class="content"><div id="authStatus" role="status">Checking administrator access…</div>
 <a class="link" hidden id="login" href="admin-login.html">Admin sign-in</a>

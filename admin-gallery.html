@@ -113,6 +113,36 @@ button,select{padding-inline:7px}
 }
 @media(max-width:430px){.filters{grid-template-columns:1fr}}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 <body>
 <header><a href="admin-dashboard.html"><img alt="" height="32" src="icon-192.png" width="32"/>Admin dashboard</a><a href="gallery.html">View gallery →</a></header><main class="page">

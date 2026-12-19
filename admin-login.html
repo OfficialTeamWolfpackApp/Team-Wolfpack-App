@@ -97,6 +97,36 @@ footer{font-size:11px}
 }
 @media(max-width:360px),(max-height:640px){.entry{padding:17px}.remember{font-size:14px}.field{margin-top:10px}#loginButton{margin-top:14px}main{padding:12px 0}.home-link{font-size:12px}}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 <body>
 <header>

@@ -48,7 +48,37 @@ code{font-size:14px;word-break:break-all;color:#9fe1ff}
 #review{white-space:pre-line}
 @media(max-width:1080px){#members{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){#members{grid-template-columns:1fr}.top,.hero,.content{width:92%}.top a{font-size:12px;gap:4px}.top img{width:24px;height:24px}.hero{padding:17px}.hero h1{font-size:clamp(23px,6vw,30px)}.hero p{font-size:14px}.hero:after{opacity:.4;right:-4%}.hero div{font-size:10px;letter-spacing:1px}.tabs{gap:6px}.tabs button{font-size:13px;padding-inline:3px}article,dialog{padding:14px}.avatar{width:62px;height:62px}.actions button{padding-inline:5px}h2{font-size:20px}}
-</style></head><body><nav class="top"><a href="admin-dashboard.html#admin-profiles"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="pack.html">Meet the Pack ↗</a></nav>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body><nav class="top"><a href="admin-dashboard.html#admin-profiles"><img src="icon-192.png" width="32" height="32" alt=""> ‹ Admin dashboard</a><a href="pack.html">Meet the Pack ↗</a></nav>
 <header class="hero"><div>TEAM WOLFPACK &nbsp; / &nbsp; PROFILES</div><h1>Team <span>Account Linking</span></h1><p>Connect sign-in accounts to official team profiles.</p></header>
 <main class="content">
 <p id="status" role="status">Checking administrator access…</p>

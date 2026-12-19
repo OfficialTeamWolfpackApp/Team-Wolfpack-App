@@ -201,6 +201,36 @@ header .ledgerHero{flex:0 0 100%;width:100%;min-width:0;margin:0 0 5px;border-ra
 /* V117 readability and layout */
 body .muted,body #authStatus{color:#fff;font-size:14px;line-height:1.5}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 <body><main><header><h1 class="ledgerHero"><img src="ledger-v89.webp" width="2172" height="724" alt="Team Wolfpack Partnership Ledger" fetchpriority="high"></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
 <section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>

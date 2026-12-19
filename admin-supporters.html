@@ -69,7 +69,37 @@ dialog p{margin:8px 0 18px}dialog .row{display:grid;grid-template-columns:1fr 1f
 input::placeholder{color:#bfcce0}
 @media(max-width:800px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px;font-size:14px}.filters{grid-template-columns:1fr 1fr}#list{grid-template-columns:1fr}}
 @media(max-width:480px){.filters>*,#clear{grid-column:1/-1}.filters{gap:12px}.filters label{font-size:14px}.stat{font-size:13px}.hero h1{letter-spacing:-.7px}.hero:after{opacity:.18}.card{padding:14px}.badge{padding-inline:8px}}
-</style></head><body><nav class="top"><a href="admin-dashboard.html#admin-community"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Admin dashboard</a><a href="home.html">Wolfpack home ↗</a></nav>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body><nav class="top"><a href="admin-dashboard.html#admin-community"><img width="32" height="32" src="icon-192.png" alt=""> ‹ Admin dashboard</a><a href="home.html">Wolfpack home ↗</a></nav>
 <header class="hero"><div>TEAM WOLFPACK &nbsp; / &nbsp; COMMUNITY</div><h1>Registered <span>Supporters</span></h1><p>Select a total to filter the directory.</p></header>
 <main class="content"><p role="status" id="status">Checking administrator access…</p>
 <a hidden class="signin" id="login" href="admin-login.html">Admin sign-in</a>

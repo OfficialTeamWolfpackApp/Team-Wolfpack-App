@@ -14,7 +14,37 @@
 /* POST-LAUNCH UI READABILITY START */
 .menu-link{min-height:48px;font-size:12px;line-height:1.45;letter-spacing:.3px}.menu-section-label{font-size:11px;line-height:1.4;color:#e2eaf0;letter-spacing:.7px}
 /* POST-LAUNCH UI READABILITY END */
-</style></head>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head>
 <body>
 <header class="app-bar"><button class="menu-button" id="menuButton" aria-label="Open menu" aria-expanded="false" aria-controls="sideMenu">☰</button><div class="app-brand"><img src="icon-192.png" alt=""><span class="gradient-text">TEAM WOLFPACK</span></div><span class="status-dot" aria-label="App online"></span></header>
 <div id="menuBackdrop" class="menu-backdrop"></div><aside id="sideMenu" class="side-menu" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Navigation"><div class="menu-top"><div><img src="icon-192.png" alt="Team Wolfpack"><div style="font-size:16px;font-weight:900">TEAM WOLFPACK</div><small>ONE PACK • ONE PURPOSE</small></div><button id="closeMenu" class="menu-close" aria-label="Close menu">×</button></div><nav><a class="menu-link" href="home.html">⌂ &nbsp; HOME</a><a class="menu-link" href="fights.html">🥊 &nbsp; FIGHTS</a><a class="menu-link" href="pack.html">🐺 &nbsp; MEET THE PACK</a><a class="menu-link" href="sponsors.html">★ &nbsp; SPONSORS &amp; PARTNERS</a><a class="menu-link" href="gallery.html">▣ &nbsp; GALLERY</a><a class="menu-link" href="merch.html">◇ &nbsp; MERCH</a><a class="menu-link" href="contact.html">✉ &nbsp; CONTACT</a><a class="menu-link" href="socials.html">◎ &nbsp; SOCIALS</a><a class="menu-link" href="about.html">ⓘ &nbsp; ABOUT</a></nav></aside>

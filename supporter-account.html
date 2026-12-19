@@ -119,7 +119,50 @@ main{max-width:850px}.profile-hero{position:relative;overflow:hidden;text-align:
 #authPanel :is(input,button):focus-visible,#verificationPanel button:focus-visible,#profilePanel :is(input,textarea,select,button,a):focus-visible{outline:3px solid #a8edff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#authPanel *,#verificationPanel *,#profilePanel *{transition:none!important;animation:none!important}}
 /* V49 MOBILE ACCESSIBILITY END */
-</style></head><body><main>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+
+
+.avatar-actions button,
+.password-line button
+ {
+    font-size: 13px;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body><main>
 <a class="back-top" href="home.html" aria-label="Back to Team Wolfpack home"><span class="back-top-arrow" aria-hidden="true">←</span><span>BACK TO TEAM WOLFPACK</span></a>
 <img src="icon-192.png" class="logo" alt="Team Wolfpack logo"><h1>MY WOLFPACK <span>PROFILE</span></h1><p class="sub">ONE PACK • ONE PURPOSE</p>
 <section class="panel" id="authPanel">

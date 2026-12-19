@@ -699,6 +699,63 @@ input[type=date]{color-scheme:dark}
 .notification-actions button:only-of-type{grid-column:1/-1}
 @media(max-width:380px){.notification-actions{grid-template-columns:1fr}}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+
+
+.button,
+.small-button,
+.nav-button
+ {
+    font-size: 13px;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+    font-size: 16px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 
 <body>

@@ -1294,6 +1294,70 @@ body.menu-open{
 body .contact-text{font-size:14px;line-height:1.6;color:#fff}
 body .content-heading p{font-size:clamp(14px,1.6vw,16px);line-height:1.6;color:#fff}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+
+.contact-button {
+    font-size: 14px;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* V124 FINAL BUTTON CORRECTIONS */
+
+.close-menu {
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+.content-label {
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.enquiry-submit {
+    font-size: 14px;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 
 

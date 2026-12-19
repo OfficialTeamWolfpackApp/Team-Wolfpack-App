@@ -1126,6 +1126,60 @@ body{
 /* POST-LAUNCH UI READABILITY END */
 </style>
 
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+
+
+.admin-button,
+.back-button,
+.sponsor-edit-button,
+.sponsor-delete-button,
+.saved-sponsor-card .sponsor-actions button
+ {
+    font-size: 13px;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#sponsorSearchInput:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 
 <body>

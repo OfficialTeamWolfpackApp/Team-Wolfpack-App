@@ -76,6 +76,36 @@ footer{text-align:center;margin:22px;color:#e6edf6}
 @media(max-width:790px){main{max-width:640px;margin-top:14px}.hero,#editor{grid-template-columns:1fr;gap:0}.panel+.panel{margin-top:14px}.intro h2{font-size:21px}}
 @media(max-width:480px){header a{font-size:13px;gap:5px}#portrait{width:80px}h3{font-size:18px}.identity{gap:10px}}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 <body>
 <header><a href="admin-dashboard.html"><img src="icon-192.png" width="32" height="32" alt="">Admin dashboard</a><a href="meet-our-pack.html">Meet the pack →</a></header>

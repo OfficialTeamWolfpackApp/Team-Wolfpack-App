@@ -80,6 +80,36 @@ footer{text-align:center;margin:24px;color:#e6edf6}
 @media(max-width:780px){main{max-width:640px;margin-top:14px}.hero,.columns{grid-template-columns:1fr}.intro h2{font-size:21px}}
 @media(max-width:540px){.filters{grid-template-columns:1fr}header a{font-size:13px;gap:5px}.actions{flex-wrap:wrap}.actions button{flex:1 1 100px}#ticketSummary{padding:15px}}
 </style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
 </head>
 <body>
 <header><a href="admin-dashboard.html"><img src="icon-192.png" alt="" width="32" height="32">Admin dashboard</a><a href="admin-fights.html">Fight manager →</a></header>

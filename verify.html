@@ -4,7 +4,37 @@
 main{max-width:490px;width:100%;border:1px solid #98764d;background:#07121df5;text-align:center;border-radius:18px;padding:clamp(18px,5vw,36px);box-shadow:0 15px 50px #0006}
 img{width:78px}header,footer{font-size:12px;letter-spacing:3px;color:#f7d9a4;font-weight:800}h1{font-size:23px;margin:14px 0}h2{font-size:26px;margin:0;color:#ffc582}h2.active{color:#80ecc7}
 section{border-block:1px solid #345061;padding:18px 0;margin:20px 0}p{margin:10px 0}#details{white-space:pre-line;overflow-wrap:anywhere;font-size:15px}button{min-height:46px;font-size:16px;border:0;border-radius:8px;background:#ffad68;padding:14px 24px;color:#081322;font-weight:800;cursor:pointer}footer{margin-top:24px;font-size:10px}
-</style></head><body>
+</style>
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+</head><body>
 <main><img src="assets/v67/wolfpack.webp" alt=""><header>TEAM WOLFPACK</header>
 <h1>Certificate verification</h1>
 <section aria-live="polite"><h2 id="status">Checking register…</h2><p id="details"></p><p id="note"></p></section>
