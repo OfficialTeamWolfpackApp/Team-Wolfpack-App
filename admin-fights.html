@@ -130,6 +130,9 @@ input[type="button"]:disabled {
 }
 /* V124 BUTTON ACCESSIBILITY END */
 </style>
+<style id="v126-central-fight-management">
+.v126-fight-hub{margin:20px 0;padding:20px;border:1px solid #36caff;border-radius:14px;background:#080c14;color:#fff}.v126-fight-hub h2{color:#fff;font-size:20px;margin:0 0 12px}.v126-fight-hub p{color:#e2e8f0;font-size:14px;line-height:1.6}.v126-fight-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.v126-fight-options .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:110px;padding:16px;box-sizing:border-box;text-align:center;white-space:normal;overflow-wrap:anywhere;color:#fff}.v126-fight-options strong{font-size:15px}.v126-fight-options span{font-size:13px;line-height:1.5;color:#e2e8f0}@media(max-width:600px){.v126-fight-options{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <header><a href="admin-dashboard.html"><img alt="" height="32" src="icon-192.png" width="32"/> Admin dashboard</a><a href="fights.html">View fights ↗</a></header><main class="page">
@@ -152,7 +155,7 @@ ADMIN
 </div><div class="auth-status" id="authStatus" role="status">
   
 CHECKING ADMIN ACCESS...
-</div><a class="login btn" href="admin-login.html">Admin sign-in →</a><aside><strong>Mrs Wolfie announcements</strong><p>Publish upcoming or postponed fights in Mrs Wolfie’s editor. Use this page for team records and historical results.</p><a class="btn" href="admin-mrs-wolfie-fights.html">Open Mrs Wolfie’s editor →</a></aside></div></div>
+</div><a class="login btn" href="admin-login.html">Admin sign-in →</a><aside class="v126-fight-hub"><h2>Fight Management</h2><p>Manage scheduled fights and historical team records from one central location.</p><div class="v126-fight-options"><a class="btn" href="admin-mrs-wolfie-fights.html"><strong>UPCOMING &amp; PUBLISHED FIGHTS</strong><span>Add fights, edit schedules, photographs, tickets and private notes.</span></a><a class="btn" href="#records"><strong>HISTORICAL FIGHT RECORDS</strong><span>Manage previous fights and existing team records.</span></a></div></aside></div></div>
 <section id="managerContent" style="display:none;">
 <div class="card" hidden="" id="editor">
 <h2 class="card-title" tabindex="-1">Add fight</h2><p>Fields marked * are required.</p>
