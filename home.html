@@ -11116,7 +11116,7 @@ function safeWelcomePhoto(value){
 }
 function setWelcomePhoto(avatar,url){
  if(!url)return;
- const img=document.createElement("img");img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+ const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
  img.style.cssText="width:100%;height:100%;border-radius:0;object-fit:cover;object-position:center top";
  img.onerror=()=>avatar.replaceChildren(document.createTextNode("🐺"));
  img.src=url;avatar.replaceChildren(img);

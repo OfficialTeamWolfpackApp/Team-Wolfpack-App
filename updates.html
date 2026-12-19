@@ -1648,7 +1648,7 @@ function attachCommunity(card,update){
       item.append(head,msg);
       if(c.uid){supporterAvatarUrl(c.uid).then(url=>{
         if(!url||!item.isConnected)return;
-        const img=element("img","community-avatar");img.alt=String(c.name||"Supporter").slice(0,40)+" profile picture";img.loading="lazy";img.referrerPolicy="no-referrer";img.src=url;img.onerror=()=>img.replaceWith(element("div","community-avatar community-avatar-default","🐺"));avatar.replaceWith(img);
+        const img=element("img","community-avatar");img.alt=String(c.name||"Supporter").slice(0,40)+" profile picture";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.src=url;img.onerror=()=>img.replaceWith(element("div","community-avatar community-avatar-default","🐺"));avatar.replaceWith(img);
       });}
       if(currentUser&&(isAdmin(currentUser)||currentUser.uid===c.uid)){
         const del=element("button","community-delete","DELETE");del.type="button";
@@ -1952,7 +1952,7 @@ if(imageURL){
 
 
   image.loading =
-    "lazy";
+    "lazy"; image.decoding = "async";
 
 
   if(imageRatio === "full"){

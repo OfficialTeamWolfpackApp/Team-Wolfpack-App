@@ -2375,7 +2375,7 @@ if(sponsor.logo){
 
   logoImage.alt = (sponsor.name || "Sponsor") + " logo";
 
-  logoImage.loading = "lazy";
+  logoImage.loading = "lazy"; logoImage.decoding = "async";
 
   logoImage.onerror = function(){
 
