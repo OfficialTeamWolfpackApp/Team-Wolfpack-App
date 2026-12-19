@@ -756,6 +756,7 @@ textarea:focus-visible {
 }
 /* V124 BUTTON ACCESSIBILITY END */
 </style>
+<style id="v126-visibility">.fight-card [hidden]{display:none!important} #v126Visibility{min-height:44px;font-size:16px}</style>
 </head>
 
 <body>
@@ -803,6 +804,16 @@ textarea:focus-visible {
       <p class="editor-subtitle">Manage Mrs Wolfie’s scheduled fights, opponents and results. Published fights appear in Team Wolfpack.</p>
 
       <form id="fightForm">
+        <div class="field" style="margin-bottom:16px">
+          <label for="v126Visibility">PUBLICATION STATUS</label>
+          <select id="v126Visibility">
+            <option value="draft">DRAFT</option>
+            <option value="published">PUBLISHED</option>
+            <option value="unpublished">UNPUBLISHED</option>
+            <option value="archived">ARCHIVED</option>
+          </select>
+          <p style="color:#fff;font-size:14px">Only published fights are intended for public display. To restore an archived fight, select Draft and save. Saving does not send a notification.</p>
+        </div>
 
         <div class="form-grid">
 
@@ -1569,6 +1580,7 @@ function resetForm() {
   loadingPrivateNote = false;
 
   fightForm.reset();
+  v126SetVisibility("draft");
   syncFightDateTba();
 
   ticketUrl.value = "";
@@ -1763,6 +1775,10 @@ async function sendFightNotification(
   }
 
 
+  if (fight.published !== true) {
+    alert('PUBLISH THIS FIGHT BEFORE SENDING NOTIFICATIONS.');
+    return;
+  }
   let notificationName =
     "FIGHT UPDATE";
 
@@ -1987,7 +2003,18 @@ function openEditor(open){
 toggle.onclick=()=>openEditor(editor.hidden);
 const filters=document.querySelector('.filters'), count=document.querySelector('#matchCount');
 let selected='All',loaded=false;
-const groups=['All','Upcoming','Completed','Postponed','Cancelled'];
+const groups=['All','Upcoming','Completed','Postponed','Cancelled','Published','Draft','Unpublished','Archived'];
+function v126VisibilityOf(f) {
+  if (f.published === true) return 'published';
+  return ['draft','unpublished','archived'].includes(f.visibility) ? f.visibility : 'unpublished';
+}
+function v126SetVisibility(value) {
+  const select = document.getElementById('v126Visibility');
+  select.value = value;
+  for (const option of select.options) {
+    option.disabled = value === 'archived' && !['draft','archived'].includes(option.value);
+  }
+}
 const kind=f=>String(f.status||'UPCOMING').toUpperCase();
 for(const name of groups){
  const b=document.createElement('button');
@@ -1997,7 +2024,7 @@ for(const name of groups){
 }
 function renderFights(){
  if(!loaded)return;
- const matches=(f,name)=>name==='All'||kind(f)===name.toUpperCase();
+ const matches=(f,name)=>['Published','Draft','Unpublished','Archived'].includes(name) ? v126VisibilityOf(f)===name.toLowerCase() : v126VisibilityOf(f)!=='archived' && (name==='All'||kind(f)===name.toUpperCase());
  Array.from(filters.children).forEach((b,i)=>{
   b.disabled=false;
   b.setAttribute('aria-pressed',String(selected===groups[i]));
@@ -2256,6 +2283,18 @@ function renderFights(){
       `;
 
 
+      const visibility = v126VisibilityOf(fight);
+      const badge = document.createElement('p');
+      badge.textContent = 'VISIBILITY: ' + visibility.toUpperCase();
+      badge.style.cssText = 'color:#fff;font-weight:700;font-size:14px';
+      card.prepend(badge);
+      if (visibility !== 'published') card.querySelector('.notification-actions').hidden = true;
+      if (visibility === 'archived') {
+        for (const button of card.querySelectorAll('button[data-action]')) {
+          if (button.dataset.action === 'edit') button.textContent = 'RESTORE / VIEW';
+          else if (button.dataset.action !== 'delete') button.hidden = true;
+        }
+      }
       fightList.appendChild(card);
     }
   );
@@ -2284,6 +2323,7 @@ async function editFight(id) {
 
 
   editingId = id;
+  v126SetVisibility(v126VisibilityOf(fight));
   pendingSavedFightImages = null;
   pendingPrivateNoteFightId = null;
   savedPublicFormSnapshot = null;
@@ -2581,6 +2621,10 @@ fightList.addEventListener(
       button.dataset.action;
 
 
+    const selectedFight = getFight(id);
+    if (!selectedFight || fightSaveInProgress) return;
+    if (v126VisibilityOf(selectedFight) === 'archived' && !['edit','delete'].includes(action)) return;
+    if (action.startsWith('notify-') && selectedFight.published !== true) return;
     if (action === "edit") {
       editFight(id);
     }
@@ -2691,7 +2735,16 @@ fightForm.addEventListener(
     }
 
 
-    const publicData = { published: true,
+    const visibility = document.getElementById('v126Visibility').value;
+    const existingVisibility = editingId ? v126VisibilityOf(getFight(editingId) || {}) : 'draft';
+    if (!['draft','published','unpublished','archived'].includes(visibility) ||
+        (existingVisibility === 'archived' && !['draft','archived'].includes(visibility))) {
+      showMessage('RESTORE ARCHIVED FIGHTS TO DRAFT FIRST.', 'error');
+      return;
+    }
+    if (visibility !== existingVisibility && ['published','archived','unpublished'].includes(visibility) &&
+        !confirm('Change fight visibility to ' + visibility.toUpperCase() + '?')) return;
+    const publicData = { published: visibility === 'published', visibility,
 
       promotion:
         promotion.value
