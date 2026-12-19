@@ -10287,7 +10287,7 @@ const nextFightCard =
 
 function normalizeHomeMrsWolfieFight(id, fight) {
 
-  if (!fight || typeof fight !== "object") {
+  if (!fight || typeof fight !== "object" || fight.published !== true || ["draft","unpublished","archived"].includes(fight.visibility)) {
     return null;
   }
 

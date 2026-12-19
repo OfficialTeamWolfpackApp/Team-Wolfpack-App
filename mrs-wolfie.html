@@ -2869,7 +2869,7 @@ function renderCompleted(fight){
 /* V46 PROFILE SHARED FIGHTS START */
 function normalizeProfileMrsWolfieFight(id, fight) {
 
-  if (!fight || typeof fight !== "object") {
+  if (!fight || typeof fight !== "object" || fight.published !== true || ["draft","unpublished","archived"].includes(fight.visibility)) {
     return null;
   }
 
@@ -2879,7 +2879,7 @@ function normalizeProfileMrsWolfieFight(id, fight) {
 
   if (
     status !== "UPCOMING" &&
-    status !== "POSTPONED"
+    status !== "POSTPONED" && status !== "COMPLETED"
   ) {
     return null;
   }
@@ -2975,6 +2975,7 @@ function renderProfileAnnouncedFights(records,error=false){
  list.innerHTML=error?"":postponed.map(renderUpcoming).join("");
 }
 /* V46 PROFILE SHARED FIGHTS END */
+let profilePublishedCompleted = [], profileLegacyCompleted = [];
 onSnapshot(query(collection(sharedFightFirestore,"mrsWolfieFights"),where("published","==",true)),snapshot=>{
  const records=[];
  snapshot.forEach(doc=>{
@@ -2983,9 +2984,13 @@ onSnapshot(query(collection(sharedFightFirestore,"mrsWolfieFights"),where("publi
   const fight=normalizeProfileMrsWolfieFight(doc.id,data);
   if(fight)records.push(fight);
  });
+ profilePublishedCompleted = records.filter(f=>f.status==="COMPLETED" && String(f.result||"").trim());
+ renderProfileHistory();
  renderProfileAnnouncedFights(records);
 },error=>{
  console.error("Mrs Wolfie announced fight listener error:",error);
+ profilePublishedCompleted = [];
+ renderProfileHistory();
  renderProfileAnnouncedFights([],true);
 });
 
@@ -2993,10 +2998,20 @@ onSnapshot(query(collection(sharedFightFirestore,"mrsWolfieFights"),where("publi
 onValue(ref(database,"fights"),snapshot=>{
  const completed=[];
  snapshot.forEach(child=>{
+  if(["-P1eRQMXfWA2_PE6UFLU","-P1eS8nBTB0JoEpTSCo5","-P4ZFNys2r8kRu7Yjlio"].includes(child.key))return;
   const fight=child.val();
   if(!fight||String(fight.fighterId||"").trim().toLowerCase()!=="mrs-wolfie")return;
   if(String(fight.status||"").trim().toLowerCase()==="completed"&&String(fight.result||"").trim())completed.push({id:child.key,...fight});
  });
+ profileLegacyCompleted = completed;
+ renderProfileHistory();
+ document.getElementById("wolfieHistoryStatus").textContent="";
+},error=>{
+ console.error("Mrs Wolfie historical result listener error:",error);
+ document.getElementById("wolfieHistoryStatus").textContent="Additional fight history could not be refreshed.";
+});
+function renderProfileHistory(){
+ const completed = profileLegacyCompleted.concat(profilePublishedCompleted.map(f=>({...f,result:({W:"WIN",L:"LOSS",D:"DRAW"})[String(f.result).toUpperCase()]||f.result})));
  completed.sort((a,b)=>fightTime(a)-fightTime(b));
  pastContainer.innerHTML=completed.map(renderCompleted).join("");
  let wins=1,losses=2,draws=0;
@@ -3010,11 +3025,7 @@ onValue(ref(database,"fights"),snapshot=>{
  lossesCount.textContent=String(losses);
  drawsCount.textContent=String(draws);
  document.getElementById("wolfieDecidedTotal").textContent=String(wins+losses+draws);
- document.getElementById("wolfieHistoryStatus").textContent="";
-},error=>{
- console.error("Mrs Wolfie historical result listener error:",error);
- document.getElementById("wolfieHistoryStatus").textContent="Additional fight history could not be refreshed.";
-});
+}
 
 </script>
 
