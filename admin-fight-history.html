@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta content="#050505" name="theme-color"/>
+<title>Historical Fight Records | Team Wolfpack</title>
+<link href="manifest.json" rel="manifest"/>
+<link href="icon-192.png" rel="apple-touch-icon"/>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#2e465d;--ice:#70deff;--fire:#ffac70}
+body{margin:0;background:radial-gradient(ellipse at top left,#09283d,transparent 55%),#060c14;background-attachment:fixed;color:white;font:16px/1.45 system-ui,sans-serif}
+[hidden],.authorised,.login,aside{display:none!important}
+.denied+.login{display:inline-flex!important;margin-top:16px}
+.authorised~aside{display:block!important}
+#adminBar{display:none}
+a{color:white;text-decoration:none}
+h1,h2,h3,p{margin:0}
+header,header a,.title,.admin-bar,.fight-top,.item-actions,.button-row,button,.btn,.date-tba-option{display:flex;align-items:center;gap:10px}
+header,.title,.fight-top,.admin-bar{justify-content:space-between;flex-wrap:wrap}
+header{background:#03090eef;border-bottom:1px solid var(--edge);padding:8px max(14px,calc((100% - 1120px)/2))}
+header a{min-height:44px;font-weight:650;font-size:14px}
+header a:hover{text-decoration:underline}
+.page{width:min(1120px,94%);margin:22px auto;overflow-wrap:anywhere}
+.hero,.card,.fight-item{background:linear-gradient(115deg,#112235,#0c1827);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-bottom:20px}
+h1 img{display:block;width:100%;height:auto}
+.intro{padding:20px 24px}
+.admin-bar{font-weight:700;margin-bottom:14px;font-size:14px}
+.live-control{font-size:13px;color:var(--ice)}
+aside strong{font-size:19px}
+aside p,.help,.fight-meta,#editor>p{font-size:14px;color:#f1f7ff;margin:6px 0 12px}
+button,input,textarea,select,.btn{font:inherit;border:1px solid #425d76;border-radius:9px;background:#07111e;color:white;padding:10px 12px;min-height:46px;min-width:0;max-width:100%}
+input,textarea,select{width:100%}
+input:disabled,input:read-only:not([type=file]){color:#c7d7e2}
+input::placeholder,textarea::placeholder{color:#b4c6d8}
+button,.btn{background:var(--fire);color:#211107;font-size:14px;justify-content:center;font-weight:700;cursor:pointer;padding-inline:18px;border-color:transparent}
+.btn,.secondary,.edit{background:#153149;border-color:#386584;color:white}
+.btn{display:inline-flex}
+.danger{background:#2c1b25;border-color:#824251;color:#ffbac0}
+button:hover,.btn:hover{border-color:var(--ice);filter:brightness(1.13)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button:disabled{opacity:.65;cursor:wait}
+.card{padding:clamp(14px,2.2vw,26px);scroll-margin-top:14px}
+#records{background:none;border:0;padding:0;overflow:visible}
+.title{margin:22px 0 16px}
+h2{font-size:clamp(21px,3vw,26px);letter-spacing:-.5px}
+h2:focus{outline:none}
+.fight-list-filter{display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px 14px;align-items:end;background:#0b1725;border:1px solid var(--edge);padding:16px;border-radius:14px}
+.fight-list-filter>input{grid-column:1}
+.fight-filter-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:2;grid-row:1/3}
+.fight-list-filter .button-row{grid-column:3;grid-row:2}
+#fightFilterResults{grid-column:1/-1;font-size:14px;margin-top:6px}
+label{display:block;font-size:14px;font-weight:650}
+.field>label,.fight-filter-options label{margin-bottom:6px}
+.fight-list,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.fight-item{display:flex;flex-direction:column;padding:20px}
+.fight-status,.fight-date{font-size:13px;font-weight:700}
+.fight-status{background:#173a51;color:#a0e8ff;padding:5px 10px;border-radius:7px;letter-spacing:.5px}
+.fight-status.completed{color:#9df1cc;background:#103938}
+.fight-status.postponed{color:#ffc18e;background:#3c291d}
+.fight-status.cancelled{color:#ffbac0;background:#402332}
+.fight-match{font-size:18px;font-weight:750;margin-top:16px}
+.vs{color:var(--fire);font-size:13px;margin-inline:4px}
+.result-line{font-size:14px;margin-bottom:12px;font-weight:650}
+.item-actions{margin-top:auto;padding-top:14px;border-top:1px solid var(--edge)}
+.item-actions button,.button-row button{flex:1}
+.empty,h3,.wide{grid-column:1/-1}
+.empty{text-align:center;padding:28px}
+h3{font-size:18px;border-top:1px solid var(--edge);padding-top:16px;color:var(--ice)}
+.field,.fight-filter-options,.fight-filter-options div{min-width:0}
+.date-tba-option{min-height:46px;cursor:pointer}
+#dateTba{width:20px!important;height:20px}
+textarea{min-height:96px;resize:vertical}
+#fightForm .button-row{margin-top:16px}
+#notice:not(:empty),.form-message:not(:empty){margin:12px 0;padding:12px;border-left:3px solid var(--ice);background:#122b3e}
+.form-message.error:not(:empty){border-color:var(--fire);background:#36211e}
+footer{text-align:center;font-size:12px;letter-spacing:2px;margin:28px 0;font-weight:700}
+@media(max-width:980px){
+.fight-list-filter{grid-template-columns:1fr auto}
+.fight-list-filter>input,.fight-list-filter>label{grid-column:1/-1}
+.fight-filter-options,.fight-list-filter .button-row{grid-column:auto;grid-row:auto}
+}
+@media(max-width:800px){
+.hero,.fight-list,.form-grid,.fight-list-filter{grid-template-columns:1fr}
+.page{max-width:660px;margin-top:14px}
+.intro,.fight-item{padding:16px}
+.fight-list-filter .button-row{margin-top:6px}
+.fight-filter-options{margin-top:8px}
+.fight-list-filter{padding:12px}
+.btn{width:100%;padding:10px}
+}
+@media(max-width:420px){
+.fight-filter-options{grid-template-columns:1fr}
+header a{font-size:13px;gap:5px}
+button{padding-inline:10px}
+.fight-match{font-size:16px}
+}
+button{white-space:nowrap}
+.fight-list-filter .button-row button{flex:1 0 auto}
+</style>
+
+<style id="v124-button-accessibility">
+/* V124 BUTTON ACCESSIBILITY START */
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 2px solid #00bfff;
+    outline-offset: 3px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+    cursor: not-allowed;
+}
+
+.menu-button {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+}
+/* V124 BUTTON ACCESSIBILITY END */
+</style>
+<style id="v126-central-fight-management">
+.v126-fight-hub{margin:20px 0;padding:20px;border:1px solid #36caff;border-radius:14px;background:#080c14;color:#fff}.v126-fight-hub h2{color:#fff;font-size:20px;margin:0 0 12px}.v126-fight-hub p{color:#e2e8f0;font-size:14px;line-height:1.6}.v126-fight-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.v126-fight-options .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:110px;padding:16px;box-sizing:border-box;text-align:center;white-space:normal;overflow-wrap:anywhere;color:#fff}.v126-fight-options strong{font-size:15px}.v126-fight-options span{font-size:13px;line-height:1.5;color:#e2e8f0}@media(max-width:600px){.v126-fight-options{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="admin-dashboard.html"><img alt="" height="32" src="icon-192.png" width="32"/> Admin dashboard</a><a href="fights.html">View fights ↗</a></header><main class="page">
+
+<!-- =========================================
+     TEAM WOLFPACK FIGHT MANAGEMENT BANNER
+========================================= -->
+
+
+<div class="hero"><h1 class="fight-management-banner">
+<img alt="Team Wolfpack Fight Management" loading="eager" src="admin-fight-management-banner.jpeg"/>
+</h1><div class="intro"><div class="admin-bar" id="adminBar">
+<div>
+<div class="admin-name" id="adminName">
+ADMIN
+</div>
+
+</div>
+<div class="live-control">Fight administrator</div>
+</div><div class="auth-status" id="authStatus" role="status">
+
+CHECKING ADMIN ACCESS...
+</div><a class="login btn" href="admin-login.html">Admin sign-in →</a><aside class="v126-fight-hub"><h2>Historical Fight Records</h2><p>Existing historical records only. Superseded records are retained in the database but excluded here. Manage new fights in Fight Management.</p><a class="btn" href="admin-fights.html">Fight Management</a> <a class="btn" href="admin-tickets.html">Ticket Management</a></aside></div></div>
+<section id="managerContent" style="display:none;">
+<div class="card" hidden="" id="editor">
+<h2 class="card-title" tabindex="-1">Add fight</h2><p>Fields marked * are required.</p>
+
+
+<form id="fightForm">
+<input id="fightId" type="hidden"/>
+<div class="form-grid">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h3>Match details</h3><div class="field">
+<label for="fighter">Fighter *</label>
+<select id="fighter" required="">
+<option value="">
+SELECT FIGHTER
+</option>
+<option value="mrs-wolfie">
+MRS WOLFIE
+</option>
+<option value="greig-sloan">
+GREIG SLOAN • PAST FIGHTS ONLY
+</option>
+</select>
+</div><div class="field">
+<label for="team">Team *</label>
+<select id="team" required="">
+<option value="">
+SELECT TEAM
+</option>
+<option value="TEAM WOLFIE">
+TEAM WOLFIE
+</option>
+<option value="TEAM SLOAN">
+TEAM SLOAN
+</option>
+<option value="TEAM WOLFPACK">
+TEAM WOLFPACK
+</option>
+</select>
+</div><div class="field">
+<label for="opponent">Opponent *</label>
+<input id="opponent" placeholder="Opponent name or TBA" required="" type="text"/>
+</div><h3>Date and status</h3><div class="field">
+<label for="fightDate">Fight date *</label>
+<input id="fightDate" required="" type="date"/>
+<div class="help">Choose the first day of the event, or mark the date as TBA.</div>
+</div><div class="field full">
+<label class="date-tba-option" for="dateTba">
+<input id="dateTba" style="width:auto;min-height:auto;margin:0;accent-color:#67dcff" type="checkbox"/> Date to be announced</label>
+<div class="help">Use TBA for an agreed fight without a confirmed date.</div>
+</div><div class="field">
+<label for="displayDate">Display date</label>
+<input id="displayDate" placeholder="e.g. 20–21 November 2027" type="text"/>
+<div class="help">Optional wording for a multi-day event.</div>
+</div><div class="field">
+<label for="status">Fight status *</label>
+<select id="status" required="">
+<option value="upcoming">
+UPCOMING
+</option>
+<option value="completed">
+COMPLETED
+</option>
+<option value="postponed">
+POSTPONED
+</option>
+<option value="cancelled">
+CANCELLED
+</option>
+</select>
+</div><div class="field">
+<label for="result">Result</label>
+<select id="result">
+<option value="">
+NO RESULT YET
+</option>
+<option value="WIN">
+WIN
+</option>
+<option value="LOSS">
+LOSS
+</option>
+<option value="DRAW">
+DRAW
+</option>
+<option value="NC">
+NO CONTEST
+</option>
+</select>
+</div><div class="field">
+<label for="method">Result / method</label>
+<input id="method" placeholder="e.g. Points, TKO, Decision" type="text"/>
+</div><h3>Event details</h3><div class="field">
+<label for="promotion">Promotion</label>
+<input id="promotion" placeholder="e.g. FSG Promotions" type="text"/>
+</div><div class="field">
+<label for="eventName">Event name *</label>
+<input id="eventName" placeholder="e.g. Unfinished Business" required="" type="text"/>
+</div><div class="field">
+<label for="venue">Venue *</label>
+<input id="venue" placeholder="e.g. Hampden Park" required="" type="text"/>
+</div><div class="field">
+<label for="fightType">Fight type / title</label>
+<input id="fightType" placeholder="e.g. Debut, Title Eliminator" type="text"/>
+</div><h3>Photos and links</h3><div class="field photo">
+<label for="fighterImage">Fighter image</label>
+<input id="fighterImage" placeholder="Image filename or URL" type="text"/>
+<input accept="image/jpeg,image/png,image/webp" aria-label="Upload fighter photo" id="fighterImageUpload" style="margin-top:10px;width:100%" type="file"/>
+<img alt="Fighter photo preview" id="fighterImagePreview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #36caff;border-radius:10px"/>
+</div><div class="field photo">
+<label for="opponentImage">Opponent image</label>
+<input id="opponentImage" placeholder="Image filename or URL" type="text"/>
+<input accept="image/jpeg,image/png,image/webp" aria-label="Upload opponent photo" id="opponentImageUpload" style="margin-top:10px;width:100%" type="file"/>
+<img alt="Opponent photo preview" id="opponentImagePreview" style="display:none;margin-top:10px;width:130px;height:160px;object-fit:cover;border:1px solid #ff812c;border-radius:10px"/>
+</div><div class="field full wide">
+<label for="ticketUrl">Ticket link / booking url</label>
+<input readonly id="ticketUrl" placeholder="https://example.com/tickets" type="url"/>
+<div class="help">Manage ticket information in Ticket Management.</div>
+</div><div class="field full wide">
+<label for="notes">Fight notes</label>
+<textarea id="notes" placeholder="Optional fight information..."></textarea>
+</div></div>
+<div class="button-row">
+<button class="button" id="saveButton" type="submit">
+SAVE FIGHT
+</button>
+<button class="button secondary" id="cancelEditButton" type="button">Cancel</button>
+</div>
+<div class="form-message" id="formMessage" role="status"></div>
+</form>
+</div>
+<div class="card" id="records">
+<div class="title"><h2 tabindex="-1">Fight records</h2><button id="addFight" type="button" hidden disabled style="display:none">Add fight</button></div><p id="notice" role="status"></p>
+
+<form class="fight-list-filter" id="fightListFilter" role="search">
+<label for="fightSearch">Search fights</label><input id="fightSearch" maxlength="100" placeholder="Fighter, opponent, event or venue" type="search"/>
+<div class="fight-filter-options"><div><label for="fightFilterStatus">Status</label><select id="fightFilterStatus"><option value="all">All statuses</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option></select></div><div><label for="fightSort">Date order</label><select id="fightSort"><option value="earliest">Earliest first</option><option value="latest">Latest first</option></select></div></div>
+<div class="button-row"><button class="button" type="submit">Search</button><button class="button secondary" id="clearFightFilter" type="button">Clear</button></div>
+<p aria-live="polite" id="fightFilterResults" role="status">Loading fights…</p>
+</form>
+<div class="fight-list" id="fightList">
+<div class="empty">
+LOADING FIGHTS...
+</div>
+</div>
+</div>
+
+</section>
+<footer class="footer">ONE PACK • ONE PURPOSE</footer>
+</main>
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  push,
+  set,
+  update,
+  remove,
+  onValue
+} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-storage.js";
+
+const firebaseConfig = {
+
+  apiKey:
+    "AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",
+
+  authDomain:
+    "team-wolfpack-app.firebaseapp.com",
+
+  databaseURL:
+    "https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",
+
+  projectId:
+    "team-wolfpack-app",
+
+  storageBucket:
+    "team-wolfpack-app.firebasestorage.app",
+
+  messagingSenderId:
+    "1070414578856",
+
+  appId:
+    "1:1070414578856:web:df14e7d387e658eeae2e9d",
+
+  measurementId:
+    "G-6JTCE2N9LZ"
+
+};
+
+
+const app =
+  initializeApp(firebaseConfig);
+
+const auth =
+  getAuth(app);
+
+const database =
+  getDatabase(app);
+
+const storage = getStorage(app);
+
+
+const ADMINS = {
+
+  "PRGa9TsCW0QDn1QtoUXyYjEi7YB3":
+    "MR WOLFIE",
+
+  "SlpEQYl94DaH6j42QUyl8Kv2ujJ3":
+    "MRS WOLFIE"
+
+};
+
+
+const FIGHTERS = {
+
+  "mrs-wolfie": {
+    name:"MRS WOLFIE",
+    profile:"mrs-wolfie.html",
+    image:"zoey-james.jpg",
+    team:"TEAM WOLFIE"
+  },
+
+  "greig-sloan": {
+    name:"GREIG SLOAN",
+    profile:"greig-sloan.html",
+    image:"greig-sloan.jpg",
+    team:"TEAM SLOAN"
+  }
+
+};
+
+
+const authStatus =
+  document.getElementById(
+    "authStatus"
+  );
+
+const adminBar =
+  document.getElementById(
+    "adminBar"
+  );
+
+const adminName =
+  document.getElementById(
+    "adminName"
+  );
+
+const managerContent =
+  document.getElementById(
+    "managerContent"
+  );
+
+const fightForm =
+  document.getElementById(
+    "fightForm"
+  );
+
+const fightId =
+  document.getElementById(
+    "fightId"
+  );
+
+const fighter =
+  document.getElementById(
+    "fighter"
+  );
+
+const team =
+  document.getElementById(
+    "team"
+  );
+
+const opponent =
+  document.getElementById(
+    "opponent"
+  );
+
+const fightDate =
+  document.getElementById(
+    "fightDate"
+  );
+
+const dateTba =
+  document.getElementById("dateTba");
+
+function syncFightDateTba(){
+  const isTba = dateTba.checked;
+  fightDate.required = !isTba;
+  fightDate.disabled = isTba;
+  displayDate.readOnly = isTba;
+
+  if(isTba){
+    fightDate.value = "";
+    displayDate.value = "TBA";
+  }else if(displayDate.value.trim().toUpperCase() === "TBA"){
+    displayDate.value = "";
+  }
+}
+
+dateTba.addEventListener("change", syncFightDateTba);
+
+const displayDate =
+  document.getElementById(
+    "displayDate"
+  );
+
+const status =
+  document.getElementById(
+    "status"
+  );
+
+const result =
+  document.getElementById(
+    "result"
+  );
+
+const method =
+  document.getElementById(
+    "method"
+  );
+
+const promotion =
+  document.getElementById(
+    "promotion"
+  );
+
+const eventName =
+  document.getElementById(
+    "eventName"
+  );
+
+const venue =
+  document.getElementById(
+    "venue"
+  );
+
+const fighterImage =
+  document.getElementById(
+    "fighterImage"
+  );
+
+const opponentImage =
+  document.getElementById(
+    "opponentImage"
+  );
+
+const ticketUrl =
+  document.getElementById(
+    "ticketUrl"
+  );
+
+const notes =
+  document.getElementById(
+    "notes"
+  );
+
+const saveButton =
+  document.getElementById(
+    "saveButton"
+  );
+
+const cancelEditButton =
+  document.getElementById(
+    "cancelEditButton"
+  );
+
+const formMessage =
+  document.getElementById(
+    "formMessage"
+  );
+
+const fightList =
+  document.getElementById(
+    "fightList"
+  );
+
+
+let currentUser = null;
+let fightSession=0,fightDraft=0,fightSaving=false,unsubscribeFights=null;
+const fightDeleting=new Set();
+
+let fightsCache = {};
+let fightListReady=false,fightListFailed=false;
+
+const imageUploads = {
+  fighter: document.getElementById("fighterImageUpload"),
+  opponent: document.getElementById("opponentImageUpload")
+};
+const imagePreviews = {
+  fighter: document.getElementById("fighterImagePreview"),
+  opponent: document.getElementById("opponentImagePreview")
+};
+function previewFightImage(kind) {
+  const input = kind === "fighter" ? fighterImage : opponentImage;
+  const file = imageUploads[kind].files[0];
+  const preview = imagePreviews[kind];
+  if (preview.dataset.objectUrl) {
+    URL.revokeObjectURL(preview.dataset.objectUrl);
+    delete preview.dataset.objectUrl;
+  }
+  let url = input.value.trim();
+  if (file) {
+    url = URL.createObjectURL(file);
+    preview.dataset.objectUrl = url;
+  } else if (url && !/^(https?:\/\/|data:image\/)/i.test(url)) {
+    url = new URL(url.replace(/^\/+/, ""), window.location.href).href;
+  }
+  preview.style.display = url ? "block" : "none";
+  if (url) preview.src = url;else preview.removeAttribute("src");
+}
+for (const kind of ["fighter", "opponent"]) {
+  imageUploads[kind].addEventListener("change", () => previewFightImage(kind));
+  (kind === "fighter" ? fighterImage : opponentImage).addEventListener("input", () => {
+    imageUploads[kind].value = "";
+    previewFightImage(kind);
+  });
+}
+async function uploadFightPhoto(kind,file,owner,session,draft) {
+  if(!fightSessionCurrent(owner,session,draft))throw Error("Administrator session or draft changed.");
+  if (!file) return null;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Only JPG, PNG and WebP photographs are supported.");
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error("Photographs must be 8 MB or smaller.");
+  }
+  const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+  const path = "fight-images/" + owner.uid + "-" + Date.now() + "-" +
+    Math.random().toString(36).slice(2, 10) + "-" + kind + "." + extension;
+  const destination = storageRef(storage, path);
+  await uploadBytes(destination, file, { contentType: file.type });
+  if(!fightSessionCurrent(owner,session,draft))throw Error("Administrator session or draft changed.");
+  return getDownloadURL(destination);
+}
+
+
+
+/* =========================================
+   SECURITY
+========================================= */
+
+/* V48 FIGHT ADMIN SESSION START */
+function isAdmin(user){return !!user&&auth.currentUser===user&&Object.hasOwn(ADMINS,user.uid)}
+function fightSessionCurrent(owner,session,draft){
+ return isAdmin(owner)&&currentUser===owner&&fightSession===session&&(draft===undefined||fightDraft===draft);
+}
+/* V48 FIGHT ADMIN SESSION END */
+
+/* =========================================
+   ESCAPE HTML
+========================================= */
+
+function escapeHTML(value){
+
+  return String(value || "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+
+}
+
+
+/* =========================================
+   FIGHTER CHANGE
+========================================= */
+
+fighter.addEventListener(
+  "change",
+  function(){
+
+    const data =
+      FIGHTERS[fighter.value];
+
+    if(!data){
+      return;
+    }
+
+    team.value =
+      data.team;
+
+    if(
+      !fighterImage.value.trim()
+    ){
+      fighterImage.value =
+        data.image;
+    }
+
+  }
+);
+
+
+/* =========================================
+   RESULT / STATUS LOGIC
+========================================= */
+
+result.addEventListener(
+  "change",
+  function(){
+
+    if(
+      result.value &&
+      status.value !== "completed"
+    ){
+      status.value =
+        "completed";
+    }
+
+  }
+);
+
+
+status.addEventListener(
+  "change",
+  function(){
+
+    if(
+      status.value !== "completed"
+    ){
+      result.value = "";
+    }
+
+  }
+);
+
+
+/* =========================================
+   DEFAULT OPPONENT IMAGE
+========================================= */
+
+fighter.addEventListener(
+  "change",
+  function(){
+
+    if(
+      opponentImage.value.trim()
+    ){
+      return;
+    }
+
+    if(
+      fighter.value === "mrs-wolfie"
+    ){
+      opponentImage.value =
+        "unknown-female-fighter.png";
+    }
+
+    if(
+      fighter.value === "greig-sloan"
+    ){
+      opponentImage.value =
+        "unknown-male-fighter.png";
+    }
+
+  }
+);
+
+
+/* =========================================
+   FORM MESSAGE
+========================================= */
+
+function showMessage(
+  message,
+  type
+){
+
+  formMessage.className =
+    "form-message " + type;
+
+  formMessage.textContent =
+    message;
+
+}
+
+
+/* =========================================
+   RESET FORM
+========================================= */
+
+const v126ProtectedIds=new Set(["-P1eRQMXfWA2_PE6UFLU","-P1eS8nBTB0JoEpTSCo5","-P4ZFNys2r8kRu7Yjlio"]);
+function v126HistoricalAllowed(id){const f=fightsCache[id];return !!id&&!v126ProtectedIds.has(id)&&!!f&&String(f.fighterId||"").toLowerCase()!=="mrs-wolfie"&& !/mrs\s*wolfie/i.test(String(f.fighterName||""));}
+const editor=document.getElementById("editor"),records=document.getElementById("records"),notice=document.getElementById("notice");
+function openEditor(title){
+ notice.textContent="";
+ editor.hidden=false;records.hidden=true;
+ const heading=editor.querySelector("h2");
+ heading.textContent=title;heading.focus({preventScroll:true});editor.scrollIntoView();
+}
+document.getElementById("addFight").addEventListener("click",()=>{
+ if(!isAdmin(currentUser)||fightSaving)return;
+ return; // New fights belong in primary Fight Management.
+});
+function closeEditor(message=""){
+ resetForm();notice.textContent=message;
+ records.querySelector("h2").focus({preventScroll:true});records.scrollIntoView();
+}
+function resetForm(){
+  editor.hidden=true;records.hidden=false;notice.textContent="";
+  fightDraft++;
+  fightForm.reset();
+  syncFightDateTba();
+  for (const kind of ["fighter", "opponent"]) {
+    imageUploads[kind].value = "";
+    previewFightImage(kind);
+  }
+
+  fightId.value = "";
+
+  saveButton.textContent =
+    "Save fight";
+
+
+
+  formMessage.className =
+    "form-message";
+
+  formMessage.textContent = "";
+
+}
+
+
+/* =========================================
+   Save fight
+========================================= */
+
+fightForm.addEventListener(
+  "submit",
+  async function(event){
+
+    event.preventDefault();
+    if(!v126HistoricalAllowed(fightId.value)||fighter.value!==fightsCache[fightId.value].fighterId){showMessage("Only existing historical records may be edited; fighter identity cannot change.","error");return;}
+    if(fightSaving)return;
+    if(!isAdmin(currentUser)){
+
+      showMessage(
+        "ADMIN ACCESS REQUIRED",
+        "error"
+      );
+
+      return;
+    }
+
+
+    for(const field of [opponent,eventName,venue]){
+      if(!field.value.trim()){showMessage("Enter a value for "+field.labels[0].textContent.replace(" *","")+".","error");field.focus();return}
+    }
+    const fighterData =
+      FIGHTERS[fighter.value];
+
+    if(!fighterData){
+
+      showMessage(
+        "SELECT A VALID FIGHTER",
+        "error"
+      );
+
+      return;
+    }
+
+
+    if(
+      status.value === "completed" &&
+      !result.value
+    ){
+
+      showMessage(
+        "SELECT THE FIGHT RESULT BEFORE MARKING IT COMPLETED",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const isDateTba = dateTba.checked;
+    const dateTimestamp = isDateTba
+      ? null
+      : new Date(fightDate.value + "T12:00:00").getTime();
+
+
+    if(
+      !isDateTba &&
+      !Number.isFinite(dateTimestamp)
+    ){
+
+      showMessage(
+        "ENTER A VALID FIGHT DATE",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const owner=currentUser,session=fightSession,draft=fightDraft,editingId=fightId.value;
+    const selectedFiles={fighter:imageUploads.fighter.files[0],opponent:imageUploads.opponent.files[0]};
+    const data = {
+
+      fighterId:
+        fighter.value,
+
+      fighterName:
+        fighterData.name,
+
+      fighterProfile:
+        fighterData.profile,
+
+      team:
+        team.value,
+
+      opponent:
+        opponent.value.trim(),
+
+      fightDate:
+        isDateTba ? "" : fightDate.value,
+
+      displayDate:
+        isDateTba ? "TBA" : displayDate.value.trim(),
+
+      dateTimestamp:
+        dateTimestamp,
+
+      dateTba:
+        isDateTba,
+
+      fightAgreed:
+        isDateTba,
+
+      status:
+        status.value,
+
+      result:
+        result.value,
+
+      method:
+        method.value.trim(),
+
+      promotion:
+        promotion.value.trim(),
+
+      eventName:
+        eventName.value.trim(),
+
+      venue:
+        venue.value.trim(),
+
+      fightType:
+        fightType.value.trim(),
+
+      fighterImage:
+        fighterImage.value.trim() ||
+        fighterData.image,
+
+     opponentImage:
+  opponentImage.value.trim(),
+
+
+
+notes:
+  notes.value.trim(),
+
+      updatedAt:
+        Date.now(),
+
+      updatedBy:
+        owner.uid
+
+    };
+
+
+    fightSaving=true;fightForm.inert=true;
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving…";
+    try{
+      await owner.getIdToken();
+      if(!fightSessionCurrent(owner,session,draft))return;
+      const fighterURL = await uploadFightPhoto("fighter",selectedFiles.fighter,owner,session,draft);
+      if(!fightSessionCurrent(owner,session,draft))return;
+      const opponentURL = await uploadFightPhoto("opponent",selectedFiles.opponent,owner,session,draft);
+      if(!fightSessionCurrent(owner,session,draft))return;
+      if (fighterURL) data.fighterImage = fighterURL;
+      if (opponentURL) data.opponentImage = opponentURL;
+
+      if(!v126HistoricalAllowed(editingId)||data.fighterId!==fightsCache[editingId].fighterId)throw Error("Historical record no longer eligible");
+      if(editingId){
+        await update(
+          ref(
+            database,
+            "fights/" + editingId
+          ),
+          data
+        );
+        if(!fightSessionCurrent(owner,session,draft))return;
+
+        showMessage(
+          "FIGHT UPDATED",
+          "success"
+        );
+
+      }else{
+
+        const newFight =
+          push(
+            ref(
+              database,
+              "fights"
+            )
+          );
+
+        data.createdAt =
+          Date.now();
+
+        data.createdBy =
+          owner.uid;
+
+        await set(
+          newFight,
+          data
+        );
+        if(!fightSessionCurrent(owner,session,draft))return;
+
+        showMessage(
+          "FIGHT ADDED",
+          "success"
+        );
+
+      }
+
+
+      closeEditor(editingId?"Fight updated.":"Fight added.");
+
+    }catch(error){
+      if(!fightSessionCurrent(owner,session,draft))return;
+
+      console.error(
+        "Fight save error:",
+        error
+      );
+
+      showMessage(
+        "FIGHT COULD NOT BE SAVED: " + (error.message || "Please try again."),
+        "error"
+      );
+
+    } finally {
+      fightSaving=false;fightForm.inert=false;
+      saveButton.disabled = !isAdmin(currentUser);
+      saveButton.textContent = fightId.value ? "Update fight" : "Save fight";
+    }
+
+  }
+);
+
+
+/* =========================================
+   CANCEL EDIT
+========================================= */
+
+cancelEditButton.addEventListener(
+  "click",
+  ()=>{if(!fightSaving)closeEditor()}
+);
+
+
+/* =========================================
+   EDIT
+========================================= */
+
+window.editFight = function(id){
+    if(!v126HistoricalAllowed(id))return;
+    if(!isAdmin(currentUser)||fightSaving||!Object.hasOwn(fightsCache,id))return;
+    fightDraft++;
+    const data =
+      fightsCache[id];
+
+    if(!data){
+      return;
+    }
+
+
+    fightId.value =
+      id;
+
+    fighter.value =
+      data.fighterId || "";
+
+    team.value =
+      data.team || "";
+
+    opponent.value =
+      data.opponent || "";
+
+    fightDate.value =
+      data.fightDate || "";
+
+    dateTba.checked =
+      Boolean(data.dateTba || (!data.fightDate && String(data.displayDate || "").toUpperCase() === "TBA"));
+    syncFightDateTba();
+
+    displayDate.value =
+      data.displayDate || (dateTba.checked ? "TBA" : "");
+
+    status.value =
+      data.status || "upcoming";
+
+    result.value =
+      data.result || "";
+
+    method.value =
+      data.method || "";
+
+    promotion.value =
+      data.promotion || "";
+
+    eventName.value =
+      data.eventName || "";
+
+    venue.value =
+      data.venue || "";
+
+    fightType.value =
+      data.fightType || "";
+
+    fighterImage.value =
+      data.fighterImage || "";
+
+    opponentImage.value =
+      data.opponentImage || "";
+
+    for (const kind of ["fighter", "opponent"]) {
+      imageUploads[kind].value = "";
+      previewFightImage(kind);
+    }
+
+ticketUrl.value =
+  data.ticketUrl || "";
+
+    notes.value =
+      data.notes || "";
+
+
+    saveButton.textContent =
+      "Update fight";
+
+
+
+
+    openEditor("Edit fight");
+
+  };
+
+
+/* =========================================
+   DELETE
+========================================= */
+
+window.deleteFight = async function(id){
+    if(!v126HistoricalAllowed(id))return;
+
+    if(!isAdmin(currentUser)||fightDeleting.has(id)||!Object.hasOwn(fightsCache,id)){
+      return;
+    }
+
+
+    const owner=currentUser,session=fightSession;
+    const data =
+      fightsCache[id];
+
+
+    const label =
+      data
+        ? (
+            data.fighterName +
+            " vs " +
+            data.opponent
+          )
+        : "this fight";
+
+
+    const confirmed =
+      window.confirm(
+        "Delete " +
+        label +
+        "?\n\nThis cannot be undone."
+      );
+
+
+    if(!confirmed||!fightSessionCurrent(owner,session)){
+      return;
+    }
+
+
+    fightDeleting.add(id);
+    try{
+      await owner.getIdToken();
+      if(!fightSessionCurrent(owner,session)||!Object.hasOwn(fightsCache,id))return;
+      if(!v126HistoricalAllowed(id))return;
+      await remove(
+        ref(
+          database,
+          "fights/" + id
+        )
+      );
+
+      if(!fightSessionCurrent(owner,session))return;
+      notice.textContent="Fight deleted.";
+      if(
+        fightId.value === id
+      ){
+        resetForm();
+      }
+
+    }catch(error){
+      if(!fightSessionCurrent(owner,session))return;
+      console.error(
+        "Delete fight error:",
+        error
+      );
+
+      alert(
+        "The fight could not be deleted."
+      );
+
+    }finally{fightDeleting.delete(id)}
+
+  };
+
+
+/* =========================================
+   RESULT CLASS
+========================================= */
+
+function resultClass(value){
+
+  switch(value){
+
+    case "WIN":
+      return "result-win";
+
+    case "LOSS":
+      return "result-loss";
+
+    case "DRAW":
+      return "result-draw";
+
+    default:
+      return "result-nc";
+
+  }
+
+}
+
+
+/* =========================================
+   RENDER FIGHTS
+========================================= */
+
+// WOLFPACK FIGHT LIST START
+function selectFightEntries(data,query,status,sort){
+ const terms=String(query||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const stamp=f=>{if(f.dateTba)return null;const n=Number(f.dateTimestamp);return Number.isFinite(n)&&n>0?n:null};
+ return Object.entries(data||{}).filter(([,f])=>f&&typeof f==="object"&&
+  (status==="all"||(f.status||"upcoming")===status)&&terms.every(t=>[f.fighterName,f.opponent,f.promotion,f.eventName,f.venue,f.fightType].map(x=>String(x||"")).join(" ").toLowerCase().includes(t)))
+  .sort((a,b)=>{const x=stamp(a[1]),y=stamp(b[1]);if(x===null)return y===null?0:1;if(y===null)return -1;return sort==="latest"?y-x:x-y});
+}
+function renderFights(){
+ if(!fightListReady||fightListFailed)return;
+ const entries=selectFightEntries(fightsCache,document.getElementById("fightSearch").value,document.getElementById("fightFilterStatus").value,document.getElementById("fightSort").value);
+ const total=Object.values(fightsCache).filter(f=>f&&typeof f==="object").length;
+ document.getElementById("fightFilterResults").textContent=entries.length+" of "+total+" fights shown";
+ if(!entries.length){fightList.innerHTML='<div class="empty">'+(total?"No matches. Try another search or clear the filters.":"No historical records available.")+'</div>';return;}
+
+  fightList.innerHTML =
+    entries
+      .map(
+        function(entry){
+
+          const id =
+            entry[0];
+
+          const data =
+            entry[1] || {};
+
+          const fightStatus =
+            data.status ||
+            "upcoming";
+
+          let resultHTML = "";
+
+
+          if(
+            fightStatus ===
+            "completed"
+          ){
+
+            resultHTML =
+              `
+                <div class="result-line">
+                  RESULT:
+                  <span class="${resultClass(data.result)}">
+                    ${escapeHTML(data.result || "PENDING")}
+                  </span>
+                  ${
+                    data.method
+                      ? " • " + escapeHTML(data.method)
+                      : ""
+                  }
+                </div>
+              `;
+
+          }
+
+
+          return `
+            <article
+              class="fight-item ${escapeHTML(fightStatus)}"
+            >
+
+              <div class="fight-top">
+
+                <span
+                  class="fight-status ${escapeHTML(fightStatus)}"
+                >
+                  ${escapeHTML(fightStatus.toUpperCase())}
+                </span>
+
+                <span class="fight-date">
+                  ${escapeHTML(
+                    data.displayDate ||
+                    data.fightDate ||
+                    (data.dateTba ? "DATE TBA" : "")
+                  )}
+                </span>
+
+              </div>
+
+              <div class="fight-match">
+
+                ${escapeHTML(data.fighterName)}
+
+                <span class="vs">
+                  VS
+                </span>
+
+                ${escapeHTML(data.opponent)}
+
+              </div>
+
+              <div class="fight-meta">
+
+                ${
+                  data.promotion
+                    ? escapeHTML(data.promotion) + "<br>"
+                    : ""
+                }
+
+                ${escapeHTML(data.eventName)}
+
+                ${
+                  data.venue
+                    ? " • " + escapeHTML(data.venue)
+                    : ""
+                }
+
+                ${
+                  data.fightType
+                    ? "<br>" + escapeHTML(data.fightType)
+                    : ""
+                }
+
+              </div>
+
+              ${resultHTML}
+
+              <div class="item-actions">
+
+                <button
+                  class="button edit"
+                  type="button"
+                  data-fight-action="edit" data-fight-id="${escapeHTML(id)}"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="button danger"
+                  type="button"
+                  data-fight-action="delete" data-fight-id="${escapeHTML(id)}"
+                >
+                  Delete
+                </button>
+
+              </div>
+
+            </article>
+          `;
+
+        }
+      )
+      .join("");
+
+}
+
+
+document.getElementById("fightSearch").addEventListener("input",renderFights);
+for(const id of ["fightSort","fightFilterStatus"])document.getElementById(id).addEventListener("change",renderFights);
+document.getElementById("fightListFilter").addEventListener("submit",e=>{e.preventDefault();renderFights()});
+document.getElementById("clearFightFilter").addEventListener("click",()=>{document.getElementById("fightSearch").value="";document.getElementById("fightFilterStatus").value="all";document.getElementById("fightSort").value="earliest";renderFights();document.getElementById("fightSearch").focus()});
+fightList.addEventListener("click",e=>{const btn=e.target.closest("button[data-fight-action]");if(!btn||!fightList.contains(btn)||!isAdmin(currentUser)||!Object.hasOwn(fightsCache,btn.dataset.fightId))return;
+ if(btn.dataset.fightAction==="edit")window.editFight(btn.dataset.fightId);else if(btn.dataset.fightAction==="delete")window.deleteFight(btn.dataset.fightId);
+});
+// WOLFPACK FIGHT LIST END
+
+/* V48 FIGHT ADMIN LISTENER START */
+function stopFightAdminListener(){
+ if(unsubscribeFights){unsubscribeFights();unsubscribeFights=null}
+ fightsCache={};fightListReady=false;fightListFailed=false;
+ fightList.replaceChildren();document.getElementById("fightFilterResults").textContent="Loading fights…";
+}
+function startFightAdminListener(owner,session){
+ if(!fightSessionCurrent(owner,session))return;
+ unsubscribeFights=onValue(ref(database,"fights"),snapshot=>{
+  if(!fightSessionCurrent(owner,session))return;
+  fightListReady=true;fightListFailed=false;fightsCache=snapshot.val()||{};fightsCache=Object.fromEntries(Object.entries(fightsCache).filter(([id])=>v126HistoricalAllowed(id)));renderFights();
+ },error=>{
+  if(!fightSessionCurrent(owner,session))return;
+  console.error("Fight database error:",error);
+  fightListFailed=true;document.getElementById("fightFilterResults").textContent="Fight database unavailable.";
+  fightList.innerHTML='<div class="empty">FIGHT DATABASE COULD NOT BE LOADED</div>';
+ });
+}
+onAuthStateChanged(auth,user=>{
+ const session=++fightSession;
+ stopFightAdminListener();resetForm();
+ currentUser=isAdmin(user)?user:null;
+ saveButton.disabled=!currentUser||fightSaving;
+ if(currentUser){
+  authStatus.className="auth-status authorised";authStatus.textContent=ADMINS[user.uid]+" • FIGHT ADMIN";
+  adminName.textContent=ADMINS[user.uid];adminBar.style.display="flex";managerContent.style.display="block";
+  startFightAdminListener(user,session);
+ }else{
+  authStatus.className="auth-status denied";authStatus.textContent="Sign in with an administrator account to manage fights.";
+  adminName.textContent="";adminBar.style.display="none";managerContent.style.display="none";
+ }
+});
+/* V48 FIGHT ADMIN LISTENER END */
+
+</script>
+
+
+<script>
+
+if("serviceWorker" in navigator){
+
+  window.addEventListener(
+    "load",
+    function(){
+
+      navigator.serviceWorker
+        .register(
+          "service-worker.js"
+        )
+        .catch(
+          function(error){
+
+            console.error(
+              "Service worker error:",
+              error
+            );
+
+          }
+        );
+
+    }
+  );
+
+}
+
+</script>
+
+</body>
+</html>
