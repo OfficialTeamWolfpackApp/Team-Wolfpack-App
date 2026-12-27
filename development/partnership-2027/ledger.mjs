@@ -105,14 +105,30 @@ export function validateLedger(raw){
 }
 export function ukToday(now=new Date()){const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);const pick=k=>parts.find(p=>p.type===k).value;return pick("year")+"-"+pick("month")+"-"+pick("day")}
 export function renewalAlert(a,today){date(today);if(a.durationType==="ongoing")return "Not applicable";if(a.agreementStatus!=="signed"||["renewed","not_renewing"].includes(a.renewalStatus))return "Not applicable";const days=(Date.parse(a.end+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000;return days<0?"Expired":days<=30?"Due within 30 days":"Not due"}
+export function reviewAlert(a,today){
+ date(today);
+ if(!a.reviewDate||!["signed","active_verbal"].includes(a.agreementStatus))return "Not applicable";
+ const days=(Date.parse(a.reviewDate+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000;
+ return days<0?"Review overdue":days<=30?"Review within 30 days":"Not due";
+}
 export function figures(a,transactions,today){
  const received=transactions.filter(t=>t.agreementId===a.id&&t.status==="verified").reduce((sum,t)=>sum+t.amountPence,0);
- const outstanding=a.agreementStatus==="signed"?Math.max(0,a.cashPence-received):null;
- const paymentStatus=a.agreementStatus!=="signed"?"Not signed":received>a.cashPence?"Overpaid":a.cashPence===0&&received===0?"No cash due":outstanding===0?"Paid":received<=0?"Unpaid":"Part paid";
- return {received,outstanding,paymentStatus,renewal:renewalAlert(a,today)};
+ const active=["signed","active_verbal"].includes(a.agreementStatus);
+ const outstanding=active?Math.max(0,a.cashPence-received):null;
+ const paymentStatus=!active?"Not signed":received>a.cashPence?(a.cashCommitmentType==="variable"?"Additional contribution":"Overpaid"):a.cashPence===0&&received===0?"No cash due":outstanding===0?"Paid":received<=0?"Unpaid":"Part paid";
+ return {received,outstanding,paymentStatus,renewal:renewalAlert(a,today),review:reviewAlert(a,today)};
 }
 export function summary(ledger,today){
- const result={signed:0,cashAgreed:0,cashReceived:0,outstanding:0,inKindAgreed:0,due:0,expired:0,pendingPayments:0};
- for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(a.agreementStatus==="signed"){result.signed++;result.cashAgreed+=a.cashPence;result.cashReceived+=f.received;result.outstanding+=f.outstanding;result.inKindAgreed+=a.inKindPence;}if(f.renewal==="Due within 30 days")result.due++;if(f.renewal==="Expired")result.expired++;}
+ const result={signed:0,verbal:0,cashAgreed:0,verbalCashAgreed:0,cashReceived:0,outstanding:0,verbalOutstanding:0,inKindAgreed:0,verbalInKindAgreed:0,due:0,expired:0,reviewsDue:0,reviewsOverdue:0,pendingPayments:0};
+ for(const a of ledger.agreements){
+  const f=figures(a,ledger.transactions,today);
+  result.cashReceived+=f.received;
+  if(a.agreementStatus==="signed"){result.signed++;result.cashAgreed+=a.cashPence;result.outstanding+=f.outstanding;result.inKindAgreed+=a.inKindPence;}
+  if(a.agreementStatus==="active_verbal"){result.verbal++;result.verbalCashAgreed+=a.cashPence;result.verbalOutstanding+=f.outstanding;result.verbalInKindAgreed+=a.inKindPence;}
+  if(f.renewal==="Due within 30 days")result.due++;
+  if(f.renewal==="Expired")result.expired++;
+  if(f.review==="Review within 30 days")result.reviewsDue++;
+  if(f.review==="Review overdue")result.reviewsOverdue++;
+ }
  result.pendingPayments=ledger.transactions.filter(t=>t.status==="pending").length;return result;
 }
