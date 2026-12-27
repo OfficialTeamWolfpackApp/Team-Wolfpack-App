@@ -387,7 +387,7 @@ const ukDate=t=>new Date(t).toLocaleDateString("en-GB",{timeZone:"Europe/London"
 function current(a){const last=book.get(a.id)?.at(-1);return last&&!last.replaced&&!last.revoked?last:null}
 function valid(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&a.agreementStatus==="signed"}
 function statusOf(a,item,today){
- return item?.revoked?"Revoked":item?.replaced?"Replaced":a.end<today?"Expired":!item?"No issue recorded":a.start>today?"Scheduled":"Active"
+ return item?.revoked?"Revoked":item?.replaced?"Replaced":a.end&&a.end<today?"Expired":!item?"No issue recorded":a.start>today?"Scheduled":"Active"
 }
 function node(parent,type,text){const el=document.createElement(type);el.textContent=text;parent.append(el);return el}
 async function register(){
@@ -403,7 +403,7 @@ async function register(){
  if(token!==paint||!permitted())return;
  let due=0,shown=0;
  for(const {a,id,item,live} of rows){
-  const state=statusOf(a,item,day),soon=item&&state==="Active"&&Date.parse(a.end)-Date.parse(day)<=30*86400000;
+  const state=statusOf(a,item,day),soon=item&&state==="Active"&&a.end&&Date.parse(a.end)-Date.parse(day)<=30*86400000;
   if(soon)due++;
   if(value("cf")!=="All"&&value("cf")!==state&&!(soon&&value("cf")==="Expires within 30 days"))continue;
   if(![id,a.name,a.id,PACKAGES[a.packageId].name].join(" ").toLowerCase().includes(value("cq").toLowerCase()))continue;
@@ -2047,8 +2047,9 @@ function reminderRows(data,today){
  const pending=new Set(data.transactions.filter(t=>t.status==="pending").map(t=>t.agreementId));
  const items=[];
  for(const a of data.agreements){
-  if(a.agreementStatus!=="signed")continue;
-  const f=figures(a,data.transactions,today);
+  if(!["signed","active_verbal"].includes(a.agreementStatus))continue;
+   const f=figures(a,data.transactions,today);
+   if(["Review overdue","Review within 30 days"].includes(f.review))items.push({a,bucket:"Reviews",days:(Date.parse(a.reviewDate)-Date.parse(today))/86400000,caption:f.review});
   const days=(Date.parse(a.end)-Date.parse(today))/86400000;
   const bucket=f.renewal==="Expired"?"Expired":f.renewal==="Due within 30 days"?(days<=7?"0–7 days":days<=14?"8–14 days":"15–30 days"):null;
   if(bucket)items.push({a,days,bucket,caption:days<0?"Expired":days===0?"Ends today":"Ends in "+days+(days===1?" day":" days")});
@@ -2068,7 +2069,7 @@ function reminders(root,sample=false){
   const items=reminderRows(data,today);
   host.replaceChildren();
   const head=node(host,"div","");head.className="finHead";
-  node(head,"h2",sample?"Demo · Payment & renewal reminders":"Payment & renewal reminders");
+  node(head,"h2",sample?"Demo · Payment, review & renewal reminders":"Payment, review & renewal reminders");
   const date=s=>new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
   node(head,"strong",items.length+" alerts · "+date(today));
   node(host,"p",sample?"Fictional agreements with sample end dates. Email previews only.":"Updates automatically in this ledger using UK dates. Check agreed payment dates before contacting anyone. No emails are sent automatically.");
@@ -2080,15 +2081,15 @@ function reminders(root,sample=false){
    const shown=items.filter(r=>filter==="All"||r.bucket===filter);
    if(!shown.length)node(list,"p",items.length?"No reminders in this group.":"No payment or renewal reminders.");
    for(const r of shown){
-    const a=r.a,pay=r.bucket==="Payments",end=date(a.end);
+    const a=r.a,pay=r.bucket==="Payments",review=r.bucket==="Reviews",end=review?date(a.reviewDate):a.end?date(a.end):"Ongoing";
     const card=node(list,"div","");card.className="noticeCard"+(r.days<=7?" urgent":"");
     const line=node(card,"div","");line.className="finHead";
     node(line,"strong",a.name);node(line,"b",r.caption);
     node(card,"div",a.id+" · "+PROGRAMMES[a.programme]+" · "+(pay?"Cash balance":end+(a.renewalStatus==="contacted"?" · Already contacted":"")));
     if(r.pending){node(card,"strong","Check pending transactions before requesting payment.");continue}
     const details=node(card,"details","");node(details,"summary","Review email draft");
-    const subject="Team Wolfpack – "+(pay?"Payment update":"Partnership renewal")+" – "+a.id.replace(/[\r\n]/g," ");
-    const message=pay?"Our records show a remaining balance of "+money(r.balance)+" for agreement "+a.id+". Could you confirm the expected payment date? If you’ve already paid, please let us know so we can check our records.":"Your partnership with Team Wolfpack ("+a.id+") "+(r.days<0?"ended on ":"ends on ")+end+". Would you like to discuss renewing for another term?";
+    const subject="Team Wolfpack – "+(pay?"Payment update":review?"Partnership review":"Partnership renewal")+" – "+a.id.replace(/[\r\n]/g," ");
+    const message=pay?"Our records show a remaining balance of "+money(r.balance)+" for agreement "+a.id+". Could you confirm the expected payment date? If you’ve already paid, please let us know so we can check our records.":review?"We would like to review our ongoing support arrangements around "+end+". Could we arrange a discussion?":"Your partnership with Team Wolfpack ("+a.id+") "+(r.days<0?"ended on ":"ends on ")+end+". Would you like to discuss renewing for another term?";
     const body="Hello "+a.name+",\n\nThank you for supporting Team Wolfpack. "+message+"\n\nBest wishes,\nChris James\nTeam Wolfpack";
     node(details,"p",(sample?"DEMO · ":"")+subject);
     const preview=node(details,"div",body);preview.style.whiteSpace="pre-wrap";
@@ -2102,7 +2103,7 @@ function reminders(root,sample=false){
     }
    }
   }
-  for(const key of ["All","Payments","Expired","0–7 days","8–14 days","15–30 days"]){
+  for(const key of ["All","Payments","Reviews","Expired","0–7 days","8–14 days","15–30 days"]){
    const count=key==="All"?items.length:items.filter(i=>i.bucket===key).length;
    const b=node(tabs,"button",key+" · "+count);b.type="button";b.dataset.key=key;b.onclick=()=>{filter=key;draw()}
   }
@@ -2366,7 +2367,7 @@ async function certificate(a){
  const original=session;
  try{
   const item=current(a),list=book.get(a.id)||[];
-  if(list.at(-1)?.revoked||a.end<ukToday()){msg("This certificate is revoked or expired.");return}
+  if(list.at(-1)?.revoked||(a.end&&a.end<ukToday())){msg("This certificate is revoked or expired.");return}
   const serial=await reference(a,item?.index??list.length);
   const scanKey=item?.history.find(h=>/^[0-9a-f]{32}$/.test(h.key)&&["issue","reissue"].includes(h.op))?.key??crypto.randomUUID().replaceAll("-","");
   const canvas=await drawCertificate(a,serial,scanKey);
@@ -2380,7 +2381,7 @@ async function certificate(a){
   button.textContent=item?"Reissue & download PDF":"Issue & download PDF";
   $("issueNote").textContent="This records the issue in the shared ledger. No email is sent.";
   button.onclick=async()=>{
-   if(!valid(a)||a.end<ukToday()||original!==session){dismiss();msg("Check the agreement and connection before issuing.");return}
+   if(!valid(a)||(a.end&&a.end<ukToday())||original!==session){dismiss();msg("Check the agreement and connection before issuing.");return}
    dismiss();
    const saved=await commit("agreement",{...a,scanKey,certAction:item?"reissue":"issue"});
    if(saved&&permitted()&&original===session&&online){
@@ -2408,7 +2409,7 @@ async function receipt(t){
 }
 function selectPayments(){const s=$("pAgreement"),old=s.value;s.replaceChildren(new Option("Choose agreement",""));for(const a of ledger.agreements)s.add(new Option(a.id+" — "+a.name,a.id));if(ledger.agreements.some(a=>a.id===old))s.value=old}
 function render(){if(!permitted())return;profiles82.render();alerts81.render();finance.render();benefits.refresh();const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Signed cash agreed",money(s.cashAgreed)],["Active verbal agreements",s.verbal],["Verbal cash agreed",money(s.verbalCashAgreed)],["Net verified cash",money(s.cashReceived)],["Signed outstanding",money(s.outstanding)],["Verbal outstanding",money(s.verbalOutstanding)],["Signed in-kind agreed",money(s.inKindAgreed)],["Verbal in-kind agreed",money(s.verbalInKindAgreed)],["Reviews due within 30 days",s.reviewsDue],["Reviews overdue",s.reviewsOverdue],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
- selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence)+(a.cashCommitmentType==="variable"?" (variable)":"")+(a.agreementStatus==="active_verbal"?" · Verbal":""));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,(a.durationType==="ongoing"?"Ongoing":a.end+" / "+f.renewal)+" ("+a.renewalStatus.replaceAll("_"," ")+")"+(a.reviewDate?" · Review "+a.reviewDate+" / "+f.review:""),["Expired","Due within 30 days"].includes(f.renewal)||["Review overdue","Review within 30 days"].includes(f.review));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(a.agreementStatus==="signed"&&a.end>=today&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");if(a.durationType==="ongoing")action(r,"Review draft",()=>download("wolfpack-review-draft.txt",["TEAM WOLFPACK — PARTNERSHIP REVIEW","Private draft — not sent","Dear "+a.name+",","We would like to review our ongoing partnership"+(a.reviewDate?" around "+a.reviewDate:"")+". Please contact Team Wolfpack to discuss our continued support arrangements.","teamwolfpack2026@hotmail.com"].join("\n\n"),"text/plain;charset=utf-8"));else action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
+ selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence)+(a.cashCommitmentType==="variable"?" (variable)":"")+(a.agreementStatus==="active_verbal"?" · Verbal":""));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,(a.durationType==="ongoing"?"Ongoing":a.end+" / "+f.renewal)+" ("+a.renewalStatus.replaceAll("_"," ")+")"+(a.reviewDate?" · Review "+a.reviewDate+" / "+f.review:""),["Expired","Due within 30 days"].includes(f.renewal)||["Review overdue","Review within 30 days"].includes(f.review));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(a.agreementStatus==="signed"&&(!a.end||a.end>=today)&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");if(a.durationType==="ongoing")action(r,"Review draft",()=>download("wolfpack-review-draft.txt",["TEAM WOLFPACK — PARTNERSHIP REVIEW","Private draft — not sent","Dear "+a.name+",","We would like to review our ongoing partnership"+(a.reviewDate?" around "+a.reviewDate:"")+". Please contact Team Wolfpack to discuss our continued support arrangements.","teamwolfpack2026@hotmail.com"].join("\n\n"),"text/plain;charset=utf-8"));else action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
  $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Refund PDF ↓":"Receipt PDF ↓",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
 function editAgreement(a){agreementDraft=a;for(const [id,v] of Object.entries({aId:a.id,aName:a.name,aProgramme:a.programme,aCash:a.cashPence/100,aInKind:a.inKindPence/100,aStart:a.start,aEnd:a.end,aDuration:a.durationType??"fixed",aReview:a.reviewDate??"",aCashType:a.cashCommitmentType??"fixed",aInKindType:a.inKindCommitmentType??"fixed",aStatus:a.agreementStatus,aRenew:a.renewalStatus}))$(id).value=String(v);packages(a.packageId);syncAgreementDuration();$("agreementForm").scrollIntoView({behavior:"smooth"})}
 function editPayment(t){editing=t;$("pAgreement").disabled=true;$("pDate").readOnly=true;$("pAmount").min=t.amountPence<0?"-100000":"0.01";$("pAmount").max=t.amountPence<0?"-0.01":"100000";for(const [id,v] of Object.entries({pAgreement:t.agreementId,pId:t.id,pRef:t.reference,pDate:t.date,pAmount:t.amountPence/100,pStatus:t.status}))$(id).value=String(v);numberPayment();$("paymentForm").scrollIntoView({behavior:"smooth"})}
