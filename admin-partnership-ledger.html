@@ -971,8 +971,8 @@ const benefits=makeTracker("liveBenefits",false),sampleBenefits=makeTracker("sam
 
 function financeCSV(data,period,balancesOnly,sample){
  const agreements=new Map(data.agreements.map(a=>[a.id,a]));
- const rows=[["Source","Period","Sponsor / supporter","Agreement","Programme","Agreement status","Duration","Review date","Cash commitment"]];
- const base=a=>[sample?"DEMO - fictional":"Team Wolfpack",balancesOnly?"All years":period,a.name,a.id,PROGRAMMES[a.programme],a.agreementStatus,a.durationType??"fixed",a.reviewDate??"",a.cashCommitmentType??"fixed"];
+ const rows=[["Source","Period","Sponsor / supporter","Agreement","Programme","Agreement status","Duration","Review date","Cash commitment","Product/service commitment"]];
+ const base=a=>[sample?"DEMO - fictional":"Team Wolfpack",balancesOnly?"All years":period,a.name,a.id,PROGRAMMES[a.programme],a.agreementStatus,a.durationType??"fixed",a.reviewDate??"",a.cashCommitmentType??"fixed",a.inKindCommitmentType??"fixed"];
  if(balancesOnly){
   rows[0].push("Agreed cash GBP","Verified net GBP","Outstanding GBP");
   for(const item of annualFigures(data,period.slice(0,4)).open){
@@ -1066,7 +1066,7 @@ async function financialPDF(data,year,month,target,sample,revision){
  text("Outstanding now · all years",46,724,11,navy,true);
  text(money(annual.outstanding),548,724,11,navy,true,250,"right");
  text("Cash totals use verified transactions by date, including ended agreements. Goods and services are excluded.",35,758,10);
- text("Outstanding balances cover signed agreements across all years and include verified refunds.",35,774,10);
+ text("Outstanding: signed "+money(annual.signedOutstanding)+" / verbal "+money(annual.verbalOutstanding)+" · all years, net of verified payments and refunds.",35,774,10);
  text(sample?"Fictional data for demonstration only.":target?"The annual target is personal to this browser and admin account.":"No personal annual target was set when this report was generated.",35,790,10,blue,true);
  box(0,808,595,34,navy);text(sample?"DEMO — NOT VALID":"PRIVATE • TEAM WOLFPACK",35,830,10,"#ffb46e",true);
  text("ONE PACK   /   ONE PURPOSE",560,830,9,"white",true,225,"right");
@@ -1093,10 +1093,10 @@ function annualFigures(data,year){
  const open=[];
  for(const a of data.agreements)if(["signed","active_verbal"].includes(a.agreementStatus)){
   const due=a.cashPence-(balances.get(a.id)||0);
-  if(due>0)open.push({name:a.name+(a.agreementStatus==="active_verbal"?" (verbal)":""),id:a.id,due})
+  if(due>0)open.push({name:a.name+(a.agreementStatus==="active_verbal"?" (verbal)":""),id:a.id,due,status:a.agreementStatus})
  }
  open.sort((a,b)=>b.due-a.due);
- return {months,groups,paid,refund,net:paid-refund,pending,open,outstanding:open.reduce((sum,x)=>sum+x.due,0)}
+ return {months,groups,paid,refund,net:paid-refund,pending,open,outstanding:open.reduce((sum,x)=>sum+x.due,0),signedOutstanding:open.filter(x=>x.status==="signed").reduce((sum,x)=>sum+x.due,0),verbalOutstanding:open.filter(x=>x.status==="active_verbal").reduce((sum,x)=>sum+x.due,0)}
 }
 function illustrativeYear(){
  const agreements=Object.keys(PROGRAMMES).map((programme,i)=>({id:"DEMO-"+i,name:["Wolfpack Demo Company","Sample supporter","Sample creator","Sample brand"][i],programme,start:"2027-01-01",end:"2027-12-31",agreementStatus:"signed",cashPence:[50000,20000,40000,80000][i]}));
