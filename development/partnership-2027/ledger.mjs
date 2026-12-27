@@ -75,8 +75,20 @@ const oneOf=(v,choices)=>{if(!choices.includes(v))fail("Invalid status");return 
 export function agreement(input){
  const id=clean(input.id,100,true),name=clean(input.name,150,true),programme=oneOf(input.programme,Object.keys(PROGRAMMES)),packageId=clean(input.packageId,100,true);
  if(!Object.hasOwn(PACKAGES,packageId)||PACKAGES[packageId].type!==programme)fail("Package does not match programme");
- const start=date(input.start),end=date(input.end);if(end<start)fail("End date cannot precede start date");
- return {id,name,programme,packageId,cashPence:amount(input.cashPence),inKindPence:amount(input.inKindPence),start,end,agreementStatus:oneOf(input.agreementStatus,["draft","signed","ended","cancelled"]),renewalStatus:oneOf(input.renewalStatus,["not_contacted","contacted","renewed","not_renewing"])};
+ const durationType=oneOf(input.durationType??"fixed",["fixed","ongoing"]);
+ const start=date(input.start),end=durationType==="ongoing"?(input.end===""||input.end==null?"":fail("Ongoing agreements cannot have an end date")):date(input.end);
+ if(end&&end<start)fail("End date cannot precede start date");
+ const reviewDate=input.reviewDate==null||input.reviewDate===""?"":date(input.reviewDate);
+ if(reviewDate&&(reviewDate<start||(end&&reviewDate>end)))fail("Review date must be within the agreement");
+ const cashCommitmentType=oneOf(input.cashCommitmentType??"fixed",["fixed","variable"]);
+ const inKindCommitmentType=oneOf(input.inKindCommitmentType??"fixed",["fixed","variable"]);
+ const record={id,name,programme,packageId,cashPence:amount(input.cashPence),inKindPence:amount(input.inKindPence),start,end,agreementStatus:oneOf(input.agreementStatus,["draft","signed","ended","cancelled","active_verbal"]),renewalStatus:oneOf(input.renewalStatus,["not_contacted","contacted","renewed","not_renewing","ongoing"])};
+ if(durationType==="fixed"&&record.renewalStatus==="ongoing")fail("Ongoing renewal requires ongoing duration");
+ if(durationType==="ongoing")record.durationType=durationType;
+ if(reviewDate)record.reviewDate=reviewDate;
+ if(cashCommitmentType!=="fixed")record.cashCommitmentType=cashCommitmentType;
+ if(inKindCommitmentType!=="fixed")record.inKindCommitmentType=inKindCommitmentType;
+ return record;
 }
 export function transaction(input){
  const amountPence=amount(input.amountPence,true);if(amountPence===0)fail("Payment or refund cannot be zero");
@@ -92,7 +104,7 @@ export function validateLedger(raw){
  return {schemaVersion:1,agreements,transactions};
 }
 export function ukToday(now=new Date()){const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);const pick=k=>parts.find(p=>p.type===k).value;return pick("year")+"-"+pick("month")+"-"+pick("day")}
-export function renewalAlert(a,today){date(today);if(a.agreementStatus!=="signed"||["renewed","not_renewing"].includes(a.renewalStatus))return "Not applicable";const days=(Date.parse(a.end+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000;return days<0?"Expired":days<=30?"Due within 30 days":"Not due"}
+export function renewalAlert(a,today){date(today);if(a.durationType==="ongoing")return "Not applicable";if(a.agreementStatus!=="signed"||["renewed","not_renewing"].includes(a.renewalStatus))return "Not applicable";const days=(Date.parse(a.end+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000;return days<0?"Expired":days<=30?"Due within 30 days":"Not due"}
 export function figures(a,transactions,today){
  const received=transactions.filter(t=>t.agreementId===a.id&&t.status==="verified").reduce((sum,t)=>sum+t.amountPence,0);
  const outstanding=a.agreementStatus==="signed"?Math.max(0,a.cashPence-received):null;
