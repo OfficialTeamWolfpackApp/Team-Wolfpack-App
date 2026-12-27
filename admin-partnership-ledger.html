@@ -971,8 +971,8 @@ const benefits=makeTracker("liveBenefits",false),sampleBenefits=makeTracker("sam
 
 function financeCSV(data,period,balancesOnly,sample){
  const agreements=new Map(data.agreements.map(a=>[a.id,a]));
- const rows=[["Source","Period","Sponsor / supporter","Agreement","Programme"]];
- const base=a=>[sample?"DEMO - fictional":"Team Wolfpack",balancesOnly?"All years":period,a.name,a.id,PROGRAMMES[a.programme]];
+ const rows=[["Source","Period","Sponsor / supporter","Agreement","Programme","Agreement status","Duration","Review date","Cash commitment"]];
+ const base=a=>[sample?"DEMO - fictional":"Team Wolfpack",balancesOnly?"All years":period,a.name,a.id,PROGRAMMES[a.programme],a.agreementStatus,a.durationType??"fixed",a.reviewDate??"",a.cashCommitmentType??"fixed"];
  if(balancesOnly){
   rows[0].push("Agreed cash GBP","Verified net GBP","Outstanding GBP");
   for(const item of annualFigures(data,period.slice(0,4)).open){
@@ -1091,9 +1091,9 @@ function annualFigures(data,year){
   groups.set(kind,groups.get(kind)+t.amountPence)
  }
  const open=[];
- for(const a of data.agreements)if(a.agreementStatus==="signed"){
+ for(const a of data.agreements)if(["signed","active_verbal"].includes(a.agreementStatus)){
   const due=a.cashPence-(balances.get(a.id)||0);
-  if(due>0)open.push({name:a.name,id:a.id,due})
+  if(due>0)open.push({name:a.name+(a.agreementStatus==="active_verbal"?" (verbal)":""),id:a.id,due})
  }
  open.sort((a,b)=>b.due-a.due);
  return {months,groups,paid,refund,net:paid-refund,pending,open,outstanding:open.reduce((sum,x)=>sum+x.due,0)}
@@ -1181,7 +1181,7 @@ function dashboard(root,sample=false){
  function render(){
   if(!permitted()||!loaded||(sample&&!demo.open))return;
   const data=sample?illustrativeYear():ledger,old=year.value||"2027";
-  const years=[...new Set(["2027",...data.transactions.map(t=>t.date.slice(0,4)),...data.agreements.flatMap(a=>[a.start.slice(0,4),a.end.slice(0,4)])])].sort().reverse();
+  const years=[...new Set(["2027",...data.transactions.map(t=>t.date.slice(0,4)),...data.agreements.flatMap(a=>[a.start.slice(0,4),a.end.slice(0,4)].filter(Boolean))])].sort().reverse();
   year.replaceChildren(...years.map(y=>new Option(y,y)));year.value=years.includes(old)?old:"2027";
   const key="wolfpack:annual-target:"+owner+":"+year.value;
   note.textContent=sample?"Demo only":"Saved only in this browser for your admin account.";
@@ -1320,7 +1320,7 @@ function apply84(plans,brands,agreements,a,event){
  plans.set(slot,list);return true
 }
 function conflicts84(list,a,agreements){
- return list.filter(x=>{const other=agreements.get(x.id);return other&&x.id!==a.id&&other.start<=a.end&&a.start<=other.end})
+ return list.filter(x=>{const other=agreements.get(x.id);return other&&x.id!==a.id&&(!a.end||other.start<=a.end)&&(!other.end||a.start<=other.end)})
 }
 function revise84(plans,a,prev,old,next){
  for(const [slot,list] of plans){
@@ -1852,19 +1852,19 @@ function performance90(host,root,sample,branding,unsaved){
    button=node(panel,"button",sample?"Download demo performance PDF":"Download performance PDF");button.type="button";button.id=root+"90PDF";
    resetForm()
   }
-  function resetForm(){form.reset();editing=0;draft=false;notice.textContent="";fields.day.value=day<a.start?"":day>a.end?a.end:day}
+  function resetForm(){form.reset();editing=0;draft=false;notice.textContent="";fields.day.value=day<a.start?"":a.end&&day>a.end?a.end:day}
   const upcoming=day<a.start;
   if(form.parentElement.hidden && !upcoming)resetForm();
   form.parentElement.hidden=upcoming;
   if(upcoming){
    notice.textContent="You can record promotional activity from "+a.start.split("-").reverse().join("/")+".";
   }else{
-   fields.day.min=a.start;fields.day.max=day<a.end?day:a.end;
+   fields.day.min=a.start;fields.day.max=!a.end||day<a.end?day:a.end;
   }
   const cursor=epoch,versionAtRender=version;
   const ready=()=>cursor===epoch&&permitted()&&loaded&&(sample?demo.open:online&&!dirty&&version===versionAtRender);
   const all=[...(source().get(a.id)?.values()||[])].sort((x,y)=>y.day.localeCompare(x.day)||y.key-x.key);
-  const rows=all.filter(r=>r.day>=a.start&&r.day<=a.end&&r.day<=day);
+  const rows=all.filter(r=>r.day>=a.start&&(!a.end||r.day<=a.end)&&r.day<=day);
   const tasks=[...(benefits?.values()||[])].filter(t=>t.state!=="Cancelled");
   const done=tasks.filter(t=>t.state==="Completed").length;
   async function write(item){
@@ -1880,7 +1880,7 @@ function performance90(host,root,sample,branding,unsaved){
   form.onsubmit=e=>{
    e.preventDefault();const item={key:editing};
    for(const [k,el] of Object.entries(fields))item[k]=el.type==="number"?(el.value===""?null:el.valueAsNumber):el.value.trim();
-   if(!item.title||item.day<a.start||item.day>a.end||item.day>day){notice.textContent="Use a description and a past or current date within the agreement.";return}
+   if(!item.title||item.day<a.start||(a.end&&item.day>a.end)||item.day>day){notice.textContent="Use a description and a past or current date within the agreement.";return}
    if(all.some(r=>r.key!==editing&&r.day===item.day&&r.channel===item.channel&&r.title.toLowerCase()===item.title.toLowerCase())){notice.textContent="Already recorded. Edit the existing entry.";return}
    write(item)
   };
