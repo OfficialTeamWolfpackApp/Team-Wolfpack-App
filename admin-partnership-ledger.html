@@ -842,7 +842,7 @@ function makeTracker(host,sample){
   add.disabled=!n||!ready()
  }
  function suggest(a){
-  suggestions.hidden=!a||a.agreementStatus!=="signed";
+  suggestions.hidden=!a||!["signed","active_verbal"].includes(a.agreementStatus);
   options.replaceChildren();
   if(suggestions.hidden){previousView="";caption.textContent=response.textContent="";return}
   const available=missing(a),view=JSON.stringify([a.id,a.packageId]);
@@ -861,7 +861,7 @@ function makeTracker(host,sample){
  }
  async function applySuggestions(){
   const a=selectedAgreement(),names=choices();
-  if(!ready()||!a||a.agreementStatus!=="signed"||!names.length||!names.every(t=>missing(a).includes(t)))return;
+  if(!ready()||!a||!["signed","active_verbal"].includes(a.agreementStatus)||!names.length||!names.every(t=>missing(a).includes(t)))return;
   const entries=names.map(title=>({id:crypto.randomUUID(),title,note:"",due:"",state:"Open"}));
   if(sample){
    for(const entry of entries)recordBenefit(log,a,entry,day()+"T12:00Z","Demo")
@@ -890,7 +890,7 @@ function makeTracker(host,sample){
  const hint=node(panel,"p","");hint.setAttribute("role","status");
  const source=()=>sample?log:benefitLog;
  const examples=[example,...Object.keys(templates).filter(id=>id!==example.packageId).map(id=>({...example,id:"DEMO-"+id,packageId:id}))];
- const agreements=()=>sample?examples:ledger.agreements.filter(a=>a.agreementStatus==="signed"||benefitLog.has(a.id));
+ const agreements=()=>sample?examples:ledger.agreements.filter(a=>["signed","active_verbal"].includes(a.agreementStatus)||benefitLog.has(a.id));
  const selectedAgreement=()=>agreements().find(a=>a.id===pick.value);
  const day=()=>sample?value("dDay"):ukToday();
  function resetForm(){editing=null;form.reset();cancel.hidden=true;heading.textContent="Add an agreed benefit";save.textContent=sample?"Add demo benefit":"Save benefit";hint.textContent=""}
@@ -898,7 +898,7 @@ function makeTracker(host,sample){
  function ready(){return permitted()&&loaded&&(sample?demo.open:online&&!dirty)}
  function lock(){selection();form.inert=!ready();for(const b of list.querySelectorAll("button"))b.disabled=!ready()}
  async function write(a,b,prev,fromForm=false){
-  if(!ready()||!a||a.agreementStatus!=="signed")return;
+  if(!ready()||!a||!["signed","active_verbal"].includes(a.agreementStatus))return;
   if(!same(a,selectedAgreement())||!same(source().get(a.id)?.get(b.id),prev)){
    hint.textContent="This entry changed. Review it again before saving.";return
   }
@@ -927,7 +927,7 @@ function makeTracker(host,sample){
   const late=items.filter(b=>status(b)==="Overdue").length;
   summary.textContent=a?done+" of "+count+" delivered · "+late+" overdue"+(a.agreementStatus==="signed"?"":" · Read only"):"Choose a signed agreement to track benefits.";
   progress.max=count||1;progress.value=done;progress.hidden=!count;
-  form.hidden=a?.agreementStatus!=="signed";
+  form.hidden=!["signed","active_verbal"].includes(a?.agreementStatus);
   const visible=items.filter(b=>filter.value==="All"||status(b)===filter.value||(filter.value==="Outstanding"&&b.state==="Open"));
   visible.sort((x,y)=>Number(y.state==="Open")-Number(x.state==="Open")||(x.due||"z").localeCompare(y.due||"z"));
   if(a&&!visible.length)node(list,"p",items.length?"No matching benefits.":"No benefits added yet.");
@@ -1314,7 +1314,7 @@ function apply84(plans,brands,agreements,a,event){
   plans.set(slot,list.filter(x=>x!==own));return true
  }
  const b=brands.get(a.id)?.data;
- if(a.agreementStatus!=="signed"||!b?.logo||!b.places.includes(kit84[Math.floor(slot/20)])||state==="Approved"&&(!own||b.approval!=="Approved"))return false;
+ if(!["signed","active_verbal"].includes(a.agreementStatus)||!b?.logo||!b.places.includes(kit84[Math.floor(slot/20)])||state==="Approved"&&(!own||b.approval!=="Approved"))return false;
  if(conflicts84(list,a,agreements).length)return false;
  if(own)own.state=state;else list.push({id:a.id,state});
  plans.set(slot,list);return true
@@ -1325,7 +1325,7 @@ function conflicts84(list,a,agreements){
 function revise84(plans,a,prev,old,next){
  for(const [slot,list] of plans){
   const item=list.find(x=>x.id===a.id);if(!item)continue;
-  if(a.name!==prev.name||a.agreementStatus!=="signed"||a.start!==prev.start||a.end!==prev.end||!next?.logo||!next.places.includes(kit84[Math.floor(slot/20)]))plans.set(slot,list.filter(x=>x!==item));
+  if(a.name!==prev.name||!["signed","active_verbal"].includes(a.agreementStatus)||a.start!==prev.start||a.end!==prev.end||!next?.logo||!next.places.includes(kit84[Math.floor(slot/20)]))plans.set(slot,list.filter(x=>x!==item));
   else if(old?.logo!==next.logo||next.approval!=="Approved")item.state="Reserved"
  }
 }
@@ -1373,7 +1373,7 @@ function planner84(host,root,sample,brands){
     if(logo){const img=node(btn,"img","");img.src=logo;img.alt=text}else btn.textContent="+";
     if(slot!==key)return;
     node(status,"strong",label+" · "+text+(other?" by "+agreements.get(other.id).name+" ("+other.id+")":""));
-    const eligible=a.agreementStatus==="signed"&&b?.logo&&b.places.includes(kit84[kit]);
+    const eligible=["signed","active_verbal"].includes(a.agreementStatus)&&b?.logo&&b.places.includes(kit84[kit]);
     async function change(state){
      if(run!==epoch||!permitted()||!loaded||(sample&&!demo.open))return;
      const event={slot:key,state};
@@ -1762,7 +1762,7 @@ function centre87(host,pick,root,sample){
    ["Follow-up","I’m following up on our last conversation. Are there any questions or next steps you’d like to discuss?"],
    ["Thank you","Thank you for backing Mrs Wolfie and the team. We’d love to hear how the partnership is working for you."]
   ]);
-  if(a.agreementStatus==="signed"&&!["renewed","not_renewing"].includes(a.renewalStatus))templates.set("Renewal","Your partnership "+(today>a.end?"ended":"ends")+" on "+fmt(a.end)+". Would you like to discuss another term with Team Wolfpack?");
+  if(a.durationType!=="ongoing"&&a.agreementStatus==="signed"&&!["renewed","not_renewing"].includes(a.renewalStatus))templates.set("Renewal","Your partnership "+(today>a.end?"ended":"ends")+" on "+fmt(a.end)+". Would you like to discuss another term with Team Wolfpack?");
   const choice=node(node(drafts,"label","Template"),"select","");choice.id=root+"Template";
   for(const k of templates.keys())choice.add(new Option(k,k));
   if(templates.has(previous))choice.value=previous;
@@ -1969,7 +1969,7 @@ function profilePanel(root,sample=false){
   }
   const pack=node(info,"div","");pack.className="profileBlock";
   node(pack,"h3","Sponsor welcome pack");
-  if(a.agreementStatus!=="signed")node(pack,"p","Choose a signed agreement to prepare a welcome pack.");
+  if(!["signed","active_verbal"].includes(a.agreementStatus))node(pack,"p","Choose an active agreement to prepare a welcome pack.");
   else{
    node(pack,"p","Includes approved artwork and saved details for "+a.id+" only. Review benefit titles and payment figures before sharing. Private notes stay in the ledger.");
    const btn=node(pack,"button",sample?"Download demo welcome PDF":"Download welcome PDF");btn.type="button";btn.id=root+"Welcome";
@@ -2447,8 +2447,8 @@ function applyHistory(snapshot){
    const target=isTx?transactions:agreements;
    label=(target.has(record.id)?"Updated ":"Added ")+e.kind+" · "+record.id;
    if(!isTx&&replay(record,target.get(record.id),{op:data.certAction,key:data.scanKey,at:e.at,by:e.by},records))label="Certificate "+data.certAction+" · "+record.id;
-   if(!isTx&&data.benefit&&record.agreementStatus==="signed"&&same(record,target.get(record.id))&&recordBenefit(tasks,record,data.benefit,e.at,"Admin "+([...admins].indexOf(e.by)+1)))label="Benefit · "+record.id+" · "+data.benefit.title+" · "+data.benefit.state;
-   if(!isTx&&record.agreementStatus==="signed"&&same(record,target.get(record.id))&&Array.isArray(data.benefitBatch)&&data.benefitBatch.length<=16){
+   if(!isTx&&data.benefit&&["signed","active_verbal"].includes(record.agreementStatus)&&same(record,target.get(record.id))&&recordBenefit(tasks,record,data.benefit,e.at,"Admin "+([...admins].indexOf(e.by)+1)))label="Benefit · "+record.id+" · "+data.benefit.title+" · "+data.benefit.state;
+   if(!isTx&&["signed","active_verbal"].includes(record.agreementStatus)&&same(record,target.get(record.id))&&Array.isArray(data.benefitBatch)&&data.benefitBatch.length<=16){
     let count=0;
     for(const entry of data.benefitBatch){
      if(entry&&!tasks.get(record.id)?.has(entry.id)&&recordBenefit(tasks,record,entry,e.at,"Admin "+([...admins].indexOf(e.by)+1)))count++
