@@ -20,7 +20,7 @@ async function reference(a,index){
  return "TWP-CERT-"+Array.from(new Uint8Array(digest,0,10),n=>n.toString(16).padStart(2,"0")).join("").toUpperCase().match(/.{5}/g).join("-")
 }
 function statusOf(a,item,today){
- return item?.revoked?"Revoked":item?.replaced?"Replaced":a.end<today?"Expired":!item?"No issue recorded":a.start>today?"Scheduled":"Active"
+ return item?.revoked?"Revoked":item?.replaced?"Replaced":a.end&&a.end<today?"Expired":!item?"No issue recorded":a.start>today?"Scheduled":"Active"
 }
 export async function lookup(entries,key,day=ukToday()){
  const records=new Map(),agreements=new Map();
