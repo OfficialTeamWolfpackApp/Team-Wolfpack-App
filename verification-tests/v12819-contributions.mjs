@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {buildContributionSchedule as build} from '../development/partnership-2027/agreement-contributions.mjs';
+const f=(cash={mode:'variable'},inKind={mode:'variable'},extra={})=>build({cash,inKind,...extra});
+const fixed={mode:'fixed',amountPence:5000,frequency:'monthly'};
+let count=0;
+function check(name,fn){fn();count++;console.log('PASS: '+name)}
+check('fixed cash',()=>assert.equal(f(fixed).cash.amountPence,5000));
+check('variable cash',()=>assert.equal(f().cash.amountPence,null));
+check('none',()=>assert.equal(f({mode:'none'}).cash.mode,'none'));
+check('unconfirmed',()=>assert.equal(f({mode:'unconfirmed'}).cash.mode,'unconfirmed'));
+check('five frequencies',()=>{for(const frequency of ['one-off','monthly','quarterly','annual','custom'])assert.equal(f({...fixed,frequency}).cash.frequency,frequency)});
+check('valid dates',()=>assert.deepEqual(f({...fixed,dueDates:['2028-02-29']}).cash.dueDates,['2028-02-29']));
+check('invalid dates',()=>assert.throws(()=>f({...fixed,dueDates:['2027-02-29']})));
+check('duplicate dates',()=>assert.throws(()=>f({...fixed,dueDates:['2027-01-01','2027-01-01']})));
+check('negative values',()=>{assert.throws(()=>f({...fixed,amountPence:-1}));assert.throws(()=>f(undefined,undefined,{previouslyReceivedPence:-1}))});
+check('monetary limits',()=>{assert.equal(f({...fixed,amountPence:10000000}).cash.amountPence,10000000);assert.throws(()=>f({...fixed,amountPence:10000001}));assert.throws(()=>f({...fixed,amountPence:1.5}))});
+const item={category:'clothing',description:'Synthetic apparel'};
+check('fixed and variable products',()=>{for(const mode of ['fixed','variable'])assert.equal(f(undefined,{mode,items:[item]}).inKind.mode,mode);assert.throws(()=>f(undefined,{mode:'fixed'}))});
+check('six categories',()=>{for(const category of ['clothing','equipment','product','service','discount','other'])assert.equal(f(undefined,{mode:'variable',items:[{...item,category}]}).inKind.items[0].category,category)});
+check('zero versus unknown valuation',()=>{const s=f(undefined,{mode:'variable',items:[{...item,valuationPence:0},item]});assert.equal(s.inKind.items[0].valuationPence,0);assert.equal(s.inKind.items[1].valuationPence,null)});
+check('historical separate',()=>{const s=f(fixed,undefined,{previouslyReceivedPence:2000});assert.equal(s.cash.amountPence,5000);assert.equal(s.previouslyReceivedPence,2000)});
+check('synthetic ongoing sponsor',()=>{const s=f({mode:'variable'},{mode:'variable',items:[item]},{previouslyReceivedPence:5000});assert.equal(s.cash.amountPence,null);assert.equal(s.previouslyReceivedPence,5000);assert.equal(s.inKind.items[0].valuationPence,null)});
+check('contradictions',()=>{for(const cash of [{mode:'variable',amountPence:1},{mode:'fixed',amountPence:0,frequency:'monthly'},{mode:'none',frequency:'monthly'},{mode:'unconfirmed',dueDates:['2027-01-01']},{mode:'fixed',amountPence:1}])assert.throws(()=>f(cash));assert.throws(()=>f(undefined,{mode:'none',items:[item]}))});
+check('immutable independent snapshots',()=>{const raw={...item};const s=f(undefined,{mode:'variable',items:[raw]});raw.description='Changed';assert.equal(s.inKind.items[0].description,item.description);for(const v of [s,s.cash,s.cash.dueDates,s.inKind,s.inKind.items,s.inKind.items[0]])assert(Object.isFrozen(v))});
+check('draft protection',()=>{const s=f(undefined,undefined,{status:'signed',signatureEligible:true});assert.equal(s.status,'draft');assert.equal(s.signatureEligible,false)});
+console.log(count+' checks passed');
