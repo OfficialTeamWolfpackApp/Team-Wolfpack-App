@@ -17,6 +17,7 @@ jobs:
       - run: node verification-tests/v12819-catalogue.mjs
       - run: node verification-tests/v12819-templates.mjs
       - run: node verification-tests/v12819-model.mjs
+      - run: node verification-tests/v12819-contributions.mjs
   cover:
     runs-on: ubuntu-24.04
     steps:
