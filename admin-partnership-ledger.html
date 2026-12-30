@@ -429,6 +429,7 @@ async function register(){
   node(card,"strong",a.name+" · "+PACKAGES[a.packageId].name);
   node(card,"b",state+(soon?" · Expires within 30 days":""));
   node(card,"div",a.id+" · "+id);
+  node(card,"div",a.agreementStatus==="active_verbal"?"Agreement type: Active verbal":"Agreement type: Signed written");
   node(card,"div",(item?"Issued "+ukDate(item.at):"No issue recorded")+(a.end?" · Ends "+ukDate(a.end+"T12:00Z"):" · Ongoing"));
   if(item){
    const detail=node(card,"details","");node(detail,"summary","Certificate history");
@@ -2258,7 +2259,12 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   centre("With gratitude for your support of Mrs Wolfie and Team Wolfpack",350,16,white,"italic","Georgia, serif",437);
   centre(PACKAGES[a.packageId].name,381,21,gold);
   centre(date(a.start)+"   –   "+(a.end?date(a.end):"Ongoing"),405,14,white,"normal");
-  if(!sample)centre("O N E   P A C K     /     O N E   P U R P O S E",433,10,gold);
+  if(!sample){
+   const verbal=a.agreementStatus==="active_verbal";
+   centre(verbal?"ACTIVE VERBAL AGREEMENT":"SIGNED WRITTEN AGREEMENT",424,11,gold,"bold","Arial, sans-serif",440);
+   centre(verbal?"Recognises a verbal partnership; not a signed sponsorship contract.":"Recognises the partnership under a signed agreement.",438,10,white,"normal","Arial, sans-serif",440);
+   centre("This certificate does not confirm payment.",451,10,white,"normal","Arial, sans-serif",440);
+  }
   c.shadowBlur=0;
   for(const [x,n] of [[218,"MR WOLFIE"],[596,"MRS WOLFIE"]]){
    line(x-92,508,x+92,508,gold,1);
@@ -2392,7 +2398,7 @@ async function certificate(a){
   if(session!==original)return;
   if(!eligible()){msg("The ledger changed. Please check the agreement and try again.");return}
   if(proof.open)return;
-  $("proofLabel").textContent="Preview · "+a.name+" · "+serial;
+  $("proofLabel").textContent="Preview · "+a.name+" · "+serial+" · "+(a.agreementStatus==="active_verbal"?"Active verbal agreement":"Signed written agreement");
   $("artwork").replaceChildren(canvas);
   const button=$("issue");
   button.textContent=item?"Reissue & download PDF":"Issue & download PDF";
