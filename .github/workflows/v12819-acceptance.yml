@@ -29,6 +29,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node verification-tests/v12819-cover.mjs
       - run: node verification-tests/v12819-particulars.mjs
+      - run: node verification-tests/v12819-schedules.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -36,4 +37,5 @@ jobs:
           path: |
             artifacts/v12819-cover/
             artifacts/v12819-particulars/
+            artifacts/v12819-schedules/
           retention-days: 7
