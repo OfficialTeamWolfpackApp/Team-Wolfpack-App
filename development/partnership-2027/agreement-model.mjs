@@ -3,6 +3,7 @@ import {BUSINESS_AGREEMENTS} from './agreement-business.mjs';
 import {PERSONAL_AGREEMENTS} from './agreement-personal.mjs';
 import {CREATOR_AGREEMENTS} from './agreement-creator.mjs';
 import {BRAND_AGREEMENTS} from './agreement-brand.mjs';
+import {buildContributionSchedule} from './agreement-contributions.mjs';
 const templates=Object.freeze({...BUSINESS_AGREEMENTS,...PERSONAL_AGREEMENTS,...CREATOR_AGREEMENTS,...BRAND_AGREEMENTS});
 function str(v,label,max=4000,required=true){
  if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v))throw new Error('Invalid '+label);
@@ -33,7 +34,19 @@ export function buildAgreementDraft(input){
  if(!Array.isArray(input.benefits)||input.benefits.length>t.benefits.length)throw new Error('Invalid benefit selection');
  const seen=new Set();
  const benefits=input.benefits.map(b=>{object(b,'benefit');if(!Number.isInteger(b.index)||b.index<0||b.index>=t.benefits.length||seen.has(b.index))throw new Error('Invalid or duplicate benefit');seen.add(b.index);return {index:b.index,title:t.benefits[b.index],schedule:str(b.schedule??'','benefit schedule',2000,false)}});
+ const contributions=input.contributions==null?null:buildContributionSchedule(input.contributions);
+ if(contributions){
+  for(const k of ['contributionSchedule','inKindSchedule'])if(particulars[k])throw new Error('Structured contributions conflict with legacy '+k);
+  for(const due of contributions.cash.dueDates)if(due<start||(end&&due>end))throw new Error('Payment date outside term');
+ }
  const missing=Object.entries(particulars).filter(([,v])=>!v).map(([k])=>k);
+ if(contributions){
+  for(const [key,mode] of [['contributionSchedule',contributions.cash.mode],['inKindSchedule',contributions.inKind.mode]]){
+   const i=missing.indexOf(key);
+   if(i>=0&&mode!=='unconfirmed')missing.splice(i,1);
+   if(mode==='unconfirmed'&&i<0)missing.push(key);
+  }
+ }
  if(!benefits.length||benefits.some(b=>!b.schedule))missing.push('benefitSchedule');
- return freeze({schemaVersion:1,documentRef:agreementRef+'-D'+String(revision).padStart(3,'0'),agreementRef,revision,status:'draft',templateRef:t.templateRef,templateVersion:t.version,packageId:t.packageId,programme:t.programme,title:t.title,duration:{type:d.type,start,end,review},particulars,benefits,clauses:t.clauses.map(c=>({...c})),missingParticulars:missing,particularsComplete:missing.length===0,signatureEligible:false});
+ return freeze({schemaVersion:1,documentRef:agreementRef+'-D'+String(revision).padStart(3,'0'),agreementRef,revision,status:'draft',templateRef:t.templateRef,templateVersion:t.version,packageId:t.packageId,programme:t.programme,title:t.title,duration:{type:d.type,start,end,review},particulars,...(contributions?{contributions}:{}),benefits,clauses:t.clauses.map(c=>({...c})),missingParticulars:missing,particularsComplete:missing.length===0,signatureEligible:false});
 }
