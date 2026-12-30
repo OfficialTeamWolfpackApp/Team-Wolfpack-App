@@ -28,6 +28,7 @@ try{
  return {texts,bytes:Array.from(new Uint8Array(await blob.arrayBuffer())),width:canvas.width,height:canvas.height};
  },{draw,pdf});
  assert(output.texts.includes('ACTIVE VERBAL AGREEMENT'));
+ assert(output.texts.includes('TEST ONLY — NOT VALID'));
  assert(output.texts.includes('This certificate does not confirm payment.'));
  assert(output.texts.some(t=>t.includes('Ongoing')));
  assert.equal(output.width,3368);assert.equal(output.height,2380);
@@ -38,13 +39,35 @@ try{
  // Render static agreement table with representative content; no Firebase or admin session.
  const styles=[...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
  const section=html.match(/<section class="panel"><h2>Agreements and renewal queue[\s\S]*?<\/section>/)[0];
- await page.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<main>'+section+'</main>');
+ await page.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<main><header>'+html.match(/<h1 class="ledgerHero packLedgerHero">[\s\S]*?<\/h1>/)[0]+'</header>'+section+'</main>');
+ await page.locator('.packLedgerHero img').evaluate(async img=>{await img.decode();assertImage(img);function assertImage(i){if(!i.naturalWidth)throw Error('Header logo failed')}});
+ assert(await page.locator('#agreementScrollHint').isVisible());
  await page.locator('#agreementRows').evaluate(el=>{const row=el.insertRow();for(const v of ['TEST — Simulated brand','Elite Brand Partner','£50.00','£50.00','£0.00','Paid','Ongoing · No expiry · Review 2027-09-23','Edit','Agreement PDF','Preview PDF','Review draft']){const c=row.insertCell();if(['Edit','Agreement PDF','Preview PDF','Review draft'].includes(v)){const b=document.createElement('button');b.textContent=v;c.append(b)}else c.textContent=v}});
  for(const width of [1440,1024,768,390,320]){
  await page.setViewportSize({width,height:900});
  const metrics=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,table:document.querySelector('.table-wrap').scrollWidth,wrap:document.querySelector('.table-wrap').clientWidth,button:document.querySelector('#agreementRows button').getBoundingClientRect().height}));
  assert(metrics.page<=metrics.viewport+1,JSON.stringify(metrics));assert(metrics.button>=44);assert(metrics.table>=metrics.wrap);
  await page.screenshot({path:'acceptance-artifacts/table-'+width+'.png',fullPage:true});
- console.log('PASS: static agreement table '+width+'px');
+ assert(await page.locator('.packLedgerHeading').isVisible());
+ console.log('PASS: header, scroll guidance and static agreement table '+width+'px');
+ }
+ const endpoint='https://europe-west1-team-wolfpack-app.cloudfunctions.net/verifyCertificate';
+ await page.unroute('**/*');
+ await page.route('**/*',async route=>{
+ const url=route.request().url();
+ if(url===endpoint)return route.fulfill({json:{status:'Active',serial:'TWP-CERT-TEST',level:'Elite Brand Partner',start:'2026-09-23',end:'',agreementType:'Active verbal agreement'}});
+ if(url.startsWith(origin+'/'))return route.continue();
+ return route.abort();
+ });
+ for(const width of [1440,768,390,320]){
+ await page.setViewportSize({width,height:900});
+ await page.goto(origin+'/verify.html#'+'a'.repeat(32));
+ await page.waitForFunction(()=>document.querySelector('#status').textContent==='Active');
+ assert((await page.locator('#details').innerText()).includes('Ongoing · No fixed expiry'));
+ assert((await page.locator('#details').innerText()).includes('Active verbal agreement'));
+ assert(await page.locator('main img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.screenshot({path:'acceptance-artifacts/verify-'+width+'.png',fullPage:true});
+ console.log('PASS: mocked public verification '+width+'px');
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
