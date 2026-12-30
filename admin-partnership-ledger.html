@@ -153,7 +153,7 @@ header a{color:white;display:inline-flex;align-items:center;min-height:44px;font
 #authStatus{margin:0;font-size:13px;color:white}
 .notice{padding:10px 14px;background:#091922;color:white;border:0;border-left:3px solid #ffab65;font-size:14px}
 #demoLaunch{background:none;padding:0;border:none;margin:0}
-#bar88{position:sticky;top:0;z-index:5;background:#06121dfc;border-radius:12px;border:1px solid #32516a;margin-top:14px;box-shadow:0 5px 18px #0004}
+#bar88{position:static;background:#06121dfc;border-radius:12px;border:1px solid #32516a;margin-top:14px;box-shadow:0 5px 18px #0004}
 #tabs88{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px}
 #tabs88 button{min-height:46px;font-size:14px;border:1px solid transparent;background:transparent;color:white;padding:5px}
 #tabs88 button:hover{background:#15374d}
@@ -165,7 +165,7 @@ header a{color:white;display:inline-flex;align-items:center;min-height:44px;font
 .short88 button{flex:1 1 145px;min-height:44px;background:#0c2a3b;border-color:#417590;color:white}
 .short88 button:hover{border-color:#ffae6a}
 .panel h2:first-child{margin-top:0}
-#workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:120px}
+#workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:16px}
 #workspace :focus-visible,header :focus-visible{outline:2px solid #ffbe7e;outline-offset:2px}
 .stat{background:#071822}
 .stat strong{display:block;margin-top:5px;color:white}
@@ -176,7 +176,7 @@ header a{color:white;display:inline-flex;align-items:center;min-height:44px;font
 #agreementForm button[type=submit]{background:#ffab65;color:#071523}
 @media(max-width:930px){
  #tabs88{grid-template-columns:repeat(4,minmax(0,1fr))}
- #workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:165px}
+ #workspace :is(input,select,textarea,button,form,.profileBlock,.stream87,.profileEditor){scroll-margin-top:16px}
 }
 @media(max-width:550px){
  main{padding:12px 9px 44px}header{gap:4px}header nav{gap:10px}header a{font-size:12px}
@@ -231,8 +231,35 @@ input[type="button"]:disabled {
 }
 /* V124 BUTTON ACCESSIBILITY END */
 </style>
+<style>
+.agreementTable{min-width:1120px;table-layout:auto}
+.agreementTable th{white-space:nowrap;overflow-wrap:normal}
+.agreementTable td{overflow-wrap:normal;word-break:normal}
+.agreementTable td:first-child{min-width:155px;overflow-wrap:anywhere}
+.agreementTable td:nth-child(7){min-width:180px}
+.agreementTable td:nth-child(n+8) button{min-width:64px;min-height:44px;white-space:nowrap;padding:8px 12px}
+.table-wrap:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+</style><style id="v12817-brand">
+:root{--ice:#55d7ff;--fire:#ff0080;--pack-pink:#ff0080;--pack-pink-light:#ff83bd}
+body{background:radial-gradient(ellipse at 5% 0,#07314a,transparent 54%),radial-gradient(ellipse at 100% 0,#390b29,transparent 48%),#040b12;background-attachment:fixed}
+#bar88{border-color:#36536c}
+#tabs88 button[aria-selected=true],#agreementForm button[type=submit],#paymentForm .actions button[type=submit],#paymentRows td:last-child button,.benefitForm button[type=submit],.finReports button,#demoLaunch button,.fin button[type=submit]{background:var(--pack-pink-light);color:#091320;border-color:var(--pack-pink-light)}
+#tabs88 button:hover{border-color:var(--pack-pink)}
+.notice,#numberNote{border-left-color:var(--pack-pink)}
+header .ledgerHero{border-color:#517b9a;box-shadow:-5px 0 22px #008cff22,5px 0 22px #ff008022}
+#workspace :focus-visible,header :focus-visible{outline-color:var(--pack-pink-light)}
+</style><style id="v12817-ledger-header">
+header .packLedgerHero{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,44px);padding:clamp(14px,2.5vw,32px);background:radial-gradient(ellipse at left,#00416b88,transparent 62%),radial-gradient(ellipse at right,#80004088,transparent 62%),#080c10;border-color:#517b9a;min-height:0}
+.packLedgerHero img{width:clamp(88px,21vw,235px);height:auto;flex:0 0 auto;mix-blend-mode:screen}
+.packLedgerTitle{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:center}
+.packLedgerEyebrow,.packLedgerTagline{font-size:clamp(10px,1.4vw,16px);letter-spacing:.12em;color:#eafaff}
+.packLedgerHeading{font-size:clamp(22px,4vw,54px);line-height:1.12;letter-spacing:.035em;color:#eafaff;background:linear-gradient(#fff,#a5b8cb 48%,#fff 51%,#8196ac);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:break-word}
+.packLedgerTagline{color:#ff83bd}
+@media(max-width:480px){header .packLedgerHero{flex-direction:column;gap:8px}.packLedgerHero img{width:112px}.packLedgerHeading{font-size:clamp(20px,6vw,30px)}}
+</style>
+<style id="v12817-scroll-hint">.agreementScrollHint{font-size:13px;color:#d4efff;background:#102735;border-left:3px solid #ff83bd;border-radius:4px;padding:8px 12px;margin:12px 0 8px;line-height:1.5}</style>
 </head>
-<body><main><header><h1 class="ledgerHero"><img src="ledger-v89.webp" width="2172" height="724" alt="Team Wolfpack Partnership Ledger" fetchpriority="high"></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
+<body><main><header><h1 class="ledgerHero packLedgerHero"><img src="twpk-certificate-logo.webp" alt="" fetchpriority="high"><span class="packLedgerTitle"><span class="packLedgerEyebrow">TEAM WOLFPACK · 2027</span><span class="packLedgerHeading">PARTNERSHIP LEDGER</span><span class="packLedgerTagline">ONE PACK · ONE PURPOSE</span></span></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
 <section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Try demo</button></div>
 <dialog id="demo" aria-labelledby="demoTitle">
@@ -251,8 +278,8 @@ input[type="button"]:disabled {
 <section class="panel"><h2>Shared ledger</h2><p class="muted">Each save adds a permanent history entry. The JSON backup contains agreements and payments only. Agreement PDF terms, certificate history and benefits stay in the shared ledger.</p><div class="actions"><label>Initial import<input id="ledgerFile" type="file" accept=".json,application/json"></label><button id="exportLedger" type="button">Download backup ↓</button></div><details style="margin-top:14px"><summary style="cursor:pointer">Change history</summary><ul style="max-height:260px;overflow:auto" id="history"></ul></details></section>
 <aside style="position:sticky;top:0;z-index:2;background:#081820;padding:10px 14px;border:1px solid #386075;border-radius:10px" role="status"><strong id="sync"></strong> <span id="message"></span></aside>
 <section class="panel fin" id="profiles82"></section><section class="panel fin" id="alerts81"></section><section class="panel fin" id="finance" style="scroll-margin-top:70px"></section>
-<section class="panel" id="benefitTracker"><h2>Sponsorship benefits</h2><p>Track commitments from signed agreements. Add a separate entry for each delivery. Notes and history are shared with authorised admins.</p><div id="liveBenefits" class="benefitBox"></div></section>
-<section class="panel"><h2>Programme totals · All years</h2><p class="muted">Signed agreements and verified payments only. Dates use UK time.</p><div class="stats" id="stats"></div></section>
+<section class="panel" id="benefitTracker"><h2>Sponsorship benefits</h2><p>Track agreed commitments from signed and active verbal agreements. Add a separate entry for each delivery. Notes and history are shared with authorised admins.</p><div id="liveBenefits" class="benefitBox"></div></section>
+<section class="panel"><h2>Programme totals · All years</h2><p class="muted">Signed and active verbal commitments are shown separately. Cash receipts include verified payments and refunds. Dates use UK time.</p><div class="stats" id="stats"></div></section>
 <section class="panel"><h2>Agreement / renewal record</h2><p class="muted">Use the reference from the agreed record. Editing uses the same reference; use a new reference for a renewed term to preserve history. Do not overwrite another agreement.</p><form id="agreementForm"><div class="grid"><label>Agreement reference *<input id="aId" maxlength="100" required></label><label>Applicant / organisation *<input id="aName" maxlength="150" required></label><label>Programme *<select id="aProgramme"><option value="business">Business sponsorship</option><option value="personal">Individual supporter</option><option value="creator">Content creator</option><option value="brand">Brand partnership</option></select></label><label>Package *<select id="aPackage" required></select></label><label>Agreed cash (£) *<input id="aCash" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Agreed product/service value (£) *<input id="aInKind" type="number" min="0" max="100000" step=".01" required value="0"></label><label>Start date *<input id="aStart" type="date" required></label><label>Agreement duration<select id="aDuration"><option value="fixed">Fixed term</option><option value="ongoing">Ongoing</option></select></label><label>End date (fixed term)<input id="aEnd" type="date" required></label><label>Review date (optional)<input id="aReview" type="date"></label><label>Cash commitment<select id="aCashType"><option value="fixed">Fixed</option><option value="variable">Variable</option></select></label><label>Product/service commitment<select id="aInKindType"><option value="fixed">Fixed</option><option value="variable">Variable</option></select></label><label>Agreement status<select id="aStatus"><option value="draft">Draft</option><option value="signed">Signed</option><option value="active_verbal">Active – Verbal Agreement</option><option value="ended">Ended</option><option value="cancelled">Cancelled</option></select></label><label>Renewal status<select id="aRenew"><option value="not_contacted">Not contacted</option><option value="contacted">Contacted</option><option value="renewed">Renewed</option><option value="not_renewing">Not renewing</option><option value="ongoing">Ongoing – No Renewal Required</option></select></label></div><div class="actions"><button type="submit">Save agreement</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel"><h2>Record receipt or refund</h2><p class="muted">Numbers follow the latest shared records for the transaction year. Use positive amounts for receipts and negative amounts for refunds. Only mark Verified after checking the actual transaction independently. No money moves here.</p><form id="paymentForm"><p id="numberNote" role="status"></p><div class="grid"><label>Agreement *<select id="pAgreement" required></select></label><label>Transaction ID *<input id="pId" readonly placeholder="Generated automatically"></label><label>Transaction reference *<input id="pRef" readonly placeholder="Generated automatically"></label><label>Transaction date *<input id="pDate" type="date" required></label><label>Amount (£) *<input id="pAmount" type="number" min="-100000" max="100000" step=".01" required></label><label>Verification<select id="pStatus"><option value="pending">Pending</option><option value="verified">Verified manually</option><option value="rejected">Rejected</option></select></label></div><div class="actions"><button type="submit">Save transaction</button><button type="reset">Clear form</button></div></form></section>
 <section class="panel" id="certificates"><h2>Certificate register</h2>
@@ -274,7 +301,7 @@ input[type="button"]:disabled {
 <label>Other terms including branding approval, cancellation and renewal<textarea required maxlength="250" id="conditions" rows="3"></textarea></label>
 <div class="dhead"><button type="submit">Preview agreement</button><button type="button" disabled id="contractSave">Download PDF</button></div>
 </form><p role="status" id="contractNote"></p><div id="contractPreview"></div></dialog>
-<section class="panel"><h2>Agreements and renewal queue</h2><p class="muted">Signed agreements include a printable certificate for the dates shown. A certificate recognises the partnership and does not confirm payment.</p><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><div class="table-wrap"><table><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="4">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
+<section class="panel"><h2>Agreements and renewal queue</h2><p class="muted">Signed and active verbal agreements are eligible for a printable partnership certificate. A certificate recognises the partnership and does not confirm payment.</p><label>Filter <select id="renewalFilter"><option value="all">All agreements</option><option value="Due within 30 days">Due within 30 days</option><option value="Expired">Expired</option></select></label><p id="agreementScrollHint" class="agreementScrollHint">↔ Swipe or scroll sideways to view all agreement details and action buttons. Keyboard: focus the table area and use the arrow keys.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Agreements table" aria-describedby="agreementScrollHint"><table class="agreementTable"><thead><tr><th>Agreement</th><th>Package</th><th>Cash agreed</th><th>Verified receipts</th><th>Outstanding</th><th>Payment status</th><th>Expiry / renewal</th><th colspan="4">Actions</th></tr></thead><tbody id="agreementRows"></tbody></table></div></section>
 <section class="panel"><h2>Transaction history</h2><p class="muted">Download a PDF for a manually verified payment or refund. The summary uses the latest synced figures for that agreement. </p><div class="table-wrap"><table><thead><tr><th>Transaction ID</th><th>Agreement</th><th>Date</th><th>Reference</th><th>Amount</th><th>Verification</th><th>Action</th><th>Receipt</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section></div></main>
 <script type="module">
 import qr from "./assets-code/qr.mjs";
@@ -370,7 +397,7 @@ function replay(a,prev,event,records){
  const list=records.get(a.id)||[],last=list.at(-1);
  const op=event.op;
  if(last&&!last.revoked&&!last.replaced&&fingerprint(a)!==fingerprint(last.a))last.replaced=event.at;
- if(!prev||!same(prev,a)||a.agreementStatus!=="signed")return;
+ if(!prev||!same(prev,a)||!["signed","active_verbal"].includes(a.agreementStatus))return;
  if(op==="issue"&&(!last||last.replaced||last.revoked)){
   list.push({a,at:event.at,index:list.length,history:[event]});records.set(a.id,list);return true
  }
@@ -385,7 +412,7 @@ async function reference(a,index){
 }
 const ukDate=t=>new Date(t).toLocaleDateString("en-GB",{timeZone:"Europe/London"});
 function current(a){const last=book.get(a.id)?.at(-1);return last&&!last.replaced&&!last.revoked?last:null}
-function valid(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&a.agreementStatus==="signed"}
+function valid(a){return permitted()&&loaded&&online&&!dirty&&ledger.agreements.includes(a)&&["signed","active_verbal"].includes(a.agreementStatus)}
 function statusOf(a,item,today){
  return item?.revoked?"Revoked":item?.replaced?"Replaced":a.end&&a.end<today?"Expired":!item?"No issue recorded":a.start>today?"Scheduled":"Active"
 }
@@ -397,7 +424,7 @@ async function register(){
  for(const a of ledger.agreements){
   const list=book.get(a.id)||[];
   for(const item of list)rows.push({a:item.a,item,index:item.index,live:a});
-  if(a.agreementStatus==="signed"&&!current(a)&&(!list.length||list.at(-1).replaced))rows.push({a,index:list.length,live:a});
+  if(["signed","active_verbal"].includes(a.agreementStatus)&&!current(a)&&(!list.length||list.at(-1).replaced))rows.push({a,index:list.length,live:a});
  }
  await Promise.all(rows.map(async r=>r.id=await reference(r.a,r.index)));
  if(token!==paint||!permitted())return;
@@ -412,6 +439,7 @@ async function register(){
   node(card,"strong",a.name+" · "+PACKAGES[a.packageId].name);
   node(card,"b",state+(soon?" · Expires within 30 days":""));
   node(card,"div",a.id+" · "+id);
+  node(card,"div",a.agreementStatus==="active_verbal"?"Agreement type: Active verbal":"Agreement type: Signed written");
   node(card,"div",(item?"Issued "+ukDate(item.at):"No issue recorded")+(a.end?" · Ends "+ukDate(a.end+"T12:00Z"):" · Ongoing"));
   if(item){
    const detail=node(card,"details","");node(detail,"summary","Certificate history");
@@ -925,7 +953,7 @@ function makeTracker(host,sample){
   const items=Array.from(source().get(a?.id)?.values()||[]);
   const count=items.filter(b=>b.state!=="Cancelled").length,done=items.filter(b=>b.state==="Completed").length;
   const late=items.filter(b=>status(b)==="Overdue").length;
-  summary.textContent=a?done+" of "+count+" delivered · "+late+" overdue"+(a.agreementStatus==="signed"?"":" · Read only"):"Choose a signed agreement to track benefits.";
+  summary.textContent=a?done+" of "+count+" delivered · "+late+" overdue"+(["signed","active_verbal"].includes(a.agreementStatus)?"":" · Read only"):"Choose a signed or active verbal agreement to track benefits.";
   progress.max=count||1;progress.value=done;progress.hidden=!count;
   form.hidden=!["signed","active_verbal"].includes(a?.agreementStatus);
   const visible=items.filter(b=>filter.value==="All"||status(b)===filter.value||(filter.value==="Outstanding"&&b.state==="Open"));
@@ -938,7 +966,7 @@ function makeTracker(host,sample){
    if(b.note)node(card,"div",b.note);
    const history=node(card,"details","");node(history,"summary","History ("+b.history.length+")");
    for(const line of [...b.history].reverse())node(history,"p",line);
-   if(a.agreementStatus!=="signed")continue;
+   if(!["signed","active_verbal"].includes(a.agreementStatus))continue;
    const change=state=>write(a,{...b,state},b);
    if(b.state==="Open"){
     btn(card,"Mark complete",()=>change("Completed"));
@@ -1255,7 +1283,7 @@ function dashboard(root,sample=false){
    const fill=node(track,"div","");fill.style.width=(100*Math.abs(v)/peak)+"%";if(v<0)fill.style.background="#ff9856"
   }
   debt.classList.toggle("dueNow",!!f.open.length);debtTitle.textContent="Outstanding across all years · "+money(f.outstanding)+" · "+f.open.length+" unpaid "+(f.open.length===1?"balance":"balances");
-  debtList.replaceChildren();node(debtList,"p","Signed agreements only. Each balance uses all verified payments and refunds, regardless of year.");
+  debtList.replaceChildren();node(debtList,"p","Signed and active verbal agreements. Each balance uses all verified payments and refunds, regardless of year.");
   if(!f.open.length)node(debtList,"p","No outstanding balances.");
   for(const a of f.open){const line=node(debtList,"div","");line.className="finHead";node(line,"span",a.name+" · "+a.id);node(line,"strong",money(a.due))}
  }
@@ -2158,7 +2186,7 @@ $("exitDemo").onclick=()=>demo.close();
 demo.onclose=wipeDemo;
 
 async function drawCertificate(a,serial,scanKey,sample=false){
-  const logo=new Image();logo.src="assets/v67/wolfpack.webp";await logo.decode();
+  const logo=new Image();logo.src="twpk-certificate-logo.webp";await logo.decode();
   const canvas=document.createElement("canvas");canvas.width=3368;canvas.height=2380;
   const c=canvas.getContext("2d");c.scale(4,4);
   const navy="#081c32";
@@ -2178,8 +2206,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   const bg=c.createRadialGradient(421,180,0,421,275,500);
   bg.addColorStop(0,"#142439");bg.addColorStop(1,"#02050b");rect(0,0,842,595,bg);
 
-  const art=new Image();art.src="assets/v68/scene.png";await art.decode();
-  c.drawImage(art,0,0,842,595);
+  for(const [x,color] of [[0,"#005d9b"],[842,"#9b0050"]]){const glow=c.createRadialGradient(x,250,0,x,250,430);glow.addColorStop(0,color);glow.addColorStop(1,"transparent");rect(0,0,842,595,glow)}
   const tint=c.createLinearGradient(0,0,842,0);
   for(const [x,v] of [[0,.08],[.17,.12],[.32,.7],[.5,.8],[.68,.7],[.83,.12],[1,.08]])tint.addColorStop(x,'rgba(2,8,17,'+v+')');
   rect(0,0,842,595,tint);
@@ -2187,7 +2214,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   floor.addColorStop(0,'transparent');floor.addColorStop(.52,'#020815c9');floor.addColorStop(1,'#020815ef');rect(0,400,842,195,floor);
   for(const flip of [0,1]){
    c.save();if(flip){c.translate(842,0);c.scale(-1,1)}
-   const color=flip?"#ff9149":"#56ceff";
+   const color=flip?"#ff0080":"#00bfff";
    for(const bottom of [0,1]){
     c.save();if(bottom){c.translate(0,595);c.scale(1,-1)}
     for(const d of [13,20]){
@@ -2209,11 +2236,9 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   }
   const chrome=c.createLinearGradient(0,170,0,204);
   ["#afc5dd","#ffffff","#eef6ff","#8ba4bb","#eaf5ff"].forEach((v,i)=>chrome.addColorStop([0,.36,.49,.54,1][i],v));
-  for(const [r,col] of [[54,gold],[51,"#465463"],[49,"#09121e"]]){
-   c.beginPath();c.arc(421,86,r,0,Math.PI*2);c.fillStyle=col;c.fill()
-  }
-  c.drawImage(logo,384,44,74,84);
-  centre("T E A M   W O L F P A C K",163,13,gold);
+  function fit(img,x,y,w,h){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+  // Screen blending removes the black backdrop without altering the source artwork.
+  c.save();c.globalCompositeOperation="screen";fit(logo,348,22,146,146);c.restore();
   centre("CERTIFICATE OF "+category.toUpperCase(),200,36,chrome,"bold","Georgia, serif",465);
   centre("P R E S E N T E D   T O",230,10,white);
   const name=a.name.replace(/\s+/g," ").trim();
@@ -2241,9 +2266,15 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   centre("With gratitude for your support of Mrs Wolfie and Team Wolfpack",350,16,white,"italic","Georgia, serif",437);
   centre(PACKAGES[a.packageId].name,381,21,gold);
   centre(date(a.start)+"   –   "+(a.end?date(a.end):"Ongoing"),405,14,white,"normal");
-  if(!sample)centre("O N E   P A C K     /     O N E   P U R P O S E",433,10,gold);
+  if(!sample){
+   const verbal=a.agreementStatus==="active_verbal";
+   centre(verbal?"ACTIVE VERBAL AGREEMENT":"SIGNED WRITTEN AGREEMENT",421,11,gold,"bold","Arial, sans-serif",440);
+   centre(verbal?"Recognises a verbal partnership; not a signed sponsorship contract.":"Recognises the partnership under a signed agreement.",433,10,white,"normal","Arial, sans-serif",440);
+   centre("This certificate does not confirm payment.",445,10,white,"normal","Arial, sans-serif",440);
+  }
   c.shadowBlur=0;
   for(const [x,n] of [[218,"MR WOLFIE"],[596,"MRS WOLFIE"]]){
+   if(!sample){const sig=new Image();sig.src=n==="MR WOLFIE"?"mr-wolfie-signature.webp":"mrs-wolfie-signature.webp";await sig.decode();fit(sig,x-84,458,168,46)}
    line(x-92,508,x+92,508,gold,1);
    c.fillStyle=white;c.font="bold 13px Arial";c.fillText(n,x,529)
   }
@@ -2283,6 +2314,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   c.font="bold 10px Arial";c.fillStyle=white;c.fillText(sample?"DEMO QR":"SCAN TO VERIFY",755,551);
   centre(serial,557,10,white,"normal","monospace");
 
+ if(serial==="TWP-CERT-TEST"){c.save();c.translate(421,300);c.rotate(-.22);c.textAlign="center";c.font="bold 34px Arial";c.fillStyle="rgba(255,255,255,.65)";c.fillText("TEST ONLY — NOT VALID",0,0);c.restore()}
  if(sample){
   rect(265,414,312,28,"#ffb86e");
   centre("DEMO — NOT VALID",434,17,"#131322");
@@ -2362,8 +2394,8 @@ async function drawReceipt(t,a,records,revision,sample=false){
  return canvas
 }
 async function certificate(a){
- const eligible=()=>permitted()&&online&&loaded&&!dirty&&a.agreementStatus==="signed"&&ledger.agreements.includes(a);
- if(!eligible()){msg("Reconnect and check the signed agreement before downloading.");return}
+ const eligible=()=>permitted()&&online&&loaded&&!dirty&&["signed","active_verbal"].includes(a.agreementStatus)&&ledger.agreements.includes(a);
+ if(!eligible()){msg("Reconnect and check the active agreement before downloading.");return}
  const original=session;
  try{
   const item=current(a),list=book.get(a.id)||[];
@@ -2375,7 +2407,7 @@ async function certificate(a){
   if(session!==original)return;
   if(!eligible()){msg("The ledger changed. Please check the agreement and try again.");return}
   if(proof.open)return;
-  $("proofLabel").textContent="Preview · "+a.name+" · "+serial;
+  $("proofLabel").textContent="Preview · "+a.name+" · "+serial+" · "+(a.agreementStatus==="active_verbal"?"Active verbal agreement":"Signed written agreement");
   $("artwork").replaceChildren(canvas);
   const button=$("issue");
   button.textContent=item?"Reissue & download PDF":"Issue & download PDF";
@@ -2409,7 +2441,7 @@ async function receipt(t){
 }
 function selectPayments(){const s=$("pAgreement"),old=s.value;s.replaceChildren(new Option("Choose agreement",""));for(const a of ledger.agreements)s.add(new Option(a.id+" — "+a.name,a.id));if(ledger.agreements.some(a=>a.id===old))s.value=old}
 function render(){if(!permitted())return;profiles82.render();alerts81.render();finance.render();benefits.refresh();const today=ukToday(),s=summary(ledger,today);$("stats").replaceChildren();for(const [label,v] of [["Signed agreements",s.signed],["Signed cash agreed",money(s.cashAgreed)],["Active verbal agreements",s.verbal],["Verbal cash agreed",money(s.verbalCashAgreed)],["Net verified cash",money(s.cashReceived)],["Signed outstanding",money(s.outstanding)],["Verbal outstanding",money(s.verbalOutstanding)],["Signed in-kind agreed",money(s.inKindAgreed)],["Verbal in-kind agreed",money(s.verbalInKindAgreed)],["Reviews due within 30 days",s.reviewsDue],["Reviews overdue",s.reviewsOverdue],["Renewal due",s.due],["Expired",s.expired],["Pending transactions",s.pendingPayments]]){const d=document.createElement("div");d.className="stat";const small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(v);d.append(small,strong);$("stats").append(d)}
- selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence)+(a.cashCommitmentType==="variable"?" (variable)":"")+(a.agreementStatus==="active_verbal"?" · Verbal":""));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,(a.durationType==="ongoing"?"Ongoing":a.end+" / "+f.renewal)+" ("+a.renewalStatus.replaceAll("_"," ")+")"+(a.reviewDate?" · Review "+a.reviewDate+" / "+f.review:""),["Expired","Due within 30 days"].includes(f.renewal)||["Review overdue","Review within 30 days"].includes(f.review));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(a.agreementStatus==="signed"&&(!a.end||a.end>=today)&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");if(a.durationType==="ongoing")action(r,"Review draft",()=>download("wolfpack-review-draft.txt",["TEAM WOLFPACK — PARTNERSHIP REVIEW","Private draft — not sent","Dear "+a.name+",","We would like to review our ongoing partnership"+(a.reviewDate?" around "+a.reviewDate:"")+". Please contact Team Wolfpack to discuss our continued support arrangements.","teamwolfpack2026@hotmail.com"].join("\n\n"),"text/plain;charset=utf-8"));else action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
+ selectPayments();numberPayment();$("agreementRows").replaceChildren();for(const a of ledger.agreements){const f=figures(a,ledger.transactions,today);if(value("renewalFilter")!=="all"&&value("renewalFilter")!==f.renewal)continue;const r=document.createElement("tr");cell(r,a.id+" — "+a.name);cell(r,PACKAGES[a.packageId].name);cell(r,money(a.cashPence)+(a.cashCommitmentType==="variable"?" (variable)":"")+(a.agreementStatus==="active_verbal"?" · Verbal":""));cell(r,money(f.received));cell(r,money(f.outstanding));cell(r,f.paymentStatus,["Unpaid","Part paid","Overpaid"].includes(f.paymentStatus));cell(r,(a.durationType==="ongoing"?"Ongoing · No expiry":a.end+" / "+f.renewal+" ("+a.renewalStatus.replaceAll("_"," ")+")")+(a.reviewDate?" · Review "+a.reviewDate+" / "+f.review:""),["Expired","Due within 30 days"].includes(f.renewal)||["Review overdue","Review within 30 days"].includes(f.review));action(r,"Edit",()=>editAgreement(a));if(["signed","draft"].includes(a.agreementStatus))action(r,"Agreement PDF",()=>openContract(a));else cell(r,"—");if(["signed","active_verbal"].includes(a.agreementStatus)&&(!a.end||a.end>=today)&&!book.get(a.id)?.at(-1)?.revoked)action(r,"Preview PDF",()=>certificate(a));else cell(r,"—");if(a.durationType==="ongoing")action(r,"Review draft",()=>download("wolfpack-review-draft.txt",["TEAM WOLFPACK — PARTNERSHIP REVIEW","Private draft — not sent","Dear "+a.name+",","We would like to review our ongoing partnership"+(a.reviewDate?" around "+a.reviewDate:"")+". Please contact Team Wolfpack to discuss our continued support arrangements.","teamwolfpack2026@hotmail.com"].join("\n\n"),"text/plain;charset=utf-8"));else action(r,"Renewal draft",()=>{const text=["TEAM WOLFPACK — RENEWAL ENQUIRY","Private draft — not sent","Dear "+a.name+",","Your "+PACKAGES[a.packageId].name+" agreement ends on "+a.end+". We would love to discuss renewing your support for Mrs Wolfie. Please contact Team Wolfpack to agree a new package and term. Nothing renews automatically.","teamwolfpack2026@hotmail.com"].join("\n\n");download("wolfpack-renewal-draft.txt",text,"text/plain;charset=utf-8")});$("agreementRows").append(r)}
  $("paymentRows").replaceChildren();for(const t of ledger.transactions){const r=document.createElement("tr");for(const v of [t.id,t.agreementId,t.date,t.reference,money(t.amountPence),t.status])cell(r,v);action(r,"Edit",()=>editPayment(t));if(t.status==="verified")action(r,t.amountPence<0?"Refund PDF ↓":"Receipt PDF ↓",()=>receipt(t));else cell(r,"—");$("paymentRows").append(r)}}
 function editAgreement(a){agreementDraft=a;for(const [id,v] of Object.entries({aId:a.id,aName:a.name,aProgramme:a.programme,aCash:a.cashPence/100,aInKind:a.inKindPence/100,aStart:a.start,aEnd:a.end,aDuration:a.durationType??"fixed",aReview:a.reviewDate??"",aCashType:a.cashCommitmentType??"fixed",aInKindType:a.inKindCommitmentType??"fixed",aStatus:a.agreementStatus,aRenew:a.renewalStatus}))$(id).value=String(v);packages(a.packageId);syncAgreementDuration();$("agreementForm").scrollIntoView({behavior:"smooth"})}
 function editPayment(t){editing=t;$("pAgreement").disabled=true;$("pDate").readOnly=true;$("pAmount").min=t.amountPence<0?"-100000":"0.01";$("pAmount").max=t.amountPence<0?"-0.01":"100000";for(const [id,v] of Object.entries({pAgreement:t.agreementId,pId:t.id,pRef:t.reference,pDate:t.date,pAmount:t.amountPence/100,pStatus:t.status}))$(id).value=String(v);numberPayment();$("paymentForm").scrollIntoView({behavior:"smooth"})}

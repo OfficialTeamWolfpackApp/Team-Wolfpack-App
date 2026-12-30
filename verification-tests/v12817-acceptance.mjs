@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {lookup} from '../verification/model.mjs';
+import {figures} from '../verification/ledger.mjs';
+const source=await readFile(new URL('../verification/model.mjs',import.meta.url),'utf8');
+const by=source.match(/const admins=new Set\(\["([^"]+)"/)[1];
+const a={id:'TEST-VERBAL',name:'Simulated brand',programme:'brand',packageId:'2027-elite-brand-partner',cashPence:5000,inKindPence:0,start:'2026-09-23',end:'',durationType:'ongoing',agreementStatus:'active_verbal',renewalStatus:'ongoing',cashCommitmentType:'variable'};
+const k='a'.repeat(32),k2='b'.repeat(32),day='2026-12-30';
+const events=(...rows)=>Object.fromEntries(rows.map((x,i)=>['r'+(i+1),{seq:i+1,by,kind:'agreement',at:1798646400000+i,payload:JSON.stringify(x)}]));
+const issue={...a,certAction:'issue',scanKey:k};
+const signed={...a,agreementStatus:'signed'};
+const serial=i=>'TWP-CERT-'+createHash('sha256').update(JSON.stringify(i?['TWP-2027',a.id,i]:['TWP-2027',a.id])).digest('hex').slice(0,20).toUpperCase().match(/.{5}/g).join('-');
+let count=0;
+async function check(name,fn){await fn();count++;console.log('PASS: '+name)}
+await check('actual SHA-256 and ongoing verbal response',async()=>assert.deepEqual(await lookup(events(a,issue),k,day),{status:'Active',serial:serial(0),start:a.start,end:'',level:'Elite Brand Partner',agreementType:'Active verbal agreement'}));
+await check('reissue',async()=>assert.equal((await lookup(events(a,issue,{...a,certAction:'reissue',scanKey:k}),k,day)).serial,serial(0)));
+await check('revocation',async()=>assert.equal((await lookup(events(a,issue,{...a,certAction:'revoke'}),k,day)).status,'Revoked'));
+await check('replacement',async()=>assert.equal((await lookup(events(a,issue,signed),k,day)).status,'Replaced'));
+await check('new signed certificate',async()=>assert.equal((await lookup(events(a,issue,signed,{...signed,certAction:'issue',scanKey:k2}),k2,day)).serial,serial(1)));
+for(const status of ['draft','ended','cancelled'])await check('blocked '+status,async()=>{const b={...a,agreementStatus:status};assert.deepEqual(await lookup(events(b,{...b,certAction:'issue',scanKey:k}),k,day),{status:'Unknown'})});
+await check('unknown key',async()=>assert.deepEqual(await lookup(events(a,issue),k2,day),{status:'Unknown'}));
+await check('unauthorized journal',async()=>{const e=events(a,issue);e.r2.by='unauthorized';await assert.rejects(lookup(e,k,day))});
+await check('financial regression',()=>{const f=figures(a,[{agreementId:a.id,amountPence:5000,status:'verified'}],day);assert.equal(f.received,5000);assert.equal(f.outstanding,0)});
+console.log(count+' checks passed');
