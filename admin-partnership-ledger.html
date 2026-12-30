@@ -248,8 +248,17 @@ body{background:radial-gradient(ellipse at 5% 0,#07314a,transparent 54%),radial-
 .notice,#numberNote{border-left-color:var(--pack-pink)}
 header .ledgerHero{border-color:#517b9a;box-shadow:-5px 0 22px #008cff22,5px 0 22px #ff008022}
 #workspace :focus-visible,header :focus-visible{outline-color:var(--pack-pink-light)}
-</style></head>
-<body><main><header><h1 class="ledgerHero"><img src="ledger-v89.webp" width="2172" height="724" alt="Team Wolfpack Partnership Ledger" fetchpriority="high"></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
+</style><style id="v12817-ledger-header">
+header .packLedgerHero{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,44px);padding:clamp(14px,2.5vw,32px);background:radial-gradient(ellipse at left,#00416b88,transparent 62%),radial-gradient(ellipse at right,#80004088,transparent 62%),#080c10;border-color:#517b9a;min-height:0}
+.packLedgerHero img{width:clamp(88px,21vw,235px);height:auto;flex:0 0 auto;mix-blend-mode:screen}
+.packLedgerTitle{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:center}
+.packLedgerEyebrow,.packLedgerTagline{font-size:clamp(10px,1.4vw,16px);letter-spacing:.12em;color:#eafaff}
+.packLedgerHeading{font-size:clamp(22px,4vw,54px);line-height:1.12;letter-spacing:.035em;color:#eafaff;background:linear-gradient(#fff,#a5b8cb 48%,#fff 51%,#8196ac);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:break-word}
+.packLedgerTagline{color:#ff83bd}
+@media(max-width:480px){header .packLedgerHero{flex-direction:column;gap:8px}.packLedgerHero img{width:112px}.packLedgerHeading{font-size:clamp(20px,6vw,30px)}}
+</style>
+</head>
+<body><main><header><h1 class="ledgerHero packLedgerHero"><img src="twpk-certificate-logo.webp" alt="" fetchpriority="high"><span class="packLedgerTitle"><span class="packLedgerEyebrow">TEAM WOLFPACK · 2027</span><span class="packLedgerHeading">PARTNERSHIP LEDGER</span><span class="packLedgerTagline">ONE PACK · ONE PURPOSE</span></span></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
 <section class="notice" style="margin-top:16px">Only authorised admins can see saved records. Verify payments separately. No money moves here. Leave out bank, card and unnecessary personal details.</section>
 <div id="workspace" hidden><div class="panel" id="demoLaunch"><button id="tryDemo" type="button">Try demo</button></div>
 <dialog id="demo" aria-labelledby="demoTitle">
