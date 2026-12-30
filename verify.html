@@ -43,7 +43,7 @@ input[type="button"]:disabled {
 <script type="module">
 const status=document.querySelector('#status'),details=document.querySelector('#details'),note=document.querySelector('#note'),retry=document.querySelector('#retry');
 const messages={
- Active:"Compare the reference, package and dates with the certificate. This checks the register entry only. It does not confirm the holder’s identity or payment.",
+ Active:"Compare the reference, package, agreement type and dates with the certificate. This checks the register entry only. It does not confirm the holder’s identity or payment.",
  Scheduled:"The agreement has not started yet.",
  Expired:"The agreement has ended.",
  Replaced:"The agreement changed. Ask Team Wolfpack for an updated certificate.",
@@ -74,9 +74,9 @@ async function check(){
   const r=await response.json();
   if(id!==attempt)return;
   if(r.status==="Unknown")return show("Unknown");
-  if(!Object.hasOwn(messages,r.status)||!r.serial||!r.level||!r.start||!r.end)throw Error();
+  if(!Object.hasOwn(messages,r.status)||!r.serial||!r.level||!r.start||typeof r.end!=="string")throw Error();
   const date=d=>new Date(d+"T12:00Z").toLocaleDateString("en-GB",{dateStyle:"medium",timeZone:"UTC"});
-  show(r.status,[r.level,date(r.start)+" – "+date(r.end),r.serial].join("\n"))
+  show(r.status,[r.level,r.agreementType||"",date(r.start)+" – "+(r.end?date(r.end):"Ongoing · No fixed expiry"),r.serial].filter(Boolean).join("\n"))
  }catch{if(id===attempt)show("Unavailable")}
 }
 retry.onclick=check;window.onhashchange=check;window.onpageshow=check;
