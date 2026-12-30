@@ -1,0 +1,17 @@
+name: V128.19 agreement catalogue acceptance
+on:
+  push:
+    branches:
+      - development/v128-19-agreement-templates
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node verification-tests/v12819-catalogue.mjs
