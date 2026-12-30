@@ -16,3 +16,4 @@ jobs:
           node-version: '24'
       - run: node verification-tests/v12819-catalogue.mjs
       - run: node verification-tests/v12819-templates.mjs
+      - run: node verification-tests/v12819-model.mjs
