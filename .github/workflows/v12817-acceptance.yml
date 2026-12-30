@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - development/v128-17-ledger-maintenance
+      - development/v128-18-ledger-polish
   workflow_dispatch:
 permissions:
   contents: read

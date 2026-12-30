@@ -36,6 +36,23 @@ try{
  await writeFile('acceptance-artifacts/verbal-certificate-TEST-ONLY.pdf',bytes);
  await page.screenshot({path:'acceptance-artifacts/certificate.png',fullPage:true});
  console.log('PASS: actual certificate canvas, verbal wording, PDF generation');
+ // Exercise actual agreement row rendering with simulated records.
+ const rowSource=html.slice(html.indexOf('$("agreementRows").replaceChildren();for(const a of ledger.agreements)'),html.indexOf(' $("paymentRows").replaceChildren();for(const t of ledger.transactions)'));
+ assert(rowSource.startsWith('$("agreementRows").replaceChildren()'));
+ const labels=await page.evaluate(async source=>{
+ const {PACKAGES}=await import('/development/partnership-2027/ledger.mjs');
+ const table=document.createElement('table'),body=table.createTBody();document.body.append(table);
+ const ledger={agreements:['2027-official-brand-partner','2027-elite-brand-partner'].map((packageId,i)=>({id:'TEST-'+i,name:'Simulated brand '+i,packageId,cashPence:5000,cashCommitmentType:'variable',agreementStatus:'active_verbal',durationType:'ongoing',end:''})),transactions:[]};
+ const $=()=>body,figures=()=>({received:5000,outstanding:0,paymentStatus:'Paid',renewal:'Not due',review:'Not due'}),value=()=> 'all',money=n=>String(n),cell=(r,t)=>r.insertCell().textContent=t,action=(r,t)=>cell(r,t),book=new Map(),today='2026-12-30';
+ const render=new Function('$','ledger','figures','value','money','cell','action','book','today','PACKAGES',source);
+ render($,ledger,figures,value,money,cell,action,book,today,PACKAGES);
+ const result=[...body.rows].map(r=>r.cells[1].textContent);
+ ledger.agreements[0].packageId='2027-elite-brand-partner';
+ render($,ledger,figures,value,money,cell,action,book,today,PACKAGES);
+ result.push(body.rows[0].cells[1].textContent);table.remove();return result;
+ },rowSource);
+ assert.deepEqual(labels,['Official Brand Partner','Elite Brand Partner','Elite Brand Partner']);
+ console.log('PASS: actual agreement row package mapping and rerender');
  // Render static agreement table with representative content; no Firebase or admin session.
  const styles=[...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
  const section=html.match(/<section class="panel"><h2>Agreements and renewal queue[\s\S]*?<\/section>/)[0];
@@ -50,6 +67,33 @@ try{
  await page.screenshot({path:'acceptance-artifacts/table-'+width+'.png',fullPage:true});
  assert(await page.locator('.packLedgerHeading').isVisible());
  console.log('PASS: header, scroll guidance and static agreement table '+width+'px');
+ }
+ // Exercise the real preview markup and stylesheet without issuing a certificate.
+ const proofMarkup=html.match(/<dialog id="proof"[\s\S]*?<\/dialog>/)[0];
+ await page.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+proofMarkup);
+ await page.evaluate(()=>{
+ const proof=document.querySelector('#proof'),canvas=document.createElement('canvas');
+ canvas.width=3368;canvas.height=2380;document.querySelector('#artwork').append(canvas);
+ document.querySelector('#proofLabel').textContent='Preview · Simulated brand · TEST ONLY · Active verbal agreement';
+ document.querySelector('#issue').textContent='Issue & download PDF';
+ document.querySelector('#issueNote').textContent='This records the issue in the shared ledger. No email is sent.';
+ document.querySelector('#closeProof').onclick=()=>proof.close();
+ });
+ for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,568],[844,390],[568,320]]){
+ await page.setViewportSize({width,height});
+ await page.evaluate(()=>document.querySelector('#proof').showModal());
+ const m=await page.evaluate(()=>{
+ const d=document.querySelector('#proof'),r=d.getBoundingClientRect(),c=d.querySelector('canvas').getBoundingClientRect(),b=document.querySelector('#issue'),close=document.querySelector('#closeProof');
+ const visible=e=>{const x=e.getBoundingClientRect();return x.top>=r.top-1&&x.bottom<=r.bottom+1&&x.left>=r.left-1&&x.right<=r.right+1};
+ return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,center:Math.abs((r.left+r.right)/2-innerWidth/2),ratio:c.width/c.height,pink:getComputedStyle(b).backgroundColor,close:visible(close),issue:visible(b),focus:document.activeElement.id,scroll:d.scrollHeight>d.clientHeight};
+ });
+ assert(m.left>=0&&m.top>=0&&m.right<=width+1&&m.bottom<=height+1,JSON.stringify(m));
+ assert(m.center<=2);assert(Math.abs(m.ratio-3368/2380)<0.02,JSON.stringify(m));
+ assert.equal(m.pink,'rgb(255, 131, 189)');assert.equal(m.focus,'closeProof');
+ if(height>360){assert(m.close&&m.issue,JSON.stringify(m))}else{await page.locator('#issue').scrollIntoViewIfNeeded();assert(await page.locator('#issue').isVisible())}
+ await page.screenshot({path:'acceptance-artifacts/proof-'+width+'x'+height+'.png'});
+ await page.keyboard.press('Escape');assert(!(await page.locator('#proof').evaluate(d=>d.open)));
+ console.log('PASS: certificate preview layout, branding and keyboard dismissal '+width+'x'+height);
  }
  const endpoint='https://europe-west1-team-wolfpack-app.cloudfunctions.net/verifyCertificate';
  await page.unroute('**/*');

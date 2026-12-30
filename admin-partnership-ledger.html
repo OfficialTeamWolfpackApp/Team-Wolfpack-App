@@ -257,6 +257,29 @@ header .packLedgerHero{box-sizing:border-box;display:flex;align-items:center;jus
 .packLedgerTagline{color:#ff83bd}
 @media(max-width:480px){header .packLedgerHero{flex-direction:column;gap:8px}.packLedgerHero img{width:112px}.packLedgerHeading{font-size:clamp(20px,6vw,30px)}}
 </style>
+<style id="v12818-brand-polish">
+/* Brand actions only; warning, error and certificate artwork colours remain unchanged. */
+#agreementRows td:nth-last-child(2) button,#cards button:first-of-type,#issue,#dSave,#contractSave:enabled,.packageSuggestions button,.alertTabs button[aria-pressed=true],.plan84 .finHead button[aria-pressed=true],.plan84 .actions button:first-child,.performance90>button{background:var(--pack-pink-light);color:#091320;border-color:var(--pack-pink-light)}
+.stat:nth-child(4) strong,.stat:nth-child(8) strong,.finTiles>div:nth-child(3) strong{color:var(--pack-pink-light)}
+.short88 button:hover{border-color:var(--pack-pink)}
+#agreementRows td:nth-last-child(2) button:hover,#cards button:first-of-type:hover,#issue:hover,#contractSave:enabled:hover,.alertTabs button[aria-pressed=true]:hover{background:#ffb0d5;border-color:#ffb0d5}
+#proof button:focus-visible,#contract button:focus-visible,#demo button:focus-visible{outline:2px solid var(--pack-pink-light);outline-offset:3px}
+</style>
+<style id="v12818-proof-layout">
+#proof{position:fixed;inset:0;margin:auto;width:min(calc(100% - 24px),970px);max-width:calc(100% - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;overflow:hidden;border-color:#6590a3;box-shadow:0 12px 60px #000b}
+#proof[open]{display:flex;flex-direction:column}
+#proof .proofHeader,#proof .proofFooter{flex:0 0 auto;padding:12px 16px;background:#0b1d27}
+#proof .proofHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #315b70;text-align:left}
+#proofTitle{margin:0;font-size:clamp(16px,3vw,20px)}
+#proof .proofBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px}
+#proofLabel{margin:0 0 10px}
+#proof canvas{width:auto;max-width:100%;height:auto;max-height:54vh;max-height:54dvh;object-fit:contain;margin:0 auto}
+#proof .proofFooter{border-top:1px solid #315b70}
+#issueNote{margin:6px 0 0;font-size:13px}
+#proof .proofBody:focus-visible{outline:2px solid var(--pack-pink-light);outline-offset:-3px}
+@media(max-width:480px){#proof .proofHeader,#proof .proofFooter,#proof .proofBody{padding:10px}#issue{width:100%}#proof canvas{max-height:none}}
+@media(max-height:360px){#proof[open]{display:block;overflow:auto}#proof .proofBody{overflow:visible}#proof canvas{max-height:none}}
+</style>
 <style id="v12817-scroll-hint">.agreementScrollHint{font-size:13px;color:#d4efff;background:#102735;border-left:3px solid #ff83bd;border-radius:4px;padding:8px 12px;margin:12px 0 8px;line-height:1.5}</style>
 </head>
 <body><main><header><h1 class="ledgerHero packLedgerHero"><img src="twpk-certificate-logo.webp" alt="" fetchpriority="high"><span class="packLedgerTitle"><span class="packLedgerEyebrow">TEAM WOLFPACK · 2027</span><span class="packLedgerHeading">PARTNERSHIP LEDGER</span><span class="packLedgerTagline">ONE PACK · ONE PURPOSE</span></span></h1><div><div class="muted">2027 / ADMIN</div><p id="authStatus" role="status">Checking administrator sign-in…</p></div><nav><a href="admin-dashboard.html">← Admin dashboard</a><a href="admin-sponsorship-enquiries.html">Partnership management</a></nav></header>
@@ -287,7 +310,7 @@ header .packLedgerHero{box-sizing:border-box;display:flex;align-items:center;jus
 <div class="grid"><label>Find a certificate<input id="cq" type="search" placeholder="Name, agreement or certificate ID"></label>
 <label>Show<select id="cf"><option>All</option><option>No issue recorded</option><option>Scheduled</option><option>Active</option><option>Expires within 30 days</option><option>Expired</option><option>Revoked</option><option>Replaced</option></select></label></div>
 <p id="counts" role="status"></p><div id="cards"></div>
-<dialog id="proof" aria-label="Certificate preview"><button id="closeProof">Close preview</button><p id="proofLabel"></p><div id="artwork"></div><button id="issue"></button><p id="issueNote" role="status"></p></dialog></section>
+<dialog id="proof" aria-labelledby="proofTitle"><header class="proofHeader"><h2 id="proofTitle">Certificate preview</h2><button id="closeProof" type="button" autofocus>Close preview</button></header><div class="proofBody" tabindex="0" role="region" aria-label="Certificate artwork and details"><p id="proofLabel"></p><div id="artwork"></div></div><footer class="proofFooter"><button id="issue" type="button"></button><p id="issueNote" role="status"></p></footer></dialog></section>
 <dialog id="contract" aria-labelledby="contractTitle">
 <div class="dhead"><h2 id="contractTitle">Agreement PDF</h2><button id="contractClose">Close</button></div>
 <p id="contractWho"></p>
