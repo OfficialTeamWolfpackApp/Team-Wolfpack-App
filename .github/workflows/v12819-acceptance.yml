@@ -27,9 +27,12 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node verification-tests/v12819-cover.mjs
+      - run: node verification-tests/v12819-particulars.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: v12819-cover-evidence
-          path: artifacts/v12819-cover/
+          path: |
+            artifacts/v12819-cover/
+            artifacts/v12819-particulars/
           retention-days: 7
