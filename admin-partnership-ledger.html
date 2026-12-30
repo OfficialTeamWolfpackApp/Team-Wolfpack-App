@@ -2176,7 +2176,7 @@ $("exitDemo").onclick=()=>demo.close();
 demo.onclose=wipeDemo;
 
 async function drawCertificate(a,serial,scanKey,sample=false){
-  const logo=new Image();logo.src="assets/v67/wolfpack.webp";await logo.decode();
+  const logo=new Image();logo.src="twpk-certificate-logo.webp";await logo.decode();
   const canvas=document.createElement("canvas");canvas.width=3368;canvas.height=2380;
   const c=canvas.getContext("2d");c.scale(4,4);
   const navy="#081c32";
@@ -2196,8 +2196,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   const bg=c.createRadialGradient(421,180,0,421,275,500);
   bg.addColorStop(0,"#142439");bg.addColorStop(1,"#02050b");rect(0,0,842,595,bg);
 
-  const art=new Image();art.src="assets/v68/scene.png";await art.decode();
-  c.drawImage(art,0,0,842,595);
+  for(const [x,color] of [[0,"#005d9b"],[842,"#9b0050"]]){const glow=c.createRadialGradient(x,250,0,x,250,430);glow.addColorStop(0,color);glow.addColorStop(1,"transparent");rect(0,0,842,595,glow)}
   const tint=c.createLinearGradient(0,0,842,0);
   for(const [x,v] of [[0,.08],[.17,.12],[.32,.7],[.5,.8],[.68,.7],[.83,.12],[1,.08]])tint.addColorStop(x,'rgba(2,8,17,'+v+')');
   rect(0,0,842,595,tint);
@@ -2205,7 +2204,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   floor.addColorStop(0,'transparent');floor.addColorStop(.52,'#020815c9');floor.addColorStop(1,'#020815ef');rect(0,400,842,195,floor);
   for(const flip of [0,1]){
    c.save();if(flip){c.translate(842,0);c.scale(-1,1)}
-   const color=flip?"#ff9149":"#56ceff";
+   const color=flip?"#ff0080":"#00bfff";
    for(const bottom of [0,1]){
     c.save();if(bottom){c.translate(0,595);c.scale(1,-1)}
     for(const d of [13,20]){
@@ -2230,7 +2229,8 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   for(const [r,col] of [[54,gold],[51,"#465463"],[49,"#09121e"]]){
    c.beginPath();c.arc(421,86,r,0,Math.PI*2);c.fillStyle=col;c.fill()
   }
-  c.drawImage(logo,384,44,74,84);
+  function fit(img,x,y,w,h){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+  fit(logo,370,35,102,102);
   centre("T E A M   W O L F P A C K",163,13,gold);
   centre("CERTIFICATE OF "+category.toUpperCase(),200,36,chrome,"bold","Georgia, serif",465);
   centre("P R E S E N T E D   T O",230,10,white);
@@ -2261,12 +2261,13 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   centre(date(a.start)+"   –   "+(a.end?date(a.end):"Ongoing"),405,14,white,"normal");
   if(!sample){
    const verbal=a.agreementStatus==="active_verbal";
-   centre(verbal?"ACTIVE VERBAL AGREEMENT":"SIGNED WRITTEN AGREEMENT",424,11,gold,"bold","Arial, sans-serif",440);
-   centre(verbal?"Recognises a verbal partnership; not a signed sponsorship contract.":"Recognises the partnership under a signed agreement.",438,10,white,"normal","Arial, sans-serif",440);
-   centre("This certificate does not confirm payment.",451,10,white,"normal","Arial, sans-serif",440);
+   centre(verbal?"ACTIVE VERBAL AGREEMENT":"SIGNED WRITTEN AGREEMENT",421,11,gold,"bold","Arial, sans-serif",440);
+   centre(verbal?"Recognises a verbal partnership; not a signed sponsorship contract.":"Recognises the partnership under a signed agreement.",433,10,white,"normal","Arial, sans-serif",440);
+   centre("This certificate does not confirm payment.",445,10,white,"normal","Arial, sans-serif",440);
   }
   c.shadowBlur=0;
   for(const [x,n] of [[218,"MR WOLFIE"],[596,"MRS WOLFIE"]]){
+   if(!sample){const sig=new Image();sig.src=n==="MR WOLFIE"?"mr-wolfie-signature.webp":"mrs-wolfie-signature.webp";await sig.decode();fit(sig,x-84,458,168,46)}
    line(x-92,508,x+92,508,gold,1);
    c.fillStyle=white;c.font="bold 13px Arial";c.fillText(n,x,529)
   }
