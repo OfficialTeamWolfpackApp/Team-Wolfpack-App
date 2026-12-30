@@ -6,7 +6,7 @@ function replay(a,prev,event,records){
  const list=records.get(a.id)||[],last=list.at(-1);
  const op=event.op;
  if(last&&!last.revoked&&!last.replaced&&fingerprint(a)!==fingerprint(last.a))last.replaced=event.at;
- if(!prev||!same(prev,a)||a.agreementStatus!=="signed")return;
+ if(!prev||!same(prev,a)||!["signed","active_verbal"].includes(a.agreementStatus))return;
  if(op==="issue"&&(!last||last.replaced||last.revoked)){
   list.push({a,at:event.at,index:list.length,history:[event]});records.set(a.id,list);return true
  }
@@ -47,5 +47,5 @@ export async function lookup(entries,key,day=ukToday()){
  }
  if(!match)return {status:"Unknown"};
  const {a,index}=match;
- return {status:statusOf(a,match,day),serial:await reference(a,index),start:a.start,end:a.end,level:PACKAGES[a.packageId].name}
+ return {status:statusOf(a,match,day),serial:await reference(a,index),start:a.start,end:a.end,level:PACKAGES[a.packageId].name,agreementType:a.agreementStatus==="active_verbal"?"Active verbal agreement":"Signed written agreement"}
 }
