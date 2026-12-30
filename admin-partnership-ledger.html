@@ -2226,12 +2226,9 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   }
   const chrome=c.createLinearGradient(0,170,0,204);
   ["#afc5dd","#ffffff","#eef6ff","#8ba4bb","#eaf5ff"].forEach((v,i)=>chrome.addColorStop([0,.36,.49,.54,1][i],v));
-  for(const [r,col] of [[54,gold],[51,"#465463"],[49,"#09121e"]]){
-   c.beginPath();c.arc(421,86,r,0,Math.PI*2);c.fillStyle=col;c.fill()
-  }
   function fit(img,x,y,w,h){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
-  fit(logo,370,35,102,102);
-  centre("T E A M   W O L F P A C K",163,13,gold);
+  // Screen blending removes the black backdrop without altering the source artwork.
+  c.save();c.globalCompositeOperation="screen";fit(logo,348,22,146,146);c.restore();
   centre("CERTIFICATE OF "+category.toUpperCase(),200,36,chrome,"bold","Georgia, serif",465);
   centre("P R E S E N T E D   T O",230,10,white);
   const name=a.name.replace(/\s+/g," ").trim();
@@ -2307,6 +2304,7 @@ async function drawCertificate(a,serial,scanKey,sample=false){
   c.font="bold 10px Arial";c.fillStyle=white;c.fillText(sample?"DEMO QR":"SCAN TO VERIFY",755,551);
   centre(serial,557,10,white,"normal","monospace");
 
+ if(serial==="TWP-CERT-TEST"){c.save();c.translate(421,300);c.rotate(-.22);c.textAlign="center";c.font="bold 34px Arial";c.fillStyle="rgba(255,255,255,.65)";c.fillText("TEST ONLY — NOT VALID",0,0);c.restore()}
  if(sample){
   rect(265,414,312,28,"#ffb86e");
   centre("DEMO — NOT VALID",434,17,"#131322");
