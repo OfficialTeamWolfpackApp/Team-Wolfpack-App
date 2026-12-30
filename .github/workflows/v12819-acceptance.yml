@@ -17,3 +17,19 @@ jobs:
       - run: node verification-tests/v12819-catalogue.mjs
       - run: node verification-tests/v12819-templates.mjs
       - run: node verification-tests/v12819-model.mjs
+  cover:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node verification-tests/v12819-cover.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v12819-cover-evidence
+          path: artifacts/v12819-cover/
+          retention-days: 7
