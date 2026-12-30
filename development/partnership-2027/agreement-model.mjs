@@ -1,0 +1,39 @@
+// Pure draft document builder. No persistence, signature or ledger mutation.
+import {BUSINESS_AGREEMENTS} from './agreement-business.mjs';
+import {PERSONAL_AGREEMENTS} from './agreement-personal.mjs';
+import {CREATOR_AGREEMENTS} from './agreement-creator.mjs';
+import {BRAND_AGREEMENTS} from './agreement-brand.mjs';
+const templates=Object.freeze({...BUSINESS_AGREEMENTS,...PERSONAL_AGREEMENTS,...CREATOR_AGREEMENTS,...BRAND_AGREEMENTS});
+function str(v,label,max=4000,required=true){
+ if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v))throw new Error('Invalid '+label);
+ return v.trim();
+}
+function date(v,label){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)throw new Error('Invalid '+label);return v}
+function object(v,label){if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Invalid '+label);return v}
+function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v)}return v}
+export function getDocumentTemplate(id){if(!Object.hasOwn(templates,id))throw new Error('Unknown package');return templates[id]}
+export function buildAgreementDraft(input){
+ object(input,'draft');
+ const t=getDocumentTemplate(input.packageId);
+ const agreementRef=str(input.agreementRef,'agreement reference',80);
+ if(!/^[A-Z0-9][A-Z0-9-]*$/.test(agreementRef))throw new Error('Invalid agreement reference');
+ const revision=input.revision;
+ if(!Number.isSafeInteger(revision)||revision<1||revision>999999)throw new Error('Invalid revision');
+ const d=object(input.duration,'duration'),start=date(d.start,'start date');
+ if(!['fixed','ongoing'].includes(d.type))throw new Error('Invalid duration type');
+ const end=d.type==='fixed'?date(d.end,'end date'):'';
+ if(d.type==='ongoing'&&d.end)throw new Error('Ongoing agreement cannot have end date');
+ if(end&&end<start)throw new Error('End precedes start');
+ const review=d.review?date(d.review,'review date'):'';
+ if(review&&(review<start||(end&&review>end)))throw new Error('Review outside term');
+ const raw=object(input.particulars,'particulars'),particulars={};
+ const reserved=new Set(['duration','benefitSchedule']);
+ for(const k of Object.keys(raw))if(!t.requiredParticulars.includes(k)||reserved.has(k))throw new Error('Unknown particular '+k);
+ for(const k of t.requiredParticulars)if(!reserved.has(k))particulars[k]=str(Object.hasOwn(raw,k)?raw[k]:'',k,4000,false);
+ if(!Array.isArray(input.benefits)||input.benefits.length>t.benefits.length)throw new Error('Invalid benefit selection');
+ const seen=new Set();
+ const benefits=input.benefits.map(b=>{object(b,'benefit');if(!Number.isInteger(b.index)||b.index<0||b.index>=t.benefits.length||seen.has(b.index))throw new Error('Invalid or duplicate benefit');seen.add(b.index);return {index:b.index,title:t.benefits[b.index],schedule:str(b.schedule??'','benefit schedule',2000,false)}});
+ const missing=Object.entries(particulars).filter(([,v])=>!v).map(([k])=>k);
+ if(!benefits.length||benefits.some(b=>!b.schedule))missing.push('benefitSchedule');
+ return freeze({schemaVersion:1,documentRef:agreementRef+'-D'+String(revision).padStart(3,'0'),agreementRef,revision,status:'draft',templateRef:t.templateRef,templateVersion:t.version,packageId:t.packageId,programme:t.programme,title:t.title,duration:{type:d.type,start,end,review},particulars,benefits,clauses:t.clauses.map(c=>({...c})),missingParticulars:missing,particularsComplete:missing.length===0,signatureEligible:false});
+}
