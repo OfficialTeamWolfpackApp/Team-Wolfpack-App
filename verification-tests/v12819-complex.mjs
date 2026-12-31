@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {chromium} from 'playwright';
+import {buildAgreementPrintDocument as build} from '../development/partnership-2027/agreement-pdf.mjs';
+import {exportAgreementDraftPdf as pdf} from '../development/partnership-2027/agreement-pdf-export.mjs';
+const logoBytes=readFileSync(new URL('../twpk-certificate-logo.webp',import.meta.url));
+const input={packageId:'2027-elite-brand-partner',agreementRef:'TWPK-'+ 'A'.repeat(75),revision:999999,duration:{type:'ongoing',start:'2026-09-23',review:'2027-09-23'},particulars:{coverage:'Whole of Team Wolfpack',legalParties:'Synthetic legal party '+ 'Long legal particulars '.repeat(100),signingRepresentatives:'Synthetic representative '+ 'Representative details '.repeat(100)},contributions:{cash:{mode:'variable'},inKind:{mode:'variable',items:[{category:'clothing',description:'Synthetic clothing',valuationPence:null},{category:'equipment',description:'Synthetic equipment',valuationPence:0},...Array.from({length:12},(_,i)=>({category:'product',description:'Contribution '+i+' '+ 'Extended product description '.repeat(50)}))]},previouslyReceivedPence:5000},benefitSchedule:{benefits:[{index:0,schedule:'Agreed event'},{index:1,schedule:'Second event'}],customBenefits:[{id:'CUSTOM-001',title:'Synthetic negotiated benefit',schedule:'By arrangement'}]}};
+const options={logoBytes,partnerDisplayName:'Synthetic Partner '+ 'W'.repeat(140)};
+const browser=await chromium.launch();
+mkdirSync('artifacts/v12819-complex',{recursive:true});
+try{
+ const d=build(input,options).draft;
+ const out=await pdf(browser,input,options);
+ const path='artifacts/v12819-complex/ongoing.pdf';writeFileSync(path,out.bytes);
+ const pages=execFileSync('pdftotext',['-layout',path,'-'],{encoding:'utf8'}).split('\f').filter(p=>p.trim());
+ const t=pages.join(' ').replace(/\s+/g,' ');
+ const check=(name,condition)=>{assert(condition,name);console.log('PASS: complex '+name)};
+ check('long partner name',t.replace(/\s/g,'').includes(options.partnerDisplayName.replace(/\s/g,'')));
+ check('long reference',t.replace(/\s/g,'').includes(d.documentRef));
+ check('ongoing term',t.includes('No fixed expiry'));
+ check('annual review',t.includes('23 September 2027'));
+ check('variable cash',t.includes('no fixed amount agreed'));
+ check('historical payment',t.includes('£50.00'));
+ check('clothing and equipment',t.includes('Synthetic clothing')&&t.includes('Synthetic equipment'));
+ check('unknown and zero valuation',t.includes('Not agreed')&&t.includes('£0.00'));
+ check('whole team coverage',t.includes('Whole of Team Wolfpack'));
+ check('multiple benefits',t.includes('Agreed event')&&t.includes('Second event'));
+ check('custom benefit',t.includes('Synthetic negotiated benefit'));
+ check('extended particulars',t.includes('Synthetic legal party'));
+ check('schedule expansion',pages.length>9&&t.includes('Contribution 11'));
+ check('signature particulars',t.includes('Synthetic representative')&&t.includes('Sponsor / partner party')&&t.includes('Team Wolfpack party'));
+ const fixed=structuredClone(input);fixed.duration={type:'fixed',start:'2027-01-01',end:'2027-12-31'};fixed.contributions.cash={mode:'fixed',amountPence:12500,frequency:'monthly',dueDates:['2027-02-01']};
+ const f=await pdf(browser,fixed,options);const fp='artifacts/v12819-complex/fixed.pdf';writeFileSync(fp,f.bytes);
+ const ft=execFileSync('pdftotext',['-layout',fp,'-'],{encoding:'utf8'}).replace(/\s+/g,' ');
+ check('fixed term',ft.includes('31 December 2027'));
+ check('fixed cash',ft.includes('£125.00')&&ft.includes('Monthly'));
+}finally{await browser.close()}
