@@ -17,3 +17,16 @@ export function isInvitationTimeValid(record,now=Date.now()){
 export function matchesTimedReviewInvitation(record,token,binding,now=Date.now()){
  return isInvitationTimeValid(record,now)&&matchesReviewInvitationBinding(record,token,binding);
 }
+
+// Pure server-side policy: authenticated admin role must come from trusted auth.
+// Persist revocation and replacement together in a single compare-and-set transaction.
+export function revokeReviewInvitation(record,{actorRole,now=Date.now()}={}){
+ if(actorRole!=='admin')throw Error('Revocation not permitted');
+ if(record?.schemaVersion!==1||!validTime(now)||!validTime(record.createdAt)||!validTime(record.expiresAt)||!INVITATION_VALIDITY_DAYS.includes((record.expiresAt-record.createdAt)/DAY)||now<record.createdAt||record.revokedAt!==null)throw Error('Invalid revocation');
+ return Object.freeze({...record,revokedAt:now});
+}
+export function replaceReviewInvitation(record,{actorRole,days=14,now=Date.now()}={}){
+ const revokedRecord=revokeReviewInvitation(record,{actorRole,now});
+ const {token,record:replacementRecord}=createTimedReviewInvitation(record,{days,now});
+ return Object.freeze({revokedRecord,replacementRecord,token});
+}
