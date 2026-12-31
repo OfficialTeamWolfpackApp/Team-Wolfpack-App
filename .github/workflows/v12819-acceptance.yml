@@ -41,6 +41,7 @@ jobs:
       - run: node verification-tests/v12819-lifecycle.mjs
       - run: node verification-tests/v12819-invitation.mjs
       - run: node verification-tests/v12819-review-access.mjs
+      - run: node verification-tests/v12819-portal.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,4 +57,5 @@ jobs:
             artifacts/v12819-integrated/
             artifacts/v12819-preview/
             artifacts/v12819-complex/
+            verification-artifacts/v12819-portal/
           retention-days: 7
