@@ -13,10 +13,11 @@ export function mountAgreementPreview(container,input,options={}){
  frame.title='Read-only sponsorship agreement draft';
  frame.setAttribute('sandbox','');
  frame.referrerPolicy='no-referrer';
- frame.style.cssText='display:block;width:100%;height:70vh;min-height:320px;border:1px solid #c8d6df;background:white';
+ frame.style.cssText='display:block;box-sizing:border-box;width:100%;height:70vh;min-height:320px;border:1px solid #c8d6df;background:white';
  // Restrict embedded content to the existing same-origin logo and inline styles.
  const origin=document.location.origin;
- if(!/^https?:\\/\\/[^\\s;]+$/.test(origin))throw Error('HTTP(S) preview origin required');
+ const parsedOrigin=new URL(origin);
+ if(!['http:','https:'].includes(parsedOrigin.protocol)||parsedOrigin.origin!==origin)throw Error('HTTP(S) preview origin required');
  const policy="default-src 'none'; img-src "+origin+"; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
  frame.srcdoc=result.html.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+policy+'">');
  const close=document.createElement('button');close.type='button';close.textContent='Close preview';
