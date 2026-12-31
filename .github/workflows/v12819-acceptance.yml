@@ -45,6 +45,7 @@ jobs:
       - run: node verification-tests/v12819-document-access.mjs
       - run: node verification-tests/v12819-document-browser.mjs
       - run: node verification-tests/v12819-amendment.mjs
+      - run: node verification-tests/v12819-amendment-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
