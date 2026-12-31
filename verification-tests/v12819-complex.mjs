@@ -16,7 +16,8 @@ try{
  const pages=execFileSync('pdftotext',['-layout',path,'-'],{encoding:'utf8'}).split('\f').filter(p=>p.trim());
  const t=pages.join(' ').replace(/\s+/g,' ');
  const check=(name,condition)=>{assert(condition,name);console.log('PASS: complex '+name)};
- check('long partner name',t.replace(/\s/g,'').includes(options.partnerDisplayName.replace(/\s/g,'')));
+ const rawCover=execFileSync('pdftotext',['-f','1','-l','1','-raw',path,'-'],{encoding:'utf8'});
+ check('long partner name',rawCover.replace(/\s/g,'').includes(options.partnerDisplayName.replace(/\s/g,'')));
  check('long reference',t.replace(/\s/g,'').includes(d.documentRef));
  check('ongoing term',t.includes('No fixed expiry'));
  check('annual review',t.includes('23 September 2027'));
