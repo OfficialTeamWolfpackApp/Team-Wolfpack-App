@@ -38,6 +38,7 @@ jobs:
       - run: node verification-tests/v12819-integrated.mjs
       - run: node verification-tests/v12819-preview.mjs
       - run: node verification-tests/v12819-complex.mjs
+      - run: node verification-tests/v12819-lifecycle.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
