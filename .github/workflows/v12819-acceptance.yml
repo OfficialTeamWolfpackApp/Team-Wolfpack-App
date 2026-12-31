@@ -43,6 +43,7 @@ jobs:
       - run: node verification-tests/v12819-review-access.mjs
       - run: node verification-tests/v12819-portal.mjs
       - run: node verification-tests/v12819-document-access.mjs
+      - run: node verification-tests/v12819-document-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
