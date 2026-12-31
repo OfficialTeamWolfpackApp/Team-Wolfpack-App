@@ -10,7 +10,7 @@ const page=await browser.newPage({viewport:{width:718,height:1000}});
 const groups=new Map();
 for(const id of Object.keys(C)){
  const t=getDocumentTemplate(id);
- const d=buildAgreementDraft({packageId:id,agreementRef:'TWPK-TEST-001',revision:1,duration:{type:'ongoing',start:'2027-01-01'},particulars:{}});
+ const d=buildAgreementDraft({packageId:id,agreementRef:'TWPK-TEST-001',revision:1,duration:{type:'ongoing',start:'2027-01-01'},particulars:{},benefits:[]});
  await page.setContent('<style>@page{size:A4;margin:10mm}body{margin:0}'+TERMS_CSS+'</style>'+renderAgreementTerms(d));
  const rows=await page.locator('article').evaluateAll(es=>es.map(e=>({id:e.dataset.clause,text:e.querySelector('p').textContent,heading:e.querySelector('h3').textContent})));
  assert.deepEqual(rows.map(({id,text})=>({id,text})),t.clauses.map(({id,text})=>({id,text})));
