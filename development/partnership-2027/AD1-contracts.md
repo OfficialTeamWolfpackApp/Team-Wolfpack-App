@@ -33,5 +33,20 @@ administrator revocation, data format and concurrent writes before release.
 The contracts-emulator CI job exercises both HTTP routes against a local
 Realtime Database emulator using two independent Admin SDK clients. It checks
 sponsor submission, privacy, cross-client reads and simultaneous writes.
-Authentication and App Check use test doubles. No production credentials,
-database rules or production records are used.
+The Firebase Auth emulator creates synthetic accounts, signs them in and
+verifies the resulting ID tokens through the Admin SDK. Tests cover revoked
+sessions, disabled accounts, unverified email and administrator membership.
+App Check uses a test double. The local database fixture denies all direct
+client reads and writes, including requests from allowlisted administrators.
+These tests exercise demo rules only. They do not establish live access policy.
+
+## Continuation notes
+
+Use the development branch and the V128.19 acceptance workflow. The private
+deployment still needs an identified staging project, a trusted current revision
+lookup, route registration and confirmation that the actual database rules
+deny client access. Validate real App Check and token revocation in staging
+before any release. Keep the production ledger separate from test records.
+
+The original seven-stage plan has not been recovered from the earlier chat.
+This file describes AD1 only. It does not define or renumber later stages.

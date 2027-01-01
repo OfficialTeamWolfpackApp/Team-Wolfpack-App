@@ -16,4 +16,6 @@ for attempt in {1..60}; do
 done
 kill -0 "$pid"
 export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:19019
-timeout 45 node verification-tests/firebase/contracts.mjs
+firebase emulators:exec --only auth --project demo-wolfpack-ad1 \
+  --config verification-tests/firebase/firebase.json \
+  "timeout 60 node verification-tests/firebase/contracts.mjs"

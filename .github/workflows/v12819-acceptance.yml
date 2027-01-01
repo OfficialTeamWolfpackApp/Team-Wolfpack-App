@@ -79,5 +79,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci --prefix verification --ignore-scripts --no-audit --no-fund
+      - run: npm install --global --ignore-scripts --no-audit --no-fund firebase-tools@14.27.0
       - run: curl --retry 3 -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar -o "$RUNNER_TEMP/database.jar"
       - run: bash verification-tests/firebase/run.sh "$RUNNER_TEMP/database.jar"
