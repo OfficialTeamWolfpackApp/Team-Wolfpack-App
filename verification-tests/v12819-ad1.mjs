@@ -106,8 +106,10 @@ const firebase=firebaseContractsHandler({
  }},
  root:{child:name=>{
   assert.equal(name,'TW-AD1-D001');
-  return {get:snapshot,transaction:async update=>{
-   stored=update(stored);
+  return {get:snapshot,on(event,fn){fn(snapshot());return fn},off(){},transaction:async update=>{
+   const next=update(stored);
+   if(next===undefined)return {committed:false};
+   stored=next;
    return {committed:true,snapshot:snapshot()};
   }};
  }}

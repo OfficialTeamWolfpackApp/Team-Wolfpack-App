@@ -66,3 +66,18 @@ jobs:
             artifacts/v12819-complex/
             verification-artifacts/v12819-portal/
           retention-days: 7
+  contracts-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --prefix verification --ignore-scripts --no-audit --no-fund
+      - run: curl --retry 3 -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar -o "$RUNNER_TEMP/database.jar"
+      - run: bash verification-tests/firebase/run.sh "$RUNNER_TEMP/database.jar"
