@@ -1,5 +1,5 @@
 // Presentation only: authenticated server must revalidate revision, role and status.
-export function mountAdminAgreementDetail(container,{agreement,perform,preview,onClose=()=>{}}){
+export function mountAdminAgreementDetail(container,{agreement,perform,preview,reviewOnly=false,onClose=()=>{}}){
  const d=container.ownerDocument,root=d.createElement('section');
  const el=(tag,label,parent=root)=>{const n=d.createElement(tag);n.textContent=label;parent.append(n);return n};
  el('h2',agreement.title||'Agreement details');
@@ -12,9 +12,9 @@ export function mountAdminAgreementDetail(container,{agreement,perform,preview,o
  const buttons=[];
  const allowed={draft:[['edit','Edit draft'],['approve','Approve for review'],['withdraw','Withdraw draft']],ready_for_review:[['issue','Issue invitation'],['withdraw','Withdraw agreement']],sent:[['withdraw','Withdraw and revoke invitation']],viewed:[['withdraw','Withdraw and revoke invitation']],changes_requested:[['review','Review requested amendments'],['withdraw','Withdraw agreement']],accepted_for_signing:[['withdraw','Withdraw agreement']]};
  function button(label,fn){const b=el('button',label,controls);b.type='button';b.style.minHeight='48px';b.onclick=fn;buttons.push(b);return b}
- button('Preview document',async()=>{if(busy||disposed||completed)return;busy=true;buttons.forEach(b=>b.disabled=true);try{await preview({agreementRef:agreement.agreementRef,revision:agreement.revision})}catch{if(!disposed)status.textContent='Preview unavailable.'}finally{busy=false;if(!disposed&&!completed)buttons.forEach(b=>b.disabled=false)}});
- const confirmation=el('label','');const check=el('input','',confirmation);check.type='checkbox';confirmation.append(d.createTextNode(' Confirm approval, issuing or withdrawal before proceeding.'));
- for(const [action,label] of allowed[agreement.status]??[])button(label,async()=>{
+ if(preview)button('Preview document',async()=>{if(busy||disposed||completed)return;busy=true;buttons.forEach(b=>b.disabled=true);try{await preview({agreementRef:agreement.agreementRef,revision:agreement.revision})}catch{if(!disposed)status.textContent='Preview unavailable.'}finally{busy=false;if(!disposed&&!completed)buttons.forEach(b=>b.disabled=false)}});
+ const confirmation=el('label','');const check=el('input','',confirmation);check.type='checkbox';confirmation.hidden=reviewOnly;confirmation.append(d.createTextNode(' Confirm approval, issuing or withdrawal before proceeding.'));
+ for(const [action,label] of allowed[agreement.status]??[])if(perform&&(!reviewOnly||action==='review'))button(label,async()=>{
   if(busy||disposed||completed)return;
   if(['approve','issue','withdraw'].includes(action)&&!check.checked){status.textContent='Confirmation required.';return}
   busy=true;buttons.forEach(b=>b.disabled=true);status.textContent='Processing…';

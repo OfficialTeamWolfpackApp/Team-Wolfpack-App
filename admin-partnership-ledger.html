@@ -333,8 +333,8 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.
 import {dateValid,PACKAGES,PROGRAMMES,agreement,transaction,validateLedger,ukToday,figures,summary} from "./development/partnership-2027/ledger.mjs";
 const app=initializeApp({apiKey:"AIzaSyC06RDrqpXodbYBJqyeGvRkmtxQGapaaPY",authDomain:"team-wolfpack-app.firebaseapp.com",databaseURL:"https://team-wolfpack-app-default-rtdb.europe-west1.firebasedatabase.app",projectId:"team-wolfpack-app",appId:"1:1070414578856:web:df14e7d387e658eeae2e9d"});
 import {getDatabase,ref,child,onValue,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
-import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js";
-initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LfYlcItAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR"),isTokenAutoRefreshEnabled:true});
+import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken as getAppCheckToken} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js";
+const ledgerAppCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LfYlcItAAAAAGQtEJFKYH6fyERwXiAfVeBqJhOR"),isTokenAutoRefreshEnabled:true});
 const auth=getAuth(app);
 const admins=new Set(["PRGa9TsCW0QDn1QtoUXyYjEi7YB3","SlpEQYl94DaH6j42QUyl8Kv2ujJ3"]);
 const $=id=>document.getElementById(id), value=id=>$(id).value.trim();
@@ -2615,7 +2615,25 @@ $("agreementForm").addEventListener("reset",()=>{agreementDraft=null;setTimeout(
 $("paymentForm").addEventListener("submit",e=>{e.preventDefault();if(!permitted()||!e.currentTarget.reportValidity())return;try{numberPayment();const t=transaction({id:value("pId"),agreementId:value("pAgreement"),date:value("pDate"),reference:value("pRef"),amountPence:cents("pAmount"),status:value("pStatus")});const existing=ledger.transactions.find(x=>x.id===t.id);if(existing?.id!==editing?.id)throw Error("Duplicate transaction ID");if(existing&&!same(existing,editing))throw Error("Transaction changed elsewhere. Reopen it before editing.");if(existing&&!confirm("Update transaction "+t.id+"?"))return;validateLedger({...ledger,transactions:[...ledger.transactions.filter(x=>x.id!==t.id),t]});commit("transaction",t,e.currentTarget)}catch(err){msg(err.message)}});
 $("exportLedger").addEventListener("click",()=>{download("team-wolfpack-2027-ledger.json",JSON.stringify(ledger,null,2),"application/json");if(permitted()){msg("Download requested. Keep the file private.")}});
 window.addEventListener("beforeunload",event=>{if(dirty||editor?.pending||editor?.busy){event.preventDefault();event.returnValue=""}});
-function clear(){resetTabs88();$("demoLaunch").hidden=true;demo.close();wipeDemo();stopSync();ledger=empty();dirty=false;owner=null;$("pAgreement").replaceChildren(new Option("Choose agreement",""));$("workspace").hidden=true;$("agreementRows").replaceChildren();$("paymentRows").replaceChildren();$("stats").replaceChildren();$("agreementForm").reset();$("paymentForm").reset();$("ledgerFile").value="";msg("");}
+function clear(){owner=null;contractsGeneration++;contracts?.dispose();contracts=null;contractsHost.replaceChildren();resetTabs88();$("demoLaunch").hidden=true;demo.close();wipeDemo();stopSync();ledger=empty();dirty=false;owner=null;$("pAgreement").replaceChildren(new Option("Choose agreement",""));$("workspace").hidden=true;$("agreementRows").replaceChildren();$("paymentRows").replaceChildren();$("stats").replaceChildren();$("agreementForm").reset();$("paymentForm").reset();$("ledgerFile").value="";msg("");}
+const contractsHost=document.createElement("section");
+let contracts=null,contractsGeneration=0;
+async function openContracts(){
+ if(contracts||!permitted())return;
+ const generation=++contractsGeneration,user=auth.currentUser;
+ const valid=()=>generation===contractsGeneration&&permitted()&&auth.currentUser===user;
+ try{
+  const {mountAdminContracts,contractsTransport}=await import("./development/partnership-2027/agreement-admin-contracts.mjs");
+  if(!valid())return;
+  contractsHost.replaceChildren();
+  contracts=mountAdminContracts(contractsHost,contractsTransport(async()=>{
+   if(!valid())throw Error();
+   const [token,proof]=await Promise.all([user.getIdToken(),getAppCheckToken(ledgerAppCheck)]);
+   if(!valid())throw Error();
+   return {token,proof:proof.token};
+  }));
+ }catch{if(valid())contractsHost.textContent="Contracts unavailable."}
+}
 function ledgerTabs88(){
  const host=$("workspace"),sync=$("sync").parentElement;
  const section=id=>$(id).closest("section");
@@ -2627,7 +2645,8 @@ function ledgerTabs88(){
   ["finance","Finances",[$("finance")]],
   ["benefits","Benefits",[$("benefitTracker")]],
   ["certificates","Certificates",[$("certificates")]],
-  ["records","Records",[section("ledgerFile")]]
+  ["records","Records",[section("ledgerFile")]],
+  ["contracts","Contracts",[contractsHost]]
  ];
  host.append($("proof"));
  document.querySelector("header").append($("demoLaunch"));$("demoLaunch").hidden=true;
@@ -2636,6 +2655,7 @@ function ledgerTabs88(){
  sync.removeAttribute("style");bar.append(sync);
  const buttons=[],panels=[];
  function select(index,move=false){
+  if(groups[index]?.[0]==="contracts")void openContracts();
   buttons.forEach((button,i)=>{
    const current=i===index;
    button.setAttribute("aria-selected",String(current));button.tabIndex=current?0:-1;
@@ -2684,5 +2704,5 @@ function ledgerTabs88(){
  return route
 }
 const resetTabs88=ledgerTabs88();
-onAuthStateChanged(auth,user=>{if(user?.uid===owner&&permitted())return;clear();if(!user||!admins.has(user.uid)){$("authStatus").textContent="Administrator sign-in required.";return}owner=user.uid;$("authStatus").textContent="Loading private ledger…";packages();connect()},()=>{clear();$("authStatus").textContent="Authentication unavailable."});
+onAuthStateChanged(auth,user=>{if(user?.uid===owner&&permitted())return;clear();if(!user||!admins.has(user.uid)){$("authStatus").textContent="Administrator sign-in required.";return}owner=user.uid;resetTabs88();$("authStatus").textContent="Loading private ledger…";packages();connect()},()=>{clear();$("authStatus").textContent="Authentication unavailable."});
 </script></body></html>

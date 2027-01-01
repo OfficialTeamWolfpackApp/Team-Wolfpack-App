@@ -5,7 +5,7 @@ export function mountAdminAgreementRegister(container,{load,open,create}){
  const el=(tag,label,parent=root)=>{const n=doc.createElement(tag);n.textContent=label;parent.append(n);return n};
  el('h2','Contracts');
  el('p','Manage agreement drafts and sponsor reviews. Agreement status is separate from partnership status.');
- const add=el('button','Create agreement');add.type='button';add.onclick=()=>create();
+ const add=el('button','Create agreement');add.hidden=!create;add.type='button';add.onclick=()=>create();
  const form=el('form','');form.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0';
  function field(label,tag){const l=el('label',label,form);l.style.cssText='display:grid;gap:6px;flex:1 1 180px';return el(tag,'',l)}
  const query=field('Search agreements','input');query.type='search';query.maxLength=200;
